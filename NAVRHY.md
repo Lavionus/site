@@ -85,6 +85,7 @@ položky krátký popis a proč by mohla mít smysl vedle existujících appek.
 
 ## 🎓 Vzdělávání
 
+
 - **Němčina – slovíčka a časování** (`de_slovicka.html`) – katalog má jen angličtinu
   (`aj_slovicka`, `aj_slovesa`), němčina/další jazyk chybí úplně.
 - **Fyzikální pokusy pro děti (simulace)** (`physics_playground.html`) – navazuje na
