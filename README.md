@@ -5,7 +5,7 @@ Statický web se sbírkou malých HTML aplikací, hostovaný na GitHub Pages
 
 | Cesta | Web | Katalog | Stránky |
 |---|---|---|---|
-| `/` | hlavní rozcestník – 272 aplikací | `apps.js` | `obsah/` |
+| `/` | hlavní rozcestník – 273 aplikací | `apps.js` | `obsah/` |
 
 Hlavní web na něj odkazuje z menu a z úvodní stránky; staré odkazy
 `index.html#obsah/<výuková aplikace>` se automaticky přesměrují.
