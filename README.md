@@ -7,16 +7,31 @@ Statický web se sbírkou malých HTML aplikací, hostovaný na GitHub Pages
 |---|---|---|---|
 | `/` | hlavní rozcestník – 273 aplikací | `apps.js` | `obsah/` |
 
-Hlavní web na něj odkazuje z menu a z úvodní stránky; staré odkazy
-`index.html#obsah/<výuková aplikace>` se automaticky přesměrují.
+## Tři oddělené weby
+
+Každý má vlastní složku, vlastní repozitář a vlastní GitHub Pages — schválně,
+aby se z jednoho nedalo odmazáním adresy v prohlížeči dojít na druhý:
+
+| Složka (vedle téhle) | Repozitář | Adresa |
+|---|---|---|
+| `---------------github_site` | `Lavionus/site` | <https://lavionus.github.io/site/> |
+
+stránky, ani přesměrováním starých `#obsah/<výuková aplikace>` (neznámý hash
+oddělení smysl.
+
+Dvě věci si hlavní web kvůli tomu drží ve vlastní kopii:
+`obsah/textures/8k_earth_{daymap,nightmap}.jpg` pro `obsah/weather_globe.html`
+a `obsah/historicke_mapy_odkazy.html` pro mapové nástroje. Dřív si obojí půjčoval
 
 ```bash
 ./test_local.sh          # lokální server na http://localhost:8000 (nikdy file://)
-./upload.sh "zpráva"     # commit + pull --rebase + push
+./upload.sh "zpráva"     # nahraje VŠECHNY TŘI weby (ukázku si předtím vyrobí ze zdroje)
+./upload.sh -n           # nasucho: ukáže, co by se nahrálo, a nic neodešle
 ```
 
 Podpis autora (`Webové stránky © Radovan Valenta · hdm@seznam.cz`) vykresluje
-(konstanta `DILO` na začátku souboru). Každá nová stránka ho musí mít v `<head>`:
+má ve svém repozitáři vlastní kopii s vlastním názvem díla (konstanta `DILO`
+na začátku souboru). Každá nová stránka ho musí mít v `<head>`:
 `<script src="../podpis.js" defer></script>`. Pruh obsah nepřekrývá: tělu se
 přidá spodní odsazení, `100vh` v CSS stránky se zmenší o výšku pruhu a prvky
 ukotvené napevno u spodní hrany se nad něj posunou. Uvnitř rozcestníku se
@@ -71,3 +86,4 @@ a automat by se zasekl v půli. Celé dokončení je v historii jeden krok, tak�
 Zpět vrátí najednou. Ze sloupce se smí brát jen sestupná řada střídavých barev
 (`jeSekvence`) a na prázdný sloupec smí jen král – jako v pravidlech.
 
+Po větší změně zvyš verzi cache v `sw.js` (`webapp-vN`) – jinak návštěvník uvidí

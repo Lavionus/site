@@ -16,7 +16,6 @@ Ověřeno automaticky (nástroje leží v `_test/`, složka je v `.gitignore`):
 
 ## Co se nedotklo
 
-Rozcestníky (hledání, oblíbené, nedávné, filtry Nodusu), `flashcards`, `chess`
 (minimax + alfa-beta), `statistics`, `word_counter`, `cable_sizing_calc`,
 `dew_point`, `forecast`, `Heritage`, `trip_planner` — tyhle části jsou v pořádku
 a měnily se jen tam, kde do nich zasáhla některá ze systémových oprav.
@@ -65,7 +64,6 @@ Sedmička kvízů byla převedená:
   rekord, zápis do `Uloha.skore` a barvy z tokenů. `mental_math` navíc přenese
   starý rekord z klíče `mentalmath_best`.
 
-> **Zbývá do budoucna:** zbylých ~67 nestandardních stránek Nodusu jsou z velké
 > části referenční a simulační (`periodic_table`, `optika`, `paka`,
 > `slepa_mapa_evropa`…), kde `uloha.js` nedává smysl. Sjednocení jejich hlaviček
 > je kosmetická práce na samostatnou dávku.
