@@ -16,8 +16,9 @@ aby se z jednoho nedalo odmazáním adresy v prohlížeči dojít na druhý:
 |---|---|---|
 | `---------------github_site` | `Lavionus/site` | <https://lavionus.github.io/site/> |
 
-stránky, ani přesměrováním starých `#obsah/<výuková aplikace>` (neznámý hash
-oddělení smysl.
+Odkaz vede **jen jedním směrem**: od 19. 10. 2026 (na přání autora) tenhle web
+`#obsah/<výuková aplikace>` se dál nepřesměrovávají (neznámý hash otevře
+domovskou stránku).
 
 Dvě věci si hlavní web kvůli tomu drží ve vlastní kopii:
 `obsah/textures/8k_earth_{daymap,nightmap}.jpg` pro `obsah/weather_globe.html`
