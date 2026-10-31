@@ -745,3 +745,11 @@ myší, prstem a klávesami vč. přehrávání, EQ, prolínání, skinu a obnov
 `python3 _test/lamamp_snimek.py [dpi] [--archy]`, `python3 _test/lamamp_pruzkum.py` (okrajové scénáře: prázdný seznam, klávesy v dialozích, zmenšená okna, 3×, úzké okno, téma, poškozené nastavení), `node _test/lamamp_fuzz.js [počet] [seed]` (mutace vzorků do parserů tagů, BMP, ZIP, textů a .eqf – hlídá zamrznutí), `python3 _test/lamamp_opice.py [kroků] [seed]` (náhodné klikání, tažení a klávesy v prohlížeči – chyby JS, živé kreslení, soulad stavu se zvukem), `node _test/lamamp_firefox.js` (Firefox přes nativní WebDriver BiDi, bez geckodriveru), `python3 _test/lamamp_zatez.py` (3000 skladeb, plynulost, 1500 přepnutí a paměť). Zapisuje jen jedna záložka (Web Locks `webapp_lamamp_zapis`), další jen čte.
 
 Po větší změně zvyš verzi cache v `sw.js` (`webapp-vN`) – jinak návštěvník uvidí
+
+**Kroniky vyhnanství** (`obsah/kroniky.html`) je čtečka knih ságy (I. Poslední
+drak, II. Krev starších). Kapitoly jsou Markdown v `obsah/kroniky/kniha<N>/`
+a seznam knih je v `obsah/kroniky/knihy.json`. Obojí vzniká z rukopisu
+v `../KronikaLidstva` skriptem `python3 tools/kroniky_export.py`, který vynechá
+redakční bloky `<!-- KONTINUITA -->`. Po přepsání knih stačí skript spustit znovu
+a zvednout `sw.js`. Čtečka si v `webapp_kroniky` pamatuje knihu, kapitolu
+a velikost písma, `?kniha=2` otevře druhou knihu.
