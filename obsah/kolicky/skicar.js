@@ -97,6 +97,8 @@
       const o = st().o; if (!o) return;
       const [w, h] = velikost();
       const b = [Math.min(o.mez.horni[0], o.mez.dolni[0]) - 4, Math.max(o.mez.horni[1], o.mez.dolni[1]) + 4, Math.min(o.mez.dolni[2], o.mez.horni[2]) - 4, Math.max(o.mez.horni[3], o.mez.dolni[3]) + 4];
+      // oblouk za koncem rukojeti musí být celý vidět (i s popisky kotev)
+      if (o.oblouk && !o.oblouk.chybi) for (const [x, y, t] of o.oblouk.osa) { b[1] = Math.max(b[1], x + t / 2 + 6); b[2] = Math.min(b[2], y - t / 2 - 3); b[3] = Math.max(b[3], y + t / 2 + 3); }
       pohled.s = Math.max(0.5, Math.min(w / (b[1] - b[0]), h / (b[3] - b[2])));
       pohled.x0 = (b[0] + b[1]) / 2 - w / 2 / pohled.s; pohled.y0 = (b[2] + b[3]) / 2 + h / 2 / pohled.s;
       kresli();
@@ -260,6 +262,7 @@
         else prevezmi();
         return;
       }
+      if (osaRez() && body().length >= 30) { Dialog.info('Osa oblouku má nejvýš 30 bodů – nejdřív nějaký smažte.'); return; }
       const { vloz } = najdiHranu(mm), nb = zMysi(mm);
       zmenBody(B => { B.splice(vloz, 0, nb); });
       vybrany = vloz;

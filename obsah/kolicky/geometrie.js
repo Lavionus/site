@@ -169,12 +169,15 @@
         return spoj(casti);
       }
       /** Oblouk z konce nosné rukojeti: při tisku volný, v sestavě rameno sklopené na druhou rukojeť (prvních 17 bodů osy = rameno). */
-      function oblouk2D(stav) {
+      function oblouk2D(stav, cast) {
         const q = o.oblouk, osa = (stav === 'sestava' ? K.obloukSestava(q) : q.osa).map(b => [b[0], b[1]]), rr = q.osa.map(b => b[2] / 2), n = osa.length;
+        // části pro pohyb v náhledu: volné rameno (body 0..16, otáčí se kolem vrcholu) a zbytek (drží na nosné rukojeti)
+        if (cast === 'rameno') return tahR(osa.slice(0, 17), rr.slice(0, 17));
+        const i0 = cast === 'smycka' ? 16 : 0;
         // poslední úsek (rovně v plné tloušťce přes čelo do rukojeti) jako čtyřúhelník: plochý dosed bez kulatého konce a zářezů u zaoblených rohů
         const [a, b] = [osa[n - 2], osa[n - 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, s = Math.sign(ny) || 1;
         const ctyr = pol(K.ccw([[a[0] - nx * rr[n - 2], a[1] - ny * rr[n - 2]], [b[0], b[1] - s * rr[n - 1]], [b[0], b[1] + s * rr[n - 1]], [a[0] + nx * rr[n - 2], a[1] + ny * rr[n - 2]]]));
-        return spoj([tahR(osa.slice(0, n - 1), rr.slice(0, n - 1)), ctyr]);
+        return spoj([tahR(osa.slice(i0, n - 1), rr.slice(i0, n - 1)), ctyr]);
       }
       /** Pásmo oblouku po šířce: u užšího oblouku u strany, která leží při tisku na podložce. */
       const pasmoOblouku = () => {
@@ -265,9 +268,17 @@
         const pridej = [], odeber = [];
         const kl = o.kloub;
         if (kl) {
-          const zv = kl.zony, vlastni = s > 0 ? zv.U : zv.L, cizi = s > 0 ? zv.L : zv.U;
-          pridej.push(vytah(kruh(kl.rk, xp, 0), vlastni[0], vlastni[1]));
-          odeber.push(vytah(kruh(Math.max(kl.rKc, kl.rCivka || 0), xp, 0), cizi[0] - 0.01, cizi[1] + 0.01));
+          const zv = kl.zony, vlastni = s > 0 ? kl.oka.U : kl.oka.L, rC = Math.max(kl.rKc, kl.rCivka || 0);
+          for (const z of vlastni) pridej.push(vytah(kruh(kl.rk, xp, 0), z[0], z[1]));
+          // mimo vlastní oka (mezery mezi oky a oka druhého ramene) je kolem osy volno; zónu cívky řeže zvlášť menší kruh níž
+          const volno = [];
+          let z0 = -W / 2 - 0.01;
+          for (const z of vlastni) { if (z[0] > z0 + 1e-6) volno.push([z0, z[0]]); z0 = z[1]; }
+          if (z0 < W / 2 - 1e-6) volno.push([z0, W / 2 + 0.01]);
+          for (let [a, b] of volno) {
+            if (zv.C) { if (b <= zv.C[1] + 1e-6 && a >= zv.C[0] - 1e-6) continue; if (a < zv.C[1] && b > zv.C[1]) a = zv.C[1] - 0.01; if (a < zv.C[0] && b > zv.C[0]) b = zv.C[0] + 0.01; }
+            odeber.push(vytah(kruh(rC, xp, 0), a, b));
+          }
           if (zv.C) {
             odeber.push(vytah(kruh(kl.rCivka, xp, 0), zv.C[0], zv.C[1]));
             // kanál pro nohy pružiny od cívky k rukojetím
@@ -340,7 +351,12 @@
             odeber.push(p.diry === 'kruh' ? val : k(M.hull([val, spicka])));
           }
         }
-        if (o.oblouk && !o.oblouk.chybi && s === o.oblouk.c && stav === 'tisk') { const [z0, z1] = pasmoOblouku(); pridej.push(vytah(oblouk2D('tisk'), z0, z1)); }
+        if (o.oblouk && !o.oblouk.chybi && s === o.oblouk.c) {
+          const [z0, z1] = pasmoOblouku();
+          // v sestavě je smyčka s kořenem součástí ramene (jako při tisku, bez švu na čele); volné rameno je zvláštní kus,
+          // který se při rozevření otáčí kolem vrcholu – z ramene se proto vynechá jeho konec ve vrcholu (žádné překryté plochy)
+          pridej.push(vytah(stav === 'tisk' ? oblouk2D('tisk') : k(oblouk2D('sestava', 'smycka').subtract(oblouk2D('sestava', 'rameno'))), z0, z1));
+        }
         if (pridej.length) m = k(M.union([m, ...pridej]));
         if (odeber.length) m = k(m.subtract(k(M.union(odeber))));
         return { m: over(m, jm === 'horni' ? 'horní rameno' : 'dolní rameno'), cs2 };
@@ -396,9 +412,8 @@
       }
       if (o.oblouk && !o.oblouk.chybi) {
         const a = oblouk2D('sestava'), [z0, z1] = pasmoOblouku();
-        // bez kořene schovaného v rukojeti (jinak by v náhledu prosvítal); zaoblené rohy čela zůstanou vyplněné
-        const q = o.oblouk, konec = k(zaobli(pol(o.obrys[q.rameno]), o.zaobleni).intersect(obd(q.xe - 8, q.xe + 1, -1e4, 1e4)));
-        doSestavy(q.rameno, 'Oblouk', vytah(k(a.subtract(konec)), z0, z1), 'pasek');
+        // smyčka je v sestavě součástí nosného ramene (rameno3D); zvlášť jen volné rameno, které se při rozevření otáčí kolem vrcholu
+        doSestavy(o.oblouk.rameno, 'Oblouk – volné rameno', vytah(oblouk2D('sestava', 'rameno'), z0, z1), 'pasek');
         rezy.dalsi.push({ druh: 'pruzina', polygony: polygony(a) });
       }
       if (o.tpu && !o.tpu.chybi) {

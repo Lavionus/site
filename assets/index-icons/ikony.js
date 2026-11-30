@@ -395,6 +395,8 @@ const KATALOG_IKONY = {
   "obsah/dozy_zavit.html": "pages/page-dozy_zavit",
   "obsah/kvetinace.html": "pages/page-kvetinace",
   "obsah/klipy_sacky.html": "pages/page-klipy_sacky",
+  "obsah/prevodovka.html": "pages/page-prevodovka",
+  "obsah/kardan.html": "pages/page-kardan",
   "obsah/live_editor.html": "pages/page-live_editor",
   "obsah/api_tester.html": "pages/page-api_tester",
   "obsah/regex_tester.html": "pages/page-regex_tester",
