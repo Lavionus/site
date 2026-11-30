@@ -106,7 +106,7 @@
       tloustkaDolni: 0, prolis: 0, vypouklost: 0, konec: 'rovny', otvorKonec: 0, odlehceni: false },
     celisti: { profil: 'rovne', pocet: 5, hloubka: 0.8, nabeh: 1.5, nabehVyska: 0, snura2: 0, snuraPoloha2: 0, snura: true, snuraPrumer: 5, snuraPoloha: 0, magnet: 'zadny', magnetPrumer: 8, magnetVyska: 3, magnetPoloha: 0 },
     kov: { predloha: 'drevo', drat: 1.2, prumer: 5.6, zavitu: 3, noha: 22, volnyUhel: 5, vule: 0.2 },
-    cep: { druh: 'tisteny', prumer: 3, vule: 0.2, lis: 0.05, stena: 2 },
+    cep: { druh: 'tisteny', prumer: 3, vule: 0.2, lis: 0.05, stena: 2, mezera: 0.2, oka: 'dve' },
     omega: { polomer: 6.5, tloustka: 0.9, mezera: 0.4 },
     jazycek: { delka: 28, tloustka: 0.8, predpeti: 1.2, zuzeni: false },
     listova: { delka: 24, tloustka: 1.1, predpeti: 2, zuzeni: false },
@@ -138,7 +138,7 @@
     'celisti.pocet': [1, 30], 'celisti.hloubka': [0.2, 3], 'celisti.snuraPrumer': [1, 20], 'celisti.snuraPoloha': [0, 120],
     'celisti.magnetPrumer': [2, 25], 'celisti.magnetVyska': [0.5, 10], 'celisti.magnetPoloha': [0, 160],
     'kov.drat': [0.4, 3], 'kov.prumer': [2, 20], 'kov.zavitu': [0.5, 12], 'kov.noha': [4, 80], 'kov.volnyUhel': [-90, 180], 'kov.vule': [0, 1],
-    'cep.prumer': [1, 8], 'cep.vule': [0, 0.6], 'cep.lis': [-0.3, 0.3], 'cep.stena': [1, 6],
+    'cep.prumer': [1, 8], 'cep.vule': [0, 0.6], 'cep.lis': [-0.3, 0.3], 'cep.stena': [1, 6], 'cep.mezera': [0, 2],
     'omega.polomer': [2.5, 15], 'omega.tloustka': [0.4, 3], 'omega.mezera': [0.15, 2],
     'jazycek.delka': [6, 60], 'jazycek.tloustka': [0.6, 4], 'jazycek.predpeti': [0, 10],
     'listova.delka': [6, 60], 'listova.tloustka': [0.6, 4], 'listova.predpeti': [0, 12],
@@ -229,6 +229,7 @@
     if (!KOVOVE[p.kov.predloha]) p.kov.predloha = 'vlastni';
     if (!TLACNE[p.tlacna.predloha]) p.tlacna.predloha = 'vlastni';
     if (!KONCE[p.telo.konec]) p.telo.konec = 'rovny';
+    if (!['dve', 'tri_horni', 'tri_dolni'].includes(p.cep.oka)) p.cep.oka = 'dve';
     if (!TVARY_OCEK[p.ocka.tvar]) p.ocka.tvar = 'elipsa';
     p.jazycek.zuzeni = !!p.jazycek.zuzeni; p.listova.zuzeni = !!p.listova.zuzeni; p.oblouk.zuzeni = !!p.oblouk.zuzeni;
     if (!['dolni', 'horni'].includes(p.oblouk.rameno)) p.oblouk.rameno = 'dolni';
@@ -464,7 +465,14 @@
         o.kloub.rCivka = o.drat.D / 2 + 0.5;
         const g = o.drat.delka + 0.8;
         o.kloub.zony = { U: [-t.sirka / 2, -g / 2], C: [-g / 2, g / 2], L: [g / 2, t.sirka / 2] };
-      } else o.kloub.zony = { U: [-t.sirka / 2, 0], L: [0, t.sirka / 2] };
+      } else if (c.oka === 'dve') o.kloub.zony = { U: [-t.sirka / 2, -c.mezera / 2], L: [c.mezera / 2, t.sirka / 2] };   // mezera = vůle mezi oky po šířce (na výšku při tisku)
+      else {
+        // tři oka jako u pantu 1 : 2 : 1 – jedno rameno po krajích, druhé uprostřed
+        const W2 = t.sirka / 2, a = (t.sirka - 2 * c.mezera) / 4, kraj = [[-W2, -W2 + a], [W2 - a, W2]], stred = [[-W2 + a + c.mezera, W2 - a - c.mezera]];
+        o.kloub.oka = c.oka === 'tri_horni' ? { U: kraj, L: stred } : { U: stred, L: kraj };
+        o.kloub.zony = { U: o.kloub.oka.U[0], L: o.kloub.oka.L[0] };
+      }
+      if (!o.kloub.oka) o.kloub.oka = { U: [o.kloub.zony.U], L: [o.kloub.zony.L] };
       rRez = Math.max(o.kloub.rKc, o.kloub.rCivka || 0);
     } else if (p.pruzina === 'kov_drevo' || dr.trmen) {
       // průchozí cívka v zářezu přes celou šířku (polovina v každém rameni) – je opěrným bodem
@@ -704,6 +712,7 @@
       if (YT - Yb < tb + 0.5) { o.oblouk = { chybi: true, xk, nizky: true }; return; }
       const vyska = YT - Yb, Yc = (YT + Yb) / 2;
       /** Osa oblouku v místních souřadnicích podle tvaru: 'elipsa' (poloosa a), 'omega' (kruh R > výška/2), 'U' (rohy R, svislá část v xv). */
+      let rKrk = Infinity;
       const tvarOsy = (tvar, a, Rk) => {
         const P = [];
         if (tvar === 'smycka') {
@@ -729,8 +738,14 @@
           return P;
         }
         if (tvar === 'omega') {
-          const al = Math.asin(Math.min(1, vyska / 2 / Rk)), xcO = xe + Math.sqrt(Math.max(0, Rk * Rk - vyska * vyska / 4)) + 0.3, sw = 2 * Math.PI - 2 * al;
-          for (let i = 1; i <= 32; i++) { const f = Math.PI - al - sw * i / 32; P.push([xcO + Rk * Math.cos(f), Yc + Rk * Math.sin(f)]); }
+          // krk Ω: rameno přejde do kružnice zaobleně (poloměr rKrk, kružnice se odsune), ne ostrým rohem – ten by v ohybu praskl
+          const hh = vyska / 2, al = Math.asin(Math.min(1, hh / Rk)), rf = Math.min(Rk, Math.max(2 * tb, 2.5));
+          const dx = Math.sqrt(Math.max(0, (Rk + rf) ** 2 - (hh + rf) ** 2)), xcO = xe + 0.3 + dx, f0 = Math.PI - Math.asin(Math.min(1, (hh + rf) / (Rk + rf)));
+          const gK = f0 - Math.PI, nK = 8;
+          for (let i = 1; i <= nK; i++) { const g = -Math.PI / 2 + (gK + Math.PI / 2) * i / nK; P.push([xe + 0.3 + rf * Math.cos(g), YT + rf + rf * Math.sin(g)]); }
+          const sw = f0 + Math.PI - al;
+          for (let i = 1; i <= 32; i++) { const f = f0 - sw * i / 32; P.push([xcO + Rk * Math.cos(f), Yc + Rk * Math.sin(f)]); }
+          rKrk = rf;
         } else if (tvar === 'U') {
           const xv = xe + 0.3 + Math.max(a, Rk);
           P.push([xv - Rk, YT]);
@@ -766,7 +781,7 @@
       const zdroj = [vrcholP].concat(tvar === 'smycka' ? smycka.slice(1) : smycka, [[xe, Yb]]), dl = [0];
       for (let i = 1; i < zdroj.length; i++) dl.push(dl[i - 1] + Math.hypot(zdroj[i][0] - zdroj[i - 1][0], zdroj[i][1] - zdroj[i - 1][1]));
       const rP = tvar === 'smycka' ? Rsm * zplosteni : tvar === 'omega' ? q.polomer : tvar === 'U' ? Math.min(q.polomer, a) : Math.min(a * a / (vyska / 2), (vyska / 2) ** 2 / a);
-      const nN = Math.max(3, Math.round(dl[dl.length - 1] / omez(0.35 * rP, 1, 3))), navrhL = [];
+      const nN = omez(Math.round(dl[dl.length - 1] / omez(0.35 * rP, 1, 3)), 3, 30), navrhL = [];   // normalizace drží nejvýš 30 bodů
       for (let k = 0, j = 0; k < nN; k++) {
         const s0 = dl[dl.length - 1] * k / nN;
         while (j + 2 < dl.length && dl[j + 1] < s0) j++;
@@ -800,7 +815,7 @@
         for (const [x, Y] of (tvar === 'smycka' ? smycka.slice(1) : smycka)) osa.push([x, Y, tb]);
         oblast = smycka;
         // nejmenší poloměr křivosti oblouku (pro pevnost v ohybu)
-        rMin = tvar === 'smycka' ? Rsm * zplosteni : tvar === 'omega' ? q.polomer : tvar === 'U' ? Math.min(q.polomer, a) : Math.min(a * a / b2p, b2p * b2p / a);
+        rMin = tvar === 'smycka' ? Rsm * zplosteni : tvar === 'omega' ? Math.min(q.polomer, rKrk) : tvar === 'U' ? Math.min(q.polomer, a) : Math.min(a * a / b2p, b2p * b2p / a);
       }
       // kořen: posledních Lp mm osy nahradí křivka, která z rukojeti vychází ve směru její osy a plynule se zužuje
       // z tloušťky rukojeti na tloušťku oblouku (jinak pásek vybíhal z konce pod úhlem a spoj byl vylomený)
@@ -810,7 +825,8 @@
       const xF = xe - Math.max(1.2, o.zaobleni + 0.3), s1 = stred(xF), s2 = stred(xF - 4.8);
       const dK = s1 != null && s2 != null ? (() => { const v = [-4.8, s2 - s1], l = Math.hypot(...v); return [v[0] / l, v[1] / l]; })() : [-1, 0];   // směr do rukojeti
       let Tk = Math.max(tb, tl(xF) - 0.2);
-      if (h && h.rameno === jm) Tk = Math.max(tb, Math.min(Tk, 2 * (Yb - (-c * h.P0[1]) - h.t / 2 - 0.45)));
+      // háček na stejném rameni: kořen je posunutý k vnitřní ploše (Yb) – přechod vede v jeho úrovni a nesmí k háčku ani přes vnitřní plochu
+      if (h && h.rameno === jm) Tk = Math.max(tb, Math.min(Tk, 2 * (Yb - (-c * h.P0[1]) - h.t / 2 - 0.45), posun ? 2 * (Yin - Yb) + 0.2 : Infinity));
       const P0 = [xe, Yb];
       if (Math.hypot(osa[osa.length - 1][0] - P0[0], osa[osa.length - 1][1] - P0[1]) > 0.05) osa.push([P0[0], P0[1], tb]);
       let delkaObl = 0;
@@ -822,7 +838,7 @@
       const Q = [A1[0] + (A0[0] - A1[0]) * w, A1[1] + (A0[1] - A1[1]) * w], tQ = [(A1[0] - A0[0]) / dA0, (A1[1] - A0[1]) / dA0];
       osa.length = j;
       // geometrie staví přechod z příčných řezů (ne z kruhů) → z čela rukojeti vyjde pásek v její plné tloušťce, bez zářezu i boule
-      const Pk = s1 != null ? [xF, s1] : [P0[0] + dK[0] * Tk / 2, P0[1] + dK[1] * Tk / 2];
+      const Pk = s1 != null ? [xF, s1 + (posun ? Yb - Ymid : 0)] : [P0[0] + dK[0] * Tk / 2, P0[1] + dK[1] * Tk / 2];
       // plná tloušťka vede rovně ještě 0,8 mm za čelo (přes zaoblené rohy rukojeti), teprve pak se pásek zužuje a ohýbá
       const dPr = (xe - Pk[0]) / Math.max(0.3, Math.abs(dK[0])) + 0.8, Pv = [Pk[0] - dK[0] * dPr, Pk[1] - dK[1] * dPr];
       const iPrechod = osa.length, ch = Math.hypot(Pv[0] - Q[0], Pv[1] - Q[1]);
@@ -1229,7 +1245,7 @@
     }
     // čelisti
     const zb = o.celist && o.celist.typ === 'zuby' ? o.celist : null;
-    if (zb && zb.h > Math.max(0.4, 0.45 * Math.min(t.spicka, t.tloustka))) pridej('varovani', `Zoubky ${fmt(o.zuby.h)} mm jsou na tenkou špičku hluboké.`, 'celisti.hloubka');
+    if (zb && zb.h > Math.max(0.4, 0.45 * Math.min(t.spicka, t.tloustka))) pridej('varovani', `Zoubky ${fmt(zb.h)} mm jsou na tenkou špičku hluboké.`, 'celisti.hloubka');
     for (const s of [o.snura2].filter(Boolean)) {
       if (s.x - s.r < o.snura.x + o.snura.r + 1) pridej('chyba', 'Druhý otvor na šňůru se překrývá s prvním – posuňte ho dál od špičky.', 'celisti.snuraPoloha2');
       if (s.x + s.r > o.xp - o.rRez - 0.8) pridej('chyba', `Druhý otvor Ø ${fmt(2 * s.r)} zasahuje do opěrného bodu – zmenšete ho nebo posuňte.`, 'celisti.snura2', 'celisti.snuraPoloha2');
@@ -1276,6 +1292,12 @@
     if (o.kloub) {
       const k = o.kloub;
       if (p.cep.druh === 'filament' && p.cep.vule < 0.05) pridej('info', 'Filament potřebuje otvor aspoň o 0,1 mm větší (vůle 0,05 mm na stranu).', 'cep.vule');
+      const okoMin = Math.min(...k.oka.U.concat(k.oka.L).map(z => z[1] - z[0]));
+      if (!k.zony.C && okoMin < 2) pridej('chyba', p.cep.oka === 'dve' ? `Oka kloubu jsou při mezeře ${fmt(p.cep.mezera, 2)} mm tenká jen ${fmt(Math.max(0, okoMin), 1)} mm – zmenšete mezeru nebo rozšiřte kolíček.`
+        : `Krajní oka kloubu jsou tenká jen ${fmt(Math.max(0, okoMin), 1)} mm – zmenšete mezeru, rozšiřte kolíček nebo dejte dvě oka.`, 'cep.mezera', 'telo.sirka', 'cep.oka');
+      if (k.zony.C && p.cep.oka !== 'dve') pridej('info', 'U pružiny na čepu jsou oka kloubu vždy dvě – mezi nimi leží cívka.', 'cep.oka');
+      if (!k.zony.C && p.cep.oka !== 'dve') pridej('info', 'Se třemi oky visí při tisku jedno oko nad mezerou – v místě kloubu tiskněte s podporami.', 'cep.oka');
+      if (!k.zony.C && p.cep.mezera < 0.1) pridej('info', 'Oka kloubu na sebe dosedají bez mezery – po tisku můžou drhnout; mezera 0,15–0,3 mm je jistější.', 'cep.mezera');
       if (k.rDiraL >= k.rDiraU && p.cep.druh !== 'filament') pridej('info', 'Čep drží v obou ramenech volně – zajistěte ho lepidlem nebo zatavením konců.', 'cep.lis');
     }
     if (p.pruzina === 'omega') {
@@ -1348,13 +1370,24 @@
       const koren = q.osa[q.osa.length - 1];
       if ((q.tvar === 'smycka' || vl) && q.osa.slice(17, q.iPrechod).some(b => Math.hypot(b[0] - koren[0], b[1] - koren[1]) > 2 * q.tb + 3.5 && (uvnitr2(vlastni, b[0], b[1]) || vzdalObrys(vlastni, b[0], b[1]) < b[2] / 2 + 0.2)))
         pridej('chyba', vl ? 'Osa oblouku vede do vlastního ramene – ve skicáři posuňte body osy víc za konec rukojeti.' : 'Smyčka zasahuje do vlastního ramene – posuňte ji víc za konec (přesah) nebo zmenšete posun ven.', ...(vl ? ['oblouk.tvar'] : ['oblouk.presah', 'oblouk.posun']));
+      if (vl) {
+        // vlastní body můžou vést volné rameno přes vlastní rukojeť nebo oblouk zpátky těsně k rameni (díl by srostl)
+        if (q.osa.slice(0, 17).some(b => uvnitr2(vlastni, b[0], b[1]) || vzdalObrys(vlastni, b[0], b[1]) < b[2] / 2 + 0.2))
+          pridej('chyba', 'Volné rameno oblouku vede přes vlastní rukojeť – ve skicáři posuňte první bod osy (vrchol) dál od ní.', 'oblouk.tvar');
+        const osa = q.osa, sK = [0];
+        for (let i = 1; i < osa.length; i++) sK.push(sK[i - 1] + Math.hypot(osa[i][0] - osa[i - 1][0], osa[i][1] - osa[i - 1][1]));
+        // dvojice bodů daleko od sebe po ose (u vrcholu se rameno s obloukem stýkají), ale blízko v rovině
+        const okoli = 2 * (q.t + q.tb);
+        const srust = osa.slice(17, q.iPrechod).some((b, j) => osa.slice(0, 17).some((a, i) => sK[17 + j] - sK[i] > okoli && Math.hypot(a[0] - b[0], a[1] - b[1]) < (a[2] + b[2]) / 2 + 0.3));
+        if (srust) pridej('chyba', 'Oblouk se vrací těsně k volnému rameni (srostly by) – ve skicáři posuňte body osy dál od ramene.', 'oblouk.tvar');
+      }
       // volné rameno v sestavě (sklopené na druhou rukojeť) nesmí vést skrz ni – dotýká se jen koncem
       const ramenoSestava = obloukSestava(q).slice(4, 17);
       if (ramenoSestava.some(b => uvnitr2(druhe, b[0], b[1]) || vzdalObrys(druhe, b[0], b[1]) < b[2] / 2 - 0.05)) pridej('chyba', vl ? 'Volné rameno oblouku vede skrz druhou rukojeť – ve skicáři posuňte první bod osy (vrchol) blíž k nosnému rameni, případně prodlužte rameno.' : 'Volné rameno oblouku vede skrz druhou rukojeť – zmenšete posun ven nebo poloměr smyčky, případně prodlužte rameno.', ...(vl ? ['oblouk.tvar', 'oblouk.delka'] : ['oblouk.posun', 'oblouk.polomer', 'oblouk.delka']));
       if (q.osa.slice(17).some(b => uvnitr2(druhe, b[0], b[1]) || vzdalObrys(druhe, b[0], b[1]) < b[2] / 2 + 0.2)) pridej('chyba', vl ? 'Oblouk zasahuje do druhého ramene – ve skicáři posuňte body osy dál od něj.' : 'Oblouk zasahuje do druhého ramene – zmenšete poloměr nebo přesah.', ...(vl ? ['oblouk.tvar'] : ['oblouk.polomer', 'oblouk.presah']));
       if (q.rMin < q.tb * 1.5) pridej('varovani', vl ? `Osa oblouku je na jeho tloušťku moc ostře ohnutá (nejmenší poloměr ${fmt(q.rMin, 1)} mm, tloušťka ${fmt(q.tb, 1)} mm) – v ohybu praskne; ve skicáři body osy rozestupte nebo zrušte ostrý roh, případně oblouk ztenčete.` : `Oblouk je na svou tloušťku moc sevřený (nejmenší poloměr ${fmt(q.rMin, 1)} mm, tloušťka ${fmt(q.tb, 1)} mm) – v ohybu praskne; ztenčete ho nebo zvětšete poloměr či přesah.`, 'oblouk.tloustkaOblouku', vl ? 'oblouk.tvar' : 'oblouk.polomer');
       if (q.b < o.W && q.b < 3) pridej('varovani', `Úzký oblouk (${fmt(q.b, 1)} mm) se při stisku vykroutí do strany.`, 'oblouk.sirka');
-      if (q.presah > 25) pridej('info', `Oblouk přečnívá ${fmt(q.presah, 0)} mm za konec rukojeti.`, 'oblouk.presah');
+      if (q.presah > 25) pridej('info', `Oblouk přečnívá ${fmt(q.presah, 0)} mm za konec rukojeti.`, vl ? 'oblouk.tvar' : 'oblouk.presah');
     }
     if (o.tpu && !o.tpu.chybi) {
       if (o.tpu.D + 0.8 > o.W - 1.2) pridej('chyba', `Váleček Ø ${fmt(o.tpu.D)} je širší než kolíček.`, 'tpu.prumer');

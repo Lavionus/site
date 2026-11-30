@@ -1317,6 +1317,12 @@ I18N.pridej('en', {
   "Navrhne samozavlažovací květináč, vložku do obalu nebo podmisku": "Designs a self-watering planter, cover-pot insert or saucer",
   "Klipy na sáčky a uzávěry": "Bag Clips and Closures",
   "Navrhne klip, lištu, výlevku s víčkem či kolíček na načaté sáčky": "Designs a clip, rail, pour spout with lid or peg for opened bags",
+  "Převodovka na míru": "Custom Gearbox",
+  "Navrhne převodovku z poměru, rozměrů a hřídelí – kola, skříň, ložiska": "Designs a gearbox from ratio, size and shafts – gears, housing, bearings",
+  "Kardanový kloub": "Universal Joint",
+  "Kardan k tisku vcelku i na kovové čepy, také dvojitý homokinetický": "Designs a universal joint – print-in-place, metal pins or double CV",
+  "Ovládací hlavice": "Clamping Knobs",
+  "Hvězdicové, vroubkované a ergonomické hlavice pro matici nebo šroub": "Star, knurled and ergonomic knobs with a pocket for a nut or bolt",
 });
 
 I18N.pridejTagy('en', {
@@ -1945,4 +1951,7 @@ I18N.pridejTagy('en', {
   "obsah/dozy_zavit.html": ["jar", "lid", "cap", "thread", "screw top", "container", "pot", "pet bottle", "pco 1881", "jerry can", "neck", "plug", "closure", "o-ring", "gasket", "thread calibration", "3d printing", "stl", "3mf", "generator"],
   "obsah/kvetinace.html": ["planter", "flower pot", "self-watering", "water reservoir", "cover pot insert", "saucer", "wick", "water level indicator", "plants", "garden", "3d printing", "stl", "3mf", "generator"],
   "obsah/klipy_sacky.html": ["bag clip", "bag clamp", "bag closure", "snap clip", "pin hinge", "living hinge", "latch", "slide-on rail", "pour spout", "pouring neck", "screw lid", "peg", "c-clip", "magnet", "eyelet", "print-in-place", "kitchen", "3d printing", "stl", "3mf", "generator"],
+  "obsah/prevodovka.html": ["gearbox", "custom gearbox", "gears", "gear train", "gear ratio", "reducer", "speed reducer", "compound gear", "coaxial gearbox", "bearings", "housing", "module", "bill of materials", "drawing", "3d printing", "stl", "3mf", "generator"],
+  "obsah/kardan.html": ["universal joint", "u-joint", "cardan joint", "cross joint", "yoke", "constant velocity", "double cardan", "print-in-place", "shaft", "coupling", "3d printing", "stl", "3mf", "generator"],
+  "obsah/ovladaci_hlavice.html": ["knob", "star knob", "knurled knob", "clamping knob", "lobe knob", "nut", "bolt", "heat-set insert", "jig", "DIN 6336", "3d printing", "stl", "3mf", "generator"],
 });

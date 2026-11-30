@@ -3495,6 +3495,27 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne klip, lištu, výlevku s víčkem či kolíček na načaté sáčky",
         "stav": "vyvoj",
         "tagy": ["klip na sáčky", "svorka na sáček", "uzávěr sáčku", "zaklapávací klip", "čepový pant", "živý pant", "západka", "násuvná lišta", "výlevka", "sypací hrdlo", "šroubovací víčko", "kolíček", "C-klip", "magnet", "očko", "print-in-place", "kuchyně", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/prevodovka.html",
+        "nazev": "🔄 Převodovka na míru",
+        "popis": "Navrhne převodovku z poměru, rozměrů a hřídelí – kola, skříň, ložiska",
+        "stav": "vyvoj",
+        "tagy": ["převodovka", "převodovka na míru", "ozubená kola", "převod", "převodový poměr", "reduktor", "dvojkolo", "souosá převodovka", "ložiska", "skříň", "modul", "kusovník", "výkres", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/kardan.html",
+        "nazev": "✳️ Kardanový kloub",
+        "popis": "Kardan k tisku vcelku i na kovové čepy, také dvojitý homokinetický",
+        "stav": "vyvoj",
+        "tagy": ["kardan", "kardanový kloub", "křížový kloub", "univerzální kloub", "kloub", "vidlice", "kříž", "homokinetický", "dvojitý kardan", "print-in-place", "hřídel", "spojka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/ovladaci_hlavice.html",
+        "nazev": "✴️ Ovládací hlavice",
+        "popis": "Hvězdicové, vroubkované a ergonomické hlavice pro matici nebo šroub",
+        "stav": "vyvoj",
+        "tagy": ["hlavice", "hvězdicová hlavice", "vroubkovaná hlavice", "upínací hlavice", "knoflík", "matice", "šroub", "zatavovací vložka", "přípravek", "DIN 6336", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },

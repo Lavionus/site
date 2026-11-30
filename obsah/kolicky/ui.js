@@ -691,5 +691,51 @@
       },
     },
   });
+  // bublinková nápověda z title: najetí myší, zaměření klávesnicí, na dotyk klepnutí na popisek či pole;
+  // title se při prvním použití přesune do data-tip (jinak by se zdvojil s nativním) a čtečkám zůstane jako aria-description
+  {
+    const bub = document.createElement('div');
+    bub.className = 'bublina'; bub.setAttribute('role', 'tooltip'); bub.hidden = true; document.body.appendChild(bub);
+    let cas = 0, nad = null;
+    const nositel = el => {
+      if (!el || !el.closest || el.closest('.bublina, .nabidka, dialog')) return null;
+      const obal = el.closest('.pole, label.zaskrt'), uvnitr = obal && obal.querySelector('input[title], select[title], input[data-tip], select[data-tip]');
+      return uvnitr || el.closest('[title], [data-tip]');
+    };
+    const text = el => {
+      if (el.hasAttribute('title')) { el.dataset.tip = el.title; el.setAttribute('aria-description', el.title); el.removeAttribute('title'); }
+      return el.dataset.tip || '';
+    };
+    const skryj = () => { clearTimeout(cas); bub.hidden = true; nad = null; };
+    const ukaz = el => {
+      const t = text(el);
+      if (!t) { skryj(); return; }
+      nad = el; bub.textContent = t; bub.hidden = false; bub.style.left = bub.style.top = '0px';   // měřit v plné šířce, ne zalomenou u okraje
+      const r = (el.closest('.pole, label.zaskrt') || el).getBoundingClientRect(), b = bub.getBoundingClientRect();
+      let y = r.bottom + 6;
+      if (y + b.height > innerHeight - 4 && r.top - 6 - b.height > 4) y = r.top - 6 - b.height;
+      bub.style.left = Math.max(4, Math.min(innerWidth - b.width - 4, r.left)) + 'px'; bub.style.top = y + 'px';
+    };
+    document.addEventListener('pointerover', e => {
+      if (e.pointerType === 'touch') return;
+      const el = nositel(e.target);
+      if (el === nad) return;
+      clearTimeout(cas);
+      if (!el) { skryj(); return; }
+      text(el); cas = setTimeout(() => ukaz(el), 400);
+    });
+    document.addEventListener('focusin', e => { const el = nositel(e.target); if (el) ukaz(el); else skryj(); });
+    // skrýt jen bublinu pole, které fokus ztrácí (klepnutí jinam ji mezitím mohlo ukázat u jiného prvku)
+    document.addEventListener('focusout', e => { if (nad && nositel(e.target) === nad) skryj(); });
+    // dotyk: Safari na iPadu klepnutím nedá fokus tlačítkům ani zaškrtávátkům – bublina se ukáže přímo a sama zmizí
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      const el = nositel(e.target);
+      if (!el) { skryj(); return; }
+      ukaz(el); clearTimeout(cas); cas = setTimeout(skryj, 5000);
+    });
+    document.addEventListener('keydown', e => { if (e.key !== 'Tab' && e.key !== 'Shift') skryj(); }, true);
+    document.addEventListener('scroll', skryj, true);
+  }
   window.KOLICKY_UI = { get p() { return app.p; }, get model() { return model; }, nahled, skicar, zmen, naplnFormular: app.naplnFormular, prepocitej, nahrad, prepniSkicar, profilSvg, app };
 })();
