@@ -113,6 +113,8 @@
           x.skica.horni = K.obrysNaSkicu(oPosl.parametricky);
           x.skica.dolni = K.obrysNaSkicu(K.zrcadliY(oPosl.parametricky));
         }
+        // vlastní osa oblouku začíná tvarem, který byl vidět (elipsa / U / Ω / smyčka)
+        if (c === 'oblouk.tvar' && h === 'vlastni' && !x.oblouk.body.length && oPosl && oPosl.oblouk && oPosl.oblouk.navrh) x.oblouk.body = JSON.parse(JSON.stringify(oPosl.oblouk.navrh));
         if (c === 'skica.soumerna' && !h && x.skica.horni.length) x.skica.dolni = x.skica.horni.map(b => (b[2] ? [b[0], -b[1], 1] : [b[0], -b[1]])).reverse();
       }, c);
       if (/^kov\.|^tlacna\.|^skica\./.test(c)) naplnPole();
@@ -146,6 +148,7 @@
     for (const el of document.querySelectorAll('[data-pruz]')) el.hidden = !el.dataset.pruz.split(' ').includes(p.pruzina);
     for (const el of document.querySelectorAll('[data-ocko-sirka]')) el.hidden = p.ocka.tvar === 'kruh';
     for (const el of document.querySelectorAll('[data-smycka]')) el.hidden = p.oblouk.tvar !== 'smycka';
+    for (const el of document.querySelectorAll('[data-neni-vlastni]')) el.hidden = p.oblouk.tvar === 'vlastni';
     $('f_brad').closest('.pole').querySelector('.pozn').textContent = p.oblouk.tvar === 'smycka' ? '0 = 6 mm' : '0 = elipsa';
     for (const el of document.querySelectorAll('[data-hsir]')) el.hidden = !(p.hacek.sirka > 0 && p.hacek.sirka < p.telo.sirka);
     for (const el of document.querySelectorAll('[data-kloub]')) el.hidden = !dr.kloub;
@@ -170,9 +173,16 @@
     $('pPruzina').textContent = dr.popis;
     $('btnNavrh').hidden = !K.PROSTOR[p.pruzina];
     $('lHpr').textContent = p.hacek.tvar === 'oko' ? 'Otvor Ø' : 'Tyč Ø';
-    $('skUpravuji').disabled = p.skica.soumerna;
-    if (p.skica.soumerna && skicar && skicar.upravuji !== 'horni') { skicar.upravuj('horni'); $('skUpravuji').value = 'horni'; }
-    $('skVyzva').hidden = sk;
+    const selU = $('skUpravuji'), oOsa = selU.querySelector('[value="oblouk"]');
+    selU.querySelector('[value="dolni"]').disabled = p.skica.soumerna;
+    oOsa.hidden = oOsa.disabled = p.pruzina !== 'oblouk';
+    if (skicar && ((p.skica.soumerna && skicar.upravuji === 'dolni') || (p.pruzina !== 'oblouk' && skicar.upravuji === 'oblouk'))) { skicar.upravuj('horni'); selU.value = 'horni'; }
+    const osaRez = !!skicar && skicar.upravuji === 'oblouk';
+    $('skVyzva').hidden = sk || osaRez;
+    $('skPrevzit').textContent = osaRez ? '✏️ Osa z parametrů' : '✏️ Převzít z parametrů';
+    $('skPrevzit').title = osaRez ? 'Body osy oblouku nahradí tvarem z parametrů (poloměr, přesah)' : 'Obrys z parametrů převezme do skici';
+    $('skNapoveda').textContent = osaRez ? 'osa oblouku: rovné rameno vede od dotyku k prvnímu bodu (vrchol), dál hladce přes body ke kořeni · dvojklik na čáru = nový bod · dvojklik na bod = ostrý / hladký · Delete = smazat'
+      : 'dvojklik na bod = ostrý / hladký · dvojklik na hranu = nový bod · Delete / pravé tl. = smazat · šipky posunou bod';
     for (const el of document.querySelectorAll('[data-podklad]')) el.hidden = !(skicar && skicar.podklad.je);
   }
 
@@ -357,7 +367,7 @@
     TrubkyGui.souhrn('sPasek', `${fmt(p.pasek.tloustka, 2)} × ${fmt(p.pasek.delka)} mm`);
     TrubkyGui.souhrn('sOcka', `${p.ocka.pocet}× ${K.TVARY_OCEK[p.ocka.tvar]}`);
     TrubkyGui.souhrn('sOblouk', `${p.oblouk.rameno === 'horni' ? 'horní' : 'dolní'}, ${fmt(p.oblouk.tloustka, 2)} × ${fmt(p.oblouk.delka)} mm`);
-    if (o.oblouk && !o.oblouk.chybi) $('pOblouk').textContent = `Oblouk (${(t => (window.I18N && I18N.preloz ? I18N.preloz(t) : t))({ elipsa: 'elipsa', omega: 'kruhové oko Ω', U: 'tvar U', smycka: 'smyčka' }[o.oblouk.tvar])}): výška ${fmt(2 * o.oblouk.R, 1)} mm, nejmenší poloměr ${fmt(o.oblouk.rMin, 1)} mm, přečnívá ${fmt(o.oblouk.presah, 1)} mm za konec, tloušťka ${fmt(o.oblouk.tb, 2)} mm, šířka ${fmt(o.oblouk.b, 1)} mm; celá pružina ${fmt(o.oblouk.delkaPruziny, 0)} mm, rameno tlačí ${fmt(o.oblouk.xk, 1)} mm od špičky, ustoupit může o ${fmt(o.oblouk.zdvih, 1)} mm.`;
+    if (o.oblouk && !o.oblouk.chybi) $('pOblouk').textContent = `Oblouk (${(t => (window.I18N && I18N.preloz ? I18N.preloz(t) : t))({ elipsa: 'elipsa', omega: 'kruhové oko Ω', U: 'tvar U', smycka: 'smyčka', vlastni: 'vlastní osa' }[o.oblouk.tvar])}): výška ${fmt(2 * o.oblouk.R, 1)} mm, nejmenší poloměr ${fmt(o.oblouk.rMin, 1)} mm, přečnívá ${fmt(o.oblouk.presah, 1)} mm za konec, tloušťka ${fmt(o.oblouk.tb, 2)} mm, šířka ${fmt(o.oblouk.b, 1)} mm; celá pružina ${fmt(o.oblouk.delkaPruziny, 0)} mm, rameno tlačí ${fmt(o.oblouk.xk, 1)} mm od špičky, ustoupit může o ${fmt(o.oblouk.zdvih, 1)} mm.`;
     else if (o.oblouk) $('pOblouk').textContent = '';
     TrubkyGui.souhrn('sTpu', `Ø ${fmt(p.tpu.prumer)}${p.tpu.stena > 0 ? ' trubička' : ''}`);
     if (o.guma && !o.guma.chybi) TrubkyGui.souhrn('sGumicka', `${fmt(o.guma.ID)} × ${fmt(o.guma.cs, 1)}`);
@@ -590,6 +600,7 @@
     info: t => { $('skPozice').textContent = t; },
     stav: () => ({ p, o: model ? model.o : oPosl, rezy: model ? model.rezy : null, duchove: model ? model.duchove : null }),
     naZmenu: (sk, slouceni) => { zmen(x => { x.skica = sk; }, slouceni); naplnPole(); },
+    naZmenuOsy: (body, slouceni) => { zmen(x => { x.oblouk.body = body; x.oblouk.tvar = 'vlastni'; }, slouceni); naplnPole(); },
     naPodklad: () => {
       const pr = skicar && skicar.podklad.hodnota('pruhlednost'), u = skicar && skicar.podklad.hodnota('uhel');
       if (pr != null) $('skPruhl').value = pr;
@@ -617,6 +628,10 @@
     skicar.nastroj(b.dataset.nastroj);
   }));
   const prevezmi = async () => {
+    if (skicar.upravuji === 'oblouk') {
+      if (p.oblouk.tvar === 'vlastni' && p.oblouk.body.length && !(await Dialog.potvrd('Nahradit body osy oblouku tvarem z parametrů (poloměr, přesah)?'))) return;
+      skicar.prevezmi(); naplnPole(); return;
+    }
     if (p.skica.zapnuta && p.skica.horni.length && !(await Dialog.potvrd('Přepsat skicu obrysem z parametrů?'))) return;
     skicar.prevezmi(); naplnPole(); requestAnimationFrame(() => skicar.prizpusob());
   };
@@ -625,7 +640,16 @@
   $('skSmazBod').addEventListener('click', () => skicar.smazVybrany());
   $('skPrizpusob').addEventListener('click', () => skicar.prizpusob());
   $('skPrichytit').addEventListener('change', e => skicar.prichytit(e.target.checked));
-  $('skUpravuji').addEventListener('change', e => skicar.upravuj(e.target.value));
+  $('skUpravuji').addEventListener('change', e => { skicar.upravuj(e.target.value); viditelnost(); });
+  // osa oblouku: přepne na vlastní tvar (začne tím, který byl vidět) a otevře ji ve skicáři
+  $('btnOsaOblouku').addEventListener('click', () => {
+    if (p.oblouk.tvar !== 'vlastni') {
+      zmen(x => { x.oblouk.tvar = 'vlastni'; if (!x.oblouk.body.length && oPosl && oPosl.oblouk && oPosl.oblouk.navrh) x.oblouk.body = JSON.parse(JSON.stringify(oPosl.oblouk.navrh)); }, 'oblouk.tvar');
+      naplnPole();
+    }
+    prepniSkicar(true);
+    skicar.upravuj('oblouk'); $('skUpravuji').value = 'oblouk'; viditelnost();
+  });
   $('skVlozit').addEventListener('click', () => $('souborPodklad').click());
   $('souborPodklad').addEventListener('change', async e => {
     const f = e.target.files[0]; e.target.value = '';

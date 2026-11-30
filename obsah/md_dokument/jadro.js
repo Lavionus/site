@@ -168,7 +168,99 @@
     return k;
   }
 
-  const API = { rozdil, prijmi, vrat, balik, komentar, poznamkyMd, prectiPoznamky, oddelBalik, vyjmiStare, prvniVeta, KNIHA, ZNACKA_P };
+  /* ---------- poznámky z revizního čtení přímo v textu ----------
+     Řádek začínající některou ze značek (např. „/////“) je poznámka, ne text.
+     Víc takových řádků za sebou = jedna poznámka. Patří k řádku textu
+     těsně nad ní; když je nad ní prázdný řádek a pod ní text, k řádku pod ní;
+     mezi prázdnými řádky k nejbližšímu textu nad ní (není-li, pod ní).
+     Značka smí být i na konci řádku („///// text /////“) a uvnitř bloku
+     kódu (``` / ~~~) se řádky nechávají být.
+     Vrátí text bez poznámek a seznam {radek (od 1, ve vráceném textu),
+     cit (prostý text řádku, ke kterému poznámka patří), smer 'nad'|'pod', poznamka}.
+     ponechat = řádky zůstanou v textu a poznámka se naváže přímo na ně
+     (radek = první řádek poznámky, cit = její text i se značkou, smer 'zde'). */
+  function znackyZTextu(s) {
+    return Array.from(new Set(String(s || '').split(/\s+/).filter(Boolean))).sort((a, b) => b.length - a.length);
+  }
+
+  function posledniVeta(text) {
+    const t = text.replace(/\s+$/, '');
+    const re = /[.!?…]["“”»)]*\s+(?=\S)/g;
+    let start = 0, m;
+    while ((m = re.exec(t))) if (t.length - (m.index + m[0].length) >= 8) start = m.index + m[0].length;
+    return t.slice(start);
+  }
+
+  const MAX_CIT = 200;
+  function zkratCit(cit, smer) {
+    if (cit.length <= MAX_CIT) return cit;
+    if (smer === 'pod') return cit.slice(0, Math.min(prvniVeta(cit), MAX_CIT)).trim();
+    let k = posledniVeta(cit);
+    if (k.length > MAX_CIT) { k = k.slice(-MAX_CIT); k = k.slice(Math.max(0, k.indexOf(' ') + 1)); }
+    return k.trim();
+  }
+
+  // prostyText(md) → prostý text řádku (v prohlížeči přes marked + DOM)
+  function vyjmiRadkove(md, znacky, prostyText, ponechat) {
+    const zn = Array.isArray(znacky) ? znacky.filter(Boolean).sort((a, b) => b.length - a.length) : znackyZTextu(znacky);
+    if (!zn.length) return { md, poznamky: [] };
+    const radky = md.split('\n');
+    const typ = new Array(radky.length);      // 'p' = poznámka, 't' = text, 'm' = prázdný
+    const obsah = [];
+    let plot = null;                          // otevřený blok kódu: znak a délka plotu
+    radky.forEach((r, i) => {
+      const f = r.match(/^ {0,3}(`{3,}|~{3,})/);
+      if (plot) {
+        if (f && f[1][0] === plot[0] && f[1].length >= plot.length && !r.slice(f[0].length).trim()) plot = null;
+        typ[i] = r.trim() ? 't' : 'm';
+        return;
+      }
+      if (f) { plot = f[1]; typ[i] = 't'; return; }
+      const r0 = r.trimStart(), z = zn.find(x => r0.startsWith(x));
+      if (z) {
+        let t = r0.slice(z.length).trim();
+        if (t.endsWith(z)) t = t.slice(0, -z.length).trim();
+        typ[i] = 'p'; obsah[i] = t;
+        return;
+      }
+      typ[i] = r.trim() ? 't' : 'm';
+    });
+    if (!typ.includes('p')) return { md, poznamky: [] };
+
+    const novyRadek = [];                     // původní řádek → řádek výsledku (od 1)
+    const vystup = [];
+    radky.forEach((r, i) => { if (typ[i] !== 'p') { vystup.push(r); novyRadek[i] = vystup.length; } });
+    // nejbližší řádek, který není poznámka, nad/pod skupinou
+    const soused = (i, krok) => { while (i >= 0 && i < radky.length && typ[i] === 'p') i += krok; return i >= 0 && i < radky.length ? i : -1; };
+    const text = (i, krok) => { while (i >= 0 && i < radky.length && typ[i] !== 't') i += krok; return i >= 0 && i < radky.length ? i : -1; };
+
+    const nalezene = [];
+    for (let i = 0; i < radky.length; i++) {
+      if (typ[i] !== 'p') continue;
+      let j = i;
+      while (j + 1 < radky.length && typ[j + 1] === 'p') j++;
+      const poznamka = obsah.slice(i, j + 1).filter(Boolean).join('\n').trim();
+      if (poznamka && ponechat) {
+        const t = radky.slice(i, j + 1).join('\n');
+        nalezene.push({ radek: i + 1, cit: normuj(prostyText ? prostyText(t) : t), smer: 'zde', poznamka });
+      } else if (poznamka) {
+        const nad = soused(i - 1, -1), pod = soused(j + 1, 1);
+        let k = -1, smer = 'nad';
+        if (nad >= 0 && typ[nad] === 't') k = nad;
+        else if (pod >= 0 && typ[pod] === 't') { k = pod; smer = 'pod'; }
+        else { k = text(i - 1, -1); if (k < 0) { k = text(j + 1, 1); smer = 'pod'; } }
+        if (k >= 0) {
+          const cit = zkratCit(normuj(prostyText ? prostyText(radky[k]) : radky[k]), smer);
+          nalezene.push({ radek: novyRadek[k], cit, smer, poznamka });
+        } else nalezene.push({ radek: 0, cit: '', smer, poznamka });
+      }
+      i = j;
+    }
+    return { md: ponechat ? md : vystup.join('\n'), poznamky: nalezene };
+  }
+
+  const API = { rozdil, prijmi, vrat, balik, komentar, poznamkyMd, prectiPoznamky, oddelBalik, vyjmiStare, prvniVeta,
+    vyjmiRadkove, znackyZTextu, posledniVeta, KNIHA, ZNACKA_P };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else koren.MD_JADRO = API;
 })(typeof window !== 'undefined' ? window : globalThis);

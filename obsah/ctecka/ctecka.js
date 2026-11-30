@@ -179,6 +179,10 @@
     skocNaBlok(blok, false);
     poScrollu();
     if (stav.panel) vykresliPanel();
+    // další kapitolu stáhnout dopředu – jinak „Další ▶“ čeká na síť (network-first v sw.js, na tabletu i sekundy)
+    const dalsiKniha = cIdx + 1 < kniha.kapitoly.length ? kniha : knihy[kIdx + 1];
+    const dalsiKap = dalsiKniha && dalsiKniha.kapitoly[dalsiKniha === kniha ? cIdx + 1 : 0];
+    if (dalsiKap) setTimeout(() => nactiKapitolu(dalsiKniha, dalsiKap.soubor).catch(() => {}), 300);
   }
 
   function skocNaBlok(i, plynule = true) {

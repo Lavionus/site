@@ -170,9 +170,11 @@
       }
       /** Oblouk z konce nosné rukojeti: při tisku volný, v sestavě rameno sklopené na druhou rukojeť (prvních 17 bodů osy = rameno). */
       function oblouk2D(stav) {
-        const q = o.oblouk, osa = q.osa.map(b => [b[0], b[1]]), rr = q.osa.map(b => b[2] / 2);
-        if (stav === 'sestava') for (let i = 0; i <= 16; i++) { const u = i / 16; osa[i] = [osa[i][0], q.yK + u * (q.y0 - q.yK)]; }
-        return tahR(osa, rr);
+        const q = o.oblouk, osa = (stav === 'sestava' ? K.obloukSestava(q) : q.osa).map(b => [b[0], b[1]]), rr = q.osa.map(b => b[2] / 2), n = osa.length;
+        // poslední úsek (rovně v plné tloušťce přes čelo do rukojeti) jako čtyřúhelník: plochý dosed bez kulatého konce a zářezů u zaoblených rohů
+        const [a, b] = [osa[n - 2], osa[n - 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, s = Math.sign(ny) || 1;
+        const ctyr = pol(K.ccw([[a[0] - nx * rr[n - 2], a[1] - ny * rr[n - 2]], [b[0], b[1] - s * rr[n - 1]], [b[0], b[1] + s * rr[n - 1]], [a[0] + nx * rr[n - 2], a[1] + ny * rr[n - 2]]]));
+        return spoj([tahR(osa.slice(0, n - 1), rr.slice(0, n - 1)), ctyr]);
       }
       /** Pásmo oblouku po šířce: u užšího oblouku u strany, která leží při tisku na podložce. */
       const pasmoOblouku = () => {
@@ -394,7 +396,9 @@
       }
       if (o.oblouk && !o.oblouk.chybi) {
         const a = oblouk2D('sestava'), [z0, z1] = pasmoOblouku();
-        doSestavy(o.oblouk.rameno, 'Oblouk', vytah(a, z0, z1), 'pasek');
+        // bez kořene schovaného v rukojeti (jinak by v náhledu prosvítal); zaoblené rohy čela zůstanou vyplněné
+        const q = o.oblouk, konec = k(zaobli(pol(o.obrys[q.rameno]), o.zaobleni).intersect(obd(q.xe - 8, q.xe + 1, -1e4, 1e4)));
+        doSestavy(q.rameno, 'Oblouk', vytah(k(a.subtract(konec)), z0, z1), 'pasek');
         rezy.dalsi.push({ druh: 'pruzina', polygony: polygony(a) });
       }
       if (o.tpu && !o.tpu.chybi) {
