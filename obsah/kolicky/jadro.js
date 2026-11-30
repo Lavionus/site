@@ -111,7 +111,7 @@
     jazycek: { delka: 28, tloustka: 0.8, predpeti: 1.2, zuzeni: false },
     listova: { delka: 24, tloustka: 1.1, predpeti: 2, zuzeni: false },
     ocka: { tvar: 'elipsa', pocet: 2, sirka: 12, tloustka: 0.9, predpeti: 1.5, poloha: 0.5 },
-    oblouk: { rameno: 'dolni', tvar: 'oblouk', posun: 3, polomer: 0, tloustka: 1.2, tloustkaOblouku: 0, sirka: 0, presah: 0, delka: 26, predpeti: 2, zuzeni: false },
+    oblouk: { rameno: 'dolni', tvar: 'oblouk', posun: 3, polomer: 0, tloustka: 1.2, tloustkaOblouku: 0, sirka: 0, presah: 0, delka: 26, predpeti: 2, zuzeni: false, body: [] },
     meandr: { zavitu: 3, tloustka: 0.8, sirka: 10, predpeti: 2 },
     gumicka: { prurez: 2, vnitrni: 0, poloha: 8 },
     tlacna: { predloha: 'mala', drat: 0.7, prumer: 6, delka: 15, zavitu: 7, poloha: 0.15, hloubka: 0 },
@@ -169,7 +169,7 @@
     { nazev: 'Tištěná očka', popis: 'tři pružné elipsy nad sebou mezi rukojeťmi – bez kovu',
       p: { pruzina: 'ocka', ocka: { tvar: 'elipsa', tloustka: 0.5, sirka: 18, pocet: 3, predpeti: 0.5 }, telo: { delka: 78, tloustka: 6.5, rozevreni: 14 } } },
     { nazev: 'Oblouk na konci rukojeti', popis: 'dolní rukojeť se za koncem stočí do oblouku a tlačí na horní',
-      p: { pruzina: 'oblouk', oblouk: { tloustka: 1.9, delka: 20, predpeti: 0.5 }, telo: { delka: 74, tloustka: 6.5, rozevreni: 12, vroubky: false } } },
+      p: { pruzina: 'oblouk', oblouk: { tloustka: 1.9, delka: 22, predpeti: 0.5 }, telo: { delka: 74, tloustka: 6.5, rozevreni: 12, vroubky: false } } },
     { nazev: 'Smyčka na konci rukojeti', popis: 'velká smyčka za koncem dolní rukojeti, přetáhne se pod horní – dlouhá pružina, malé napětí',
       p: { pruzina: 'oblouk', oblouk: { tvar: 'smycka', polomer: 7, presah: 16, posun: 4, tloustka: 2.2, tloustkaOblouku: 2.5, delka: 12, predpeti: 1.5 }, telo: { delka: 74, tloustka: 6.5, rozevreni: 12, vroubky: false } } },
     { nazev: 'Zúžený jazýček', popis: 'nosník stálé pevnosti – vydrží víc stisků než rovný',
@@ -232,7 +232,9 @@
     if (!TVARY_OCEK[p.ocka.tvar]) p.ocka.tvar = 'elipsa';
     p.jazycek.zuzeni = !!p.jazycek.zuzeni; p.listova.zuzeni = !!p.listova.zuzeni; p.oblouk.zuzeni = !!p.oblouk.zuzeni;
     if (!['dolni', 'horni'].includes(p.oblouk.rameno)) p.oblouk.rameno = 'dolni';
-    if (!['oblouk', 'smycka'].includes(p.oblouk.tvar)) p.oblouk.tvar = 'oblouk';
+    if (!['oblouk', 'smycka', 'vlastni'].includes(p.oblouk.tvar)) p.oblouk.tvar = 'oblouk';
+    // vlastní osa oblouku: body [dx, dY(, 1 = ostrý)] vůči konci nosné rukojeti, dY kladně k druhému rameni
+    p.oblouk.body = cistiBody(p.oblouk.body).slice(0, 30).map(b => { const r = [omez(b[0], -60, 60), omez(b[1], -40, 60)]; return b[2] ? r.concat(1) : r; });
     if (!CEPY[p.cep.druh]) p.cep.druh = 'tisteny';
     if (!HACKY[p.hacek.tvar]) p.hacek.tvar = 'hacek';
     if (!['horni', 'dolni'].includes(p.hacek.rameno)) p.hacek.rameno = 'horni';
@@ -326,6 +328,37 @@
       }
     }
     return out;
+  }
+  /** Otevřená centripetální Catmull‑Romova křivka přes body S (první a poslední jsou konce); před/za = pomocné body
+      určující směr na koncích; bod s příznakem [x, y, 1] je ostrý roh. kroku(i, délka) = počet úseků mezi S[i] a S[i+1].
+      Vrací body [x, y, i] (i = úsek), první bod S[0], poslední S[n−1]. */
+  function otevrenaKrivka(S, pred, za, kroku) {
+    const n = S.length, out = [[S[0][0], S[0][1], 0]];
+    const tj = (a, b) => Math.max(1e-4, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
+    for (let i = 0; i + 1 < n; i++) {
+      const p1 = S[i], p2 = S[i + 1];
+      let p0 = i ? S[i - 1] : pred, p3 = i + 2 < n ? S[i + 2] : za;
+      if (p1[2] || !p0) p0 = [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]];
+      if (p2[2] || !p3) p3 = [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
+      const t1 = tj(p0, p1), t2 = t1 + tj(p1, p2), t3 = t2 + tj(p2, p3), k = Math.max(1, kroku(i, Math.hypot(p2[0] - p1[0], p2[1] - p1[1])));
+      const L = (a, b, ta, tb, t) => [a[0] + (b[0] - a[0]) * (t - ta) / (tb - ta), a[1] + (b[1] - a[1]) * (t - ta) / (tb - ta)];
+      for (let j = 1; j <= k; j++) {
+        if (j === k) { out.push([p2[0], p2[1], i]); break; }
+        const t = t1 + (t2 - t1) * j / k;
+        const A1 = L(p0, p1, 0, t1, t), A2 = L(p1, p2, t1, t2, t), A3 = L(p2, p3, t2, t3, t);
+        const B1 = L(A1, A2, 0, t2, t), B2 = L(A2, A3, t1, t3, t);
+        const C = L(B1, B2, t1, t2, t);
+        out.push([C[0], C[1], i]);
+      }
+    }
+    return out;
+  }
+  /** Kříží se otevřená lomená čára sama se sebou? (sousední úseky se nepočítají) */
+  function kriziOtevrena(P) {
+    const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const sek = (a, b, c, d) => { const d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b); return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0)) && Math.abs(d1) > 1e-9 && Math.abs(d2) > 1e-9; };
+    for (let i = 0; i + 1 < P.length; i++) for (let j = i + 2; j + 1 < P.length; j++) if (sek(P[i], P[i + 1], P[j], P[j + 1])) return true;
+    return false;
   }
   /** Ramer–Douglas–Peucker pro otevřenou lomenou čáru. */
   function zjednodus(P, tol) {
@@ -562,6 +595,10 @@
     return null;
   }
 
+  /** Osa oblouku v sestavě: volné rameno (prvních 17 bodů) sklopené o předpětí k nosnému rameni, oblouk beze změny. */
+  function obloukSestava(q) {
+    return q.osa.map((b, i) => (i <= 16 ? [b[0], b[1] + q.c * q.predpeti * (1 - i / 16), b[2]] : b));
+  }
   /** Konzola libovolného tvaru (osa od volného konce ke vetknutí, body [x, y, t]), svislá síla na konci:
       poddajnost c [mm/N] a napětí na 1 N s [MPa/N] (Castigliano: δ = ∫ M² / (E I F) ds, M = F · vodorovná vzdálenost). */
   function konzola(osa, b, E) {
@@ -723,16 +760,99 @@
         while (kol && aa > amin) { aa = Math.max(amin, aa * 0.88); smycka = tvarOsy(tvar, aa, Math.min(q.polomer || aa, aa)); kol = koliduje(smycka); }
         zplosteni = aa / a0; a = aa;
       }
+      // body pro vlastní osu z parametrického tvaru (vrchol, oblouk; kořen je pevný) – nabídka pro skicář
+      const vrcholP = tvar === 'smycka' ? smycka[0] : [xe - 0.2, YT];
+      // rovnoměrně po délce (krok podle nejmenšího poloměru, 1–3 mm) – hladká křivka jimi vede skoro přesně a body se dobře chytají
+      const zdroj = [vrcholP].concat(tvar === 'smycka' ? smycka.slice(1) : smycka, [[xe, Yb]]), dl = [0];
+      for (let i = 1; i < zdroj.length; i++) dl.push(dl[i - 1] + Math.hypot(zdroj[i][0] - zdroj[i - 1][0], zdroj[i][1] - zdroj[i - 1][1]));
+      const rP = tvar === 'smycka' ? Rsm * zplosteni : tvar === 'omega' ? q.polomer : tvar === 'U' ? Math.min(q.polomer, a) : Math.min(a * a / (vyska / 2), (vyska / 2) ** 2 / a);
+      const nN = Math.max(3, Math.round(dl[dl.length - 1] / omez(0.35 * rP, 1, 3))), navrhL = [];
+      for (let k = 0, j = 0; k < nN; k++) {
+        const s0 = dl[dl.length - 1] * k / nN;
+        while (j + 2 < dl.length && dl[j + 1] < s0) j++;
+        const u = dl[j + 1] > dl[j] ? (s0 - dl[j]) / (dl[j + 1] - dl[j]) : 0;
+        navrhL.push([zdroj[j][0] + u * (zdroj[j + 1][0] - zdroj[j][0]), zdroj[j][1] + u * (zdroj[j + 1][1] - zdroj[j][1])]);
+      }
+      const navrh = navrhL.map(([x, Y]) => [Math.round((x - xe) * 100) / 100, Math.round((Y - Yb) * 100) / 100]);
       // osa od volného konce: rameno (volitelně zúžené), oblouk, krátké vetknutí do ramene
-      const osa = [], vrchol = tvar === 'smycka' ? smycka[0] : [xe - 0.2, YT];
-      for (let i = 0; i <= 16; i++) { const u = i / 16; osa.push([xk + u * (vrchol[0] - xk), YK + q.predpeti * (1 - u) + u * (vrchol[1] - YK), zuzena(t, 1 - u, q.zuzeni)]); }
-      for (const [x, Y] of (tvar === 'smycka' ? smycka.slice(1) : smycka)) osa.push([x, Y, tb]);
-      osa.push([xe - 2.5, Yb, tb]);
-      // nejmenší poloměr křivosti oblouku (pro pevnost v ohybu)
-      const b2 = vyska / 2, rMin = tvar === 'smycka' ? Rsm * zplosteni : tvar === 'omega' ? q.polomer : tvar === 'U' ? Math.min(q.polomer, a) : Math.min(a * a / b2, b2 * b2 / a);
-      const xMax = Math.max(...smycka.map(P => P[0]));
+      const osa = [];
+      let vrchol, oblast, rMin, kriziOsa = false;
+      const b2p = vyska / 2;
+      if (q.tvar === 'vlastni') {
+        // vlastní osa: hladká křivka od dotyku ramene (T) přes body uživatele ke kořeni na konci rukojeti (P0)
+        const U = (q.body.length ? q.body : navrh).map(bb => (bb[2] ? [xe + bb[0], Yb + bb[1], 1] : [xe + bb[0], Yb + bb[1]]));
+        const T = [xk, YK + q.predpeti], P0 = [xe, Yb];
+        // rovné rameno T → první bod (vrchol), dál hladká křivka, která na rameno navazuje tečně (ostrý první bod = roh)
+        const U1 = U[0], dA = [U1[0] - T[0], U1[1] - T[1]], lA = Math.hypot(...dA) || 1, U2 = U[1] || P0, l2 = Math.hypot(U2[0] - U1[0], U2[1] - U1[1]);
+        const pred = [U2[0] - 2 * l2 * dA[0] / lA, U2[1] - 2 * l2 * dA[1] / lA];
+        const obl = otevrenaKrivka(U.concat([P0]), pred, null, (i, l) => Math.max(4, Math.ceil(l / 0.7)));
+        const kr = [];
+        for (let i = 0; i < 16; i++) kr.push([T[0] + dA[0] * i / 16, T[1] + dA[1] * i / 16]);
+        kr.push(...obl);
+        kr.forEach((bb, i) => osa.push([bb[0], bb[1], i <= 16 ? zuzena(t, 1 - i / 16, q.zuzeni) : tb]));
+        vrchol = kr[16]; oblast = kr.slice(16).map(bb => [bb[0], bb[1]]);
+        tvar = 'vlastni'; a = Math.max(0, ...oblast.map(bb => bb[0] - xe)); zplosteni = 1; neplatna = false;
+        kol = koliduje(oblast.slice(1));
+        kriziOsa = kriziOtevrena(kr);
+      } else {
+        vrchol = tvar === 'smycka' ? smycka[0] : [xe - 0.2, YT];
+        for (let i = 0; i <= 16; i++) { const u = i / 16; osa.push([xk + u * (vrchol[0] - xk), YK + q.predpeti * (1 - u) + u * (vrchol[1] - YK), zuzena(t, 1 - u, q.zuzeni)]); }
+        for (const [x, Y] of (tvar === 'smycka' ? smycka.slice(1) : smycka)) osa.push([x, Y, tb]);
+        oblast = smycka;
+        // nejmenší poloměr křivosti oblouku (pro pevnost v ohybu)
+        rMin = tvar === 'smycka' ? Rsm * zplosteni : tvar === 'omega' ? q.polomer : tvar === 'U' ? Math.min(q.polomer, a) : Math.min(a * a / b2p, b2p * b2p / a);
+      }
+      // kořen: posledních Lp mm osy nahradí křivka, která z rukojeti vychází ve směru její osy a plynule se zužuje
+      // z tloušťky rukojeti na tloušťku oblouku (jinak pásek vybíhal z konce pod úhlem a spoj byl vylomený)
+      const stred = x => { const pl = o.plochy(c, x); return pl ? -c * (pl.vni + pl.vne) / 2 : null; };
+      const tl = x => { const pl = o.plochy(c, x); return pl ? Math.abs(pl.vne - pl.vni) : 0; };
+      // konec přechodu F leží v rukojeti za jejím zaoblením; tam má pásek plnou tloušťku rukojeti (o 0,1 mm užší z každé strany)
+      const xF = xe - Math.max(1.2, o.zaobleni + 0.3), s1 = stred(xF), s2 = stred(xF - 4.8);
+      const dK = s1 != null && s2 != null ? (() => { const v = [-4.8, s2 - s1], l = Math.hypot(...v); return [v[0] / l, v[1] / l]; })() : [-1, 0];   // směr do rukojeti
+      let Tk = Math.max(tb, tl(xF) - 0.2);
+      if (h && h.rameno === jm) Tk = Math.max(tb, Math.min(Tk, 2 * (Yb - (-c * h.P0[1]) - h.t / 2 - 0.45)));
+      const P0 = [xe, Yb];
+      if (Math.hypot(osa[osa.length - 1][0] - P0[0], osa[osa.length - 1][1] - P0[1]) > 0.05) osa.push([P0[0], P0[1], tb]);
+      let delkaObl = 0;
+      for (let i = 17; i < osa.length; i++) delkaObl += Math.hypot(osa[i][0] - osa[i - 1][0], osa[i][1] - osa[i - 1][1]);
+      const Lp = Math.min(omez(1.5 * (Tk - tb), 3, 9), 0.35 * delkaObl);
+      let j = osa.length - 1, zb = Lp;
+      while (j > 17) { const d = Math.hypot(osa[j][0] - osa[j - 1][0], osa[j][1] - osa[j - 1][1]); if (d >= zb) break; zb -= d; j--; }
+      const A0 = osa[j - 1], A1 = osa[j], dA0 = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]) || 1, w = Math.min(1, zb / dA0);
+      const Q = [A1[0] + (A0[0] - A1[0]) * w, A1[1] + (A0[1] - A1[1]) * w], tQ = [(A1[0] - A0[0]) / dA0, (A1[1] - A0[1]) / dA0];
+      osa.length = j;
+      // geometrie staví přechod z příčných řezů (ne z kruhů) → z čela rukojeti vyjde pásek v její plné tloušťce, bez zářezu i boule
+      const Pk = s1 != null ? [xF, s1] : [P0[0] + dK[0] * Tk / 2, P0[1] + dK[1] * Tk / 2];
+      // plná tloušťka vede rovně ještě 0,8 mm za čelo (přes zaoblené rohy rukojeti), teprve pak se pásek zužuje a ohýbá
+      const dPr = (xe - Pk[0]) / Math.max(0.3, Math.abs(dK[0])) + 0.8, Pv = [Pk[0] - dK[0] * dPr, Pk[1] - dK[1] * dPr];
+      const iPrechod = osa.length, ch = Math.hypot(Pv[0] - Q[0], Pv[1] - Q[1]);
+      // tlustá část vede rovně v ose rukojeti, ohýbá se až zúžená (jinak by se v ohybu vyboulila)
+      const C1 = [Q[0] + tQ[0] * 0.3 * ch, Q[1] + tQ[1] * 0.3 * ch], C2 = [Pv[0] - dK[0] * 0.65 * ch, Pv[1] - dK[1] * 0.65 * ch], nP = Math.max(8, Math.ceil(ch / 0.3));
+      const bzP = [], sP = [0];
+      for (let i = 0; i <= nP; i++) {
+        const u = i / nP, v = 1 - u, bz = k => v * v * v * Q[k] + 3 * v * v * u * C1[k] + 3 * v * u * u * C2[k] + u * u * u * Pv[k];
+        bzP.push([bz(0), bz(1)]); if (i) sP.push(sP[i - 1] + Math.hypot(bzP[i][0] - bzP[i - 1][0], bzP[i][1] - bzP[i - 1][1]));
+      }
+      // tloušťka podle délky po křivce (rovnoměrné zúžení), u čela i u oblouku bez schodu
+      bzP.forEach((b, i) => { const u = sP[i] / sP[nP]; osa.push([b[0], b[1], tb + (Tk - tb) * u * u * (3 - 2 * u)]); });
+      osa.push([Pk[0], Pk[1], Tk]);
+      if (tvar === 'vlastni') {
+        // nejmenší poloměr křivosti tenké části z bodů vzdálených po křivce ≥ 1,2 mm (jemné vlnky hladké křivky pásek neohnou)
+        const kr = osa.slice(0, iPrechod + 1), sK = [0];
+        rMin = Infinity;
+        for (let i = 1; i < kr.length; i++) sK.push(sK[i - 1] + Math.hypot(kr[i][0] - kr[i - 1][0], kr[i][1] - kr[i - 1][1]));
+        for (let i = 1, i0 = 0, i1 = 1; i + 1 < kr.length; i++) {
+          while (i0 + 1 < i && sK[i] - sK[i0 + 1] >= 1.2) i0++;
+          i1 = Math.max(i1, i + 1); while (i1 + 1 < kr.length && sK[i1] - sK[i] < 1.2) i1++;
+          const A = kr[i0], B = kr[i], C = kr[i1], kriz = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]));
+          if (kriz > 1e-9) rMin = Math.min(rMin, Math.hypot(B[0] - A[0], B[1] - A[1]) * Math.hypot(C[0] - B[0], C[1] - B[1]) * Math.hypot(C[0] - A[0], C[1] - A[1]) / (2 * kriz));
+        }
+      }
+      const b2 = tvar === 'vlastni' ? (Math.max(...oblast.map(P => P[1])) - Math.min(...oblast.map(P => P[1]))) / 2 : b2p;
+      const xMax = Math.max(...oblast.map(P => P[0]));
       o.oblouk = { c, rameno: jm, xk, xe, tvar, a, R: b2, rMin, t, tb, b, YT, Yb, YK, predpeti: q.predpeti, L: vrchol[0] - xk, xr: vrchol[0], y0: naY(vrchol[1]), yK: naY(YK),
-        osa: osa.map(([x, Y, tt]) => [x, naY(Y), tt]), zdvih: YK - (-vkd) - t / 2 - 0.3, presah: xMax + tb / 2 - xe, posun, zplosteni, koliduje: kol, neplatna,
+        osa: osa.map(([x, Y, tt]) => [x, naY(Y), tt]), zdvih: YK - (-vkd) - t / 2 - 0.3, presah: xMax + tb / 2 - xe, posun, zplosteni, koliduje: kol, neplatna, kriziOsa, iPrechod, Tk,
+        navrh, kotvy: [[xk, naY(YK + q.predpeti)], [xe, naY(Yb)]], ref: { xe, Yb },
         delkaPruziny: osa.slice(1).reduce((sm, r, i2) => sm + Math.hypot(r[0] - osa[i2][0], r[1] - osa[i2][1]), 0) };
       return;
     }
@@ -1214,7 +1334,10 @@
     if (o.oblouk && !o.oblouk.chybi) {
       const q = o.oblouk;
       if (q.zdvih <= q.predpeti) pridej('chyba', 'Rameno oblouku nemá kam ustoupit – zmenšete předpětí nebo zvětšete rozevření rukojetí.', 'oblouk.predpeti', 'telo.rozevreni');
-      if (q.koliduje) pridej('chyba', 'Oblouk se háčku nevyhne ani zploštělý – háček skloňte ven, prodlužte jeho rovnou část nebo dejte háček na druhé rameno.', 'hacek.uhel', 'hacek.delka', 'hacek.rameno');
+      const vl = q.tvar === 'vlastni';
+      if (q.kriziOsa) pridej('chyba', 'Osa oblouku kříží sama sebe – ve skicáři (osa oblouku) posuňte nebo smažte body, které ji zauzlují.', 'oblouk.tvar');
+      if (q.koliduje && vl) pridej('chyba', 'Osa oblouku vede přes háček – ve skicáři posuňte body osy dál od háčku nebo dejte háček na druhé rameno.', 'oblouk.tvar', 'hacek.rameno');
+      else if (q.koliduje) pridej('chyba', 'Oblouk se háčku nevyhne ani zploštělý – háček skloňte ven, prodlužte jeho rovnou část nebo dejte háček na druhé rameno.', 'hacek.uhel', 'hacek.delka', 'hacek.rameno');
       else if (q.zplosteni < 0.999) pridej('info', q.tvar === 'smycka' ? `Smyčka je kvůli háčku zmenšená na ${fmt(100 * q.zplosteni, 0)} %.` : `Oblouk je kvůli háčku zploštělý do elipsy (na ${fmt(100 * q.zplosteni, 0)} % přesahu).`, 'oblouk.presah');
       if (q.posun) pridej('info', 'Kořen oblouku je posunutý k vnitřní straně ramene, aby háček vycházel vedle něj.', 'hacek.rameno');
       if (p.hacek.zapnuty && p.hacek.smer === 'dovnitr' && p.hacek.rameno === q.rameno) pridej('chyba', 'Háček ohnutý dovnitř by vedl skrz oblouk – ohněte ho ven.', 'hacek.smer');
@@ -1223,13 +1346,13 @@
       if (q.neplatna) pridej('chyba', 'Smyčku s tímto poloměrem nejde napojit (kořen nebo volné rameno leží uvnitř kružnice) – zmenšete poloměr nebo zvětšete přesah.', 'oblouk.polomer', 'oblouk.presah');
       const vlastni = o.obrys[q.rameno];
       const koren = q.osa[q.osa.length - 1];
-      if (q.tvar === 'smycka' && q.osa.slice(17).some(b => Math.hypot(b[0] - koren[0], b[1] - koren[1]) > 2 * q.tb + 3.5 && (uvnitr2(vlastni, b[0], b[1]) || vzdalObrys(vlastni, b[0], b[1]) < b[2] / 2 + 0.2)))
-        pridej('chyba', 'Smyčka zasahuje do vlastního ramene – posuňte ji víc za konec (přesah) nebo zmenšete posun ven.', 'oblouk.presah', 'oblouk.posun');
+      if ((q.tvar === 'smycka' || vl) && q.osa.slice(17, q.iPrechod).some(b => Math.hypot(b[0] - koren[0], b[1] - koren[1]) > 2 * q.tb + 3.5 && (uvnitr2(vlastni, b[0], b[1]) || vzdalObrys(vlastni, b[0], b[1]) < b[2] / 2 + 0.2)))
+        pridej('chyba', vl ? 'Osa oblouku vede do vlastního ramene – ve skicáři posuňte body osy víc za konec rukojeti.' : 'Smyčka zasahuje do vlastního ramene – posuňte ji víc za konec (přesah) nebo zmenšete posun ven.', ...(vl ? ['oblouk.tvar'] : ['oblouk.presah', 'oblouk.posun']));
       // volné rameno v sestavě (sklopené na druhou rukojeť) nesmí vést skrz ni – dotýká se jen koncem
-      const ramenoSestava = q.osa.slice(4, 17).map((b, i) => { const u = (i + 4) / 16; return [b[0], q.yK + u * (q.y0 - q.yK), b[2]]; });
-      if (ramenoSestava.some(b => uvnitr2(druhe, b[0], b[1]) || vzdalObrys(druhe, b[0], b[1]) < b[2] / 2 - 0.05)) pridej('chyba', 'Volné rameno oblouku vede skrz druhou rukojeť – zmenšete posun ven nebo poloměr smyčky, případně prodlužte rameno.', 'oblouk.posun', 'oblouk.polomer', 'oblouk.delka');
-      if (q.osa.slice(17).some(b => uvnitr2(druhe, b[0], b[1]) || vzdalObrys(druhe, b[0], b[1]) < b[2] / 2 + 0.2)) pridej('chyba', 'Oblouk zasahuje do druhého ramene – zmenšete poloměr nebo přesah.', 'oblouk.polomer', 'oblouk.presah');
-      if (q.rMin < q.tb * 1.5) pridej('varovani', `Oblouk je na svou tloušťku moc sevřený (nejmenší poloměr ${fmt(q.rMin, 1)} mm, tloušťka ${fmt(q.tb, 1)} mm) – v ohybu praskne; ztenčete ho nebo zvětšete poloměr či přesah.`, 'oblouk.tloustkaOblouku', 'oblouk.polomer');
+      const ramenoSestava = obloukSestava(q).slice(4, 17);
+      if (ramenoSestava.some(b => uvnitr2(druhe, b[0], b[1]) || vzdalObrys(druhe, b[0], b[1]) < b[2] / 2 - 0.05)) pridej('chyba', vl ? 'Volné rameno oblouku vede skrz druhou rukojeť – ve skicáři posuňte první bod osy (vrchol) blíž k nosnému rameni, případně prodlužte rameno.' : 'Volné rameno oblouku vede skrz druhou rukojeť – zmenšete posun ven nebo poloměr smyčky, případně prodlužte rameno.', ...(vl ? ['oblouk.tvar', 'oblouk.delka'] : ['oblouk.posun', 'oblouk.polomer', 'oblouk.delka']));
+      if (q.osa.slice(17).some(b => uvnitr2(druhe, b[0], b[1]) || vzdalObrys(druhe, b[0], b[1]) < b[2] / 2 + 0.2)) pridej('chyba', vl ? 'Oblouk zasahuje do druhého ramene – ve skicáři posuňte body osy dál od něj.' : 'Oblouk zasahuje do druhého ramene – zmenšete poloměr nebo přesah.', ...(vl ? ['oblouk.tvar'] : ['oblouk.polomer', 'oblouk.presah']));
+      if (q.rMin < q.tb * 1.5) pridej('varovani', vl ? `Osa oblouku je na jeho tloušťku moc ostře ohnutá (nejmenší poloměr ${fmt(q.rMin, 1)} mm, tloušťka ${fmt(q.tb, 1)} mm) – v ohybu praskne; ve skicáři body osy rozestupte nebo zrušte ostrý roh, případně oblouk ztenčete.` : `Oblouk je na svou tloušťku moc sevřený (nejmenší poloměr ${fmt(q.rMin, 1)} mm, tloušťka ${fmt(q.tb, 1)} mm) – v ohybu praskne; ztenčete ho nebo zvětšete poloměr či přesah.`, 'oblouk.tloustkaOblouku', vl ? 'oblouk.tvar' : 'oblouk.polomer');
       if (q.b < o.W && q.b < 3) pridej('varovani', `Úzký oblouk (${fmt(q.b, 1)} mm) se při stisku vykroutí do strany.`, 'oblouk.sirka');
       if (q.presah > 25) pridej('info', `Oblouk přečnívá ${fmt(q.presah, 0)} mm za konec rukojeti.`, 'oblouk.presah');
     }
@@ -1480,7 +1603,7 @@
     VERZE_FORMATU, DATUM_DAT, RAD, DRUHY, KOVOVE, TLACNE, KONCE, SDILENA_PLOCHA, TVARY_OCEK, osaOcka, poddajnostOcka, konzola, zuzena, TVARY, PROFILY_CELISTI, CEPY, HACKY, MATERIALY, VYCHOZI, VYCTY, ROZSAHY, PREDVOLBY, E_OCEL, SIGMA_DRAT,
     kopie, cislo, fmt, vezmi, poloz, V, previsy, potrebujePodpory, odhadTisku,
     normalizuj, zPredvolby, odvozene, kontroly, kusovnik, nahodnyKolicek, navrhniPruzinu, navrhniKroky, porovnejPruziny, prepniDruh, PROSTOR, popis, ulozProjekt, nactiProjekt, tridaBezpecnosti,
-    plocha2, ccw, zrcadliY, prusecikyX, uvnitr2, vzdalObrys, krizi, rotace, hladkyObrys, zjednodus, obrysNaSkicu, parametrickyObrys, hladce,
+    plocha2, ccw, zrcadliY, prusecikyX, uvnitr2, vzdalObrys, krizi, rotace, hladkyObrys, zjednodus, obrysNaSkicu, parametrickyObrys, hladce, otevrenaKrivka, obloukSestava,
   };
   if (typeof module !== 'undefined') module.exports = API; else window.KOLICKY = API;
 })();

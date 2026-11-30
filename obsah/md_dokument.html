@@ -224,6 +224,8 @@ h1{font-size:1rem;font-weight:600;white-space:nowrap}
 .vzhled input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
 .vzhled .hodnota{font-size:.74rem;color:var(--text-faint);min-width:34px;display:inline-block;text-align:right}
 .vzhled .skupina{display:flex;align-items:center;gap:6px}
+.vzhled .tip{font-size:.74rem;color:var(--text-faint);flex:1 1 220px}
+.vzhled input[type=text]{background:var(--bg-input);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:6px;font:inherit;font-size:.8rem}
 
 /* pracovní plocha */
 .plocha{flex:1;display:flex;gap:10px;padding:10px 12px;min-height:0}
@@ -565,6 +567,7 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
           <hr>
           <button class="pol" data-klik="poznUlozBtn" role="menuitem">⬇ Uložit poznámky do souboru…</button>
           <button class="pol" data-klik="poznNactiBtn" role="menuitem">📂 Načíst poznámky od čtenáře…</button>
+          <button class="pol" id="poznRadkyBtn" role="menuitemcheckbox" aria-pressed="false" title="Řádky revize s úvodní značkou (např. /////) – vyjmout z textu do panelu poznámek, nebo ponechat a navázat na ně">✎ Poznámky přímo v textu…</button>
           <div class="nab-tip">Poznámku přidáš označením pár slov v náhledu – nabídne se barva a 📝.</div>
         </div>
       </div>
@@ -639,6 +642,20 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
     <label><input type="checkbox" id="blokText"> Do bloku</label>
     <label><input type="checkbox" id="sbalKod"> Sbalit bloky kódu</label>
     <button class="ikona" id="vychoziBtn" title="Vrátit výchozí nastavení čtení">↺ Výchozí</button>
+  </div>
+  <div class="vzhled" id="panelRevize" hidden>
+    <label>✎ Úvodní znaky řádků s poznámkami
+      <input type="text" id="revZnacky" placeholder="/////" size="10" spellcheck="false" autocomplete="off" title="Víc značek odděl mezerou, prázdné = vypnuto">
+    </label>
+    <label>Poznámky ze souboru
+      <select id="revRezim">
+        <option value="vyjmout">vyjmout z textu do panelu 📝</option>
+        <option value="ponechat">ponechat v textu a navázat na ně</option>
+      </select>
+    </label>
+    <button class="btn" id="revPouzijBtn" title="Najít řádky se značkou v otevřeném dokumentu a převést je teď">Použít na otevřený dokument</button>
+    <button class="btn" id="revZnovuBtn" title="Soubor na disku zůstal původní – načíst ho znovu s tímto nastavením (např. vyjmuté poznámky vrátit do textu)">⟳ Načíst soubor znovu s tímto nastavením</button>
+    <span class="tip" id="revTip">Platí při načtení souboru. Poznámka patří k řádku nad sebou, po prázdném řádku k řádku pod sebou.</span>
   </div>
   <div class="vzhled" id="panelTisk" hidden>
     <label>📄 Papír
@@ -1426,7 +1443,7 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
   const SIRKA_CELA = 122;        // šířka sloupce úplně vpravo = text přes celou plochu
   const VYCHOZI = { verze: 2, tema: 'auto', rezim: 'split', vel: 16, radek: 16, sirka: SIRKA_CELA, lupa: 100, podil1: 0.5, podil2: 0.5,
                     pismo: 'system', blok: false, sbalKod: false, osnova: true,
-                    poznamky: false, osnovaSleduje: true, poznExport: false, poznDoMd: true, jmeno: '',
+                    poznamky: false, osnovaSleduje: true, poznExport: false, poznDoMd: true, jmeno: '', znackyPozn: '', rezimPozn: 'vyjmout',
                     zmeny: false, pohled2: 'nahled', vazat2: false };
 
   const PISMA = {
@@ -2182,11 +2199,13 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
 
   const prostyText = md => { const t = document.createElement('template'); t.innerHTML = marked.parse(md); return t.content.textContent; };
   /* Text ze souboru nebo z úložiště: balík poznámek z konce pryč, poznámky
-     starší verze stránky (> [!poznámka], <!-- md-poznamky -->) taky. */
-  function pripravText(t) {
+     starší verze stránky (> [!poznámka], <!-- md-poznamky -->) taky.
+     znacky = úvodní znaky řádků s poznámkami z revize (jen u souboru z disku). */
+  function pripravText(t, znacky, ponechat) {
     const o = J.oddelBalik(t.replace(/\r\n?/g, '\n'));
     const s = J.vyjmiStare(o.md, marked, prostyText);
-    return { md: s.md, stare: s.poznamky, balik: o.balik };
+    const r = J.vyjmiRadkove(s.md, znacky || '', prostyText, ponechat);
+    return { md: r.md, stare: s.poznamky.concat(r.poznamky), radkove: r.poznamky.length, balik: o.balik };
   }
 
   /* Výběr souboru přes File System Access API (Chrome, Edge, Chromium; v Brave
@@ -2273,7 +2292,7 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
   async function nactiSoubor(f, h, znovu) {
     let surovy;
     try { surovy = await f.text(); } catch (e) { Dialog.chyba('Soubor nejde přečíst: ' + e.message); return; }
-    const p = pripravText(surovy);
+    const p = pripravText(surovy, nast.znackyPozn, nast.rezimPozn === 'ponechat');
     const v = $('vstup');
     if (!znovu) {
       // jiný soubor jde do vlastní záložky; už otevřený se načte načisto ve své
@@ -2292,6 +2311,7 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
       if (!znovu) {
         meta.dokument = f.name;
         nastavZaklad(p.md);
+        if (p.radkove) zahodRevizi(p.stare);
       }
       meta.otisk = otisk(p.md);
       meta.zmeneno = f.lastModified || 0;
@@ -2314,6 +2334,7 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
         pouzijOsnovu(nast.osnova);
       }
       if (kotva) obnovKotvu(kotva);
+      if (p.radkove) hlasRadkove(p.radkove);
     });
   }
 
@@ -2400,20 +2421,50 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
     if (posun && kont === nahled) ulozData();
   }
 
-  /* Poznámky starší verze stránky: zvýrazní se první věta odstavce, ke kterému patřily. */
+  // úsek textu t, který se po sjednocení mezer rovná hledanému (sjednocenému) cit → [od, do] / null
+  function najdiBezMezer(t, cit) {
+    let n = '';
+    const pozice = [];
+    for (let i = 0; i < t.length; i++) {
+      if (/\s/.test(t[i])) { if (!n || n.endsWith(' ')) continue; n += ' '; } else n += t[i];
+      pozice.push(i);
+    }
+    const k = cit ? n.indexOf(cit) : -1;
+    return k < 0 ? null : [pozice[k], pozice[k + cit.length - 1] + 1];
+  }
+
+  /* Poznámky starší verze stránky: zvýrazní se první věta odstavce, ke kterému patřily.
+     Poznámky z řádků revize (s.radek): zvýrazní se řádek, ke kterému patří. */
   function prevedStare() {
     const el = blokyV(nahled), texty = el.map(textBloku), normy = texty.map(normuj);
+    const celkem = cekajiciStare.length;
+    let radkove = 0;
     cekajiciStare.forEach(s => {
-      let i = s.kotva ? normy.findIndex(t => t.startsWith(s.kotva) || (t.length >= 12 && s.kotva.startsWith(t))) : 0;
-      if (i < 0) i = 0;
-      const t = texty[i] || '', od = t.length - t.trimStart().length, k = J.prvniVeta(t.slice(od));
-      if (!k) return;
-      data.zvyrazneni.push({ id: noveId(), kniha: J.KNIHA, soubor: meta.dokument, blok: i, od: od, do: od + k,
-        text: t.slice(od, od + k), barva: 'zluta', poznamka: s.poznamka, cas: Date.now() });
+      let i, rozsah = null;
+      if (s.radek !== undefined) {
+        radkove++;
+        i = Math.max(0, el.findIndex(e => +e.dataset.radek <= s.radek && s.radek <= +e.dataset.konec));
+        rozsah = najdiBezMezer(texty[i] || '', s.cit);
+      } else {
+        i = s.kotva ? normy.findIndex(t => t.startsWith(s.kotva) || (t.length >= 12 && s.kotva.startsWith(t))) : 0;
+        if (i < 0) i = 0;
+      }
+      const t = texty[i] || '';
+      if (!rozsah) {
+        const od = t.length - t.trimStart().length, k = J.prvniVeta(t.slice(od));
+        if (!k) return;
+        rozsah = [od, od + k];
+      }
+      const z = { id: noveId(), kniha: J.KNIHA, soubor: meta.dokument, blok: i, od: rozsah[0], do: rozsah[1],
+        text: t.slice(rozsah[0], rozsah[1]), barva: s.radek !== undefined ? 'ruzova' : 'zluta', poznamka: s.poznamka, cas: Date.now() };
+      if (s.radek !== undefined) z.revize = true;
+      // ⟳ Znovu načíst týž soubor s revizí nepřidá poznámky podruhé
+      if (moje().some(x => x.poznamka === z.poznamka && x.text === z.text)) return;
+      data.zvyrazneni.push(z);
     });
     cekajiciStare = null;
     ulozData();
-    $('stav').textContent = 'Poznámky ze starší verze stránky jsou teď zvýraznění s poznámkou (panel 📝), text dokumentu je bez nich.';
+    if (radkove < celkem) $('stav').textContent = 'Poznámky ze starší verze stránky jsou teď zvýraznění s poznámkou (panel 📝), text dokumentu je bez nich.';
   }
 
   /* ---------- panel poznámek ---------- */
@@ -2510,6 +2561,82 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
     }
     pouzijPoznamky(true);
     prekresliPoznamky();
+  }
+
+  /* Poznámky z revizního čtení přímo v textu: řádky s úvodní značkou
+     (nast.znackyPozn, např. „/////“) se při načtení souboru vyjmou z textu
+     a stanou se růžovým zvýrazněním s poznámkou (MD_JADRO.vyjmiRadkove). */
+  const kolikPoznamek = n => n + (n === 1 ? ' poznámka' : n < 5 ? ' poznámky' : ' poznámek');
+  /* Nové načtení souboru (ne ⟳) nahradí poznámky z řádků revize z minula –
+     třeba po přepnutí vyjmout ↔ ponechat. Starší bez příznaku revize se poznají
+     podle růžové barvy a stejného textu poznámky. Vlastní poznámky zůstanou. */
+  function zahodRevizi(nove) {
+    const texty = new Set(nove.map(x => x.poznamka));
+    const pred = data.zvyrazneni.length;
+    data.zvyrazneni = data.zvyrazneni.filter(z => z.soubor !== meta.dokument ||
+      !(z.revize || (z.barva === 'ruzova' && texty.has(z.poznamka))));
+    if (data.zvyrazneni.length !== pred) ulozData();
+  }
+  function hlasRadkove(n) {
+    pouzijPoznamky(true);
+    vykresliPanel();
+    $('stav').textContent += ' · ' + kolikPoznamek(n) + ' z řádků „' + nast.znackyPozn + '“ ' +
+      (nast.rezimPozn === 'ponechat' ? 'navázáno na řádky v textu (panel 📝).' : 'přesunuto do panelu 📝.');
+  }
+  function ukazRevizi() {
+    $('revZnacky').value = nast.znackyPozn;
+    $('revRezim').value = nast.rezimPozn;
+  }
+  function zmenRevizi() {
+    nast.znackyPozn = J.znackyZTextu($('revZnacky').value).join(' ');
+    nast.rezimPozn = $('revRezim').value;
+    uloz();
+  }
+  /* Původní soubor na disku se nemění – načte se znovu s nastavením z panelu
+     (např. po vyjmutí teď „ponechat“). Přístup k souboru záložky, jinak výběr. */
+  async function znovuSRevizi() {
+    zmenRevizi();
+    ukazRevizi();
+    const h = souborHandle && souborHandle.name === meta.dokument ? souborHandle : null;
+    if (h) {
+      try {
+        if (h.queryPermission && (await h.queryPermission({ mode: 'read' })) !== 'granted' &&
+            (await h.requestPermission({ mode: 'read' })) !== 'granted') throw new Error('přístup nepovolen');
+        await nactiSoubor(await h.getFile(), h, false);
+        return;
+      } catch (e) { console.warn('Načtení přes uložený přístup selhalo:', e); }
+    }
+    $('stav').textContent = 'Vyber původní soubor ' + meta.dokument + ' – načte se s tímto nastavením.';
+    vyberSoubor();
+  }
+
+  // převod v už otevřeném dokumentu
+  async function pouzijRevizi() {
+    zmenRevizi();
+    ukazRevizi();
+    if (!nast.znackyPozn) { $('stav').textContent = 'Nejdřív zadej úvodní znaky řádků s poznámkami, např. /////.'; return; }
+    const ponechat = nast.rezimPozn === 'ponechat';
+    const v = $('vstup'), r = J.vyjmiRadkove(v.value, nast.znackyPozn, prostyText, ponechat);
+    if (!r.poznamky.length) { $('stav').textContent = 'V otevřeném dokumentu nejsou řádky začínající „' + nast.znackyPozn + '“.'; return; }
+    if (ponechat) {
+      cekajiciStare = r.poznamky;
+      prevedStare();
+      prekresliPoznamky();
+    } else {
+      if (!(await Dialog.potvrd('V otevřeném dokumentu je ' + kolikPoznamek(r.poznamky.length) + ' v řádcích „' + nast.znackyPozn +
+        '“. Přesunout je z textu do panelu 📝?', { ok: 'Přesunout' }))) return;
+      if (zaklad !== null) {
+        const rz = J.vyjmiRadkove(zaklad, nast.znackyPozn, prostyText);
+        if (rz.poznamky.length) nastavZaklad(rz.md);    // zkontrolovaný text bez nich – vyjmutí se nehlásí jako změna
+      }
+      cekajiciStare = r.poznamky;
+      v.value = r.md;
+      POLOHY.delete(v);
+      await sNacitanim(meta.dokument, r.md.length, () => window.MD_PREVED());
+      await ulozTextHned();
+    }
+    $('stav').textContent = meta.dokument;
+    hlasRadkove(r.poznamky.length);
   }
 
   /* Export: na přání poznámky jako příloha na konci dokumentu. */
@@ -3193,6 +3320,16 @@ body.tahnu{outline:3px dashed var(--accent);outline-offset:-6px}
   $('poznDoMd').onchange = e => { nast.poznDoMd = e.target.checked; uloz(); };
   $('poznUlozBtn').onclick = ulozPoznamky;
   $('poznNactiBtn').onclick = () => $('poznSoubor').click();
+  $('poznRadkyBtn').onclick = () => {
+    const otevrit = $('panelRevize').hidden;
+    $('panelRevize').hidden = !otevrit;
+    $('poznRadkyBtn').setAttribute('aria-pressed', String(otevrit));
+    if (otevrit) { ukazRevizi(); $('revZnacky').focus(); }
+  };
+  $('revZnacky').onchange = zmenRevizi;
+  $('revRezim').onchange = zmenRevizi;
+  $('revPouzijBtn').onclick = pouzijRevizi;
+  $('revZnovuBtn').onclick = znovuSRevizi;
   $('poznSoubor').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) nactiPoznamky(f); };
   $('zmenyBtn').onclick = () => pouzijZmeny(!nast.zmeny);
 

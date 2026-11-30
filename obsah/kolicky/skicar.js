@@ -2,7 +2,7 @@
    Body obrysu (táhnout, dvojklik na bod = ostrý / hladký roh, dvojklik na hranu nebo nástroj ➕ = nový bod,
    Delete / pravé tlačítko = smazat), podklad z fotky (posun, otočení, průhlednost, kalibrace dvěma body),
    měření vzdálenosti a úhlu, mřížka 1 / 10 mm, přichycení. Zobrazuje výsledný profil z geometrie
-   (zářezy, kloub, drážky) a dráty pružiny. Podklad se ukládá do IndexedDB (webapp_kolicky). */
+   (zářezy, kloub, drážky) a dráty pružiny. Režim „osa oblouku“ upravuje body osy tištěného oblouku (p.oblouk.body). Podklad se ukládá do IndexedDB (webapp_kolicky). */
 /* global KOLICKY, Dialog */
 (function () {
   'use strict';
@@ -28,7 +28,7 @@
     catch (e) { /* bez IndexedDB se podklad jen neuloží */ }
   }
 
-  /** cfg: {platno, info, naZmenu(skica, slouceni), stav: () => ({p, o, rezy, duchove})} */
+  /** cfg: {platno, info, naZmenu(skica, slouceni), naZmenuOsy(body, slouceni), stav: () => ({p, o, rezy, duchove})} */
   function vytvor(cfg) {
     const cv = cfg.platno, ctx = cv.getContext('2d');
     const pohled = { s: 6, x0: -6, y0: 22 };             // px na mm, levý horní roh v mm
@@ -45,9 +45,31 @@
     const st = () => cfg.stav();
     const skica = () => st().p.skica;
     const posun = () => (st().o ? st().o.posun : 0);
-    function body() {
+    // upravuje se buď obrys ramene (skica), nebo osa tištěného oblouku (p.oblouk.body vůči konci nosné rukojeti)
+    const osaRez = () => upravuji === 'oblouk';
+    function obl() { const o = st().o, q = o && o.oblouk; return q && !q.chybi && q.ref ? q : null; }
+    /** Uložené body (v souřadnicích skici / osy oblouku); osa bez vlastních bodů ukazuje body z parametrického tvaru. */
+    function ulozene() {
+      if (osaRez()) { const q = obl(), ob = st().p.oblouk; if (!q) return []; return ob.tvar === 'vlastni' && ob.body.length ? ob.body : q.navrh; }
       const sk = skica();
       return upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni;
+    }
+    const dyObrysu = () => (upravuji === 'dolni' && !skica().soumerna ? -posun() : posun());
+    const r2 = v => Math.round(v * 100) / 100;
+    /** uložený bod → milimetry výkresu a zpět */
+    function naKresbu(b) { if (osaRez()) { const q = obl(); return [q.ref.xe + b[0], -q.c * (q.ref.Yb + b[1])]; } return [b[0], b[1] + dyObrysu()]; }
+    function zKresby(m) { if (osaRez()) { const q = obl(); return [r2(m[0] - q.ref.xe), r2(-q.c * m[1] - q.ref.Yb)]; } return [m[0], m[1] - dyObrysu()]; }
+    /** Bod z myši: osa se přichytává k mřížce výkresu, obrys v souřadnicích skici (jako dřív). */
+    function zMysi(mm) { if (osaRez()) return zKresby([zaokr(mm[0]), zaokr(mm[1])]); const b = zKresby(mm); return [zaokr(b[0]), zaokr(b[1])]; }
+    const body = () => ulozene().map(naKresbu);
+    const upravitelne = () => (osaRez() ? !!obl() : skica().zapnuta);
+    /** Změna upravovaných bodů: fn(kopie uložených bodů). */
+    function zmenBody(fn, slouceni) {
+      const B = JSON.parse(JSON.stringify(ulozene()));
+      if (osaRez()) { fn(B); cfg.naZmenuOsy(B, slouceni); return; }
+      const sk = JSON.parse(JSON.stringify(skica())), C = upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni;
+      fn(C);
+      cfg.naZmenu(sk, slouceni);
     }
     function zmen(fn, slouceni) {
       const sk = JSON.parse(JSON.stringify(skica()));
@@ -56,6 +78,7 @@
     }
     function prevezmi() {
       const o = st().o;
+      if (osaRez()) { const q = obl(); if (q) cfg.naZmenuOsy(JSON.parse(JSON.stringify(q.navrh))); vybrany = null; return; }
       zmen(sk => {
         sk.horni = K.obrysNaSkicu(o.parametricky);
         sk.dolni = K.obrysNaSkicu(K.zrcadliY(o.parametricky));
@@ -160,7 +183,7 @@
         if (!sk.soumerna) editace.push(['dolni', sk.dolni, -posun()]);
         for (const [jm, B, dy] of editace) {
           if (B.length < 2) continue;
-          const akt = jm === upravuji || sk.soumerna;
+          const akt = !osaRez() && (jm === upravuji || sk.soumerna);
           const kr = K.hladkyObrys(B, sk.hladka).map(b => [b[0], b[1] + dy]);
           cesta(kr); ctx.strokeStyle = akt ? cText : cMuted; ctx.lineWidth = akt ? 2 : 1; ctx.stroke();
           if (!akt) continue;
@@ -173,6 +196,28 @@
             ctx.strokeStyle = vyb || hov ? cAcc : cText; ctx.lineWidth = hov ? 2.5 : 1.5; ctx.stroke();
           });
         }
+      }
+      // osa oblouku: výsledná osa, řídicí lomená čára od dotyku ramene ke kořeni, body
+      const q = osaRez() ? obl() : null;
+      if (q) {
+        cesta(q.osa, false); ctx.strokeStyle = cAcc; ctx.lineWidth = 2; ctx.stroke();
+        const B = body(), S = [q.kotvy[0]].concat(B, [q.kotvy[1]]);
+        cesta(S, false); ctx.setLineDash([2, 3]); ctx.strokeStyle = cMuted; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+        q.kotvy.forEach((b, i) => {
+          const [x, y] = naPx(b[0], b[1]);
+          ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 5, y); ctx.closePath();
+          ctx.fillStyle = cMuted; ctx.fill();
+          ctx.font = '11px system-ui, sans-serif'; ctx.fillText(i ? 'kořen' : 'dotyk ramene', x + 7, y + (i ? 12 : -7));
+        });
+        const ul = ulozene();
+        B.forEach((b, i) => {
+          const [x, y] = naPx(b[0], b[1]), vyb = i === vybrany, hov = i === hover;
+          ctx.beginPath();
+          if (ul[i][2]) ctx.rect(x - 4.5, y - 4.5, 9, 9); else ctx.arc(x, y, 5, 0, 2 * Math.PI);
+          ctx.fillStyle = vyb ? cAcc : cPanel; ctx.fill();
+          ctx.strokeStyle = vyb || hov ? cAcc : cText; ctx.lineWidth = hov ? 2.5 : 1.5; ctx.stroke();
+        });
+        if (B.length) { const [x, y] = naPx(B[0][0], B[0][1]); ctx.fillStyle = cMuted; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('vrchol', x + 7, y - 7); }
       }
       // měření a kalibrace
       const usecka = (a, b, text) => {
@@ -190,37 +235,41 @@
 
     /* ---------- hledání ---------- */
     function najdiBod(px, py) {
-      const sk = skica(); if (!sk.zapnuta) return null;
-      const dy = upravuji === 'dolni' && !sk.soumerna ? -posun() : posun();
+      if (!upravitelne()) return null;
       let nej = null, d0 = 10;
-      body().forEach((b, i) => { const [x, y] = naPx(b[0], b[1] + dy); const d = Math.hypot(x - px, y - py); if (d < d0) { d0 = d; nej = i; } });
+      body().forEach((b, i) => { const [x, y] = naPx(b[0], b[1]); const d = Math.hypot(x - px, y - py); if (d < d0) { d0 = d; nej = i; } });
       return nej;
     }
+    /** Nejbližší hrana: vloz = index nového bodu. Obrys je uzavřený, osa oblouku vede od dotyku ramene přes body ke kořeni. */
     function najdiHranu(mm) {
-      const B = body(), dy = upravuji === 'dolni' && !skica().soumerna ? -posun() : posun();
-      let nej = 0, d0 = Infinity;
-      for (let i = 0; i < B.length; i++) {
-        const a = B[i], b = B[(i + 1) % B.length];
+      const B = body(), q = osaRez() ? obl() : null, S = q ? [q.kotvy[0]].concat(B, [q.kotvy[1]]) : B, n = q ? S.length - 1 : S.length;
+      let vloz = 0, d0 = Infinity;
+      for (let i = 0; i < n; i++) {
+        const a = S[i], b = S[(i + 1) % S.length];
         const dx = b[0] - a[0], dyy = b[1] - a[1], l2 = dx * dx + dyy * dyy;
-        const t = l2 ? Math.max(0, Math.min(1, ((mm[0] - a[0]) * dx + (mm[1] - dy - a[1]) * dyy) / l2)) : 0;
-        const d = Math.hypot(mm[0] - a[0] - t * dx, mm[1] - dy - a[1] - t * dyy);
-        if (d < d0) { d0 = d; nej = i; }
+        const t = l2 ? Math.max(0, Math.min(1, ((mm[0] - a[0]) * dx + (mm[1] - a[1]) * dyy) / l2)) : 0;
+        const d = Math.hypot(mm[0] - a[0] - t * dx, mm[1] - a[1] - t * dyy);
+        if (d < d0) { d0 = d; vloz = q ? i : i + 1; }
       }
-      return { i: nej, d: d0 };
+      return { vloz, d: d0 };
     }
     const zaokr = v => (prichytit ? Math.round(v * 2) / 2 : Math.round(v * 100) / 100);
     function pridejBod(mm) {
-      if (!skica().zapnuta) { prevezmi(); return; }
-      const dy = upravuji === 'dolni' && !skica().soumerna ? -posun() : posun();
-      const { i } = najdiHranu(mm);
-      zmen(sk => { const B = upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni; B.splice(i + 1, 0, [zaokr(mm[0]), zaokr(mm[1] - dy)]); });
-      vybrany = i + 1;
+      if (!upravitelne()) {
+        if (osaRez()) Dialog.info('Oblouk teď nejde postavit (konec rukojeti, délka ramene) – opravte nejdřív hlášení v záložce Kontrola.');
+        else prevezmi();
+        return;
+      }
+      const { vloz } = najdiHranu(mm), nb = zMysi(mm);
+      zmenBody(B => { B.splice(vloz, 0, nb); });
+      vybrany = vloz;
     }
     function smazBod(i) {
       platnyVyber();
       if (i == null || i >= body().length) return;
-      if (body().length <= 3) { Dialog.info('Obrys musí mít aspoň 3 body.'); return; }
-      zmen(sk => { (upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni).splice(i, 1); });
+      const min = osaRez() ? 1 : 3;
+      if (body().length <= min) { Dialog.info(osaRez() ? 'Osa oblouku musí mít aspoň 1 bod (vrchol).' : 'Obrys musí mít aspoň 3 body.'); return; }
+      zmenBody(B => { B.splice(i, 1); });
       vybrany = null;
     }
 
@@ -263,9 +312,8 @@
       else if (tah.druh === 'mereni') { mereni.b = mm; kresli(); }
       else if (tah.druh === 'podklad') { podklad.x = tah.x + mm[0] - tah.start[0]; podklad.y = tah.y + mm[1] - tah.start[1]; kresli(); }
       else if (tah.druh === 'bod') {
-        const dy = upravuji === 'dolni' && !skica().soumerna ? -posun() : posun();
-        const i = tah.i, x = zaokr(mm[0]), y = zaokr(mm[1] - dy);
-        zmen(sk => { const B = upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni; B[i] = B[i][2] ? [x, y, 1] : [x, y]; }, 'skica-bod');
+        const i = tah.i, nb = zMysi(mm);
+        zmenBody(B => { B[i] = B[i][2] ? nb.concat(1) : nb; }, osaRez() ? 'oblouk-bod' : 'skica-bod');
       }
     });
     const pust = e => {
@@ -278,8 +326,8 @@
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('dblclick', e => {
       const [px, py] = mistni(e), i = najdiBod(px, py);
-      if (i != null) { zmen(sk => { const B = upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni; B[i] = B[i][2] ? [B[i][0], B[i][1]] : [B[i][0], B[i][1], 1]; }); return; }
-      if (skica().zapnuta) { const mm = naMm(px, py), hr = najdiHranu(mm); if (hr.d * pohled.s < 14) pridejBod(mm); }
+      if (i != null) { zmenBody(B => { B[i] = B[i][2] ? [B[i][0], B[i][1]] : [B[i][0], B[i][1], 1]; }); return; }
+      if (upravitelne()) { const mm = naMm(px, py), hr = najdiHranu(mm); if (hr.d * pohled.s < 14) pridejBod(mm); }
     });
     cv.addEventListener('wheel', e => {
       e.preventDefault();
@@ -301,7 +349,7 @@
       if (sm && vybrany != null) {
         e.preventDefault();
         const k = e.shiftKey ? 1 : 0.1, i = vybrany;
-        zmen(sk => { const B = upravuji === 'dolni' && !sk.soumerna ? sk.dolni : sk.horni; B[i][0] = Math.round((B[i][0] + sm[0] * k) * 100) / 100; B[i][1] = Math.round((B[i][1] + sm[1] * k) * 100) / 100; }, 'skica-klavesa');
+        zmenBody(B => { const m = naKresbu(B[i]), nb = zKresby([m[0] + sm[0] * k, m[1] + sm[1] * k]); B[i] = B[i][2] ? [r2(nb[0]), r2(nb[1]), 1] : [r2(nb[0]), r2(nb[1])]; }, osaRez() ? 'oblouk-klavesa' : 'skica-klavesa');
       }
     });
     new ResizeObserver(() => kresli()).observe(cv);
