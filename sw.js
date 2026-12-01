@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1031';
+const CACHE = PREFIX + 'v1042';
 const JADRO = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const JADRO = [
   './rekord.js',
   './dialog.js',
   './zalozky.js',
+  './hledani.js',
   './tvary.js',
   './obsah/spis/jadro.js',
   './obsah/spis/vyber.js',

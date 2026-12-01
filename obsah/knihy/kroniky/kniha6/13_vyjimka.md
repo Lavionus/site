@@ -2,7 +2,7 @@
 
 Cestou do Sedmé loděnice si Nara nabídku řekla třikrát.
 
-Ne nahlas. Seděla v kyvadle vzadu u kulatého průzoru jako vždycky a v duchu skládala věty, jak je skládala pro klienty, kteří neuměli právo a potřebovali ho slyšet jednou a celé. Nejdřív kdo. Pak co. Pak za co. Pak lhůta. Žádná zbytečná slova, žádné *bohužel*, žádné *ale*. Klient si přívlastky pamatuje líp než fakta a pak se na ně ptá.
+Ne nahlas. Seděla v kyvadle vzadu u kulatého průzoru jako vždycky a skládala věty, jak je skládala pro klienty, kteří neuměli právo a potřebovali ho slyšet jednou a celé. Nejdřív kdo. Pak co. Pak za co. Pak lhůta. Žádná zbytečná slova, žádné *bohužel*, žádné *ale*. Klient si přívlastky pamatuje líp než fakta a pak se na ně ptá.
 
 Napoprvé jí to trvalo minutu. Napodruhé méně. Napotřetí se zastavila u věty o souhlasu a nedokázala ji v duchu doříct. Začala znovu od začátku.
 
@@ -36,7 +36,7 @@ Nara si všimla provázku. Uzlíky už nebyly v jedné řadě. Ilan začal druho
 
 Řekla to.
 
-Tak, jak si to připravila. Koloniální úřad. Žádost, kterou podal táta druhý den. Výjimka pro nezletilého s výjimečnými okolnostmi, rozhodnutá kladně, do dvou dnů, konečná. Ilan by z transportu vystoupil dřív, než do něj nastoupil. Za to by ona zúžila návrh jen na vady jeho řízení: obhájce ustanovený šest dní předem, rozsudek bez jednání, doručení vyvěšením. Všechno ostatní by vzala zpět. Ústavu, Terru i to, co našla na měsíci. Lhůta do konce dvacátého šestého dne.
+Tak, jak si to připravila. Táta podal druhý den žádost o výjimku pro nezletilého. Úřad by ji vyřídil kladně, do dvou dnů, a bylo by to konečné. Ilan by z transportu vystoupil dřív, než do něj nastoupil. Za to by ona zúžila návrh jen na vady jeho řízení: obhájce ustanovený šest dní předem, rozsudek bez jednání, doručení vyvěšením. Všechno ostatní by vzala zpět. Ústavu, Terru i to, co našla na měsíci. Lhůta do konce dvacátého šestého dne.
 
 U věty o souhlasu se tentokrát nezastavila.
 
@@ -50,7 +50,7 @@ Ilan se nepohnul. Seděl s rukama na stole a Nara viděla, jak mu na konečcích
 
 „Ty se mě neptáš. Tys mi to oznámila.“ Řekl to tiše. „Ptát se budeš až teď. Když už to vím.“
 
-Nara mlčela. Měl pravdu, jenže jinak se to udělat nedalo. Nejdřív musel vědět, co leží na stole.
+Nara mlčela. Měl pravdu. Jenže nejdřív musel vědět, co leží na stole.
 
 „Ví to táta?“
 
@@ -72,7 +72,7 @@ Ilan se na ni díval dlouho, tím pohledem, kterým ji odjakživa odhadoval. Pak
 
 *
 
-Pak se ptal. Nara to u něj znala, i když to dlouho neviděla. Ptal se jako ona: po jednom a na další se zeptal, až když dostal celou odpověď.
+Pak se ptal. Ptal se jako ona: po jednom, a na další se zeptal, až když dostal celou odpověď. Nara to u něj dlouho neviděla.
 
 Kdo by o tom rozhodl. Úřad. Kdo by to podepsal. Úřad, na tátovu žádost. Co by musela udělat ona. Jedno podání, pár vět. Co by dostali ostatní, těch čtyři sta. Nové řízení, možná. Za roky. Bez nich. Transport by odletěl tak jako tak.
 
@@ -152,7 +152,7 @@ Mlčel dlouho. Strážná u dveří přešlápla. Síť Naře ukázala, kolik z 
 
 „Chci zůstat. Ne tady.“ Krátce ukázal bradou po místnosti. „Doma. Na Orse. Chci zase spát v pokoji, kde se nic netočí rychleji, než má. Chci, aby mi někdo ostříhal vlasy, protože to chci, a ne protože je zítra stříhání.“ Odmlčel se. „Chci vidět Taviho, až mu bude třicet. Jestli se za to prohlášení bude stydět, nebo si na něj ani nevzpomene. Chci se ho na to zeptat.“
 
-Nara neřekla nic. Ilan mluvil dál a díval se při tom na své ruce.
+Nara neřekla nic. Pod stolem si tiskla dlaně ke kolenům, aby se jí netřásly. Ilan mluvil dál a díval se při tom na své ruce.
 
 „Chci jet na Ketu. Byli jsme tam jednou, pamatuješ? Bylo mi osm. Šli jsme chodbou podél nádrží a tys říkala, že tam lidi mluví, jako by zpívali. Chci tam jet a poslouchat je. Nevím, proč zrovna tohle. Vzpomněl jsem si na to v noci.“
 
@@ -196,7 +196,7 @@ Nara čekala.
 
 „No právě.“
 
-Nara mlčela. Ilan se na ni díval a ona viděla, že čeká, jestli mu to vyvrátí. Neměla čím. Kdyby to byl spis, našla by v něm rozdíl. Rozdíl mezi Ilanem a Kesi Amar byl v tom, že Ilan měl otce v dopravní správě a matku, která četla odstavec tři sta devadesát jedna v originále. Jiný rozdíl nebyl.
+Ilan se na ni díval a čekal, jestli mu to vyvrátí. Neměla čím. Kdyby to byl spis, našla by v něm rozdíl. Rozdíl mezi Ilanem a Kesi Amar byl v tom, že Ilan měl otce v dopravní správě a matku, která četla odstavec tři sta devadesát jedna v originále. Jiný rozdíl nebyl.
 
 „Kesi by mi to přála,“ řekl Ilan tiše. „To je na tom nejhorší. Kdybych jí to řekl, řekla by, ať jdu. Ona je taková. Řekla by: Jdi, Ilane. A pak by si sedla a čekala, až ji uloží.“ Promnul si zápěstí s provázkem. „Neřeknu jí to. A já bych šel. Myslím, že bych šel. A pak bych celej život věděl, že jsem šel.“
 
@@ -208,7 +208,7 @@ Nara mlčela. Ilan se na ni díval a ona viděla, že čeká, jestli mu to vyvr�
 
 „Proč to podepsali? Všichni stejnou větu.“
 
-Nara chvíli zvažovala, co z toho smí říct. Přiznání byla ve veřejné části spisu. Doložka také. Podala ji předevčírem spolu s Erenovým odstavcem a kdokoli připojený si ji mohl přečíst. Ilan připojený nebyl.
+Nara chvíli vážila, co z toho smí říct. Doložku předevčírem sama dala do veřejné části spisu a kdokoli připojený si ji mohl přečíst. Ilan připojený nebyl.
 
 „Většina proto, že jim to dali,“ řekla. „Podepsat bylo snazší než nepodepsat. Někteří kvůli něčemu.“
 
@@ -230,7 +230,7 @@ Ilan se díval do stolu.
 
 „Podepsal větu, kterou mu dali. Aby je zachránil.“
 
-Ilan neřekl nic. Nara taky ne. Ventilace v rohu přešla z jednoho tónu do druhého a zpátky.
+Ilan neřekl nic. Nara taky ne.
 
 „Táta by podepsal,“ řekl Ilan nakonec.
 
@@ -280,13 +280,13 @@ Ilan se na ni podíval, jako by zvažoval, jestli jí to věří. Pak se opřel 
 
 „Neodpověděla jsi mi,“ řekl.
 
-Nara věděla na co. Leželo to v řádku vzkazů od třináctého dne. *Vyhodil jsem ho, když jsem odcházel. Proč?* Pod tím o sedm dní později její zpráva o prvním transportu a jeho *Díky*. A nad tím pořád jediné slovo bez odpovědi.
+Nara věděla na co. *Vyhodil jsem ho, když jsem odcházel. Proč?* Leželo to v řádku vzkazů od třináctého dne. Pod tím její zpráva o prvním transportu a jeho *Díky*, a nad tím pořád jediné slovo bez odpovědi.
 
 „Nesměla jsem,“ řekla.
 
 „To nesmíš říct ani, proč ses ptala na obraz?“
 
-Nara vážila každé slovo, jak je vážila v síni. Co je v příloze, říct nesměla. Co dělala ona, to říct směla.
+Nara vážila každé slovo jako v síni. Co je v příloze, říct nesměla. Co dělala ona, směla.
 
 „Prosil jsi mě, ať se podívám, jestli je odtamtud vidět planeta,“ řekla. „Celá.“
 
@@ -334,7 +334,7 @@ Nara poděkovala. Strážná kývla a odešla šoupavým krokem.
 
 V kyvadle si Nara otevřela doložku.
 
-Ležela ve veřejné části spisu od předevčírka a síť pečlivě uváděla, že ji zobrazilo tři tisíce dvě stě lidí. Nara se na ni dívala, jako by ji viděla poprvé. Tři věty. Pod nimi dva znaky. Jeden patřil vyšetřovacímu odboru Koloniálního úřadu a neměl jméno. Druhý patřil muži, který podepsal větu, jež nebyla jeho, aby jeho dcera nemusela nikam letět.
+Síť pečlivě uváděla, že ji od předevčírka zobrazilo tři tisíce dvě stě lidí. Tři věty. Pod nimi dva znaky. Jeden patřil vyšetřovacímu odboru Koloniálního úřadu a neměl jméno. Druhý patřil muži, který podepsal větu, jež nebyla jeho, aby jeho dcera nemusela nikam letět.
 
 Nepřemýšlela o tom. Jen se dívala na ten znak, dokud kyvadlo nezačalo brzdit.
 
@@ -342,15 +342,17 @@ Nepřemýšlela o tom. Jen se dívala na ten znak, dokud kyvadlo nezačalo brzdi
 
 Večer otevřela vzkaz Davenovi.
 
-Napsala *Musím ti něco říct* a smazala to. Napsala *Úřad nabídl* a smazala i to. Ilan řekl dneska a měl pravdu. Nara seděla v kuchyni nad prázdným vzkazem. Věděla, že kdyby teď Daven stál ve dveřích, řekl by jedno slovo, a to slovo by bylo *ano*. Bude ho muset slyšet. Jen ne dnes. Dnes měla v hlavě jiný hlas.
+Napsala *Musím ti něco říct* a smazala to. Napsala *Úřad nabídl* a smazala i to. Ilan řekl dneska a měl pravdu. Seděla v kuchyni nad prázdným vzkazem. Věděla, že kdyby teď Daven stál ve dveřích, řekl by jedno slovo, a to slovo by bylo *ano*. Bude ho muset slyšet. Jen ne dnes. Dnes měla v hlavě jiný hlas.
 
 *Já nechci letět.*
 
 Řekl to jako *je zima*. Nara si to nepřehrála. Nemusela.
 
-Pak se zeptala sítě na Ketu. Nevěděla, co hledá. Chodbu podél nádrží našla hned. Pořád tam byla, na úrovni vodního okruhu, s lavičkami u skla, za nímž se v zelené vodě pomalu točily řasy. Síť jí ukázala i záznam, který si pořídila ona sama, před devíti lety. Krátký, necelou minutu. Ilan v něm šel před ní, malý, s rukou na skle, a otočil se, aby jí něco řekl. Zvuk tam nebyl. Tehdy ho ztlumila, protože Keta byla hlučná.
+Pak se zeptala sítě na Ketu. Chodbu podél nádrží našla hned. Pořád tam byla, na úrovni vodního okruhu, s lavičkami u skla, za nímž se v zelené vodě pomalu točily řasy. Síť jí ukázala i záznam, který si pořídila ona sama, před devíti lety. Krátký, necelou minutu. Ilan v něm šel před ní, malý, s rukou na skle, a otočil se, aby jí něco řekl. Zvuk tam nebyl. Tehdy ho ztlumila, protože Keta byla hlučná.
 
 Nara se na ten záznam nepodívala celý. Zastavila ho ve chvíli, kdy se Ilan otáčel.
+
+![Záznam z Kety: chodba podél nádrží s řasami, malý Ilan jde s rukou na skle a otáčí se k matce](obrazky/kap13_keta.webp)
 
 *Cesta na Ketu: kyvadlo každé dvě hodiny. Přejete si rezervovat?*
 

@@ -1115,4 +1115,6 @@ I18N.pridej('en', {
   'a ≤ {max}': 'and ≤ {max}',
   'osa plechu': 'sheet mid-plane',
   'Úsečku vpravo po tisku přeměřte.': 'Measure the line on the right after printing.',
+  'Přesná pravítka, úhloměry, kruhové stupnice, vrtací šablony, rozteče otvorů a technické mřížky. Vše se počítá v milimetrech a tiskne v měřítku 1:1 – do PDF (s kalibrační úsečkou a korekcí tiskárny), do SVG pro Inkscape, laser a plotr, nebo do DXF pro CAD/CNC. Co se nevejde na list, rozdělí se na díly s překryvem a soutiskovými značkami. Pevná křivítka a šablony elips a kružnic k 3D tisku navrhne': 'Precise rulers, protractors, circular scales, drilling templates, hole spacings and technical grids. Everything is calculated in millimetres and printed at 1:1 scale – to PDF (with a calibration line and printer correction), to SVG for Inkscape, laser and plotter, or to DXF for CAD/CNC. Whatever does not fit on a sheet is split into parts with overlap and registration marks. Rigid drawing curves and ellipse and circle templates for 3D printing are designed by',
+  'Křivítka a šablony': 'Drawing Curves and Templates',
 });

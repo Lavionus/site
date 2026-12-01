@@ -30,7 +30,7 @@ Seděli u stolu s leptem, v zadní části úložiště, kde světlo svítilo od
 
 „Skoro. Proti světlu je to vidět. A mizí to, jen dokud to nedám na lept. Pak už ne.“
 
-Znaky znala. Četla je celý život, každý den, v síti i na listech. Psát je bylo něco jiného. Ruka nevěděla, kde začít, a když začala, nevěděla, kam jít. Rydlo jí ujíždělo. Čáry, které měly být rovné, se vlnily, a ty, které se měly zahnout, se zahnuly pozdě. A ruce se jí třásly. Na desce to bylo vidět víc než kde jindy. Každý znak měl v sobě chvění, jako by ho psal někdo na lince při startu.
+Znaky znala. Četla je celý život, v síti i na listech. Psát je bylo něco jiného. Ruka nevěděla, kde začít, a když začala, nevěděla, kam jít. Rydlo jí ujíždělo. Čáry, které měly být rovné, se vlnily, a ty, které se měly zahnout, se zahnuly pozdě. A ruce se jí třásly. Na desce to bylo vidět víc než kde jindy. Každý znak měl v sobě chvění, jako by ho psal někdo na lince při startu.
 
 Hals se díval a nic neříkal. Když Nara vyhladila desku popáté, položil vedle ní svou tabulku s výpočtem listů. Jeho písmo bylo malé, nakloněné a nerovné. Taky se třáslo, trochu. Nara si toho všimla až teď.
 
@@ -54,7 +54,7 @@ Hals jí připravil místo u leptu. Židli s opěradlem, tu, kterou nosil Hadře
 
 „Já vím.“ Sedl si na druhou židli, kousek od světla, a zapnul si kabát až ke krku. „Spím tu často. Nahoře je hluk.“
 
-Síť tady dole nebyla. Zůstal jen odpočet, šedý, malý, nehybný, jako vždycky, nejodolnější řádek ze všech. *Do odletu: 2 dny.* Nic jiného. Nikdo jí nic nenabízel. Nikdo se jí neptal. Nara seděla nad deskou s rydlem v ruce a poprvé v životě psala něco, co nikdo nečetl dřív než ona.
+Síť tady dole nebyla. Zůstal jen odpočet, šedý a malý, nejodolnější řádek ze všech. *Do odletu: 2 dny.* Nikdo jí nic nenabízel a nikdo se jí neptal. Nara seděla nad deskou s rydlem v ruce a poprvé v životě psala něco, co nikdo nečetl dřív než ona.
 
 ![Noc v úložišti: Nara u stolu s leptem píše rydlem na psací desku, světlo od podlahy, Hals spí na židli u regálu](obrazky/10_dopis.webp)
 
@@ -78,9 +78,9 @@ Nara napsala první řádek.
 
 Dál to šlo pomalu.
 
-Psala větu a pak se na ni dívala. Pak ji vyhladila hranou dlaně a psala znovu. Bez sítě nevěděla, jestli je věta dobrá. Neměla nic, co by jí nabídlo lepší slovo. Měla jen tu větu, chvějící se, na tmavé desce, a musela se rozhodnout sama, jestli tam zůstane.
+Psala větu a pak se na ni dívala. Pak ji vyhladila hranou dlaně a psala znovu. Nikdo jí nenabídl lepší slovo. Měla jen tu větu, chvějící se, na tmavé desce, a musela se rozhodnout sama, jestli tam zůstane.
 
-Myslela na překladatele, který kdysi přeložil *izoluje* místo *opatruje*. Podle smyslu. Měl slovník, který se ztratil, a doporučil ověření, které nikdy nikdo neudělal. Kdo bude číst tenhle list, nebude mít ani ten slovník. Bude mít jen její znaky a vlastní odhad, co znamenají. Psala proto tak, jak psala Ardaine. Jedna myšlenka, tečka. Slova, která se dají přeložit jen jedním způsobem. Kde to nešlo, vyhladila desku a hledala jinak.
+Myslela na překladatele, který kdysi přeložil *izoluje* místo *opatruje*. Podle smyslu. Ten měl aspoň slovník, i když se pak ztratil. Kdo bude číst tenhle list, nebude mít ani to. Bude mít jen její znaky a vlastní odhad, co znamenají. Psala proto jako Ardaine. Jedna myšlenka, tečka. Slova, která se dají přeložit jen jedním způsobem. Kde to nešlo, vyhladila desku a hledala jinak.
 
 Několikrát se zastavila úplně.
 
@@ -102,7 +102,7 @@ Ruka ji bolela. Prsty ztuhly zimou a rydlo v nich klouzalo. Několikrát si je o
 
 Psala o věcech, které nikdy nikomu neřekla. Některé z nich nevěděla, dokud je nenapsala. Na desce to bylo jinak než v hlavě. V hlavě se dalo všechno ještě obhájit. Na desce to stálo. Rovně, nebo křivě, ale stálo.
 
-Nevěděla, kolik je hodin. Neměla se koho zeptat. Hals spal a odpočet ukazoval jen dny.
+Nevěděla, kolik je hodin. Hals spal a odpočet ukazoval jen dny.
 
 Pak se Hals pohnul. Otevřel oči, chvíli se díval do tmy a pak se narovnal, bez spěchu, jako člověk, kterého neprobudil zvuk, ale zvyk. Podíval se na víko schránky vedle sebe. Na malém poli, kam schránka zapisovala počet otevření, svítil i čas.
 
@@ -114,13 +114,13 @@ Jediný řádek sítě, který sem dolů dosáhl, se změnil.
 
 *Druhý transport: odlet proveden.*
 
-Stál tam chvíli. Šedý, malý, přesný. Nara se na něj dívala a nemohla od něj odtrhnout oči. Pak řádek zhasl.
+Stál tam chvíli, šedý, malý, přesný. Nara od něj nemohla odtrhnout oči. Pak řádek zhasl.
 
-Nic nepřišlo místo něj. Žádné číslo, žádné *menším písmem*. Čtyřicet šest dní jí v koutku vědomí svítilo, kolik zbývá. Teď nezbývalo nic a síť neměla co ukázat. Nara zůstala v tichu, které bylo úplné. Nebylo to odpojení. Nebyl to přestupek. Jen už nebylo co počítat.
+Nic nepřišlo místo něj. Žádné číslo, žádné *menším písmem*. Nara zůstala v tichu, které bylo úplné. Nebylo to odpojení. Nebyl to přestupek. Jen už nebylo co počítat.
 
 Seděla s rydlem v ruce a dívala se tam, kde řádek býval.
 
-Ilan teď ležel v lodi. Mezi šesti tisíci dvanácti, v pořadí, které neznala, možná vedle Kesi, možná ne. S holou hlavou, bez provázku. Spal, nebo nespal. Zdálo se mu něco, nebo ne. Loď se teď pohnula a on o tom nevěděl. Nikdo z nich o tom nevěděl. Šest tisíc dvanáct lidí odletělo a ani jeden z nich to neviděl.
+Ilan teď ležel v lodi. Mezi šesti tisíci dvanácti, v pořadí, které neznala, možná vedle Kesi, možná ne. S holou hlavou, bez provázku. Spal, nebo nespal. Zdálo se mu něco, nebo ne. Loď se teď pohnula a on o tom nevěděl. Šest tisíc dvanáct lidí odletělo a ani jeden z nich to neviděl.
 
 Ani ona.
 
@@ -130,7 +130,7 @@ Nara sáhla do kapsy kabátu. Provázek tam byl. Vytáhla ho a položila na desk
 
 Ruce se jí třásly. Nechala je.
 
-Myslela na náměstí. Na kus šedé podlahy, přesně tak velký, aby se na něj vešel jeden dospělý člověk. Na krok doleva, ke sloupu. Kdyby si tehdy sedla, možná by teď ležela v té lodi taky, o kus dál, v pořadí, které by neznala. Možná ne. Nevěděla to a nikdy se to nedozví. Věděla jen, že tehdy ustoupila a že teď sedí.
+Myslela na náměstí. Na kus šedé podlahy, přesně tak velký, aby se na něj vešel jeden dospělý člověk. Na krok doleva, ke sloupu. Kdyby si tehdy sedla, možná by teď ležela v té lodi taky, o kus dál, v pořadí, které by neznala. Možná ne. Věděla jen, že tehdy ustoupila a že teď sedí.
 
 Hals se na ni nedíval. Vstal, dolil do konvice vodu a postavil ji zpátky na ohřívací desku. Pak se vrátil na svou židli a sedl si.
 
@@ -204,6 +204,8 @@ Kesiina matka bydlela na Orse, v dolních patrech, kde se chodby nikdy nerozsvě
 
 Byla mladší, než Nara čekala. Drobná, s vlasy staženými dozadu jako Kesi. Otevřela dveře a nepustila Naru dál. Stály na prahu, každá na jedné straně.
 
+![Šerá chodba dolních pater: Nara a Kesiina matka stojí proti sobě na prahu otevřených dveří](obrazky/kap20_prah.webp)
+
 „Jste matka toho kluka,“ řekla žena. „Co seděl vedle ní.“
 
 „Ano.“
@@ -230,7 +232,7 @@ Věděla, co by řekla v síni. Věděla, co by řekla klientce. A věděla, co 
 
 „Lhůta uplynula,“ řekla.
 
-Byla to pravda. Byla to přesná a úplná věta z listiny, kterou dostal Daven minutu po půlnoci třicátého sedmého dne. Nebyla to celá pravda a Nara to věděla, když ji říkala.
+Byla to pravda. Stálo to tak v listině, kterou dostal Daven minutu po půlnoci třicátého sedmého dne. Celá pravda to nebyla a Nara to věděla, když to říkala.
 
 Žena kývla.
 
@@ -246,7 +248,7 @@ Byla to pravda. Byla to přesná a úplná věta z listiny, kterou dostal Daven 
 
 Malá místnost, tři členové, Matis Arel uprostřed. Tři body: střet zájmů, přerušení spojení dvacátého pátého dne, přerušení spojení čtyřicátého prvního dne. Arel je přečetl a zeptal se, jestli se Nara chce vyjádřit.
 
-„Ke střetu zájmů ano,“ řekla Nara. „Byla jsem osobou dotčenou. Senát to výslovně uvedl ve výroku. Advokátka, která je osobou dotčenou, nejedná za klienta. Jedná za sebe.“
+„Ke střetu zájmů ano,“ řekla Nara. „Senát rozhodl, že jsem osoba dotčená. Nejednala jsem za klienta. Jednala jsem za sebe.“
 
 „A k odpojení?“
 
@@ -260,9 +262,9 @@ Arel se na ni podíval přes stůl. Tak, jak se dívá člověk, který čte ze 
 
 *Nemůžeš se bránit tím, co víš,* řekl jí Arel před třemi týdny. Teď ji nechal mluvit a nic na to neřekl.
 
-Rozhodnutí přišlo odpoledne. V bodě prvním se řízení zastavuje s odkazem na výrok rozsudku. K bodům druhému a třetímu pozastavení oprávnění k výkonu advokacie na jeden rok. Nara si to přečetla a podepsala doručení tím drobným kývnutím vzadu za očima, které podepisovalo všechno.
+Rozhodnutí přišlo odpoledne. Řízení o střetu zájmů komora zastavila, protože to vyřešil rozsudek. Za obě odpojení Naře na rok pozastavila oprávnění k advokacii. Nara si to přečetla a potvrdila převzetí tím drobným kývnutím vzadu za očima, které podepisovalo všechno.
 
-Lumi jí napsala večer. *Rok. Spis s vodním okruhem převezmu, jestli dovolíte. Za rok vám ho vrátím.* Nara odepsala, že do roka bude vyřízený. Lumi odpověděla, že nebude. Měla pravdu.
+Lumi jí napsala večer. *Rok. Rozdělané spisy převezmu, jestli dovolíte. Za rok vám je vrátím.* Nara odepsala, že do roka budou vyřízené. Lumi odpověděla, že nebudou. Měla pravdu.
 
 *
 
@@ -270,7 +272,7 @@ Lumi jí napsala večer. *Rok. Spis s vodním okruhem převezmu, jestli dovolít
 
 Nara u toho byla. Hals přivezl schránky z úložiště a Riv vložila listy do otvoru ve spodní straně kamene jeden po druhém, rukama v tenkých rukavicích, které jí půjčil Hals. Sto devadesát devět. Pak poslední, ten s vlastním uzávěrem, zvlášť, za ostatní. Nara se na něj dívala. Byl stejně průsvitný jako ostatní a z dálky se od nich nelišil ničím.
 
-Riv otvor uzavřela. Šedou hmotou, stejnou drtí z lomu, kterou rozetřela stěrkou a uhladila dlaní. Za hodinu ztvrdla. Kámen byl celý, hrbolatý, šedý, bez otvoru, bez spáry. Nedalo se poznat, kde býval otvor.
+Riv otvor uzavřela. Šedou hmotou, stejnou drtí z lomu, kterou rozetřela stěrkou a uhladila dlaní. Za hodinu ztvrdla. Kámen byl celý, hrbolatý, šedý, bez otvoru, bez spáry.
 
 „Hotovo,“ řekla Riv.
 
@@ -302,11 +304,11 @@ Seděla dál u stolu a dívala se na řádek, který Nara neviděla. Pak ho zav�
 
 Nikdo nic neřekl. Hals sundal jednu rukavici a zase ji natáhl.
 
-Nara stála u průzoru. Čtyři dny. Před čtyřmi dny odletěla loď a nikdo z ní to neviděl. Dnes odletěl kámen a nebylo na co se dívat. Dvě věci odešly tam, kam se nedá jít, a ani jedna z nich nikdy nepošle zprávu, že dorazila.
+Nara stála u průzoru. Před čtyřmi dny odletěla loď a nikdo z ní to neviděl. Dnes odletěl kámen a nebylo na co se dívat. Dvě věci odešly tam, kam se nedá jít, a ani jedna z nich nikdy nepošle zprávu, že dorazila.
 
 *
 
-Na lince zpátky si otevřela zprávy. Mezi nimi byla jedna od Davena. Přišla v 4:09, tři minuty po startu.
+Na lince zpátky si otevřela zprávy. Mezi nimi byla jedna od Davena. Přišla ve 4:09, tři minuty po startu.
 
 *Včera večer jsem schvaloval dráhu ven pro jeden odepsaný nosič z měsíce. Má stejný směr jako loď. Na nic jsem se neptal. D.*
 
@@ -316,9 +318,9 @@ Nara si to přečetla jednou. Pak ještě jednou, pomaleji, jako se čte věta v
 
 Neodpověděla mu. Věděla, že odpověď nečeká. Věděla, že kdyby mu odpověděla, musel by vědět, na co se neptal.
 
-Vyndala z kapsy provázek a položila si ho na koleno. Sedmdesát jedna uzlíků, šedých, měkkých. Za průzorem se zmenšoval měsíc a terasy lomu splývaly se šedí.
+Vyndala z kapsy provázek a položila si ho na koleno. Za průzorem se zmenšoval měsíc.
 
-Nevěděla, jestli kámen doletí. Nevěděla, jestli ho někdy někdo najde, ani jestli bude vědět, že je co číst. Nevěděla, jestli ten někdo bude jeho krve, jakou řečí bude mluvit a co si pomyslí o křivých znacích na posledním listu. Nevěděla, jestli to někomu pomůže.
+Nevěděla, jestli kámen doletí, ani jestli ho někdy někdo najde. Nevěděla, co si ten někdo pomyslí o křivých znacích na posledním listu. Nevěděla, jestli to někomu pomůže.
 
 Věděla jen, co v kameni je. Řekla to nahlas a bylo to zapsáno. A za tím jeden list, který do spisu nepatří.
 

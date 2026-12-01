@@ -31,6 +31,8 @@ Senát předsedkyně O. Tann
 
 Za položkou 14 je uložena písemnost, která do spisu nepatří. Nemá číslo a má vlastní uzávěr. Adresát: [mému synovi a jeho potomkům]. Obsah se v tomto oddílu neuvádí.
 
+![Spis na dlouhém kamenném stole v archivu: řada stejných šedých schránek a na konci, oddělená od ostatních, malá převázaná písemnost s vlastní pečetí](obrazky/kap00_spis_schranky.webp)
+
 ---
 
 *Poznámky k překladu:*

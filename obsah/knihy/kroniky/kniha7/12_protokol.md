@@ -2,15 +2,13 @@
 
 Sende si šel číst do jednací místnosti, protože tam bylo okno.
 
-Bylo pondělí třináctého srpna místního počtu. V devět ráno pražského času měly všechny strany dostat výsledek čtyř týmů naráz, a na lodi tou dobou byla noc. Prstenec spal. Chodbou svítila jen noční světla u podlahy a ventilace v jednací místnosti měla dva tóny, jako vždycky.
+Bylo pondělí třináctého srpna místního počtu. V devět ráno pražského času měly všechny strany dostat výsledek čtyř týmů naráz a na lodi tou dobou byla noc. Prstenec spal, chodbou svítila jen noční světla u podlahy a ventilace v jednací místnosti měla dva tóny, jako vždycky.
 
-Terra se do okna nevešla. Byla moc blízko. Sende viděl jen její kus, okraj denní strany a pod ním tmu. Ve tmě světla měst, rozsypaná jako sůl po stole. Chebsko by nenašel. Nehledal ho.
+Terra se do okna nevešla, byla moc blízko. Sende viděl jen kus denní strany a pod ním tmu se světly měst, rozsypanými jako sůl po stole.
 
 V 8:59 se ho síť zeptala, jestli si přeje text uspořádat.
 
-Přál si. Ne shrnutí. Tři sloupce, řádek proti řádku. Vlevo výtah protokolu z archivu řádu, jak ho četl v dubnu. Uprostřed znění válce, jak ho zveřejní týmy. Vpravo předpis o obnově karanténní správy.
-
-Síť sloupce připravila a čekala.
+Přál si. Ne shrnutí, ale tři sloupce, řádek proti řádku. Vlevo výtah protokolu z archivu řádu, jak ho četl v dubnu. Uprostřed znění válce. Vpravo předpis o obnově karanténní správy.
 
 V devět přišel text.
 
@@ -20,15 +18,13 @@ V devět přišel text.
 
 *Níže souběh čtyř překladů. V hranatých závorkách: kde se týmy rozešly a kolik z nich se shodlo.*
 
-Sende četl.
-
 *
 
 *Protokol. Pro svět, jenž je kolébkou lidského druhu. Pro ty, kdo na něm zůstávají.*
 
 *[Čtyři ze čtyř. Shoda znaků s opisem ve výtahu řádu úplná.]*
 
-Totéž, co vlevo. Slovo od slova. Sende to věděl dřív, než síť obě věty podbarvila stejnou barvou. Lis Aven to viděla v laboratoři v Méridě, znak po znaku, a řekla to do záznamu. Ve výtahu to byl jediný řádek, který se přeložil celý a beze slova *kontaminant*.
+Totéž, co vlevo, slovo od slova. Lis Aven to v Méridě viděla znak po znaku a řekla to do záznamu. Ve výtahu to byl jediný řádek, který se přeložil celý a beze slova *kontaminant*.
 
 Pod ním ve výtahu stálo *chybí*.
 
@@ -42,9 +38,9 @@ Sende si tu závorku přečetl dvakrát.
 
 Jeden tah.
 
-Před šesti sty lety, ve spěchu, postavil kdosi most přes mezeru. Před šedesáti osmi tisíci lety psal překladatel Koloniálního úřadu podle slovníku, který měl pro dva znaky jedno slovo. Nevěděl to. Upozornil, že překlad je pracovní, a doporučil ověření podle úplného znění. Ověření nikdy neproběhlo. Advokátka, která to slovo nenapadla, protože neměla čím, požádala, aby k němu zůstala připojena poznámka. V každé podobě spisu.
+Před šedesáti osmi tisíci lety psal překladatel Koloniálního úřadu podle slovníku, který měl pro dva znaky jedno slovo. Nevěděl to. Upozornil, že překlad je pracovní, a doporučil ho ověřit podle úplného znění. Nikdo to neověřil. Advokátka, která to slovo nenapadla, protože neměla čím, si vymohla aspoň to, aby u něj zůstala poznámka. A před šesti sty lety postavil kdosi ve spěchu přes tu mezeru most.
 
-A pak žena, kterou Sende neznal, opisovala v zemi pod nimi znaky z listů, které nikdo nečetl. Opsala jeden znak dvakrát vedle sebe. Protože viděla, že jsou to dva.
+A pak v zemi pod nimi opisovala žena, kterou Sende neznal, znaky z listů, které nikdo nečetl. Jeden znak opsala dvakrát vedle sebe, protože viděla, že jsou to dva.
 
 Síť mu nabídla její jméno. Ve zveřejnění stálo jen *opisovatelka*, ale síť umí spojovat. Sende odmítl.
 
@@ -54,7 +50,7 @@ Síť mu nabídla její jméno. Ve zveřejnění stálo jen *opisovatelka*, ale 
 
 *[Čtyři ze čtyř.]*
 
-*Šíří.* Hesk to slovo řekla v dubnu. *Musíme vědět, kdo to je, kde je a jak se šíří.* A když to Sende zopakoval, řekla: *Je to slovo protokolu. Ne moje.*
+*Šíří.* To slovo řekla Hesk v dubnu. *Musíme vědět, kdo to je, kde je a jak se šíří.* A když ho Sende zopakoval, odpověděla: *Je to slovo protokolu. Ne moje.*
 
 Měla pravdu. Sende si tehdy zapsal *ověřit znění*. Teď ho ověřil.
 
@@ -66,23 +62,23 @@ Měla pravdu. Sende si tehdy zapsal *ověřit znění*. Teď ho ověřil.
 
 *[Tři ze čtyř „opatruje“, jeden „hlídá“. Výtah: „izoluje“, přeloženo podle smyslu.]*
 
-Vlevo glosa starého překladatele. *[slovník: hlídá, opatruje; přeloženo podle smyslu]*. Smysl dodal sám, podle slova *kontaminant*. Kontaminant se neopatruje. Tak napsal *izoluje*.
+Ve sloupci vlevo glosa starého překladatele: *[slovník: hlídá, opatruje; přeloženo podle smyslu]*. Smysl si dodal sám, podle slova *kontaminant*. Kontaminant se neopatruje. Tak napsal *izoluje*.
 
-Vpravo předpis řádu. *Kontaminant na chráněném světě se sanuje.*
+A předpis řádu napravo: *Kontaminant na chráněném světě se sanuje.*
 
-Sende se díval na ty tři řádky vedle sebe. Opatruje se. Izoluje se. Sanuje se. Tři slovesa za sebou, každé o kus dál od toho prvního. Každé napsal někdo, kdo věřil, že jen upřesňuje.
+Opatruje se. Izoluje se. Sanuje se. Tři slovesa vedle sebe, každé o kus dál od prvního. Každé napsal někdo, kdo věřil, že jen upřesňuje.
 
 *Svěřenec se neničí. Ani tehdy, když hranici překročil.*
 
 *[Čtyři ze čtyř. Druhá věta ve výtahu chybí.]*
 
-Sende přestal číst.
+Sende vstal a šel k oknu. Denní strana se mezitím pootočila a byla o kus širší, pod ní moře. Nevěděl které. Jména jejich moří si nikdy nezapamatoval.
 
-Vstal a šel k oknu. Okraj Terry se mezitím pootočil a denní strana byla o kus širší. Pod ním moře. Sende nevěděl které. Nikdy si nezapamatoval jména jejich moří.
+![Jednací místnost lodi v noci: Sende stojí zády u velkého okna, nahoře se klene srpek denní strany Terry, pod ním je noční strana posetá světly měst a na dlouhém stole za ním leží rozložené listy](obrazky/kap12_okno_terra.webp)
 
 *Ani tehdy, když hranici překročil.*
 
-Hesk by v dubnu řekla, že *neničí se* platí pro to, co je za hranicí, kde to má být. A že co hranici překročilo, s tím se zachází jinak. Byl to dobrý argument. Sende se ho bál. Teď ten argument neměl kde stát. Někdo před sto tisíci lety napsal tu druhou větu proto, aby ho nikdo nemohl vznést.
+V dubnu se bál argumentu, který Hesk mohla kdykoli vytáhnout: *neničí se* platí jen pro to, co zůstalo uvnitř hranice, a s tím, co ji překročilo, se zachází jinak. Teď ten argument neměl kde stát. Někdo před sto tisíci lety napsal tu druhou větu proto, aby ho nikdo nemohl vznést.
 
 A předpis řádu z toho udělal *sanuje se*.
 
@@ -98,21 +94,19 @@ Vrátil se ke stolu.
 
 *[Čtyři ze čtyř pro „odpovídá za svěřence“. „Počet“: tři ze čtyř, jeden „stav“.]*
 
-Konec listu ve výtahu. *Kdo na světě zůstává, odpovídá za* – a pak nic. Šedesát osm tisíc let tam nic nebylo. Na fakultě se to učilo jako příklad, jak málo stačí, aby právo platilo. Učitelka o holi k tomu říkala, že nejnebezpečnější věta je ta, která končí předložkou. Každý si za ni dosadí, co potřebuje.
+Tady ve výtahu končil list. *Kdo na světě zůstává, odpovídá za* – a pak šedesát osm tisíc let nic. Učitelka o holi na fakultě říkala, že nejnebezpečnější je věta, která končí předložkou. Každý si za ni dosadí, co potřebuje.
 
 Teď za předložkou něco stálo. Život. Místo. Počet.
 
-Sende se zastavil u třetího slova.
+U třetího slova se Sende zastavil.
 
 *Svěřenec se nemnoží bez* … *toho, kdo za něj odpovídá.*
 
 *[Týmy se neshodly. Výprava: „bez svolení“. Ústav v Méridě: „bez vědomí“. Lipsko: „bez vědomí“. Praha: „bez záznamu“. Znak se ve slovníku technických pojmů vyskytuje ve spojení „bez … obsluhy“, které výprava čte jako „bez potvrzení obsluhou“. Žádný tým nepovažuje své čtení za jisté.]*
 
-Vlevo výtah. *Kontaminant se nemnoží bez* – konec řádku.
+Výtah: *Kontaminant se nemnoží bez* – a konec řádku.
 
-Sende si přečetl ta čtyři slova. Svolení. Vědomí. Vědomí. Záznam.
-
-Ať zvolil kterékoli, věta zůstala stát. Někdo ví, kdy se svěřenci rodí děti. Někdo to zapíše. Nebo někdo svolí. Nebo nesvolí. Rozdíl mezi těmi slovy byl rozdíl mezi dohledem a zákazem. Pro právníka obrovský. Pro ženu, které se narodí dítě, možná menší, než by si právník přál.
+Svolení. Vědomí. Vědomí. Záznam. Ať zvolil kterékoli, věta stála dál. Někdo bude vědět, kdy se svěřenci narodí dítě. Někdo to zapíše, nebo svolí, nebo nesvolí. Pro právníka je mezi dohledem a zákazem propast. Pro ženu, které se narodí dítě, možná menší, než by si právník přál.
 
 *Linie se nemísí. Ani navzájem, ani s lidským druhem. Každá se drží v místě, které jí bylo vyznačeno.*
 
@@ -122,11 +116,11 @@ Ať zvolil kterékoli, věta zůstala stát. Někdo ví, kdy se svěřenci rodí
 
 Sende seděl a díval se na ten řádek.
 
-Ve výtahu nebyl. Ani jeho začátek. Síť ho ve sloupci vlevo nechala prázdný a prázdné místo podbarvila šedě, jak se značí, co se nepřevzalo.
+Ve výtahu nebyl, ani jeho začátek. Síť nechala místo vlevo prázdné a podbarvila ho šedě, jak se značí, co se nepřevzalo.
 
-Šest set let četl řád ten výtah a stavěl na něm. A celou tu dobu v něm chybělo právě to, co by ho bylo zastavilo. *Svěřenec. Opatruje se. Neničí se, ani když překročil.* A celou tu dobu v něm chybělo i tohle.
+Šest set let na tom výtahu řád stavěl. Chybělo v něm právě to, co by ho bylo zastavilo. A chybělo v něm i tohle.
 
-Vrstvy 212 až 630, technická část. Hranice, voda, okruhy. Přeloženo z menší části. Na konci té části stála poznámka všech čtyř týmů. Sende ji četl pomalu.
+Z technické části se přeložilo jen málo: hranice, voda, okruhy. Na jejím konci stála poznámka všech čtyř týmů. Sende ji četl pomalu.
 
 *[Slovo, které by odpovídalo „sanaci“, odstranění nebo zničení, nenašel v textu žádný tým. Zařízení se v protokolu zmiňují jen jako to, co hranici drží.]*
 
@@ -140,7 +134,7 @@ Pod tím už nic.
 
 *
 
-Sende si udělal seznam. Ne v síti. Do vlastní poznámky, kterou síť ukládala pod jeho jménem a nikomu neukazovala. Tak jako v dubnu.
+Sende si udělal seznam do vlastní poznámky, kterou síť nikomu neukazovala.
 
 *1. „Kontaminant“ = chybné čtení znaku. Úplné znění: „svěřenec“ (4/4). Předpis řádu o obnově karanténní správy nemá v části III oporu.*
 
@@ -148,7 +142,7 @@ Sende si udělal seznam. Ne v síti. Do vlastní poznámky, kterou síť ukláda
 
 *3. „Sanace“ v protokolu není. Zařízení se v protokolu nezmiňují jako předmět zničení. Rozšíření předpisu na „zařízení, která po sobě zanechal“, padá s pojmem kontaminant. Válec a jeskyně nemají v předpisu oporu. Stanoviště na Chebsku je jiná otázka. Bezpečnost, ne protokol.*
 
-Pak se zastavil. Ty tři body byly to, co si přál napsat od dubna. Byly to dobré body. Obstály by před kterýmkoli senátem na Iretu.
+Ty tři body si přál napsat od dubna. Obstály by před kterýmkoli senátem na Iretu.
 
 Pak napsal čtvrtý.
 
@@ -162,15 +156,15 @@ Pátý.
 
 *
 
-Lis Aven ho našla v jídelně v poledne.
+Lis Aven ho našla v poledne v jídelně.
 
-Seděl nad miskou, kterou nejedl. Lis Aven si sedla naproti. Byla zpátky na lodi od soboty a pořád vypadala, jako by se jí chtělo spát. Za uchem měla jizvu zarudlou, jako zarudne kůže po obvazu.
+Seděl nad miskou, kterou nejedl. Lis Aven si sedla naproti. Byla zpátky na lodi od soboty a pořád vypadala, jako by se jí chtělo spát. Jizvu za uchem měla zarudlou, jako zarudne kůže po obvazu.
 
 „Připojila jsem se včera večer,“ řekla. „Po dlouhé době. Síť mi chtěla přehrát všechno, co jsem zmeškala. Odmítla jsem.“
 
 „Proč jste se odpojila?“
 
-„Aby mi nepřeložila, co jsem viděla.“ Pokrčila rameny. „Dívala jsem se pět dní na znaky, které umím číst. Kdybych byla připojená, síť by je četla se mnou. Nechtěla jsem být první.“
+„Aby mi nepřeložila, co jsem viděla.“ Pokrčila rameny. „Pět dní jsem se dívala na znaky, které umím číst. Kdybych byla připojená, síť by je četla se mnou. Nechtěla jsem být první.“
 
 Sende jí rozuměl. Nerozuměl jen, jak to vydržela.
 
@@ -178,7 +172,7 @@ Sende jí rozuměl. Nerozuměl jen, jak to vydržela.
 
 „Síť mi nabídla jméno. Nechtěl jsem ho.“
 
-„Já taky ne,“ řekla Lis Aven. „Paní Sael mi řekla jen to, že opisovala z listů, které nikdo nečetl. A že to dělala celý život. Že jí na konci nikdo nevěřil, že vidí.“
+„Já taky ne. Paní Sael mi řekla jen to, že opisovala z listů, které nikdo nečetl. Celý život. A že jí na konci nikdo nevěřil, že vidí.“
 
 Chvíli mlčeli.
 
@@ -206,11 +200,11 @@ Seděla zády k oknu jako vždycky. Hesk stála, ruce volně podél těla.
 
 „Delegáte.“
 
-Sende jí řekl první tři body. Pomalu, s odkazem na vrstvu a na závorku, jako v dubnu. Kerr poslouchala se zavřenýma očima.
+Sende jí řekl první tři body, pomalu, s odkazem na vrstvu a závorku. Kerr poslouchala se zavřenýma očima.
 
-Když skončil, mluvila Hesk.
+Když skončil, promluvila Hesk.
 
-„Měl jste pravdu,“ řekla.
+„Měl jste pravdu.“
 
 Sende to nečekal. Nedal to na sobě znát. Myslel si, že to nedal.
 
@@ -222,15 +216,15 @@ Sende to nečekal. Nedal to na sobě znát. Myslel si, že to nedal.
 
 „Na tom ano.“
 
-Hesk se na něj chvíli dívala a udělala krok ke stolu. Ruce zůstaly volně.
+Hesk se na něj chvíli dívala a udělala krok ke stolu. Ruce nechala volně.
 
-„Pak se shodneme i na tom ostatním,“ řekla. „Protože je to týž text, delegáte. Vy jste ho tak četl. Bod čtyři. Viděla jsem, jak se na něj díváte.“ Odmlčela se. „Nechcete, abychom ničili. Dobře. Nebudeme ničit. Budeme opatrovat. Přesně tak, jak to stojí. Místo, které se vyznačí. Počet. Záznam o narození. Zvolím nejmírnější čtení. *Záznam*, ne *svolení*. Nevymyslela jsem si to. Je to tam. Stavím na tom, co vy jste celý život chtěl. Text, ne výklad.“
+„Pak se shodneme i na tom ostatním,“ řekla. „Protože je to týž text, delegáte. Vy jste ho tak četl. Bod čtyři. Viděla jsem, jak se na něj díváte. Nechcete, abychom ničili. Dobře. Nebudeme ničit. Budeme opatrovat, přesně tak, jak to stojí. Místo, které se vyznačí. Počet. Záznam o narození. Zvolím nejmírnější čtení. *Záznam*, ne *svolení*. Nevymyslela jsem si to. Je to tam. Stavím na tom, co vy jste celý život chtěl. Text, ne výklad.“
 
 Sende mlčel.
 
-„Řád převzal statut,“ řekla Hesk. „Celý. Statut nelze číst bez části třetí. To řekla zástupkyně odpůrce ve věci Vess a senát to nevyvrátil. Teď máme část třetí celou. Poprvé. Kdo spravuje chráněný svět, spravuje ho podle ní. Nebo ho nespravuje vůbec.“
+„Řád převzal statut celý,“ řekla Hesk. „Statut nelze číst bez části třetí, to řekla zástupkyně odpůrce ve věci Vess a senát to nevyvrátil. Teď ji máme poprvé celou. Kdo spravuje chráněný svět, spravuje ho podle ní. Nebo ho nespravuje vůbec.“
 
-„A pak?“
+„A pak?“ zeptal se Sende.
 
 „Pak odletíme a necháme tu stanoviště, které vyhoří, a lidi, které nikdo nechrání,“ řekla Hesk. „To už se tu jednou stalo. Výrok třetí. Vy jste ho četl.“
 
@@ -242,19 +236,19 @@ Sende věděl, že je to dobrý argument. Věděl to už v noci, když nenapsal 
 
 „Křivda není pojem našeho práva.“
 
-„Ne,“ řekl Sende. „Je to slovo z jejich řeči. Lis Aven mi ho přeložila. Znamená to, když se někomu stane něco, co mu podle pravidel stát mělo, a stejně to není spravedlivé.“
+„Ne. Je to slovo z jejich řeči. Lis Aven mi ho přeložila. Znamená to, když se někomu stane něco, co se mu podle pravidel stát mělo, a stejně to není spravedlivé.“
 
 „Pak je to slovo pro pravý sloupec,“ řekla Hesk.
 
-Sende nevěděl, že to Hesk zná. Vzápětí si vzpomněl, že četla spis taky.
+Sende nevěděl, že to Hesk zná. Vzápětí si vzpomněl, že spis četla taky.
 
-„Tam, kam ti lidé podle protokolu patří,“ řekl Sende, „je oblast, kterou průzkum ohraničil přerušovanou čarou. *Nepřistávat.* Kde leží, spis neříká. Ale ať leží kdekoli, linie z ní odešly. Před desítkami tisíc let. Žijí teď ve městech, mezi lidmi, mají s nimi děti. Doktorka Sokolová zveřejnila model. Slabá stopa jedné z těch linií je podle ní i u lidí, kteří o žádné linii nevědí.“ Odmlčel se. „*Nemísí se ani s lidským druhem.* Už se smísily. Dávno. Celý ten svět je překročená hranice.“
+„Tam, kam ti lidé podle protokolu patří,“ řekl, „je oblast, kterou průzkum ohraničil přerušovanou čarou. *Nepřistávat.* Linie z ní odešly. Před desítkami tisíc let. Žijí teď ve městech, mezi lidmi, mají s nimi děti. Podle modelu doktorky Sokolové je slabá stopa jedné z těch linií i u lidí, kteří o žádné linii nevědí.“ Odmlčel se. „*Nemísí se ani s lidským druhem.* Už se smísily. Dávno. Celý ten svět je překročená hranice.“
 
 „Proto ta druhá věta,“ řekla Hesk. „*Co se vrátit nedá, opatruje se tam, kde je.* Nikoho nebudu stěhovat přes moře. Vyznačím místa tam, kde jsou. Sídla jejich sítí. Ta hora, dokud stojí.“
 
 „A ti, kdo v žádném sídle nejsou?“
 
-„Ti se zapíší,“ řekla Hesk. „A rozhodne se podle toho, kam patří.“
+„Ti se zapíší. A rozhodne se podle toho, kam patří.“
 
 „Kdo rozhodne?“
 
@@ -272,17 +266,17 @@ Kerr otevřela oči.
 
 Sende se nadechl. Věděl, že na to přijde.
 
-„Dva týmy čtou *dokud*,“ řekl. „Kdyby to tak bylo, protokol by platil, dokud na světě zůstával ten, kdo za svěřence odpovídal. To byli ti, kdo ten text napsali. Ti, kdo linie vytvořili, nebo jejich… nevím, jak to říct. Pozemská komunita. Odešli. Nevíme kdy, nevíme proč. Pak by protokol dávno neplatil.“
+„Dva týmy čtou *dokud*. Kdyby to tak bylo, protokol by platil, dokud na světě zůstával ten, kdo za svěřence odpovídal. To byli ti, kdo ten text napsali. Ti, kdo linie vytvořili, nebo jejich… nevím, jak to říct. Pozemská komunita. Odešli. Nevíme kdy ani proč. Pak by protokol dávno neplatil.“
 
 „A?“
 
-„A pak neplatí ani *neničí se*,“ řekla Hesk. Neřekla to vítězně. Řekla to jako číslo z hlášení. „Pak zbude statut bez části třetí. A předpis řádu, který na ni odkazuje. A na ten předpis jste mi před chvílí řekl, že stavět nemůžu. Delegáte, vy si nemůžete vybrat půlku. Já taky ne. Proto jsem nevybírala.“
+„A pak neplatí ani *neničí se*,“ řekla Hesk. Neřekla to vítězně, řekla to jako číslo z hlášení. „Pak zbude statut bez části třetí a předpis řádu, který na ni odkazuje. A na ten předpis jste mi před chvílí řekl, že stavět nemůžu. Delegáte, vy si nemůžete vybrat půlku. Já taky ne. Proto jsem nevybírala.“
 
 V místnosti bylo ticho.
 
-Měla pravdu. To bylo to, co v noci nenapsal. Ochranná půlka a ta druhá stály na stejném slově, ve stejném textu, pod stejným nepřečteným znakem. Když jednu pustí, padá i druhá. A celé jeho právo, všechno, čemu se učil na Iretu a čemu věřil, mu říkalo, že text se nečte po kouscích. Že kdo čte jen ty věty, které se mu hodí, ten nedělá výklad, ale výběr.
+Měla pravdu. Přesně tohle v noci nenapsal. Ochranná půlka a ta druhá stály na stejném slově, ve stejném textu, pod stejným nepřečteným znakem. Když jednu pustí, padne i druhá. Všechno, čemu se na Iretu naučil a čemu věřil, mu říkalo, že text se nečte po kouscích. Kdo čte jen věty, které se mu hodí, nedělá výklad, ale výběr.
 
-A on ten výběr nesměl udělat. Chtěl ho udělat. Ale věděl, jak by se tomu říkalo, kdyby to udělal někdo jiný.
+Chtěl ten výběr udělat. A věděl, jak by se tomu říkalo, kdyby ho udělal někdo jiný.
 
 „Stanovisko,“ řekla Kerr. „Kdy?“
 
@@ -290,7 +284,7 @@ A on ten výběr nesměl udělat. Chtěl ho udělat. Ale věděl, jak by se tomu
 
 „Co v něm bude?“
 
-„První tři body,“ řekl Sende. „Sanace nemá v protokolu oporu. Je s ním v rozporu.“
+„První tři body. Sanace nemá v protokolu oporu. Je s ním v rozporu.“
 
 „A to druhé?“
 
@@ -298,15 +292,15 @@ Sende chvíli mlčel.
 
 „To druhé tam stojí,“ řekl.
 
-Kerr kývla. Pomalu, jako stará soudkyně, která slyšela odpověď, kterou čekala.
+Kerr pomalu kývla, jako stará soudkyně, která slyšela odpověď, kterou čekala.
 
 „Do konce lhůty šestnáct dní,“ řekla.
 
 *
 
-Hesk se ozvala ještě jednou, ve dveřích.
+Hesk se ozvala ještě ve dveřích.
 
-„Připravím návrh,“ řekla. „Správa podle protokolu. Bez sanace populací. Vyznačená místa, počet, záznam. Stanoviště zvlášť. A zjistím, jestli je dole někdo, kdo by s tím souhlasil. Než to předložím. Aby to nebylo jen naše slovo.“
+„Připravím návrh. Správa podle protokolu, bez sanace populací. Vyznačená místa, počet, záznam. Stanoviště zvlášť. A než to předložím, zjistím, jestli je dole někdo, kdo by s tím souhlasil. Aby to nebylo jen naše slovo.“
 
 „S kým?“ zeptal se Sende.
 
@@ -314,15 +308,15 @@ Hesk se ozvala ještě jednou, ve dveřích.
 
 „Wehrle,“ řekl Sende.
 
-„Nabídka se nepřijímá,“ řekla Hesk. „Ani neodmítá. Tak to vedoucí rozhodla v červnu.“ Podívala se na Kerr. „S vaším vědomím.“
+„Nabídka se nepřijímá ani neodmítá. Tak to vedoucí rozhodla v červnu.“ Hesk se podívala na Kerr. „S vaším vědomím.“
 
-Kerr se dívala na Hesk dlouho.
+Kerr se na ni dívala dlouho.
 
 „S mým vědomím,“ řekla. „A zapíšete všechno. I to, co vám řeknou ne.“
 
 „Zapisuju všechno,“ řekla Hesk. „Vždycky.“
 
-Odešla. Sende zůstal sedět. Kerr se na něj dívala se zavřenýma očima. Tak to aspoň vypadalo.
+Odešla. Sende zůstal sedět a Kerr se na něj dívala se zavřenýma očima. Tak to aspoň vypadalo.
 
 „Delegáte,“ řekla. „Nevěřte, že to dělá ze zlé vůle.“
 
@@ -334,25 +328,21 @@ Sende neodpověděl.
 
 *
 
-Večer šel do kajuty a sedl si na lůžko. Dva kroky na šířku, tři na délku. Polička pořád prázdná.
+Večer si sedl v kajutě na lůžko. Dva kroky na šířku, tři na délku. Polička pořád prázdná.
 
-Síť se ho zeptala, jestli si přeje návrh stanoviska. Na základě úplného znění, s odkazy, sestavený podle vzoru stanovisek, která řád za šest set let vydal. Za hodinu by ho měl. Byl by dobrý.
+Síť mu nabídla návrh stanoviska podle vzoru těch, která řád za šest set let vydal. Za hodinu by ho měl a byl by dobrý. Nabídla mu i převažující výklad. Žádný zatím neexistoval, ale síť ho uměla sestavit.
 
-Odmítl.
+Odmítl obojí.
 
-Síť se ho zeptala, jestli si přeje převažující výklad. Žádný neexistoval. Úplné znění bylo od včerejška. Síť mu to sama řekla a nabídla mu, že ho sestaví.
-
-Odmítl.
-
-Pak si otevřel dopis. Ne ten, který mu nahrála matka. Ten, který ležel v archivu sondy za položkou čtrnáct. Pracovní překlad společného týmu. V červenci si ho nedovolil číst dřív než ostatní.
+Pak si otevřel dopis. Ne ten, který mu nahrála matka. Ten, který ležel v archivu sondy za položkou čtrnáct, v pracovním překladu společného týmu. V červenci si ho nedovolil číst dřív než ostatní.
 
 *Když mu bylo patnáct, zapnula jsem mu zklidnění. Nezeptala jsem se ho. Rok si myslel, že je klidný člověk. Ten klid nebyl jeho. Byl můj. Byla to první věc, kterou jsem rozhodla za něj. Nebyla poslední.*
 
-Přečetl to jednou a vrátil se k protokolu, k řádku v prostředním sloupci.
+Přečetl to jednou a vrátil se k prostřednímu sloupci.
 
 *Svěřenec se opatruje.*
 
-Někdo ty linie udělal. A pak pro ně napsal pravidla. Kde budou žít. S kým. Kolik jich bude. Kdy se jim narodí dítě a kdo o tom bude vědět. Napsal to dobře. Napsal to s péčí. *Neničí se. Ani tehdy, když hranici překročil.* Nikdo, kdo by je nenáviděl, by tu větu nenapsal.
+Někdo ty linie udělal. A pak pro ně napsal pravidla. Kde budou žít. S kým. Kolik jich bude. Kdy se jim narodí dítě a kdo o tom bude vědět. Napsal to dobře, s péčí. *Neničí se. Ani tehdy, když hranici překročil.* Nikdo, kdo by je nenáviděl, by tu větu nenapsal.
 
 A nikoho z nich se nezeptal.
 
@@ -360,42 +350,40 @@ Ten klid nebyl jeho. Byl můj.
 
 *
 
-Sende se díval na zeď. Pak si sáhl za ucho, na místo, kde měl rozhraní, a poprvé od probuzení se síti řekl, ať vypne zklidnění.
+Sende se díval na zeď. Pak si sáhl za ucho, kde měl rozhraní, a poprvé od probuzení řekl síti, ať vypne zklidnění.
 
-Síť se ho zeptala, jestli si je jistý. Upozornila ho, že úroveň vzrušení je u něj nad průměrem posledních dní. Že to doporučuje nechat.
+Síť se zeptala, jestli si je jistý. Upozornila ho, že má vzrušení nad průměrem posledních dní, a doporučila zklidnění nechat.
 
 Řekl, že je si jistý.
 
 Chvíli se nedělo nic. Pak to přišlo.
 
-Nebyl to strach. Ne celý. Bylo to, jako když se v habitatu otevře průlez do části, která byla léta uzavřená, a vyvalí se z ní vzduch jiné teploty. Studený a těžký. Cítil, jak se mu zrychlil dech. Cítil v hrudi něco, co síť léta ztlumovala na tolik, aby to nebylo vidět. Bylo to tam celou dobu. Od dubna. Od chvíle, kdy u okna odmítl kroužek kolem Terry. Možná dřív.
+Nebyl to strach, ne celý. Bylo to, jako když se v habitatu otevře průlez do části, která byla léta zavřená, a vyvalí se z ní vzduch jiné teploty, studený a těžký. Dech se mu zrychlil. V hrudi ucítil něco, co síť léta ztlumovala tak, aby to nebylo vidět. Bylo to tam celou dobu. Od dubna. Možná dřív.
 
-Hesk tak žila pořád. Zklidnění odmítala trvale. *Strach je údaj. Kdo si ho nechá ztlumit, ten si ztlumí měřidlo.*
+Hesk tak žila pořád. Zklidnění odmítala. *Strach je údaj. Kdo si ho nechá ztlumit, ten si ztlumí měřidlo.*
 
 Sende seděl a měřil.
 
-Bál se. Bál se, že má Hesk pravdu. Bál se, že ji nemá a že on to nedokáže ukázat stránkou. Bál se toho, co bude v šestém bodě. Bál se, že až ho napíše, nebude to stanovisko delegáta, ale člověka, který si vybral půlku textu, protože druhá půlka je krutá. A bál se, že když ho nenapíše, za šestnáct dní dole někdo vyznačí místa a začne počítat.
+Bál se, že má Hesk pravdu. Bál se, že ji nemá a on to nedokáže ukázat stránkou. Bál se šestého bodu, protože až ho napíše, nebude to stanovisko delegáta, ale člověka, který si vybral půlku textu, protože ta druhá je krutá. A bál se, že když ho nenapíše, za šestnáct dní dole někdo vyznačí místa a začne počítat.
 
 Bylo to nepříjemné. Ale viděl líp. Bylo to, jako by mu někdo sundal z okna kroužek.
 
 *
 
-Otevřel si poznámku. Seznam, pět bodů. Pod pátým bodem bylo prázdno.
+Otevřel si poznámku. Pět bodů, pod pátým prázdno.
 
-Nenapsal šestý bod. Napsal něco jiného. Vrátil se k bodu čtyři a připsal k němu řádek, malým písmem, jak se píšou otázky.
+Šestý bod nenapsal ani teď. Vrátil se ke čtvrtému a připsal k němu malým písmem, jak se píšou otázky:
 
 *„Kdo na světě zůstává, odpovídá za svěřence.“ Ověřit: kdo.*
 
-Díval se na to dlouho. Na Iretu by to byla otázka do prvního ročníku. Kdo je adresátem normy. Každý student to umí. Text to řekne.
-
-Tady to text neříkal. Říkal jen *kdo zůstává*. Ti, kdo to napsali, odešli. Řád přiletěl. A dole, pod tím kusem denní strany, který se mezitím zase pootočil do tmy, žili lidé, kteří nikam neodletěli. Ostří, kteří horu chladili déle, než sahá deník, a stroj je zapisoval jako poruchu. Žena, která opsala jeden znak dvakrát. Archivářka, která pečetila kopie. Geoložka, která nevěřila ani sobě.
+Na Iretu by to byla otázka pro první ročník: kdo je adresátem normy. Tady to text neříkal. Říkal jen *kdo zůstává*. Ti, kdo to napsali, odešli. Řád přiletěl. A dole, pod kusem denní strany, který se mezitím zase pootočil do tmy, žili lidé, kteří nikam neodletěli. Ostří, kteří horu chladili déle, než sahá deník, a stroj je zapisoval jako poruchu. Žena, která opsala jeden znak dvakrát. Archivářka, která pečetila kopie. Geoložka, která nevěřila ani sobě.
 
 Ti zůstali.
 
-Sende nevěděl, jestli je to právní argument. Nevěděl, jestli to obstojí před senátem. Věděl jen, že je to otázka, kterou si zatím nikdo nepoložil. Ani on, ani Hesk, ani týmy dole.
+Tu otázku si zatím nikdo nepoložil. Ani on, ani Hesk, ani týmy dole.
 
-Nechal ten řádek tak. Síť se ho zeptala, jestli má poznámku uložit.
+Síť se ho zeptala, jestli má poznámku uložit.
 
 Ano.
 
-Zklidnění nechal vypnuté. Lehl si a dlouho neusnul. Bylo to poprvé od Iretu, co usínal bez pomoci, a trvalo to.
+Zklidnění nechal vypnuté. Lehl si a dlouho neusnul. Poprvé od Iretu usínal bez pomoci a trvalo to.

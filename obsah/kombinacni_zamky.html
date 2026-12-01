@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kombinační zámky k 3D tisku</title>
+  <meta name="description" content="Generátor mechanických kombinačních zámků k 3D tisku: kryptex s tajným prostorem, visací zámek s třmenem, zámek krabičky se závorou, dětský zámek s obrázky a kalibrační vzorek. 3–6 kotoučů, 6–26 pozic (číslice, písmena, obrázky), pevná nebo přestavitelná kombinace (zubová spojka), cvakající aretace, ražené nebo vystouplé symboly. Simulace otevírání v náhledu, ověření průchodu výstupků měřením, výpočet počtu kombinací a času hrubé síly, kusovník a postup sestavení, tisk bez podpor, export STL a 3MF.">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="gen3d/gui.css">
+  <script src="../theme.js"></script>
+  <script src="../dialog.js"></script>
+  <script src="gen3d/gui.js"></script>
+  <script src="../podpis.js" defer></script>
+  <script src="lib/three.r128.min.js"></script>
+  <script src="gen3d/zaklad.js"></script>
+  <script src="gen3d/scena.js"></script>
+  <script src="gen3d/koty.js"></script>
+  <script src="gen3d/aplikace.js"></script>
+  <script src="gen3d/predavka.js"></script>
+  <script src="krabicky/jadro.js"></script>
+  <script src="pantograf/pismo.js"></script>
+  <script src="kombinacni_zamky/symboly.js"></script>
+  <script src="kombinacni_zamky/jadro.js"></script>
+  <script src="kombinacni_zamky/nahled.js"></script>
+  <script src="../tvary.js"></script>
+  <style>
+    :root { --sloupec: 330px; }
+    button, select, input { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    #platno { position: absolute; inset: 0; }
+    .stav3d { position: absolute; left: 10px; top: 56px; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; max-width: calc(100% - 20px); z-index: 2; }
+    .stav3d:empty { display: none; }
+    .stav3d.chyba { color: var(--danger); border-color: var(--danger); }
+    label, .popisek { display: block; font-size: 0.76rem; color: var(--text-muted); margin: 8px 0 3px; }
+    .aplikace input[type="text"], .aplikace select {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); padding: 6px 8px; font-size: 0.9rem; min-width: 0; box-sizing: border-box;
+    }
+    .aplikace input:focus, .aplikace select:focus { outline: none; border-color: var(--accent); }
+    input.spatne { border-color: var(--danger) !important; }
+    .mrizka { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 10px; align-items: end; }
+    .pole { min-width: 0; position: relative; }
+    .jedn { position: absolute; right: 9px; bottom: 7px; font-size: 0.72rem; color: var(--text-muted); pointer-events: none; }
+    .pole input.mm { padding-right: 30px; }
+    .zaskrt { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text); margin: 10px 0 2px; cursor: pointer; }
+    .zaskrt input { width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+    .napoveda { font-size: 0.74rem; color: var(--text-muted); margin: 6px 0 0; line-height: 1.45; }
+    .vysledky { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+    .ok-t { color: var(--ok); } .mez-t { color: var(--warn); } .chyba-t { color: var(--danger); }
+    .tabulka { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+    .tabulka th, .tabulka td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tabulka th { color: var(--text-muted); font-weight: 600; font-size: 0.68rem; text-transform: uppercase; }
+    .tabulka td.c, .tabulka th.c { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .tabulka tr.nakup td:first-child::before { content: '🛒 '; }
+    .tabulka tr.tisk td:first-child::before { content: '🖨 '; }
+    .tabulka-obal { overflow-x: auto; }
+    kbd { font-family: inherit; font-size: 0.72rem; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--bg-elevated); color: var(--text); }
+    .skryty { display: none; }
+    dialog.napoveda-dlg { margin: auto; max-width: min(760px, 94vw); max-height: 86vh; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-panel); color: var(--text); padding: 0; }
+    dialog.napoveda-dlg::backdrop { background: color-mix(in srgb, var(--bg-deep) 70%, transparent); }
+    .napoveda-dlg .hlava { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-panel); }
+    .napoveda-dlg .hlava h2 { font-size: 1rem; margin: 0; }
+    .napoveda-dlg .telo { padding: 6px 18px 16px; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
+    .napoveda-dlg .telo b { color: var(--text); }
+    #canvas-container { position: relative; overflow: hidden; touch-action: none; cursor: grab; border-radius: 8px; border: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--bg-elevated) 92%, var(--accent) 8%) 0%, var(--bg-input) 72%); }
+    #canvas-container:active { cursor: grabbing; }
+    .rezimy { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: calc(100% - 20px);
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 4px; font-size: 0.78rem; }
+    .rezimy button { border: 1px solid transparent; background: none; color: var(--text-muted); border-radius: 6px; padding: 5px 10px; min-height: 30px; cursor: pointer; font-size: 0.78rem; }
+    .rezimy button:hover { background: var(--bg-hover); color: var(--text); }
+    .rezimy button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    @media (max-width: 600px) { .stav3d { top: 96px; } }
+    @media (min-width: 1001px) { .stred .box-obecne { flex: 0 0 40%; max-height: 40%; } }
+    .karta3d { position: absolute; right: 10px; top: 56px; z-index: 2; font-size: 0.74rem; line-height: 1.45; color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      max-width: min(250px, 55%); pointer-events: none; }
+    .karta3d:empty { display: none; }
+    .karta3d b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .karta3d .titul { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); }
+    .karta3d .spravne { color: var(--ok); font-weight: 600; }
+    .legenda-rezu { position: absolute; left: 10px; bottom: 48px; z-index: 2; font-size: 0.72rem; color: var(--text-muted); background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; }
+    .legenda-rezu i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #c0504d; vertical-align: -1px; margin-right: 4px; }
+    .box-obecne { max-height: 46%; }
+    .zalozky .souhrn-zal { font-weight: 400; color: var(--text-faint); font-size: 0.7rem; }
+    .zalozky .souhrn-zal:empty { display: none; }
+    .pol[aria-pressed="true"]::before { content: '✓ '; color: var(--accent); }
+    .pol[aria-pressed="false"]::before { content: '✓ '; visibility: hidden; }
+    .nab-pole input { width: 100%; box-sizing: border-box; }
+    .sloupec-nab { display: flex; flex-direction: column; }
+    .lista-stav .odznak { background: none; border: 0; padding: 2px 4px; font: inherit; cursor: pointer; color: var(--text-muted); border-radius: 4px; }
+    .lista-stav .odznak:hover { background: var(--bg-hover); }
+    .odznak.ok { color: var(--ok); } .odznak.mez { color: var(--warn); } .odznak.chyba { color: var(--danger); }
+    .box-telo .tl, .zalozka-telo .tl { background: var(--bg-control, var(--bg-elevated)); border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 9px; font: inherit; font-size: 0.82rem; color: var(--text); cursor: pointer; }
+    .box-telo .tl:hover, .zalozka-telo .tl:hover { background: var(--bg-hover); }
+    .tlacitka { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    @media (max-width: 600px) { .karta3d { display: none; } }
+    .nab-skupina { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); padding: 6px 10px 2px; }
+    .typy button span:first-child { font-size: 1.15rem; }
+    /* kombinace po kotoučích */
+    .komb { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 4px; }
+    .komb label { margin: 0 0 2px; text-align: center; }
+    .komb select { text-align: center; padding: 5px 4px !important; }
+    /* simulace v náhledu */
+    .sim { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px;
+      max-width: calc(100% - 16px); width: max-content; background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+    .sim .kot { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-input); height: 28px; }
+    .sim .kot button { border: 0; background: none; color: var(--text-muted); cursor: pointer; padding: 0 5px; font-size: 0.8rem; height: 100%; }
+    .sim .kot button:hover { color: var(--text); background: var(--bg-hover); }
+    .sim .kot b { font-size: 0.95rem; color: var(--text); min-width: 1.2em; text-align: center; }
+    .sim .akce { display: flex; gap: 3px; }
+    .sim .akce button { border: 1px solid var(--border); background: var(--bg-control, var(--bg-elevated)); color: var(--text); border-radius: 6px; height: 28px; padding: 0 8px; cursor: pointer; font-size: 0.76rem; white-space: nowrap; }
+    .sim .akce button:hover { background: var(--bg-hover); }
+    .sim .akce button.hlavni { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
+    @media (max-width: 600px) { .sim .akce .txt { display: none; } .sim .kot button { padding: 0 3px; } }
+    .varovani-box { border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; color: var(--text); margin-bottom: 8px; line-height: 1.45; }
+    .postup { margin: 6px 0 0; padding-left: 1.4em; font-size: 0.8rem; line-height: 1.5; color: var(--text); }
+    .postup li { margin-bottom: 4px; }
+    .siroke { grid-column: 1 / -1; }
+    .graf-titul { font-size: 0.78rem; color: var(--text); margin: 12px 0 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="aplikace">
+    <header class="lista" role="menubar" aria-label="Hlavní nabídka">
+      <h1 title="Kombinační zámky k 3D tisku"><span aria-hidden="true">🔓</span><span class="jmeno"> Kombinační zámky</span></h1>
+      <div class="lista-menu">
+        <div class="menu">
+          <button class="tl" data-nabidka="nabSoubor" aria-haspopup="true" aria-expanded="false">📁 Soubor<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabSoubor" role="menu" hidden>
+            <div class="nab-pole"><label for="f_nazev">Název projektu <span class="pozn">i pro jména souborů</span></label>
+              <input id="f_nazev" type="text" data-p="nazev" data-typ="text" maxlength="120"></div>
+            <hr>
+            <button class="pol" id="btnVychozi" role="menuitem">✨ Výchozí hodnoty</button>
+            <button class="pol" id="btnUlozit" role="menuitem">💾 Uložit projekt <span class="pozn">JSON, i s kombinací</span></button>
+            <button class="pol" id="btnNacist" role="menuitem">📂 Načíst projekt…</button>
+            <button class="pol" role="menuitem" onclick="TrubkyGui.otevriZalozku('tvary')">🗂 Moje zámky…</button>
+            <button class="pol" id="btnSdilet" role="menuitem">🔗 Sdílet odkazem <span class="pozn">kombinaci lze skrýt</span></button>
+            <hr>
+            <div class="nab-nadpis">Export pro 3D tisk (v tiskové poloze)</div>
+            <button class="pol" id="btnStl" role="menuitem">⬇ STL – všechny díly <span class="pozn">Ctrl+S</span></button>
+            <button class="pol" id="btn3mf" role="menuitem">⬇ 3MF – všechny díly</button>
+            <div class="sloupec-nab" id="exportDilu"></div>
+            <button class="pol" id="btnKalibrace" role="menuitem">⬇ STL – kalibrační vzorek <span class="pozn">kotouč + stupňovitá hřídel: vůle a cvaknutí</span></button>
+            <hr>
+            <button class="pol" id="btnPng" role="menuitem">🖼 Obrázek náhledu <span class="pozn">PNG</span></button>
+            <button class="pol" id="btnModelar" role="menuitem">🧊 Otevřít v Modeláři <span class="pozn">další úpravy</span></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabPredvolby" aria-haspopup="true" aria-expanded="false">✨ Předvolby<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabPredvolby" role="menu" hidden>
+            <div class="nab-nadpis">Přepíše zámek (vůle a tisk zůstanou)</div>
+            <div class="sloupec-nab" id="seznamPredvoleb"></div>
+            <hr>
+            <button class="pol" id="btnNahoda" role="menuitem">🎲 Náhodná kombinace</button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabZobrazeni" aria-haspopup="true" aria-expanded="false">👁 Zobrazení<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabZobrazeni" role="menu" hidden>
+            <button class="pol" id="tHrany" role="menuitemcheckbox" aria-pressed="true">✏️ Obrysové hrany <span class="pozn">H</span></button>
+            <button class="pol" id="tTisk" role="menuitemcheckbox" aria-pressed="false">🖨 Tisková poloha <span class="pozn">M</span></button>
+            <button class="pol" id="tPrevisy" role="menuitemcheckbox" aria-pressed="true">🟥 Převisy barevně <span class="pozn">P · v tiskové poloze</span></button>
+            <button class="pol" id="tRez" role="menuitemcheckbox" aria-pressed="false">✂ Řez <span class="pozn">R – osou přes výstupky</span></button>
+            <button class="pol" id="tPravitka" role="menuitemcheckbox" aria-pressed="false">📏 Pravítka (mm) <span class="pozn">L</span></button>
+            <div class="nab-tip">V sestavě: klik na kotouč = o polohu dál, Shift+klik nebo kolečko nad kotoučem = zpět / dál. Řez ukáže výstupky v kanálech pod lemci.</div>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabPohled" aria-haspopup="true" aria-expanded="false">🧭 Pohled<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabPohled" role="menu" hidden>
+            <button class="pol" data-pohled="iso" role="menuitem">◇ Izometrie <span class="pozn">1</span></button>
+            <button class="pol" data-pohled="shora" role="menuitem">▭ Shora <span class="pozn">2</span></button>
+            <button class="pol" data-pohled="zepredu" role="menuitem">▤ Zepředu – čtecí poloha <span class="pozn">3</span></button>
+            <button class="pol" data-pohled="zboku" role="menuitem">▥ Zboku <span class="pozn">4</span></button>
+            <button class="pol" data-pohled="zespodu" role="menuitem">◌ Zespodu <span class="pozn">5</span></button>
+          </div>
+        </div>
+        <button class="tl" id="btnZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět" disabled>↶</button>
+        <button class="tl" id="btnZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu" disabled>↷</button>
+        <button class="tl" id="btnNap" title="Nápověda (F1)">❓<span class="jmeno"> Nápověda</span></button>
+      </div>
+      <div class="lista-stav"><button class="odznak" id="stavOdznak" title="Výsledek kontrol – otevře záložku Kontrola">…</button></div>
+    </header>
+    <input type="file" id="soubor" accept=".json,application/json" class="skryty">
+
+    <nav class="prepinac-boxu" aria-label="Části nastavení">
+      <button data-ukaz="in" class="je-vstup">🔐 Zámek</button>
+      <button data-ukaz="obecne" class="aktivni">◇ Náhled</button>
+      <button data-ukaz="out" class="je-vystup">Mechanika ⚙</button>
+    </nav>
+
+    <main class="plocha" data-zobrazeno="obecne">
+      <aside class="box box-in" id="boxZamek" data-box="in" aria-label="Druh zámku, kotouče a kombinace">
+        <div class="box-hlava"><span class="box-znak" aria-hidden="true">🔐</span><h2>Zámek</h2><span class="box-chyba" aria-hidden="true">!</span></div>
+        <div class="box-telo">
+          <div class="typy" id="paletaDruhu" role="group" aria-label="Druh zámku">
+            <button type="button" data-dlazdice="kryptex" aria-pressed="true" title="Válcová schránka s kotouči – pouzdro s tajným prostorem se vytáhne jen se správnou kombinací"><span aria-hidden="true">📜</span><span>Kryptex</span></button>
+            <button type="button" data-dlazdice="visaci" aria-pressed="false" title="Visací zámek – třmen se zvedne a otočí"><span aria-hidden="true">🔒</span><span>Visací</span></button>
+            <button type="button" data-dlazdice="krabicka" aria-pressed="false" title="Zámek krabičky nebo šuplíku – závora do protikusu"><span aria-hidden="true">🗃️</span><span>Krabička</span></button>
+            <button type="button" data-dlazdice="detsky" aria-pressed="false" title="Dětský zámek s obrázky místo číslic"><span aria-hidden="true">🧸</span><span>Dětský</span></button>
+            <button type="button" data-dlazdice="kalibrace" aria-pressed="false" title="Jeden kotouč a stupňovitá hřídel k ověření vůle a cvakání"><span aria-hidden="true">🎯</span><span>Kalibrace</span></button>
+          </div>
+          <details class="oddil" data-oddil="kotouce" open>
+            <summary><span class="oddil-nazev">Kotouče</span><span class="souhrn" id="sKotouce"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole" data-nekal="1"><label for="f_kn">Počet kotoučů</label><input type="text" inputmode="numeric" class="mm" id="f_kn" data-p="kotouce.pocet"><span class="jedn">ks</span></div>
+                <div class="pole"><label for="f_kp">Pozic na kotouči</label><input type="text" inputmode="numeric" class="mm" id="f_kp" data-p="kotouce.pozic" title="Počet symbolů = počet poloh, ve kterých kotouč cvakne"><span class="jedn">ks</span></div>
+                <div class="pole siroke"><label for="f_ks">Symboly</label><select id="f_ks" data-p="kotouce.sada" data-typ="text"></select></div>
+                <div class="pole"><label for="f_kd">Průměr kotouče</label><input type="text" inputmode="decimal" class="mm" id="f_kd" data-p="kotouce.prumer"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_kv">Výška kotouče</label><input type="text" inputmode="decimal" class="mm" id="f_kv" data-p="kotouce.vyska" data-krok="0.5" title="Rozteč kotoučů v ose; kotouč je o 0,2 mm nižší (osová vůle)"><span class="jedn">mm</span></div>
+                <div class="pole siroke" data-nekal="1"><label for="f_kpr">Kombinace je</label><select id="f_kpr" data-p="kotouce.provedeni" data-typ="text"></select></div>
+              </div>
+              <p class="napoveda" id="napKotouce"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="kombinace" open data-nekal="1">
+            <summary><span class="oddil-nazev">Kombinace</span><span class="souhrn" id="sKombinace"></span></summary>
+            <div class="oddil-telo">
+              <div class="komb" id="kombinace" aria-label="Symbol kombinace na každém kotouči"></div>
+              <div class="mrizka" id="kombTextPole">
+                <div class="pole siroke"><label for="kombText">Napsat kombinaci</label><input type="text" id="kombText" data-typ="vlastni" autocomplete="off" spellcheck="false" title="Číslice nebo písmena za sebou, např. 4721 nebo LOTUS"></div>
+              </div>
+              <div class="tlacitka"><button type="button" class="tl" id="btnKombNahoda">🎲 Náhodná</button><button type="button" class="tl" id="btnKombNastav">🔓 Nastavit v náhledu</button></div>
+              <label class="zaskrt"><input type="checkbox" id="f_skryt" data-p="kombinace.skryt" data-typ="bool"> Skrýt kombinaci při sdílení odkazem</label>
+              <p class="napoveda">Kombinace se ukládá do projektu (💾) i do Mých zámků. Zaškrtnuté: odkaz 🔗 nese náhodnou kombinaci – kdo ho otevře, kombinaci nezjistí.</p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="symboly">
+            <summary><span class="oddil-nazev">Symboly na obvodu</span><span class="souhrn" id="sSymboly"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole siroke"><label for="f_st">Provedení</label><select id="f_st" data-p="symboly.typ" data-typ="text"></select></div>
+                <div class="pole"><label for="f_sv">Výška symbolu</label><input type="text" inputmode="decimal" class="mm" id="f_sv" data-p="symboly.vyska" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_sh">Hloubka / výška tahu</label><input type="text" inputmode="decimal" class="mm" id="f_sh" data-p="symboly.hloubka" data-krok="0.1"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda">Jednotahové písmo pantografu; tahy jsou V drážky nebo hřbety se sklonem do 45° – tisk naplocho bez podpor.</p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="kryptex" open data-druh="kryptex detsky">
+            <summary><span class="oddil-nazev">Schránka</span><span class="souhrn" id="sKryptex"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_xp">Výška podstavce</label><input type="text" inputmode="decimal" class="mm" id="f_xp" data-p="kryptex.podstavec" title="Prodlouží tajný prostor pod kotouči"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_xv">Výška víčka</label><input type="text" inputmode="decimal" class="mm" id="f_xv" data-p="kryptex.vicko"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napKryptex"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="visaci" open data-druh="visaci">
+            <summary><span class="oddil-nazev">Třmen</span><span class="souhrn" id="sVisaci"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_vp">Ø ramene</label><input type="text" inputmode="decimal" class="mm" id="f_vp" data-p="visaci.prumer" data-krok="0.5" title="Na dlouhém rameni se otáčejí kotouče"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_vv">Volná výška</label><input type="text" inputmode="decimal" class="mm" id="f_vv" data-p="visaci.vyska" title="Světlá výška třmenu nad tělesem"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napVisaci"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="krabicka" open data-druh="krabicka">
+            <summary><span class="oddil-nazev">Závora a montáž</span><span class="souhrn" id="sKrabicka"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_bp">Ø závory</label><input type="text" inputmode="decimal" class="mm" id="f_bp" data-p="krabicka.prumer" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_bm">Mezera víko–krabička</label><input type="text" inputmode="decimal" class="mm" id="f_bm" data-p="krabicka.mezera" data-krok="0.5"><span class="jedn">mm</span></div>
+              </div>
+              <label class="zaskrt"><input type="checkbox" id="f_bu" data-p="krabicka.usi" data-typ="bool"> Uši s otvory pro vruty</label>
+              <p class="napoveda" id="napKrabicka"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="kalibrace" open data-druh="kalibrace">
+            <summary><span class="oddil-nazev">Kalibrační vzorek</span><span class="souhrn" id="sKalibrace"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_cs">Stupňů hřídele</label><input type="text" inputmode="numeric" class="mm" id="f_cs" data-p="kalibrace.stupnu"><span class="jedn">ks</span></div>
+                <div class="pole"><label for="f_ck">Krok vůle</label><input type="text" inputmode="decimal" class="mm" id="f_ck" data-p="kalibrace.krok" data-krok="0.05"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napKalibrace"></p>
+            </div>
+          </details>
+        </div>
+      </aside>
+      <section class="stred">
+        <div id="canvas-container" aria-label="3D náhled">
+          <div id="platno"></div>
+          <div class="rezimy" role="group" aria-label="Co náhled ukazuje">
+            <button type="button" data-rezim="sestava" aria-pressed="true" title="Sestavený zámek – kotouči lze otáčet a zkusit otevřít">Sestava</button>
+            <button type="button" data-rezim="rozlozena" aria-pressed="false" title="Díly rozložené v ose (pořadí skládání)">Rozložená</button>
+            <button type="button" data-rezim="tisk" aria-pressed="false" title="Díly na podložce v tiskové poloze (klávesa M)">Tisk</button>
+          </div>
+          <div class="stav3d" id="stav3d">Načítám geometrické jádro…</div>
+          <div class="karta3d" id="karta3d" aria-live="polite"></div>
+          <div class="legenda-rezu" id="legRez" hidden><i></i>vnitřní plochy v řezu</div>
+          <div class="g3d-legenda" id="legPrevisy" hidden><span><i class="most"></i>strop / most</span><span><i class="previs"></i>převis – potřebuje podporu</span></div>
+          <div class="sim" id="sim" role="group" aria-label="Simulace – otáčení kotoučů a otevření"></div>
+          <div class="nahled-tip" id="tip3d" hidden>tažení = otáčení · pravé tl. = posun · kolečko = zoom</div>
+        </div>
+        <div class="box box-obecne" aria-label="Výsledky, bezpečnost, tisk a kontrola">
+          <div class="zalozky" role="tablist">
+            <button role="tab" data-zalozka="vysledky" aria-selected="true">📊 Výsledky</button>
+            <button role="tab" data-zalozka="bezpecnost" aria-selected="false">🔐 Bezpečnost a vůle</button>
+            <button role="tab" data-zalozka="tisk" aria-selected="false">🖨 Tisk</button>
+            <button role="tab" data-zalozka="kusovnik" aria-selected="false">📋 Kusovník a sestavení</button>
+            <button role="tab" data-zalozka="kontrola" aria-selected="false">✔ Kontrola <span class="souhrn-zal" id="sKontrola"></span></button>
+            <button role="tab" data-zalozka="tvary" aria-selected="false">💾 Moje zámky</button>
+          </div>
+          <div class="zalozka-telo" data-telo="vysledky" role="tabpanel"><div class="vysledky" id="vVysledky"></div><div class="tabulka-obal"><table class="tabulka" id="tabDily"></table></div></div>
+          <div class="zalozka-telo" data-telo="bezpecnost" role="tabpanel" hidden>
+            <div class="varovani-box">🧸 <b>Hračka a hlavolam, ne bezpečnostní zámek.</b> Tištěný plast povolí silou za pár vteřin a jako všechny levné kotoučové zámky jde otevřít i „citem“:
+              za třmen / pouzdro se zatáhne a kotouč, který drží výstupek, se točí ztuha – jeho správnou polohu poznáte. Nezamykejte s ním nic cenného ani nebezpečného.</div>
+            <div class="vysledky" id="vBezpecnost"></div>
+            <div class="mrizka" style="margin-top:6px">
+              <div class="pole"><label for="bRychlost">Pokusů za sekundu</label><input type="text" inputmode="decimal" class="mm" id="bRychlost" data-typ="vlastni" value="0,5" title="Ruční zkoušení ≈ 0,3–1 pokus/s"><span class="jedn">/s</span></div>
+            </div>
+            <div class="tabulka-obal"><table class="tabulka" id="tabHruba"></table></div>
+            <h3 class="graf-titul">Vůle a tolerance</h3>
+            <div class="vysledky" id="vVule" style="margin-top:6px"></div>
+            <p class="napoveda">Vůle uložení = mezera mezi lemcem kotouče a osou (na poloměru). Vůle výstupku = mezera výstupku v zářezu z boku i v ose. Hrbolek aretace zapadá do V drážky osy
+              a pero se při otáčení ohne o hloubku záběru. Ověřte na kalibračním vzorku (🎯 Kalibrace nebo Soubor → STL – kalibrační vzorek).</p>
+          </div>
+          <div class="zalozka-telo" data-telo="tisk" role="tabpanel" hidden>
+            <div class="mrizka">
+              <div class="pole"><label for="f_material">Materiál</label><select id="f_material" data-p="tisk.material" data-typ="text"></select></div>
+              <div class="pole"><label for="f_vrstva">Výška vrstvy</label><input type="text" inputmode="decimal" class="mm" id="f_vrstva" data-p="tisk.vrstva" data-krok="0.05"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_uhelt">Největší převis</label><input type="text" inputmode="decimal" class="mm" id="f_uhelt" data-p="tisk.uhel"><span class="jedn">°</span></div>
+              <div class="pole"><label for="f_kusu">Sad</label><input type="text" inputmode="numeric" class="mm" id="f_kusu" data-p="tisk.kusu"><span class="jedn">ks</span></div>
+              <div class="pole"><label for="f_podl">Podložka</label><input type="text" inputmode="decimal" class="mm" id="f_podl" data-p="tisk.podlozka"><span class="jedn">mm</span></div>
+            </div>
+            <div class="vysledky" id="vTisk" style="margin-top:8px"></div>
+            <p class="napoveda">Vše <b>bez podpor</b>: kotouče naplocho lemcem dolů (symboly na boku jsou V drážky / hřbety se sklonem do 45°), pouzdro kryptexu víčkem dolů,
+              třmen obloukem dolů (ramena mají sklon 55°), půlky tělesa dělicí a zadní plochou dolů, vodorovné otvory jako kapka. Doporučeno vrstva 0,2 mm, 3 perimetry,
+              výplň 20–30 %, kompenzace „sloní nohy“ zapnutá (jinak kotouče drhnou). Lícování: nejdřív kalibrační vzorek.</p>
+          </div>
+          <div class="zalozka-telo" data-telo="kusovnik" role="tabpanel" hidden>
+            <div id="kusovnik"></div>
+            <h3 class="graf-titul">Postup sestavení</h3>
+            <ol class="postup" id="postup"></ol>
+          </div>
+          <div class="zalozka-telo" data-telo="kontrola" role="tabpanel" hidden>
+            <ul class="hlaseni" id="hlaseni"></ul>
+            <div class="vysledky" id="vSit" style="margin-top:8px"></div>
+          </div>
+          <div class="zalozka-telo" data-telo="tvary" role="tabpanel" hidden><div id="tvary"></div></div>
+        </div>
+      </section>
+
+      <aside class="box box-out" id="boxMechanika" data-box="out" aria-label="Mechanika, vůle a aretace">
+        <div class="box-hlava"><span class="box-znak" aria-hidden="true">⚙</span><h2>Mechanika</h2><span class="box-chyba" aria-hidden="true">!</span></div>
+        <div class="box-telo">
+          <details class="oddil" data-oddil="vule" open>
+            <summary><span class="oddil-nazev">Vůle</span><span class="souhrn" id="sVule"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_mv">Vůle uložení</label><input type="text" inputmode="decimal" class="mm" id="f_mv" data-p="mech.vule" data-krok="0.05" title="Lemec kotouče ↔ osa, na poloměru"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_mc">Vůle výstupku</label><input type="text" inputmode="decimal" class="mm" id="f_mc" data-p="mech.vuleCepu" data-krok="0.05" title="Výstupek ↔ zářez z boku a v ose"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napVule"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="mechanika" open>
+            <summary><span class="oddil-nazev">Výstupky a aretace</span><span class="souhrn" id="sMech"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_me">Výška výstupku</label><input type="text" inputmode="decimal" class="mm" id="f_me" data-p="mech.cep" data-krok="0.1" title="Jak daleko výstupek vyčnívá z osy do kanálu kotouče"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_ma">Hloubka aretace</label><input type="text" inputmode="decimal" class="mm" id="f_ma" data-p="mech.aretace" data-krok="0.1" title="Hloubka V drážek osy, do kterých zapadá hrbolek pera; 0 = bez cvakání"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napMech"></p>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<dialog class="napoveda-dlg" id="dlgNapoveda">
+  <div class="hlava"><h2>Kombinační zámky – nápověda</h2><button class="tl" id="btnZavritNap" aria-label="Zavřít">✕</button></div>
+  <div class="telo">
+    <p><b>Co to je.</b> Generátor mechanických kotoučových zámků k 3D tisku: <b>kryptex</b> (válcová schránka – pouzdro s tajným prostorem se vytáhne),
+      <b>visací zámek</b> (třmen se zvedne a otočí), <b>zámek krabičky</b> (závora vyjede z protikusu), <b>dětský zámek</b> s obrázky a <b>kalibrační vzorek</b>.
+      Je to hračka a hlavolam – ne bezpečnostní zámek.</p>
+    <p><b>Jak funguje.</b> Každý kotouč má nahoře vnitřní lemec se zářezem a pod ním volný kanál. Na pohyblivém dílu je pro každý kotouč výstupek, který v zamčené poloze sedí v kanálu.
+      Pohyblivý díl se vysune jen tehdy, když jsou všechny zářezy nad výstupky. Pero s hrbolkem v lemci zapadá do drážek osy – kotouč cvakne v každé z P poloh.
+      Pevná kombinace má zářez natištěný u zvoleného symbolu; <b>přestavitelná</b> má dvoudílný kotouč – vnitřní kroužek se zářezem nasadíte do vnějšího pootočený o kombinaci (zubová spojka).</p>
+    <p><b>Simulace.</b> V režimu Sestava klikněte na kotouč (o polohu dál), Shift+klik nebo kolečko nad kotoučem (zpět / dál), nebo použijte šipky v panelu dole. 🔓 Otevřít zkusí vysunout
+      pohyblivý díl – se správnou kombinací se otevře, jinak se zastaví na lemci. Při správné kombinaci kotouče zezelenají.</p>
+    <p><b>Tisk.</b> Bez podpor: kotouče lemcem dolů, pouzdro víčkem dolů, třmen obloukem dolů, půlky tělesa plochou dolů. Zapněte kompenzaci sloní nohy.
+      <b>Lícování:</b> vytiskněte kalibrační vzorek – kotouč nasouvejte na stupně hřídele (nejvíc teček nahoře = největší vůle) a vyberte stupeň, kde se točí volně a zřetelně cvaká.</p>
+    <p><b>Klávesy:</b> <kbd>1</kbd>–<kbd>5</kbd> pohledy, <kbd>H</kbd> hrany, <kbd>M</kbd> tisková poloha, <kbd>P</kbd> převisy, <kbd>R</kbd> řez, <kbd>L</kbd> pravítka, <kbd>K</kbd> díry jako kapka,
+      <kbd>O</kbd> otevřít / zavřít, <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> zpět/znovu, <kbd>Ctrl+S</kbd> STL, <kbd>Ctrl+Shift+S</kbd> projekt, <kbd>F1</kbd> nápověda.</p>
+  </div>
+</dialog>
+<script src="kombinacni_zamky/ui.js"></script>
+</body>
+</html>

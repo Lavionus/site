@@ -1,1333 +1,599 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Domácí odečty</title>
-  <script src="lib/chart.min.js"></script>
-  <link rel="stylesheet" href="../common.css">
-  <script src="../theme.js"></script>
-  <script src="../podpis.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📟 Domácí odečty</title>
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
 <script src="../dialog.js" defer></script>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+<script src="lib/chart.min.js"></script>
+<script src="odecty/jadro.js"></script>
+<script src="odecty/uloziste.js"></script>
+<style>
+/* barvy komodit v grafech a štítcích – obě témata */
+:root{
+  --k-el:#f2b632;--k-voda:#4fb3f0;--k-tuv:#f0806a;--k-plyn:#6cc070;--k-teplo:#e07ad0;--k-fve:#e3cf45;--k-pretok:#a395f5;--k-vlastni:#9aa5b1;
+  --rok-1:#9e9e9e;--rok-2:#8e7cc3;--rok-3:#4db6ac;--rok-4:#d4a373;
+}
+:root[data-theme="light"]{
+  --k-el:#a86f00;--k-voda:#1a73b5;--k-tuv:#c0442b;--k-plyn:#2b8a3e;--k-teplo:#a1358f;--k-fve:#857500;--k-pretok:#5a47c9;--k-vlastni:#5f6b78;
+  --rok-1:#7a8088;--rok-2:#6a55b0;--rok-3:#1f8a80;--rok-4:#9c6a2f;
+}
+[hidden]{display:none !important}
+body{background:var(--bg);min-height:100vh;font-size:15px}
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
+/* horní lišta – skupiny s nadpisem (vzor prompty.html) */
+.lista{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.lista::-webkit-scrollbar{display:none}
+.lista > *{flex-shrink:0}
+.lista h1{font-size:1.02rem;font-weight:600;white-space:nowrap}
+.lista .skup{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:1px 4px 3px;border-radius:9px;background:color-mix(in srgb,var(--bg-control) 45%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.lista .skup-projekt{flex-direction:row;align-items:baseline;gap:8px;background:none;border-color:transparent;padding-left:0;margin-right:4px}
+.lista .skup-nazev{font-size:9.5px;line-height:1.25;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);text-align:center;user-select:none}
+.lista .skup-tl{display:flex;align-items:center;gap:2px}
+.lista .vpravo{margin-left:auto;display:flex;gap:4px}
+.samostatne .lista{padding-right:72px}
+.pocet{color:var(--text-faint);font-size:.78rem;white-space:nowrap}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl.ik{min-width:32px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover{background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+select.tl{padding:4px 6px;max-width:220px}
+@media (max-width:1100px){.lista .txt{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka kbd,.napoveda kbd{margin-left:auto;font-size:.72rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
 
-    .top-bar {
-      height: 3px;
-      background: linear-gradient(90deg, #f9a825 0%, #29b6f6 50%, #66bb6a 100%);
-    }
+.pruh-ukazka{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;padding:7px 12px;background:var(--accent-soft);border-bottom:1px solid var(--accent);font-size:.88rem}
 
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 20px 40px;
-    }
+/* obsah */
+main{max-width:1280px;margin:0 auto;padding:16px 16px 70px}
+.pohled > h2{font-size:1.15rem;margin:2px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pohled > h2 .vpravo{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;font-size:.84rem;font-weight:400}
+.karta{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.karta > h3{font-size:.95rem;font-weight:600;margin-bottom:10px;color:var(--text);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.karta > h3 .vpravo{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;font-weight:400}
+.pozn{font-size:.8rem;color:var(--text-faint);line-height:1.5}
+.ztlum{color:var(--text-faint)}
+.mrizka{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.mrizka-2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+.nastroje{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.nastroje label{font-size:.84rem;color:var(--text-muted);display:flex;gap:6px;align-items:center}
 
-    .header { text-align: center; margin-bottom: 28px; }
-    .header h1 { font-size: 1.45rem; font-weight: 600; color: var(--text); margin-bottom: 4px; letter-spacing: -0.3px; }
-    .header p  { color: var(--text-faint); font-size: 0.85rem; }
+.btn{background:var(--bg-control);color:var(--text);border:1px solid var(--border-strong);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:.86rem;font-family:inherit;white-space:nowrap}
+.btn:hover{background:var(--bg-hover)}
+.btn.primary{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.nebezpeci{color:var(--danger);border-color:var(--danger);background:transparent}
+.btn.male{padding:3px 8px;font-size:.78rem}
+.btn:disabled{opacity:.5;cursor:default}
+input.vstup,select.vstup,textarea.vstup{background:var(--bg-input);color:var(--text);border:1px solid var(--border-strong);border-radius:6px;padding:6px 9px;font-size:.92rem;font-family:inherit;width:100%;min-width:0}
+input.vstup:focus,select.vstup:focus,textarea.vstup:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+select.vstup.uzky,input.vstup.uzky{width:auto}
+.pole{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pole > span{font-size:.76rem;color:var(--text-muted);font-weight:600}
+.radek{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px}
+.zaskrt{display:flex;gap:7px;align-items:center;font-size:.86rem;cursor:pointer}
+.zaskrt input{accent-color:var(--accent)}
 
-    /* Tabs */
-    .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--border); gap: 4px; }
-    .tab {
-      padding: 9px 20px; background-color: var(--bg-elevated); border: 1px solid var(--border);
-      border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer;
-      font-weight: 500; font-size: 0.88rem; transition: all 0.15s ease; color: var(--text-faint);
-    }
-    .tab.active { background-color: var(--border); color: var(--accent); border-color: var(--accent); }
-    .tab:hover:not(.active) { background-color: var(--bg-hover); color: var(--text-muted); }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
+/* tabulky */
+.tab-obal{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.tab{width:100%;border-collapse:collapse;font-size:.86rem}
+.tab th{text-align:left;padding:7px 9px;color:var(--text-muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--border);white-space:nowrap;background:var(--bg-elevated);position:sticky;top:0}
+.tab td{padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:top}
+.tab tr:hover td{background:var(--bg-hover)}
+.tab td.c,.tab th.c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab tfoot td{font-weight:600;border-top:2px solid var(--border);border-bottom:0}
+.tab .akce{white-space:nowrap;text-align:right}
+.tab .akce .btn{margin-left:3px}
+.plus{color:var(--ok)} .minus{color:var(--danger)} .varuj{color:var(--warn)}
+.odhad{font-style:italic;color:var(--text-muted)}
+.stitek{display:inline-block;font-size:.72rem;padding:1px 6px;border-radius:8px;border:1px solid var(--border-strong);color:var(--text-muted);white-space:nowrap}
+.stitek.var{border-color:var(--warn);color:var(--warn)}
+.stitek.chyba{border-color:var(--danger);color:var(--danger)}
+.stitek.ok{border-color:var(--ok);color:var(--ok)}
+.barva-k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:baseline;background:var(--k)}
 
-    /* Cards */
-    .card { background-color: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-    .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 16px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+/* prázdný stav */
+.prazdne{text-align:center;padding:34px 16px;color:var(--text-muted)}
+.prazdne .ikona{font-size:2.4rem;margin-bottom:8px}
+.prazdne h3{font-size:1.1rem;color:var(--text);margin-bottom:6px}
+.prazdne p{max-width:560px;margin:0 auto 14px;line-height:1.55;font-size:.9rem}
+.prazdne .tlacitka{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
-    /* Form */
-    .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
-    .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-group label { font-size: 0.78rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
-    .form-input {
-      padding: 8px 11px; background-color: #363636; border: 1px solid #505050;
-      border-radius: 5px; color: var(--text); font-size: 0.92rem;
-      transition: border-color 0.15s ease; width: 100%;
-    }
-    .form-input:focus { outline: none; border-color: var(--accent); background-color: #3a3a3a; }
-    .form-input::placeholder { color: var(--text-faint); }
+/* přehled */
+.upozorneni{list-style:none;display:flex;flex-direction:column;gap:6px}
+.upozorneni li{padding:7px 10px;border-radius:6px;border:1px solid var(--border);border-left:3px solid var(--warn);font-size:.86rem;background:var(--bg-panel);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.upozorneni li.chyba{border-left-color:var(--danger)}
+.upozorneni li.info{border-left-color:var(--accent)}
+.upozorneni li .btn{margin-left:auto}
+.kpi{border:1px solid var(--border);border-top:3px solid var(--k,var(--accent));border-radius:var(--radius);background:var(--bg-elevated);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left;color:var(--text);font-family:inherit;font-size:inherit;width:100%}
+.kpi:hover{border-color:var(--border-strong);border-top-color:var(--k,var(--accent))}
+.kpi .hl{display:flex;gap:6px;align-items:baseline;font-weight:600}
+.kpi .hl .ztlum{font-weight:400;font-size:.8rem;margin-left:auto}
+.kpi .hodn{font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .hodn small{font-size:.8rem;font-weight:400;color:var(--text-muted);margin-left:3px}
+.kpi .det{font-size:.8rem;color:var(--text-muted);line-height:1.5}
+.kpi.archiv{opacity:.7}
+.prubeh{height:8px;border-radius:4px;background:var(--bg-control);overflow:hidden;margin:6px 0}
+.prubeh > div{height:100%;background:var(--accent)}
 
-    /* Meter cards */
-    .meters-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
-    .meter-card { background-color: #303030; border: 1px solid #484848; border-radius: 7px; padding: 14px; transition: border-color 0.15s; }
-    .meter-card.warn { border-color: #e65100 !important; }
-    .meter-card-header { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
-    .meter-icon { font-size: 1.2rem; }
-    .meter-label { font-size: 0.83rem; font-weight: 600; color: var(--text-muted); }
-    .meter-unit { font-size: 0.73rem; color: var(--text-faint); margin-left: auto; }
-    .meter-hint { font-size: 0.78rem; color: var(--text-faint); margin-bottom: 8px; min-height: 1.1em; }
-    .meter-hint .prev-val { color: var(--text-faint); }
-    .meter-delta { font-size: 0.8rem; margin-top: 6px; min-height: 1.1em; font-weight: 500; }
-    .meter-delta.positive { color: #66bb6a; }
-    .meter-delta.negative { color: #ef5350; }
-    .meter-delta.warn-text { color: #ff7043; }
-    /* Výměna měřidla */
-    .meter-swap { margin-top: 9px; }
-    .swap-toggle { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-faint); cursor: pointer; user-select: none; }
-    .swap-toggle input { accent-color: var(--accent); cursor: pointer; }
-    .swap-fields { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 9px; border: 1px dashed var(--border-strong); border-radius: 6px; }
-    .swap-fields[hidden] { display: none; }
-    .swap-fields label { display: block; font-size: 0.68rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-bottom: 3px; }
-    .swap-fields .form-input { padding: 6px 8px; font-size: 0.85rem; }
-    .meter-card.swapped { border-color: #8e24aa !important; }
-    .swap-badge { color: #ce93d8; font-size: 0.78rem; margin-left: 3px; cursor: help; }
-    .meter-delta.swap-text { color: #ce93d8; }
+/* grafy */
+.graf-karta{cursor:zoom-in}
+.graf-karta .graf{position:relative;height:280px}
+.graf-karta h3 .ztlum{font-weight:400;font-size:.8rem}
+.heat{display:grid;gap:3px;min-width:520px}
+.heat .hz{font-size:.72rem;color:var(--text-muted);text-align:center;align-self:center}
+.heat .hr{font-size:.78rem;color:var(--text-muted);text-align:right;padding-right:6px;align-self:center;font-weight:600}
+.heat .hb{height:30px;border-radius:4px;border:1px solid transparent;cursor:default}
+.heat .hb.nic{background:var(--bg-input);border-color:var(--border)}
+.heat .hb:hover,.heat .hb:focus{outline:2px solid var(--text);outline-offset:0}
+.heat-leg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.78rem;color:var(--text-muted)}
+.heat-leg .grad{flex:0 1 220px;height:10px;border-radius:3px}
+.bublina{position:fixed;z-index:70;pointer-events:none;background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:6px;padding:6px 10px;font-size:.8rem;box-shadow:var(--shadow);white-space:nowrap}
 
-    .meter-electricity { border-top: 3px solid #f9a825; }
-    .meter-water       { border-top: 3px solid #29b6f6; }
-    .meter-gas         { border-top: 3px solid #66bb6a; }
+/* měřidla */
+.mer-karta{border:1px solid var(--border);border-left:4px solid var(--k,var(--accent));border-radius:var(--radius);background:var(--bg-elevated);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.mer-karta.archiv{opacity:.75;border-left-style:dashed}
+.mer-karta .hl{display:flex;gap:8px;align-items:baseline;font-weight:600;flex-wrap:wrap}
+.mer-karta dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.82rem}
+.mer-karta dt{color:var(--text-muted)}
+.mer-karta .tlacitka{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 
-    /* Buttons */
-    .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.88rem; font-weight: 500; transition: all 0.15s ease; }
-    .btn-primary   { background-color: var(--accent); color: var(--on-accent, #fff); }
-    .btn-primary:hover   { background-color: #5594ee; }
-    .btn-secondary { background-color: #3c3c3c; color: #ddd; border: 1px solid var(--border-strong); }
-    .btn-secondary:hover { background-color: #464646; }
-    .btn-danger    { background-color: #c62828; color: #fff; }
-    .btn-danger:hover    { background-color: #b71c1c; }
-    .btn-success   { background-color: #2e7d32; color: #fff; }
-    .btn-success:hover   { background-color: #256427; }
-    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+/* dialogy */
+dialog.okno{border:1px solid var(--border);border-radius:10px;background:var(--bg-elevated);color:var(--text);padding:0;width:min(96vw,640px);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog.okno.siroke{width:min(96vw,920px)}
+dialog.okno::backdrop{background:rgba(0,0,0,.55)}
+dialog.okno form{display:flex;flex-direction:column;max-height:92vh}
+.okno-hl{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.okno-hl h2{font-size:1.05rem;flex:1}
+.okno-telo{padding:14px 16px;overflow-y:auto;flex:1}
+.okno-pata{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
+.okno-pata .vlevo{margin-right:auto}
+.zavrit{background:none;border:0;color:var(--text-muted);font-size:1.3rem;cursor:pointer;padding:0 4px;line-height:1}
+.zavrit:hover{color:var(--text)}
+.odecet-meridla{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));margin:10px 0}
+.om{border:1px solid var(--border);border-top:3px solid var(--k,var(--accent));border-radius:8px;padding:10px;background:var(--bg-panel);display:flex;flex-direction:column;gap:6px}
+.om.varuje{border-color:var(--warn);border-top-color:var(--warn)}
+.om .hl{display:flex;gap:6px;align-items:baseline;font-weight:600;font-size:.9rem}
+.om .hl .ztlum{margin-left:auto;font-weight:400;font-size:.76rem}
+.om .tip{font-size:.78rem;color:var(--text-muted);line-height:1.45;min-height:1.2em}
+.om .tip button{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0;text-decoration:underline dotted}
+.om .delta{font-size:.8rem;min-height:1.2em;line-height:1.4}
+.om .dvoj{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.om .vymena{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border:1px dashed var(--border-strong);border-radius:6px}
+.om .foto-radek{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.om .nahled{width:56px;height:42px;object-fit:cover;border-radius:4px;border:1px solid var(--border);cursor:zoom-in}
+.stale-radek{display:grid;grid-template-columns:1fr 120px auto;gap:6px;margin-bottom:6px}
+.graf-velky{position:relative;height:min(70vh,560px)}
+.foto-velka{max-width:100%;max-height:75vh;display:block;margin:0 auto;border-radius:6px}
+.napoveda h3{font-size:.98rem;margin:14px 0 6px}
+.napoveda h3:first-child{margin-top:0}
+.napoveda p,.napoveda li{font-size:.88rem;line-height:1.6;color:var(--text)}
+.napoveda ul{padding-left:20px}
+.napoveda table{border-collapse:collapse;font-size:.86rem}
+.napoveda td{padding:3px 10px 3px 0}
+.napoveda kbd{margin-left:0}
 
-    /* Table */
-    .table-wrapper { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    thead th { padding: 9px 11px; text-align: left; background-color: #2f2f2f; color: var(--text-faint); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; border-bottom: 2px solid var(--border); white-space: nowrap; }
-    tbody td { padding: 9px 11px; border-bottom: 1px solid #353535; color: #c0c0c0; }
-    tbody tr:hover td { background-color: var(--bg-elevated); }
-    tbody tr:last-child td { border-bottom: none; }
-    .consumption-positive { color: #66bb6a; }
-    .consumption-negative { color: #ef5350; }
-    .consumption-zero     { color: var(--text-faint); }
+/* tisková sestava – náhled na obrazovce a tisk */
+.tisk{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--bg);padding:16px}
+.tisk .list{max-width:900px;margin:0 auto;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:24px}
+.tisk .lista-tisku{max-width:900px;margin:0 auto 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tisk h1{font-size:1.3rem;margin-bottom:4px}
+.tisk h2{font-size:1.02rem;margin:18px 0 6px}
+.tisk .tab th{position:static}
+.tisk .podpisy{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;font-size:.84rem}
+.tisk .podpisy div{border-top:1px solid var(--border-strong);padding-top:4px;color:var(--text-muted)}
 
-    /* Chart controls */
-    .chart-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-    .chart-controls label { font-size: 0.83rem; color: var(--text-faint); }
-    .chart-wrapper { position: relative; height: 300px; }
+@media print{
+  :root,:root[data-theme]{--bg:#fff;--bg-elevated:#fff;--bg-panel:#fff;--bg-hover:#fff;--text:#000;--text-muted:#333;--text-faint:#555;--border:#999;--border-strong:#666;color-scheme:light}
+  body > *:not(#tisk){display:none !important}
+  .tisk{position:static;padding:0;overflow:visible}
+  .tisk .list{border:0;padding:0;max-width:none}
+  .tisk .lista-tisku{display:none}
+  .tab td,.tab th{padding:3px 5px}
+  .tisk .tab-obal{overflow:visible}
+  .tisk .tab{font-size:8.5pt}
+  .tisk .tab th{font-size:7.5pt;white-space:normal}
+  .tisk h2{break-after:avoid}
+  .tab tr{break-inside:avoid}
+}
 
-    .year-select {
-      padding: 5px 9px; background-color: #363636; border: 1px solid #505050;
-      border-radius: 4px; color: #ddd; font-size: 0.83rem;
-    }
-    .year-select:focus { outline: none; border-color: var(--accent); }
-
-    /* Summary */
-    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
-    .summary-box { background-color: var(--bg-elevated); border: 1px solid var(--border); border-radius: 7px; padding: 14px 16px; }
-    .summary-box .s-label { font-size: 0.76rem; color: var(--text-faint); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
-    .summary-box .s-value { font-size: 1.55rem; font-weight: 700; line-height: 1.1; }
-    .summary-box .s-unit  { font-size: 0.78rem; color: var(--text-faint); margin-left: 3px; }
-    .summary-box .s-yoy   { font-size: 0.78rem; margin-top: 5px; }
-    .s-yoy.up   { color: #ef5350; }
-    .s-yoy.down { color: #66bb6a; }
-    .s-yoy.same { color: var(--text-faint); }
-    .summary-electricity .s-value { color: #f9a825; }
-    .summary-water       .s-value { color: #29b6f6; }
-    .summary-gas         .s-value { color: #66bb6a; }
-
-    /* ── Heatmap ── */
-    .heatmap-container { overflow-x: auto; }
-    .heatmap { display: grid; grid-template-columns: 44px repeat(12, 1fr); gap: 3px; min-width: 480px; }
-    .heatmap-header { height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-faint); font-weight: 600; }
-    .heatmap-year   { height: 34px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 0.76rem; color: var(--text-faint); font-weight: 600; }
-    .heatmap-cell {
-      height: 34px; border-radius: 4px; cursor: default; position: relative;
-      transition: transform 0.1s, box-shadow 0.1s;
-    }
-    .heatmap-cell:hover { transform: scale(1.12); box-shadow: 0 2px 10px rgba(0,0,0,0.6); z-index: 10; }
-    .heatmap-cell.no-data { background-color: #222 !important; border: 1px solid var(--bg-elevated); }
-    .heatmap-gradient-bar { height: 10px; border-radius: 3px; max-width: 220px; }
-    .heatmap-legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.75rem; color: var(--text-faint); }
-
-    /* Custom tooltip */
-    .htip {
-      position: fixed; background: #111; border: 1px solid var(--border-strong); border-radius: 5px;
-      padding: 7px 12px; font-size: 0.8rem; color: var(--text); pointer-events: none;
-      z-index: 9000; white-space: nowrap; display: none; box-shadow: 0 4px 14px rgba(0,0,0,0.6);
-      line-height: 1.5;
-    }
-
-    /* Mini charts grid */
-    .mini-charts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .mini-chart-label { font-size: 0.8rem; color: var(--text-faint); margin-bottom: 8px; font-weight: 600; }
-    .mini-chart-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
-    .mini-legend-item  { display: flex; align-items: center; gap: 5px; font-size: 0.76rem; color: var(--text-faint); }
-    .mini-legend-dot   { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-
-    /* Notification */
-    .notification {
-      position: fixed; top: 20px; right: 20px; padding: 12px 16px; border-radius: 6px;
-      color: #fff; font-size: 0.86rem; z-index: 9999; min-width: 240px; max-width: 340px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.6); animation: slideIn 0.2s ease-out;
-    }
-    .notification.success { background-color: #2e7d32; border-left: 4px solid #66bb6a; }
-    .notification.error   { background-color: #c62828; border-left: 4px solid #ef5350; }
-    .notification.info    { background-color: #1565c0; border-left: 4px solid #42a5f5; }
-    .notification.warning { background-color: #e65100; border-left: 4px solid #ff9800; }
-    @keyframes slideIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-
-    .empty-state { text-align: center; padding: 36px 20px; color: var(--text-faint); font-size: 0.88rem; }
-    .empty-state .icon { font-size: 2.2rem; margin-bottom: 8px; }
-
-    /* Modal */
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 5000; align-items: center; justify-content: center; }
-    .modal-overlay.open { display: flex; }
-    .modal { background: var(--bg-elevated); border: 1px solid #505050; border-radius: 8px; padding: 24px; max-width: 420px; width: 90%; }
-    .modal h3 { margin-bottom: 10px; font-size: 1rem; color: var(--text); }
-    .modal p  { font-size: 0.88rem; color: var(--text-faint); margin-bottom: 18px; line-height: 1.6; }
-    .modal .btn-row { justify-content: flex-end; }
-
-    /* Chart subtitle */
-    .chart-subtitle { font-size: 0.78rem; color: var(--text-faint); margin-bottom: 12px; margin-top: -8px; }
-
-    @media (max-width: 700px) {
-      .meters-grid       { grid-template-columns: 1fr; }
-      .summary-grid      { grid-template-columns: 1fr; }
-      .mini-charts-grid  { grid-template-columns: 1fr; }
-      .form-row          { grid-template-columns: 1fr 1fr; }
-      .swap-fields       { grid-template-columns: 1fr; }
-      .tabs              { flex-wrap: wrap; }
-      .tab               { flex: 1 1 auto; text-align: center; font-size: 0.8rem; padding: 8px 10px; }
-    }
-  
-/* světlý režim: dorovnání kontrastu textu */
-:root[data-theme="light"] .meter-icon { color: #e0e0e0; }
-:root[data-theme="light"] .meter-label { color: #e0e0e0; }
-:root[data-theme="light"] .swap-toggle,
-:root[data-theme="light"] .swap-fields label { color: #c0c0c0; }
+@media (max-width:760px){
+  .lista{flex-wrap:wrap;overflow:visible;position:static}
+  .lista .skup-projekt{flex:1 1 100%;flex-wrap:wrap;row-gap:0;min-width:0}
+  .lista h1{white-space:normal}
+  main{padding:10px 10px 70px}
+  .karta{padding:12px}
+  .graf-karta .graf{height:230px}
+  .stale-radek{grid-template-columns:1fr 90px auto}
+  .okno-telo{padding:12px}
+}
+@media (max-width:420px){
+  .om .dvoj,.om .vymena{grid-template-columns:1fr}
+  .tisk{padding:6px}
+  .tisk .list{padding:12px}
+}
 </style>
 </head>
 <body>
-
-<div class="top-bar"></div>
-
-<!-- Floating heatmap tooltip -->
-<div class="htip" id="htip"></div>
-
-<div class="container">
-  <div class="header">
-    <h1>Domácí odečty</h1>
-    <p>Elektřina &middot; Voda &middot; Plyn</p>
+<header class="lista" id="lista">
+  <div class="skup skup-projekt">
+    <h1>📟 Domácí odečty</h1>
+    <span class="pocet" id="pocet"></span>
   </div>
+  <div class="skup" role="group" aria-label="Objekt"><span class="skup-nazev" aria-hidden="true">Objekt</span><div class="skup-tl">
+    <select id="selObjekt" class="tl" aria-label="Vybraný objekt" title="Objekt (místo) – byt, dům, chata…"></select>
+    <button class="tl" data-nabidka="nabObjekt" title="Přidat, upravit nebo smazat objekt" aria-label="Správa objektů">🏠 ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Odečet"><span class="skup-nazev" aria-hidden="true">Odečet</span><div class="skup-tl">
+    <button class="tl hlavni-tl" data-prikaz="novy" title="Nový odečet všech měřidel objektu k jednomu datu (N)">✚ Odečet</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Pohled"><span class="skup-nazev" aria-hidden="true">Pohled</span><div class="skup-tl" id="pohledy">
+    <button class="tl" data-pohled="prehled" aria-pressed="true" title="Přehled (1)" aria-label="Přehled">📊<span class="txt"> Přehled</span></button>
+    <button class="tl" data-pohled="odecty" aria-pressed="false" title="Odečty (2)" aria-label="Odečty">📋<span class="txt"> Odečty</span></button>
+    <button class="tl" data-pohled="grafy" aria-pressed="false" title="Grafy (3)" aria-label="Grafy">📈<span class="txt"> Grafy</span></button>
+    <button class="tl" data-pohled="naklady" aria-pressed="false" title="Náklady a zálohy (4)" aria-label="Náklady a zálohy">💰<span class="txt"> Náklady</span></button>
+    <button class="tl" data-pohled="meridla" aria-pressed="false" title="Měřidla a nastavení (5)" aria-label="Měřidla a nastavení">🔧<span class="txt"> Měřidla</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Data"><span class="skup-nazev" aria-hidden="true">Data</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabData" title="Záloha, export, import, ukázková data">📁<span class="txt"> Data</span> ▾</button>
+    <button class="tl" data-prikaz="tisk" title="Tisková sestava pro dodavatele" aria-label="Tisková sestava">🖨<span class="txt"> Tisk</span></button>
+  </div></div>
+  <span class="vpravo">
+    <button class="tl ik" data-prikaz="napoveda" title="Nápověda a klávesové zkratky (F1)" aria-label="Nápověda">❓</button>
+  </span>
+</header>
 
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('zadani')">Zadat odečet</div>
-    <div class="tab" onclick="switchTab('prehled')">Přehled</div>
-    <div class="tab" onclick="switchTab('grafy')">Grafy</div>
-    <div class="tab" onclick="switchTab('nastaveni')">Nastavení</div>
-  </div>
-
-  <!-- TAB: Zadání -->
-  <div id="tab-zadani" class="tab-content active">
-    <div class="card">
-      <div class="card-title">Nový odečet</div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Rok</label>
-          <select class="form-input" id="input-year"></select>
-        </div>
-        <div class="form-group">
-          <label>Měsíc</label>
-          <select class="form-input" id="input-month" onchange="updateHints()">
-            <option value="1">Leden</option><option value="2">Únor</option>
-            <option value="3">Březen</option><option value="4">Duben</option>
-            <option value="5">Květen</option><option value="6">Červen</option>
-            <option value="7">Červenec</option><option value="8">Srpen</option>
-            <option value="9">Září</option><option value="10">Říjen</option>
-            <option value="11">Listopad</option><option value="12">Prosinec</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Den</label>
-          <select class="form-input" id="input-day"></select>
-        </div>
-      </div>
-
-      <div class="meters-grid">
-        <div class="meter-card meter-electricity" id="card-electricity">
-          <div class="meter-card-header">
-            <span class="meter-icon">⚡</span>
-            <span class="meter-label">Elektřina</span>
-            <span class="meter-unit">kWh</span>
-          </div>
-          <div class="meter-hint" id="hint-electricity"></div>
-          <input type="number" class="form-input" id="input-electricity" placeholder="stav elektroměru" step="0.01" min="0" oninput="updateDelta('electricity')">
-          <div class="meter-swap">
-            <label class="swap-toggle"><input type="checkbox" id="swap-electricity" onchange="toggleSwap('electricity')"> 🔄 Výměna měřidla</label>
-            <div class="swap-fields" id="swap-fields-electricity" hidden>
-              <div>
-                <label for="swap-end-electricity">Konečný stav starého</label>
-                <input type="number" class="form-input" id="swap-end-electricity" step="0.01" min="0" oninput="updateDelta('electricity')">
-              </div>
-              <div>
-                <label for="swap-start-electricity">Počáteční stav nového</label>
-                <input type="number" class="form-input" id="swap-start-electricity" step="0.01" min="0" value="0" oninput="updateDelta('electricity')">
-              </div>
-            </div>
-          </div>
-          <div class="meter-delta" id="delta-electricity"></div>
-        </div>
-        <div class="meter-card meter-water" id="card-water">
-          <div class="meter-card-header">
-            <span class="meter-icon">💧</span>
-            <span class="meter-label">Voda</span>
-            <span class="meter-unit">m³</span>
-          </div>
-          <div class="meter-hint" id="hint-water"></div>
-          <input type="number" class="form-input" id="input-water" placeholder="stav vodoměru" step="0.01" min="0" oninput="updateDelta('water')">
-          <div class="meter-swap">
-            <label class="swap-toggle"><input type="checkbox" id="swap-water" onchange="toggleSwap('water')"> 🔄 Výměna měřidla</label>
-            <div class="swap-fields" id="swap-fields-water" hidden>
-              <div>
-                <label for="swap-end-water">Konečný stav starého</label>
-                <input type="number" class="form-input" id="swap-end-water" step="0.01" min="0" oninput="updateDelta('water')">
-              </div>
-              <div>
-                <label for="swap-start-water">Počáteční stav nového</label>
-                <input type="number" class="form-input" id="swap-start-water" step="0.01" min="0" value="0" oninput="updateDelta('water')">
-              </div>
-            </div>
-          </div>
-          <div class="meter-delta" id="delta-water"></div>
-        </div>
-        <div class="meter-card meter-gas" id="card-gas">
-          <div class="meter-card-header">
-            <span class="meter-icon">🔥</span>
-            <span class="meter-label">Plyn</span>
-            <span class="meter-unit">m³</span>
-          </div>
-          <div class="meter-hint" id="hint-gas"></div>
-          <input type="number" class="form-input" id="input-gas" placeholder="stav plynoměru" step="0.01" min="0" oninput="updateDelta('gas')">
-          <div class="meter-swap">
-            <label class="swap-toggle"><input type="checkbox" id="swap-gas" onchange="toggleSwap('gas')"> 🔄 Výměna měřidla</label>
-            <div class="swap-fields" id="swap-fields-gas" hidden>
-              <div>
-                <label for="swap-end-gas">Konečný stav starého</label>
-                <input type="number" class="form-input" id="swap-end-gas" step="0.01" min="0" oninput="updateDelta('gas')">
-              </div>
-              <div>
-                <label for="swap-start-gas">Počáteční stav nového</label>
-                <input type="number" class="form-input" id="swap-start-gas" step="0.01" min="0" value="0" oninput="updateDelta('gas')">
-              </div>
-            </div>
-          </div>
-          <div class="meter-delta" id="delta-gas"></div>
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-bottom:16px;">
-        <label>Poznámka (volitelná)</label>
-        <input type="text" class="form-input" id="input-note" placeholder="Např. odečet po dovolené..."
-          onkeydown="if(event.key==='Enter') saveReading()">
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-primary" onclick="saveReading()">Uložit odečet</button>
-        <button class="btn btn-secondary" onclick="clearInputs()">Vymazat</button>
-        <span style="font-size:0.78rem;color:var(--text-faint);margin-left:4px">Enter v poznámce uloží</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Poslední odečty</div>
-      <div id="last-readings-content">
-        <div class="empty-state"><div class="icon">📋</div>Zatím nejsou žádné odečty</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB: Přehled -->
-  <div id="tab-prehled" class="tab-content">
-    <div class="card">
-      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>Všechny odečty</span>
-        <div class="btn-row">
-          <label style="font-size:0.83rem;color:var(--text-faint);">Rok:</label>
-          <select class="year-select" id="filter-year" onchange="renderTable()">
-            <option value="all">Všechny</option>
-          </select>
-        </div>
-      </div>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Datum</th>
-              <th>⚡ Elektřina (kWh)</th><th>Spotřeba</th>
-              <th>💧 Voda (m³)</th><th>Spotřeba</th>
-              <th>🔥 Plyn (m³)</th><th>Spotřeba</th>
-              <th>Poznámka</th><th></th>
-            </tr>
-          </thead>
-          <tbody id="readings-tbody"></tbody>
-        </table>
-      </div>
-      <div id="table-empty" class="empty-state" style="display:none;">
-        <div class="icon">📊</div>Žádné záznamy
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB: Grafy -->
-  <div id="tab-grafy" class="tab-content">
-
-    <!-- Summary -->
-    <div class="summary-grid" id="summary-grid"></div>
-
-    <!-- 1. Přehled roku — 3 mini grafy -->
-    <div class="card">
-      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>Přehled roku — všechna měřidla</span>
-        <select class="year-select" id="chart-year-overview" onchange="renderYearOverview()"></select>
-      </div>
-      <p class="chart-subtitle">Spotřeba po měsících. Světlejší sloupce = předchozí rok pro srovnání.</p>
-      <div class="mini-charts-grid">
-        <div>
-          <div class="mini-chart-label">⚡ Elektřina (kWh)</div>
-          <div style="position:relative;height:190px"><canvas id="chart-ov-e"></canvas></div>
-        </div>
-        <div>
-          <div class="mini-chart-label">💧 Voda (m³)</div>
-          <div style="position:relative;height:190px"><canvas id="chart-ov-w"></canvas></div>
-        </div>
-        <div>
-          <div class="mini-chart-label">🔥 Plyn (m³)</div>
-          <div style="position:relative;height:190px"><canvas id="chart-ov-g"></canvas></div>
-        </div>
-      </div>
-      <div class="mini-chart-legend" id="overview-legend"></div>
-    </div>
-
-    <!-- 2. Heatmapa -->
-    <div class="card">
-      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>Heatmapa spotřeby</span>
-        <select class="year-select" id="chart-meter-heatmap" onchange="renderHeatmap()">
-          <option value="electricity">⚡ Elektřina</option>
-          <option value="water">💧 Voda</option>
-          <option value="gas">🔥 Plyn</option>
-        </select>
-      </div>
-      <p class="chart-subtitle">Každá buňka = jeden měsíc. Tmavá = nízká spotřeba, světlá = vysoká. Najeďte myší pro přesnou hodnotu.</p>
-      <div class="heatmap-container">
-        <div id="heatmap-grid"></div>
-      </div>
-      <div class="heatmap-legend">
-        <span>Nižší</span>
-        <div class="heatmap-gradient-bar" id="heatmap-grad" style="flex:1"></div>
-        <span>Vyšší spotřeba</span>
-      </div>
-    </div>
-
-    <!-- 3. Kumulativní -->
-    <div class="card">
-      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>Kumulativní spotřeba v roce</span>
-        <select class="year-select" id="chart-meter-cumul" onchange="renderCumulativeChart()">
-          <option value="electricity">⚡ Elektřina</option>
-          <option value="water">💧 Voda</option>
-          <option value="gas">🔥 Plyn</option>
-        </select>
-      </div>
-      <p class="chart-subtitle">Celkem spotřebováno od začátku roku — přesně vidíte, jestli jste letos "před" nebo "za" loňskem.</p>
-      <div class="chart-wrapper"><canvas id="chart-cumul"></canvas></div>
-    </div>
-
-    <!-- 4. Porovnání let -->
-    <div class="card">
-      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>Porovnání let — měsíční spotřeba</span>
-        <select class="year-select" id="chart-meter-compare" onchange="renderCompareChart()">
-          <option value="electricity">⚡ Elektřina</option>
-          <option value="water">💧 Voda</option>
-          <option value="gas">🔥 Plyn</option>
-        </select>
-      </div>
-      <p class="chart-subtitle">Spotřeba v každém měsíci roku — přímé srovnání stejných měsíců napříč roky.</p>
-      <div class="chart-wrapper"><canvas id="chart-compare"></canvas></div>
-    </div>
-
-    <!-- 5. Roční celky -->
-    <div class="card">
-      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>Roční celková spotřeba</span>
-        <select class="year-select" id="chart-meter-annual" onchange="renderAnnualChart()">
-          <option value="electricity">⚡ Elektřina</option>
-          <option value="water">💧 Voda</option>
-          <option value="gas">🔥 Plyn</option>
-        </select>
-      </div>
-      <p class="chart-subtitle">Celkový součet spotřeby za celý rok. Procenta ukazují změnu oproti předchozímu roku.</p>
-      <div class="chart-wrapper" style="height:230px"><canvas id="chart-annual"></canvas></div>
-    </div>
-
-  </div>
-
-  <!-- TAB: Nastavení -->
-  <div id="tab-nastaveni" class="tab-content">
-    <div class="card">
-      <div class="card-title">Export a import dat</div>
-      <p style="font-size:0.86rem;color:var(--text-faint);margin-bottom:16px;line-height:1.6;">
-        Data jsou uložena v lokálním úložišti prohlížeče (localStorage). Exportujte je pro zálohu nebo přenos na jiné zařízení.
-      </p>
-      <div class="btn-row">
-        <button class="btn btn-success" onclick="exportData()">Exportovat JSON</button>
-        <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Importovat JSON</button>
-        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Nebezpečná zóna</div>
-      <p style="font-size:0.86rem;color:var(--text-faint);margin-bottom:14px;">Vymazání všech dat je nevratné. Nejprve si data exportujte.</p>
-      <button class="btn btn-danger" onclick="openDeleteModal()">Vymazat všechna data</button>
-    </div>
-    <div class="card">
-      <div class="card-title">Jak to funguje</div>
-      <div style="font-size:0.86rem;color:var(--text-faint);line-height:1.75;">
-        <p>Zadávejte <strong style="color:#aaa">stav měřidla</strong> — průběžné číslo z displeje přístroje, ne spotřebu za měsíc.</p>
-        <p>Spotřeba se vypočítá automaticky jako rozdíl dvou po sobě jdoucích odečtů.</p>
-        <p style="margin-top:8px;">Není nutné zadávat všechna tři měřidla najednou — každé lze doplnit zvlášť.</p>
-        <p style="margin-top:8px;"><strong style="color:#aaa">Výměna měřidla:</strong> u odečtu, kdy došlo k výměně, zaškrtněte <em>🔄 Výměna měřidla</em> a vyplňte <em>konečný stav starého</em> a <em>počáteční stav nového</em> (obvykle 0). Do hlavního pole pak patří aktuální stav <em>nového</em> měřidla. Spotřeba za dané období se spočítá jako doběh starého (konečný stav − minulý odečet) plus náběh nového (aktuální stav − počáteční stav). Bez toho by se rozdíl vůči minulému odečtu spočítal záporně a rozhodil grafy.</p>
-      </div>
-    </div>
-  </div>
+<div id="nabObjekt" class="nabidka" hidden>
+  <button class="tl" data-prikaz="objNovy">✚ Nový objekt…</button>
+  <button class="tl" data-prikaz="objUpravit">✎ Upravit vybraný objekt…</button>
+  <button class="tl" data-prikaz="objSmazat">🗑 Smazat vybraný objekt…</button>
+  <hr>
+  <button class="tl" data-prikaz="meridloNove">✚ Přidat měřidlo…</button>
+</div>
+<div id="nabData" class="nabidka" hidden>
+  <div class="titulek">Záloha</div>
+  <button class="tl" data-prikaz="expJson">🗂️ Export JSON (záloha)…</button>
+  <button class="tl" data-prikaz="impJson">📂 Import JSON…</button>
+  <hr>
+  <div class="titulek">Tabulky (Excel, LibreOffice)</div>
+  <button class="tl" data-prikaz="expCsvOdecty">📊 Export odečtů do CSV</button>
+  <button class="tl" data-prikaz="expCsvMesice">📊 Export měsíční spotřeby do CSV</button>
+  <button class="tl" data-prikaz="impCsv">📥 Import odečtů z CSV…</button>
+  <hr>
+  <button class="tl" data-prikaz="tisk">🖨 Tisková sestava…</button>
+  <hr>
+  <button class="tl" data-prikaz="ukazka">🧪 Vyzkoušet na ukázkových datech</button>
+  <button class="tl" data-prikaz="smazatVse">🗑 Smazat všechna data…</button>
 </div>
 
-<div class="modal-overlay" id="delete-modal">
-  <div class="modal">
-    <h3>Vymazat všechna data?</h3>
-    <p>Tato akce je nevratná. Všechny záznamy odečtů budou trvale odstraněny z tohoto prohlížeče.</p>
-    <div class="btn-row">
-      <button class="btn btn-secondary" onclick="closeDeleteModal()">Zrušit</button>
-      <button class="btn btn-danger" onclick="deleteAllData()">Vymazat vše</button>
-    </div>
-  </div>
+<div id="ukazkaPruh" class="pruh-ukazka" hidden>
+  <span>🧪 Prohlížíte <b>ukázková data</b> – nic z toho se neukládá a vaše data zůstávají beze změny.</span>
+  <button class="btn male primary" data-prikaz="ukazkaKonec">Ukončit ukázku</button>
 </div>
 
-<script>
-const STORAGE_KEY = 'domaci-odecty-v1';
-const MONTHS = ['','Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
-const MONTH_SHORT = ['','Led','Úno','Bře','Dub','Kvě','Čvn','Čvc','Srp','Zář','Říj','Lis','Pro'];
-const CHART_COLORS = ['#6aa6fd','#f9a825','#66bb6a','#ef5350','#ab47bc','#26c6da','#ff7043','#ec407a'];
-
-let readings = [];
-let charts = {};
-
-// ── Data ──────────────────────────────────────────────────────────────────────
-
-function loadData() {
-  try { readings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
-  catch(e) { readings = []; }
-  sortReadings();
-}
-
-function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(readings)); }
-
-function sortReadings() {
-  readings.sort((a,b) =>
-    a.year !== b.year ? a.year - b.year :
-    a.month !== b.month ? a.month - b.month :
-    (a.day||1) - (b.day||1)
-  );
-}
-
-function getYears() { return [...new Set(readings.map(r => r.year))].sort(); }
-
-// ── Consumption helpers ───────────────────────────────────────────────────────
-
-// Výměna měřidla u daného odečtu: {konec: stav starého při výměně, start: stav nového}
-function getSwap(r, field) {
-  const s = r && r.vymena && r.vymena[field];
-  return (s && s.start != null) ? s : null;
-}
-
-function getConsumption(arr, idx, field) {
-  if (idx <= 0) return null;
-  const c = arr[idx];
-  if (c[field] == null) return null;
-  // Předchozí odečet hledáme po měřidlech — záznam bez tohoto měřidla řetěz nepřeruší.
-  let pi = idx - 1;
-  while (pi >= 0 && arr[pi][field] == null) pi--;
-  if (pi < 0) return null;
-  const p = arr[pi];
-  const s = getSwap(c, field);
-  if (!s) return c[field] - p[field];
-  // Bylo vyměněno měřidlo: spotřeba = doběh starého + náběh nového.
-  if (s.konec == null) return null;   // konečný stav starého není znám → nelze dopočítat
-  return (s.konec - p[field]) + (c[field] - s.start);
-}
-
-// Monthly consumption array[12] for a given year, using the global readings for cross-year boundary
-function getMonthlyConsumption(year, meter) {
-  const result = new Array(12).fill(null);
-  readings.forEach((r, gi) => {
-    if (r.year !== year) return;
-    const v = getConsumption(readings, gi, meter);
-    if (v != null) result[r.month - 1] = v;
-  });
-  return result;
-}
-
-// Cumulative sum through year (running total)
-function getCumulativeConsumption(year, meter) {
-  let running = 0;
-  let started = false;
-  return getMonthlyConsumption(year, meter).map(v => {
-    if (v == null) return started ? null : null;
-    running += v;
-    started = true;
-    return running;
-  });
-}
-
-// Poslední odečet před daným měsícem; s uvedeným měřidlem se přeskočí záznamy,
-// kde toto měřidlo chybí (každé měřidlo má vlastní řadu).
-function getPrevReading(year, month, field) {
-  for (let i = readings.length - 1; i >= 0; i--) {
-    const r = readings[i];
-    if (r.year > year || (r.year === year && r.month >= month)) continue;
-    if (field && r[field] == null) continue;
-    return r;
-  }
-  return null;
-}
-
-// ── Formatting ────────────────────────────────────────────────────────────────
-
-function numOrNull(id) {
-  const v = parseFloat(document.getElementById(id).value);
-  return isNaN(v) ? null : v;
-}
-
-function fmtNum(n, dec=2) {
-  if (n == null) return '—';
-  return n.toLocaleString('cs-CZ', {minimumFractionDigits: dec, maximumFractionDigits: dec});
-}
-
-function fmtDate(r) {
-  return (r.day ? `${r.day}. ` : '') + `${MONTHS[r.month]} ${r.year}`;
-}
-
-function consumptionHtml(val) {
-  if (val == null) return '<span style="color:var(--text-faint)">—</span>';
-  if (val > 0) return `<span class="consumption-positive">+${fmtNum(val)}</span>`;
-  if (val < 0) return `<span class="consumption-negative">${fmtNum(val)}</span>`;
-  return `<span class="consumption-zero">0</span>`;
-}
-
-function valueHtml(r, field) {
-  const txt = fmtNum(r[field]);
-  const s = getSwap(r, field);
-  if (!s) return txt;
-  const konec = s.konec == null ? 'neznámý' : fmtNum(s.konec);
-  return `${txt} <span class="swap-badge" title="Výměna měřidla — staré skončilo na ${konec}, nové začalo na ${fmtNum(s.start)}">🔄</span>`;
-}
-
-function getMeterLabel(m) { return {electricity:'⚡ Elektřina (kWh)', water:'💧 Voda (m³)', gas:'🔥 Plyn (m³)'}[m]; }
-function getMeterColor(m) { return {electricity:'#f9a825', water:'#29b6f6', gas:'#66bb6a'}[m]; }
-function getMeterUnit(m)  { return {electricity:'kWh', water:'m³', gas:'m³'}[m]; }
-
-// ── Color helpers ─────────────────────────────────────────────────────────────
-
-function hexToRgb(hex) {
-  return { r: parseInt(hex.slice(1,3),16), g: parseInt(hex.slice(3,5),16), b: parseInt(hex.slice(5,7),16) };
-}
-
-function interpolateColor(t, fromHex, toHex) {
-  const a = hexToRgb(fromHex), b = hexToRgb(toHex);
-  return `rgb(${Math.round(a.r+t*(b.r-a.r))},${Math.round(a.g+t*(b.g-a.g))},${Math.round(a.b+t*(b.b-a.b))})`;
-}
-
-// ── Notify ────────────────────────────────────────────────────────────────────
-
-function notify(msg, type='success') {
-  const el = document.createElement('div');
-  el.className = `notification ${type}`;
-  el.textContent = msg;
-  document.body.appendChild(el);
-  setTimeout(() => { el.style.transition='opacity 0.3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3000);
-}
-
-// ── Tabs ──────────────────────────────────────────────────────────────────────
-
-function switchTab(name) {
-  const names = ['zadani','prehled','grafy','nastaveni'];
-  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', names[i]===name));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  document.getElementById(`tab-${name}`).classList.add('active');
-  if (name === 'prehled') renderTable();
-  if (name === 'grafy')   renderCharts();
-}
-
-// ── Selects ───────────────────────────────────────────────────────────────────
-
-function populateYearSelects() {
-  const years = getYears();
-  const now = new Date().getFullYear();
-
-  // Input year select
-  const inputYear = document.getElementById('input-year');
-  const curInput = inputYear.value;
-  inputYear.innerHTML = '';
-  for (let y = now + 1; y >= Math.min(now - 5, (years[0]||now)); y--) {
-    const o = document.createElement('option');
-    o.value = y; o.textContent = y;
-    inputYear.appendChild(o);
-  }
-  inputYear.value = curInput || now;
-
-  // Table filter
-  const filterSel = document.getElementById('filter-year');
-  const curFilter = filterSel.value;
-  filterSel.innerHTML = '<option value="all">Všechny</option>';
-  years.forEach(y => { const o=document.createElement('option'); o.value=y; o.textContent=y; filterSel.appendChild(o); });
-  if ([...filterSel.options].some(o=>o.value===curFilter)) filterSel.value=curFilter;
-
-  // Overview year select
-  const ovSel = document.getElementById('chart-year-overview');
-  const curOv = ovSel.value;
-  ovSel.innerHTML = '';
-  [...years].reverse().forEach(y => { const o=document.createElement('option'); o.value=y; o.textContent=y; ovSel.appendChild(o); });
-  if ([...ovSel.options].some(o=>o.value===curOv)) ovSel.value=curOv;
-  else if (years.length) ovSel.value = years[years.length-1];
-}
-
-function populateDaySelect(day) {
-  const sel = document.getElementById('input-day');
-  sel.innerHTML = '';
-  for (let d=1; d<=31; d++) { const o=document.createElement('option'); o.value=d; o.textContent=d; sel.appendChild(o); }
-  sel.value = day || new Date().getDate();
-}
-
-function setSmartDefaults() {
-  if (!readings.length) {
-    const now = new Date();
-    document.getElementById('input-year').value = now.getFullYear();
-    document.getElementById('input-month').value = now.getMonth()+1;
-    populateDaySelect(now.getDate());
-  } else {
-    const last = readings[readings.length-1];
-    let nm = last.month+1, ny = last.year;
-    if (nm > 12) { nm=1; ny++; }
-    document.getElementById('input-year').value = ny;
-    document.getElementById('input-month').value = nm;
-    populateDaySelect(1);
-  }
-  updateHints();
-}
-
-// ── Hints & live delta ────────────────────────────────────────────────────────
-
-function updateHints() {
-  const year  = parseInt(document.getElementById('input-year').value);
-  const month = parseInt(document.getElementById('input-month').value);
-  ['electricity','water','gas'].forEach(f => {
-    const prev = getPrevReading(year, month, f);
-    const hint = document.getElementById(`hint-${f}`);
-    hint.innerHTML = (prev && prev[f] != null)
-      ? `<span class="prev-val">Předchozí (${fmtDate(prev)}): <strong>${fmtNum(prev[f])}</strong></span>`
-      : `<span style="color:var(--text-faint)">Žádný předchozí odečet</span>`;
-    updateDelta(f);
-  });
-}
-
-const METER_PLACEHOLDER = { electricity:'stav elektroměru', water:'stav vodoměru', gas:'stav plynoměru' };
-
-function isSwapOn(field) { return document.getElementById(`swap-${field}`).checked; }
-
-function toggleSwap(field) {
-  const on = isSwapOn(field);
-  document.getElementById(`swap-fields-${field}`).hidden = !on;
-  document.getElementById(`card-${field}`).classList.toggle('swapped', on);
-  document.getElementById(`input-${field}`).placeholder = on ? 'stav NOVÉHO měřidla' : METER_PLACEHOLDER[field];
-  if (on) {
-    const year  = parseInt(document.getElementById('input-year').value);
-    const month = parseInt(document.getElementById('input-month').value);
-    const prev  = getPrevReading(year, month, field);
-    const endEl = document.getElementById(`swap-end-${field}`);
-    if (endEl.value === '' && prev && prev[field] != null) endEl.value = prev[field];
-    const startEl = document.getElementById(`swap-start-${field}`);
-    if (startEl.value === '') startEl.value = '0';
-  }
-  updateDelta(field);
-}
-
-function updateDelta(field) {
-  const year  = parseInt(document.getElementById('input-year').value);
-  const month = parseInt(document.getElementById('input-month').value);
-  const val   = parseFloat(document.getElementById(`input-${field}`).value);
-  const prev  = getPrevReading(year, month, field);
-  const deltaEl = document.getElementById(`delta-${field}`);
-  const cardEl  = document.getElementById(`card-${field}`);
-  deltaEl.className = 'meter-delta';
-  deltaEl.textContent = '';
-  deltaEl.style.color = '';
-  cardEl.classList.remove('warn');
-  if (isNaN(val)) return;
-
-  if (isSwapOn(field)) {
-    const konecRaw = parseFloat(document.getElementById(`swap-end-${field}`).value);
-    const startRaw = parseFloat(document.getElementById(`swap-start-${field}`).value);
-    const start = isNaN(startRaw) ? 0 : startRaw;
-    if (val < start) {
-      deltaEl.classList.add('warn-text');
-      deltaEl.textContent = 'Stav nového měřidla je nižší než jeho počáteční stav.';
-      cardEl.classList.add('warn'); return;
-    }
-    const naNovem = val - start;
-    if (isNaN(konecRaw)) {
-      deltaEl.classList.add('swap-text');
-      deltaEl.textContent = `Nové měřidlo: +${fmtNum(naNovem)} — doplňte konečný stav starého.`;
-      return;
-    }
-    if (!prev || prev[field] == null) {
-      deltaEl.classList.add('swap-text');
-      deltaEl.textContent = `Nové měřidlo: +${fmtNum(naNovem)} (bez předchozího odečtu)`;
-      return;
-    }
-    const naStarem = konecRaw - prev[field];
-    if (naStarem < 0) {
-      deltaEl.classList.add('warn-text');
-      deltaEl.textContent = `Konečný stav starého (${fmtNum(konecRaw)}) je nižší než minulý odečet (${fmtNum(prev[field])}).`;
-      cardEl.classList.add('warn'); return;
-    }
-    deltaEl.classList.add('positive');
-    deltaEl.textContent = `Spotřeba: +${fmtNum(naStarem + naNovem)} (staré +${fmtNum(naStarem)}, nové +${fmtNum(naNovem)})`;
-    return;
-  }
-
-  if (!prev || prev[field] == null) return;
-  const diff = val - prev[field];
-  if (diff > 0)      { deltaEl.classList.add('positive'); deltaEl.textContent = `Spotřeba: +${fmtNum(diff)}`; }
-  else if (diff===0) { deltaEl.textContent = 'Spotřeba: 0'; deltaEl.style.color='#666'; }
-  else               { deltaEl.classList.add('warn-text'); deltaEl.textContent = `Pozor: nižší než minule (${fmtNum(diff)}) — bylo vyměněno měřidlo? Zaškrtněte „Výměna měřidla".`; cardEl.classList.add('warn'); }
-}
-
-// ── Save / Clear ──────────────────────────────────────────────────────────────
-
-function saveReading() {
-  const year  = parseInt(document.getElementById('input-year').value);
-  const month = parseInt(document.getElementById('input-month').value);
-  const day   = parseInt(document.getElementById('input-day').value);
-  const electricity = numOrNull('input-electricity');
-  const water       = numOrNull('input-water');
-  const gas         = numOrNull('input-gas');
-  const note  = document.getElementById('input-note').value.trim();
-
-  if (electricity == null && water == null && gas == null) { notify('Zadejte alespoň jednu hodnotu.','error'); return; }
-
-  const values = { electricity, water, gas };
-  const vymena = {};
-  for (const f of ['electricity','water','gas']) {
-    if (!isSwapOn(f)) continue;
-    if (values[f] == null) { notify(`Výměna ${getMeterLabel(f)}: zadejte stav nového měřidla.`,'error'); return; }
-    const konec = numOrNull(`swap-end-${f}`);
-    const start = numOrNull(`swap-start-${f}`) ?? 0;
-    if (values[f] < start) { notify(`Výměna ${getMeterLabel(f)}: stav nového měřidla je nižší než jeho počáteční stav.`,'error'); return; }
-    vymena[f] = { konec, start };
-  }
-
-  const record = { year, month, day, electricity, water, gas, note, updated: Date.now() };
-  if (Object.keys(vymena).length) record.vymena = vymena;
-  const existing = readings.findIndex(r => r.year===year && r.month===month);
-  if (existing >= 0) { readings[existing]=record; notify(`Odečet ${fmtDate(record)} aktualizován.`); }
-  else               { readings.push(record);     notify(`Odečet ${fmtDate(record)} uložen.`); }
-
-  sortReadings(); saveData(); populateYearSelects(); renderLastReadings();
-  let nm=month+1, ny=year; if(nm>12){nm=1;ny++;}
-  document.getElementById('input-year').value=ny;
-  document.getElementById('input-month').value=nm;
-  populateDaySelect(1);
-  clearMeterInputs(); updateHints();
-}
-
-function clearMeterInputs() {
-  ['input-electricity','input-water','input-gas','input-note'].forEach(id => document.getElementById(id).value='');
-  ['electricity','water','gas'].forEach(f => {
-    document.getElementById(`swap-${f}`).checked = false;
-    document.getElementById(`swap-end-${f}`).value = '';
-    document.getElementById(`swap-start-${f}`).value = '0';
-    toggleSwap(f);
-    document.getElementById(`delta-${f}`).textContent='';
-    document.getElementById(`card-${f}`).classList.remove('warn');
-  });
-}
-
-function clearInputs() { clearMeterInputs(); setSmartDefaults(); }
-
-// ── Last readings ─────────────────────────────────────────────────────────────
-
-function renderLastReadings() {
-  const el = document.getElementById('last-readings-content');
-  if (!readings.length) { el.innerHTML='<div class="empty-state"><div class="icon">📋</div>Zatím nejsou žádné odečty</div>'; return; }
-  const last5 = readings.slice(-5).reverse();
-  el.innerHTML = `<div class="table-wrapper"><table>
-    <thead><tr><th>Datum</th><th>⚡ Elektřina</th><th>Spotřeba</th><th>💧 Voda</th><th>Spotřeba</th><th>🔥 Plyn</th><th>Spotřeba</th><th>Poznámka</th></tr></thead>
-    <tbody>${last5.map(r => {
-      const gi = readings.indexOf(r);
-      return `<tr><td>${fmtDate(r)}</td>
-        <td>${valueHtml(r,'electricity')}</td><td>${consumptionHtml(getConsumption(readings,gi,'electricity'))}</td>
-        <td>${valueHtml(r,'water')}</td><td>${consumptionHtml(getConsumption(readings,gi,'water'))}</td>
-        <td>${valueHtml(r,'gas')}</td><td>${consumptionHtml(getConsumption(readings,gi,'gas'))}</td>
-        <td style="color:#666;font-size:0.82rem">${r.note||''}</td></tr>`;
-    }).join('')}</tbody></table></div>`;
-}
-
-// ── Table ─────────────────────────────────────────────────────────────────────
-
-function renderTable() {
-  const yearFilter = document.getElementById('filter-year').value;
-  let data = yearFilter==='all' ? readings : readings.filter(r => r.year==yearFilter);
-  const tbody = document.getElementById('readings-tbody');
-  const empty = document.getElementById('table-empty');
-  if (!data.length) { tbody.innerHTML=''; empty.style.display=''; return; }
-  empty.style.display='none';
-  tbody.innerHTML = [...data].reverse().map(r => {
-    const gi=readings.indexOf(r), ec=getConsumption(readings,gi,'electricity'), wc=getConsumption(readings,gi,'water'), gc=getConsumption(readings,gi,'gas');
-    return `<tr>
-      <td><strong>${fmtDate(r)}</strong></td>
-      <td>${valueHtml(r,'electricity')}</td><td>${consumptionHtml(ec)}</td>
-      <td>${valueHtml(r,'water')}</td><td>${consumptionHtml(wc)}</td>
-      <td>${valueHtml(r,'gas')}</td><td>${consumptionHtml(gc)}</td>
-      <td style="color:#666;font-size:0.82rem">${r.note||''}</td>
-      <td style="white-space:nowrap">
-        <button class="btn btn-secondary btn-sm" onclick="editReading(${gi})">Upravit</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteReading(${gi})" style="margin-left:3px">Smazat</button>
-      </td></tr>`;
-  }).join('');
-}
-
-function editReading(idx) {
-  const r=readings[idx];
-  document.getElementById('input-year').value=r.year;
-  document.getElementById('input-month').value=r.month;
-  populateDaySelect(r.day||1);
-  document.getElementById('input-electricity').value=r.electricity??'';
-  document.getElementById('input-water').value=r.water??'';
-  document.getElementById('input-gas').value=r.gas??'';
-  document.getElementById('input-note').value=r.note||'';
-  ['electricity','water','gas'].forEach(f => {
-    const sw = getSwap(r, f);
-    document.getElementById(`swap-${f}`).checked = !!sw;
-    document.getElementById(`swap-end-${f}`).value   = sw && sw.konec != null ? sw.konec : '';
-    document.getElementById(`swap-start-${f}`).value = sw ? sw.start : '0';
-    toggleSwap(f);
-  });
-  updateHints(); switchTab('zadani');
-  notify('Záznam načten k úpravě. Po uložení bude přepsán.','info');
-}
-
-async function deleteReading(idx) {
-  if (!await Dialog.potvrd(`Smazat odečet ${fmtDate(readings[idx])}?`)) return;
-  readings.splice(idx,1); saveData(); populateYearSelects(); renderTable(); renderLastReadings();
-  notify('Záznam smazán.');
-}
-
-// ── Charts — master ───────────────────────────────────────────────────────────
-
-function destroyChart(id) { if(charts[id]){charts[id].destroy();delete charts[id];} }
-
-function renderCharts() {
-  renderSummary();
-  renderYearOverview();
-  renderHeatmap();
-  renderCumulativeChart();
-  renderCompareChart();
-  renderAnnualChart();
-}
-
-// ── 1. Summary ────────────────────────────────────────────────────────────────
-
-function renderSummary() {
-  const years = getYears();
-  const currentYear = new Date().getFullYear();
-  const displayYear = years.includes(currentYear) ? currentYear : (years[years.length-1]||currentYear);
-  const prevYear = displayYear-1;
-  const hasPrev = years.includes(prevYear);
-
-  // Sum only the month indices where displayYear has data
-  function totalForSharedMonths(meter) {
-    const curr = getMonthlyConsumption(displayYear, meter);
-    const prev = hasPrev ? getMonthlyConsumption(prevYear, meter) : null;
-    let sumCurr = 0, sumPrev = 0, sharedCount = 0;
-    curr.forEach((v, mi) => {
-      if (v == null) return;
-      sumCurr += v;
-      if (prev && prev[mi] != null) { sumPrev += prev[mi]; sharedCount++; }
-    });
-    return { sumCurr, sumPrev: sharedCount > 0 ? sumPrev : null, sharedCount };
-  }
-
-  function yoyHtml(sumCurr, sumPrev, sharedCount) {
-    if (sumPrev == null) return '';
-    const pct = (sumCurr - sumPrev) / sumPrev * 100;
-    const cls   = pct > 5 ? 'up' : pct < -5 ? 'down' : 'same';
-    const arrow = pct > 5 ? '▲' : pct < -5 ? '▼' : '≈';
-    const months = sharedCount < 12 ? ` (${sharedCount} měs.)` : '';
-    return `<div class="s-yoy ${cls}">${arrow} ${pct>=0?'+':''}${fmtNum(pct,1)} % vs. ${prevYear}${months}</div>`;
-  }
-
-  const configs = [
-    {field:'electricity', cls:'summary-electricity', label:'Elektřina', unit:'kWh', dec:0},
-    {field:'water',       cls:'summary-water',       label:'Voda',      unit:'m³',  dec:1},
-    {field:'gas',         cls:'summary-gas',         label:'Plyn',      unit:'m³',  dec:1},
-  ];
-
-  document.getElementById('summary-grid').innerHTML = configs.map(c => {
-    const {sumCurr, sumPrev, sharedCount} = totalForSharedMonths(c.field);
-    return `<div class="summary-box ${c.cls}">
-      <div class="s-label">${c.label} ${displayYear}</div>
-      <div class="s-value">${fmtNum(sumCurr, c.dec)}<span class="s-unit">${c.unit}</span></div>
-      ${yoyHtml(sumCurr, sumPrev, sharedCount)}
-    </div>`;
-  }).join('');
-}
-
-// ── 2. Přehled roku — 3 mini grafy ───────────────────────────────────────────
-
-function renderYearOverview() {
-  const years = getYears();
-  if (!years.length) return;
-
-  const selYear = parseInt(document.getElementById('chart-year-overview').value) || years[years.length-1];
-  const prevYear = selYear-1;
-  const hasPrev = years.includes(prevYear);
-
-  const meters = [
-    {field:'electricity', id:'chart-ov-e', color:'#f9a825', unit:'kWh'},
-    {field:'water',       id:'chart-ov-w', color:'#29b6f6', unit:'m³'},
-    {field:'gas',         id:'chart-ov-g', color:'#66bb6a', unit:'m³'},
-  ];
-
-  meters.forEach(({field, id, color, unit}) => {
-    destroyChart(id);
-    const curr = getMonthlyConsumption(selYear, field);
-    const prev = hasPrev ? getMonthlyConsumption(prevYear, field) : null;
-
-    const datasets = [{
-      label: String(selYear),
-      data: curr,
-      backgroundColor: color+'cc',
-      borderColor: color,
-      borderWidth: 1,
-      borderRadius: 3,
-    }];
-    if (prev) datasets.push({
-      label: String(prevYear),
-      data: prev,
-      backgroundColor: color+'33',
-      borderColor: color+'77',
-      borderWidth: 1,
-      borderRadius: 3,
-    });
-
-    const ctx = document.getElementById(id).getContext('2d');
-    charts[id] = new Chart(ctx, {
-      type: 'bar',
-      data: { labels: MONTH_SHORT.slice(1), datasets },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y)} ${unit}` } }
-        },
-        scales: {
-          x: { ticks: { color:'#666', font:{size:9} }, grid: { color:'#262626' } },
-          y: { ticks: { color:'#666', font:{size:9} }, grid: { color:'#262626' }, beginAtZero: true }
-        }
-      }
-    });
-  });
-
-  // Legend
-  const lg = document.getElementById('overview-legend');
-  lg.innerHTML = `
-    <div class="mini-legend-item"><div class="mini-legend-dot" style="background:#aaa"></div>${selYear} (aktuální rok)</div>
-    ${hasPrev ? `<div class="mini-legend-item"><div class="mini-legend-dot" style="background:#555;border:1px solid #888"></div>${prevYear} (předchozí rok)</div>` : ''}`;
-}
-
-// ── 3. Heatmapa ───────────────────────────────────────────────────────────────
-
-function renderHeatmap() {
-  const meter = document.getElementById('chart-meter-heatmap').value;
-  const years = getYears();
-  const color = getMeterColor(meter);
-  const unit  = getMeterUnit(meter);
-
-  // Collect all values for range
-  const allVals = [];
-  years.forEach(y => getMonthlyConsumption(y, meter).forEach(v => { if(v!=null) allVals.push(v); }));
-  const minVal = allVals.length ? Math.min(...allVals) : 0;
-  const maxVal = allVals.length ? Math.max(...allVals) : 1;
-
-  const grid = document.getElementById('heatmap-grid');
-  grid.innerHTML = '';
-
-  const hm = document.createElement('div');
-  hm.className = 'heatmap';
-
-  // Header row
-  const yh = document.createElement('div'); yh.className='heatmap-header'; hm.appendChild(yh);
-  MONTH_SHORT.slice(1).forEach(m => {
-    const h=document.createElement('div'); h.className='heatmap-header'; h.textContent=m; hm.appendChild(h);
-  });
-
-  const tip = document.getElementById('htip');
-
-  // Data rows
-  years.forEach(year => {
-    const yl = document.createElement('div'); yl.className='heatmap-year'; yl.textContent=year; hm.appendChild(yl);
-
-    getMonthlyConsumption(year, meter).forEach((v, mi) => {
-      const cell = document.createElement('div');
-      cell.className = 'heatmap-cell';
-
-      if (v != null) {
-        const t = maxVal>minVal ? (v-minVal)/(maxVal-minVal) : 0.5;
-        cell.style.backgroundColor = interpolateColor(t*0.85+0.05, '#1e1e1e', color);
-      } else {
-        cell.classList.add('no-data');
-      }
-
-      // Tooltip
-      cell.addEventListener('mousemove', e => {
-        tip.style.display = 'block';
-        tip.style.left = (e.clientX+14)+'px';
-        tip.style.top  = (e.clientY-10)+'px';
-        tip.innerHTML = v != null
-          ? `<strong>${MONTHS[mi+1]} ${year}</strong><br>${fmtNum(v)} ${unit}`
-          : `<strong>${MONTHS[mi+1]} ${year}</strong><br><span style="color:#666">žádný odečet</span>`;
-      });
-      cell.addEventListener('mouseleave', () => { tip.style.display='none'; });
-
-      hm.appendChild(cell);
-    });
-  });
-
-  grid.appendChild(hm);
-
-  // Gradient legend bar
-  document.getElementById('heatmap-grad').style.background =
-    `linear-gradient(90deg, ${interpolateColor(0.05,'#1e1e1e',color)}, ${color})`;
-}
-
-// ── 4. Kumulativní ───────────────────────────────────────────────────────────
-
-function renderCumulativeChart() {
-  destroyChart('cumul');
-  const meter = document.getElementById('chart-meter-cumul').value;
-  const years = getYears();
-  if (!years.length) return;
-
-  const unit = getMeterUnit(meter);
-  const datasets = years.map((year, yi) => {
-    const isLast = yi === years.length-1;
-    return {
-      label: String(year),
-      data: getCumulativeConsumption(year, meter),
-      borderColor: CHART_COLORS[yi % CHART_COLORS.length],
-      backgroundColor: 'transparent',
-      borderWidth: isLast ? 2.5 : 1.5,
-      pointRadius: isLast ? 3 : 1.5,
-      pointHoverRadius: 5,
-      spanGaps: false,
-    };
-  });
-
-  const ctx = document.getElementById('chart-cumul').getContext('2d');
-  charts['cumul'] = new Chart(ctx, {
-    type: 'line',
-    data: { labels: MONTH_SHORT.slice(1), datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      interaction: { mode:'index', intersect:false },
-      plugins: {
-        legend: { labels: { color:'#aaa', boxWidth:12 } },
-        tooltip: { callbacks: { label: ctx => {
-          const v = ctx.parsed.y;
-          return v==null ? '' : ` ${ctx.dataset.label}: ${fmtNum(v)} ${unit} celkem`;
-        }}}
-      },
-      scales: {
-        x: { ticks:{color:'#777'}, grid:{color:'#2a2a2a'} },
-        y: { ticks:{color:'#777'}, grid:{color:'#2a2a2a'}, beginAtZero:true,
-             title:{display:true, text:`Celkem (${unit})`, color:'#666', font:{size:11}} }
-      }
-    }
-  });
-}
-
-// ── 5. Porovnání let ──────────────────────────────────────────────────────────
-
-function renderCompareChart() {
-  destroyChart('compare');
-  const meter = document.getElementById('chart-meter-compare').value;
-  const years = getYears();
-  if (!years.length) return;
-  const unit = getMeterUnit(meter);
-
-  const datasets = years.map((year, yi) => {
-    const isLast = yi === years.length-1;
-    return {
-      label: String(year),
-      data: getMonthlyConsumption(year, meter),
-      borderColor: CHART_COLORS[yi % CHART_COLORS.length],
-      backgroundColor: 'transparent',
-      borderWidth: isLast ? 2.5 : 1.5,
-      pointRadius: isLast ? 3 : 1.5,
-      pointHoverRadius: 5,
-      spanGaps: false,
-    };
-  });
-
-  const ctx = document.getElementById('chart-compare').getContext('2d');
-  charts['compare'] = new Chart(ctx, {
-    type: 'line',
-    data: { labels: MONTH_SHORT.slice(1), datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      interaction: { mode:'index', intersect:false },
-      plugins: {
-        legend: { labels: { color:'#aaa', boxWidth:12 } },
-        tooltip: { callbacks: { label: ctx => {
-          const v = ctx.parsed.y;
-          return v==null ? '' : ` ${ctx.dataset.label}: ${fmtNum(v)} ${unit}`;
-        }}}
-      },
-      scales: {
-        x: { ticks:{color:'#777'}, grid:{color:'#2a2a2a'} },
-        y: { ticks:{color:'#777'}, grid:{color:'#2a2a2a'}, beginAtZero:true }
-      }
-    }
-  });
-}
-
-// ── 6. Roční celky ────────────────────────────────────────────────────────────
-
-function renderAnnualChart() {
-  destroyChart('annual');
-  const meter = document.getElementById('chart-meter-annual').value;
-  const years = getYears();
-  if (!years.length) return;
-  const unit  = getMeterUnit(meter);
-  const color = getMeterColor(meter);
-
-  const totals = years.map(year =>
-    getMonthlyConsumption(year, meter).reduce((s,v) => s+(v??0), 0)
-  );
-
-  // Plugin: % change labels above bars
-  const pctPlugin = {
-    id: 'pctLabels',
-    afterDatasetsDraw(chart) {
-      const {ctx, data} = chart;
-      ctx.save();
-      data.datasets[0].data.forEach((val, i) => {
-        if (i===0 || !val) return;
-        const prev = data.datasets[0].data[i-1];
-        if (!prev) return;
-        const pct = (val-prev)/prev*100;
-        const bar = chart.getDatasetMeta(0).data[i];
-        const sign = pct>=0?'+':'';
-        ctx.fillStyle = pct>2?'#ef5350':pct<-2?'#66bb6a':'#888';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${sign}${pct.toFixed(0)} %`, bar.x, bar.y-7);
-      });
-      ctx.restore();
-    }
-  };
-
-  const ctx = document.getElementById('chart-annual').getContext('2d');
-  charts['annual'] = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: years.map(String),
-      datasets: [{
-        label: getMeterLabel(meter),
-        data: totals,
-        backgroundColor: years.map((_,i) => color+(i===years.length-1?'cc':'55')),
-        borderColor: color,
-        borderWidth: 1,
-        borderRadius: 4,
-      }]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      layout: { padding: { top: 22 } },
-      plugins: {
-        legend: { display:false },
-        tooltip: { callbacks: { label: ctx => ` ${fmtNum(ctx.parsed.y)} ${unit}` } }
-      },
-      scales: {
-        x: { ticks:{color:'#777'}, grid:{color:'#2a2a2a'} },
-        y: { ticks:{color:'#777'}, grid:{color:'#2a2a2a'} }
-      }
-    },
-    plugins: [pctPlugin]
-  });
-}
-
-// ── Export / Import ───────────────────────────────────────────────────────────
-
-function exportData() {
-  if (!readings.length) { notify('Žádná data k exportu.','error'); return; }
-  const blob = new Blob([JSON.stringify({version:1, exported:new Date().toISOString(), readings}, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `odecty-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  notify(`Exportováno ${readings.length} záznamů.`);
-}
-
-function importData(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed.readings || !Array.isArray(parsed.readings)) throw new Error('Neplatný formát souboru');
-      readings = parsed.readings;
-      sortReadings(); saveData(); populateYearSelects(); setSmartDefaults(); renderLastReadings();
-      notify(`Importováno ${readings.length} záznamů.`);
-    } catch(err) { notify('Chyba při importu: '+err.message,'error'); }
-  };
-  reader.readAsText(file);
-  event.target.value='';
-}
-
-// ── Delete modal ──────────────────────────────────────────────────────────────
-
-function openDeleteModal()  { document.getElementById('delete-modal').classList.add('open'); }
-function closeDeleteModal() { document.getElementById('delete-modal').classList.remove('open'); }
-
-function deleteAllData() {
-  readings=[]; saveData(); populateYearSelects(); setSmartDefaults(); renderLastReadings();
-  closeDeleteModal(); notify('Všechna data byla vymazána.');
-}
-
-// ── Init ──────────────────────────────────────────────────────────────────────
-
-loadData();
-populateYearSelects();
-setSmartDefaults();
-renderLastReadings();
-</script>
+<main id="hlavni">
+  <!-- ═══ Přehled ═══ -->
+  <section id="v-prehled" class="pohled" aria-label="Přehled"></section>
+
+  <!-- ═══ Odečty ═══ -->
+  <section id="v-odecty" class="pohled" aria-label="Odečty" hidden>
+    <h2>📋 Odečty <span class="vpravo">
+      <button class="btn primary" data-prikaz="novy">✚ Nový odečet</button>
+      <button class="btn" data-prikaz="vymena">🔄 Výměna měřidla…</button>
+    </span></h2>
+    <div class="nastroje">
+      <label>Měřidlo <select id="fOdMer" class="vstup uzky"></select></label>
+      <label>Rok <select id="fOdRok" class="vstup uzky"></select></label>
+      <span class="pozn" id="fOdInfo"></span>
+    </div>
+    <div class="karta" style="padding:0"><div class="tab-obal" id="tabOdecty"></div></div>
+  </section>
+
+  <!-- ═══ Grafy ═══ -->
+  <section id="v-grafy" class="pohled" aria-label="Grafy" hidden>
+    <h2>📈 Grafy</h2>
+    <div class="nastroje">
+      <label>Měřidlo <select id="gMer" class="vstup uzky"></select></label>
+      <label>Rok <select id="gRok" class="vstup uzky"></select></label>
+      <span class="pozn">Klepnutím na graf ho zvětšíte.</span>
+    </div>
+    <div id="grafyObsah"></div>
+  </section>
+
+  <!-- ═══ Náklady a zálohy ═══ -->
+  <section id="v-naklady" class="pohled" aria-label="Náklady a zálohy" hidden>
+    <h2>💰 Náklady a zálohy <span class="vpravo">
+      <button class="btn" data-prikaz="cenikNovy">✚ Ceník</button>
+      <button class="btn" data-prikaz="zalohaNova">✚ Zálohy</button>
+    </span></h2>
+    <div id="nakladyObsah"></div>
+  </section>
+
+  <!-- ═══ Měřidla a nastavení ═══ -->
+  <section id="v-meridla" class="pohled" aria-label="Měřidla a nastavení" hidden>
+    <h2>🔧 Měřidla a nastavení <span class="vpravo">
+      <button class="btn primary" data-prikaz="meridloNove">✚ Přidat měřidlo</button>
+    </span></h2>
+    <div id="meridlaObsah"></div>
+    <div class="karta">
+      <h3>⚙️ Nastavení</h3>
+      <div class="radek">
+        <label class="pole"><span>Upozornit na konec ověření (cejchu) dní předem</span><input type="number" min="0" max="730" class="vstup" id="nCejch"></label>
+        <label class="pole"><span>Připomenout odečet po (dnech bez odečtu)</span><input type="number" min="7" max="400" class="vstup" id="nOdecet"></label>
+        <label class="pole"><span>Varovat při spotřebě vyšší než × medián</span><input type="number" min="1.5" max="20" step="0.5" class="vstup" id="nVysoka"></label>
+      </div>
+      <p class="pozn">Data se ukládají jen v tomto prohlížeči (odečty v localStorage, fotky měřidel v IndexedDB). Zálohujte je přes <b>Data → Export JSON</b>. <span id="infoUloziste"></span></p>
+    </div>
+  </section>
+</main>
+
+<div id="bublina" class="bublina" hidden></div>
+<section id="tisk" class="tisk" hidden></section>
+
+<!-- ═══ Dialog: odečet ═══ -->
+<dialog id="dlgOdecet" class="okno siroke" aria-labelledby="oTitul">
+  <form method="dialog" id="formOdecet">
+    <div class="okno-hl"><h2 id="oTitul">Nový odečet</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <div class="radek">
+        <label class="pole"><span>Datum odečtu</span><input type="date" class="vstup" id="oDatum" required></label>
+        <label class="pole"><span>Zdroj</span><select class="vstup" id="oZdroj">
+          <option value="vlastni">vlastní odečet</option>
+          <option value="dodavatel">dodavatel (vyúčtování, odečtář)</option>
+          <option value="odhad">odhad</option>
+        </select></label>
+      </div>
+      <p class="pozn" id="oInfo">Zadávejte <b>stav z displeje</b> měřidla (ne spotřebu). Prázdné pole = měřidlo se tentokrát neodečítá.</p>
+      <div class="odecet-meridla" id="oMeridla"></div>
+    </div>
+    <div class="okno-pata">
+      <span class="pozn vlevo">Ctrl+Enter uloží</span>
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary" id="oUlozit">Uložit odečet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: měřidlo ═══ -->
+<dialog id="dlgMeridlo" class="okno" aria-labelledby="mTitul">
+  <form method="dialog" id="formMeridlo">
+    <div class="okno-hl"><h2 id="mTitul">Měřidlo</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <div class="radek">
+        <label class="pole"><span>Druh</span><select class="vstup" id="mTyp"></select></label>
+        <label class="pole"><span>Název</span><input class="vstup" id="mNazev" required maxlength="60" placeholder="např. Elektroměr"></label>
+      </div>
+      <div class="radek">
+        <label class="pole" id="mJednotkaPole"><span>Jednotka</span><input class="vstup" id="mJednotka" maxlength="12" placeholder="např. kWh, m³, h"></label>
+        <label class="pole"><span>Výrobní číslo</span><input class="vstup" id="mCislo" maxlength="40"></label>
+        <label class="pole"><span>Umístění</span><input class="vstup" id="mUmisteni" maxlength="60" placeholder="např. sklep, šachta"></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span>Desetinná místa</span><select class="vstup" id="mDes">
+          <option value="">podle druhu</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+        </select></label>
+        <label class="pole"><span>Ověření (cejch) platí do</span><input type="date" class="vstup" id="mCejch"></label>
+      </div>
+      <label class="pole" style="margin-bottom:10px"><span>Poznámka</span><input class="vstup" id="mPoznamka" maxlength="200"></label>
+      <label class="zaskrt"><input type="checkbox" id="mArchiv"> Archivované (už se neodečítá – zůstává v historii a grafech)</label>
+      <p class="pozn" id="mTypInfo" style="margin-top:8px"></p>
+    </div>
+    <div class="okno-pata">
+      <button type="button" class="btn nebezpeci vlevo" id="mSmazat">🗑 Smazat</button>
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: výměna měřidla ═══ -->
+<dialog id="dlgVymena" class="okno" aria-labelledby="vTitul">
+  <form method="dialog" id="formVymena">
+    <div class="okno-hl"><h2 id="vTitul">🔄 Výměna měřidla</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <p class="pozn" style="margin-bottom:10px">Výměna zůstane v jedné řadě odečtů: spotřeba za období = doběh starého (konečný stav − minulý odečet) + náběh nového (aktuální stav − počáteční stav).</p>
+      <div class="radek">
+        <label class="pole"><span>Měřidlo</span><select class="vstup" id="vMer"></select></label>
+        <label class="pole"><span>Datum výměny</span><input type="date" class="vstup" id="vDatum" required></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span>Konečný stav starého</span><input class="vstup" id="vKonec" inputmode="decimal" required></label>
+        <label class="pole"><span>Počáteční stav nového</span><input class="vstup" id="vStart" inputmode="decimal" value="0"></label>
+        <label class="pole"><span>Aktuální stav nového</span><input class="vstup" id="vStav" inputmode="decimal" placeholder="= počáteční"></label>
+      </div>
+      <div class="radek" id="vNT">
+        <label class="pole"><span>NT – konečný stav starého</span><input class="vstup" id="vKonecNT" inputmode="decimal"></label>
+        <label class="pole"><span>NT – počáteční stav nového</span><input class="vstup" id="vStartNT" inputmode="decimal" value="0"></label>
+        <label class="pole"><span>NT – aktuální stav nového</span><input class="vstup" id="vStavNT" inputmode="decimal" placeholder="= počáteční"></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span>Výrobní číslo nového</span><input class="vstup" id="vCislo" maxlength="40"></label>
+        <label class="pole"><span>Ověření nového platí do</span><input type="date" class="vstup" id="vCejch"></label>
+      </div>
+      <p class="pozn" id="vPred"></p>
+    </div>
+    <div class="okno-pata">
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary">Uložit výměnu</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: ceník ═══ -->
+<dialog id="dlgCenik" class="okno" aria-labelledby="cTitul">
+  <form method="dialog" id="formCenik">
+    <div class="okno-hl"><h2 id="cTitul">Ceník</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <div class="radek">
+        <label class="pole"><span>Komodita</span><select class="vstup" id="cKom"></select></label>
+        <label class="pole"><span>Platí od</span><input type="date" class="vstup" id="cOd" required></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span id="cCenaPopis">Cena za jednotku (Kč)</span><input class="vstup" id="cCena" inputmode="decimal"></label>
+        <label class="pole" id="cNTPole"><span>Cena NT – nízký tarif (Kč/kWh)</span><input class="vstup" id="cCenaNT" inputmode="decimal" placeholder="= cena VT"></label>
+        <label class="pole" id="cPrepPole"><span>Přepočet m³ → kWh (z vyúčtování)</span><input class="vstup" id="cPrepocet" inputmode="decimal" placeholder="např. 10,6"></label>
+      </div>
+      <div class="pole" style="margin-bottom:8px"><span>Stálé měsíční platby (jistič, stálý plat, paušál…)</span></div>
+      <div id="cStale"></div>
+      <button type="button" class="btn male" id="cStalePridat">✚ Přidat platbu</button>
+      <div class="radek" style="margin-top:12px">
+        <label class="pole"><span>Sazba DPH (%)</span><input class="vstup" id="cDph" inputmode="decimal" value="21"></label>
+        <label class="zaskrt" style="align-self:end;padding-bottom:6px"><input type="checkbox" id="cSDph" checked> Ceny jsou zadané včetně DPH</label>
+      </div>
+      <label class="pole"><span>Poznámka (dodavatel, produkt)</span><input class="vstup" id="cPoznamka" maxlength="120"></label>
+      <p class="pozn" style="margin-top:10px">Ceny opište z ceníku nebo vyúčtování svého dodavatele – stránka žádné aktuální ceny nezná. Jednotková cena zahrnuje silovou i distribuční složku (u elektřiny VT a NT zvlášť). Příklad zápisu (smyšlená čísla, ne skutečný ceník): VT 4,80 Kč/kWh, NT 3,20 Kč/kWh, jistič 290 Kč/měs.</p>
+    </div>
+    <div class="okno-pata">
+      <button type="button" class="btn nebezpeci vlevo" id="cSmazat">🗑 Smazat</button>
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: zálohy ═══ -->
+<dialog id="dlgZaloha" class="okno" aria-labelledby="zTitul">
+  <form method="dialog" id="formZaloha">
+    <div class="okno-hl"><h2 id="zTitul">Zálohy a zúčtovací období</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <div class="radek">
+        <label class="pole"><span>Komodita</span><select class="vstup" id="zKom"></select></label>
+        <label class="pole"><span>Záloha (Kč, s DPH)</span><input class="vstup" id="zCastka" inputmode="decimal" required></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span>Zúčtovací období od</span><input type="date" class="vstup" id="zOd" required></label>
+        <label class="pole"><span>do (včetně)</span><input type="date" class="vstup" id="zDo" required></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span>Placeno</span><select class="vstup" id="zPerioda">
+          <option value="1">měsíčně</option><option value="3">čtvrtletně</option><option value="6">pololetně</option><option value="12">ročně</option>
+        </select></label>
+        <label class="pole"><span>Den splatnosti</span><input type="number" min="1" max="28" class="vstup" id="zDen" value="15"></label>
+      </div>
+      <div class="radek">
+        <label class="pole"><span>Skutečné vyúčtování (Kč, + přeplatek / − nedoplatek)</span><input class="vstup" id="zVyuct" inputmode="decimal" placeholder="až přijde"></label>
+      </div>
+      <label class="pole"><span>Poznámka</span><input class="vstup" id="zPoznamka" maxlength="120"></label>
+    </div>
+    <div class="okno-pata">
+      <button type="button" class="btn nebezpeci vlevo" id="zSmazat">🗑 Smazat</button>
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: export ═══ -->
+<dialog id="dlgExport" class="okno" aria-labelledby="eTitul">
+  <form method="dialog" id="formExport">
+    <div class="okno-hl"><h2 id="eTitul">🗂️ Export zálohy JSON</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <p class="pozn" style="margin-bottom:10px">Záloha obsahuje všechny objekty, měřidla, odečty, ceníky a zálohy. Načtete ji zpět přes <b>Import JSON</b>.</p>
+      <label class="zaskrt"><input type="checkbox" id="eFotky"> Přiložit fotky měřidel (soubor bude větší) <span class="ztlum" id="eFotkyInfo"></span></label>
+    </div>
+    <div class="okno-pata">
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary">Stáhnout</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: tisk ═══ -->
+<dialog id="dlgTisk" class="okno" aria-labelledby="tTitul">
+  <form method="dialog" id="formTisk">
+    <div class="okno-hl"><h2 id="tTitul">🖨 Tisková sestava</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo">
+      <div class="radek">
+        <label class="pole"><span>Od</span><input type="date" class="vstup" id="tOd" required></label>
+        <label class="pole"><span>Do (včetně)</span><input type="date" class="vstup" id="tDo" required></label>
+      </div>
+      <div class="nastroje" id="tRychle"></div>
+      <label class="zaskrt"><input type="checkbox" id="tOdecty" checked> Seznam odečtů</label>
+      <label class="zaskrt"><input type="checkbox" id="tMesice" checked> Spotřeba po měsících</label>
+      <label class="zaskrt"><input type="checkbox" id="tNaklady" checked> Odhad nákladů (podle ceníků)</label>
+      <label class="zaskrt"><input type="checkbox" id="tPodpis"> Místo pro podpis (předávací protokol)</label>
+    </div>
+    <div class="okno-pata">
+      <button type="button" class="btn" data-zavrit>Zrušit</button>
+      <button type="submit" class="btn primary">Zobrazit sestavu</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: zvětšený graf ═══ -->
+<dialog id="dlgGraf" class="okno siroke" aria-labelledby="gTitul">
+  <form method="dialog">
+    <div class="okno-hl"><h2 id="gTitul">Graf</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo"><div class="graf-velky"><canvas id="gVelky"></canvas></div></div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: fotka ═══ -->
+<dialog id="dlgFoto" class="okno siroke" aria-labelledby="fTitul">
+  <form method="dialog">
+    <div class="okno-hl"><h2 id="fTitul">📷 Fotka měřidla</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo"><img id="fObr" class="foto-velka" alt="Fotka měřidla"></div>
+  </form>
+</dialog>
+
+<!-- ═══ Dialog: nápověda ═══ -->
+<dialog id="dlgNapoveda" class="okno siroke" aria-labelledby="hTitul">
+  <form method="dialog">
+    <div class="okno-hl"><h2 id="hTitul">❓ Nápověda</h2><button type="button" class="zavrit" data-zavrit aria-label="Zavřít">×</button></div>
+    <div class="okno-telo napoveda">
+      <h3>Jak začít</h3>
+      <ol style="padding-left:20px">
+        <li>Založte <b>objekt</b> (byt, dům, chata) a v něm <b>měřidla</b> – elektroměr, vodoměry, plynoměr, kalorimetr, FVE…</li>
+        <li>Pravidelně (třeba prvního dne v měsíci) zadávejte <b>✚ Odečet</b> – stav z displeje všech měřidel k jednomu datu.</li>
+        <li>Volitelně opište <b>ceník</b> a <b>zálohy</b> – stránka pak spočítá náklady a odhad přeplatku či nedoplatku.</li>
+      </ol>
+      <p>Chcete si to nejdřív prohlédnout? <b>Data → Vyzkoušet na ukázkových datech</b> – ukázka běží jen v paměti a vaše data nemění.</p>
+      <h3>Stav, ne spotřeba</h3>
+      <p>Zadává se vždy průběžný <b>stav měřidla</b>. Spotřeba je rozdíl dvou odečtů. Odečty nemusí být pravidelné – každé měřidlo má vlastní řadu a datum může být libovolné.</p>
+      <p>Odečet s datem D se bere jako stav <b>na začátku dne</b> (o půlnoci). Stav „k 31. 12.“ z vyúčtování proto zadejte s datem 1. 1. následujícího roku.</p>
+      <h3>Rozpočítání do měsíců</h3>
+      <p>Spotřeba mezi dvěma odečty se rozdělí do kalendářních měsíců poměrně podle počtu dnů (lineárně). Odečet 15. 1. a 15. 3. tak dá spotřebu i do celého února. Měsíce jen zčásti pokryté odečty jsou v tabulkách označené.</p>
+      <h3>Elektřina VT + NT</h3>
+      <p>Dvoutarifový elektroměr má dvě registrová čísla (vysoký a nízký tarif). Zadávají se obě; spotřeba je jejich součet a cena se počítá pro každý tarif zvlášť.</p>
+      <h3>Výměna měřidla</h3>
+      <p>Při výměně (ověření, porucha) zůstává řada odečtů jedna. V odečtu zaškrtněte <b>🔄 Výměna</b>, nebo použijte <b>Výměna měřidla…</b>: zadejte konečný stav starého a počáteční stav nového (obvykle 0). Spotřeba se spočítá jako doběh starého + náběh nového. Měřidlo, které už se neodečítá, můžete <b>archivovat</b> – zůstane v historii.</p>
+      <h3>Kontrola věrohodnosti</h3>
+      <p>Stránka upozorní, když je stav nižší než minule (bez výměny), vyšší než následující odečet, nebo když denní spotřeba několikanásobně převyšuje medián předchozích období. Je to jen varování – uložit jde vždy.</p>
+      <h3>Ceníky a náklady</h3>
+      <p>Ceník platí od zadaného data do začátku dalšího ceníku stejné komodity. Obsahuje cenu za jednotku (u elektřiny VT a NT), stálé měsíční platby a DPH. U plynu lze zadat přepočet m³ → kWh z vyúčtování (cena je pak za kWh). Přetok z FVE se počítá jako příjem. Stránka žádné ceny nezná – opište je z ceníku svého dodavatele.</p>
+      <h3>Zálohy a vyúčtování</h3>
+      <p>Pro zúčtovací období zadejte výši zálohy. Stránka porovná zaplacené zálohy s odhadem nákladů k dnešku (za posledním odečtem dopočítá spotřebu odhadem) a promítne výsledek na konec období. Doporučená záloha je zaokrouhlená nahoru na stovky.</p>
+      <h3>Prognóza</h3>
+      <p>Odhad budoucí spotřeby vychází z loňského stejného měsíce (sezónnost topení, FVE) upraveného o trend posledního roku; bez loňských dat z průměru posledních až 365 dní.</p>
+      <h3>Fotky měřidel</h3>
+      <p>K odečtu lze připojit fotku displeje (doklad pro reklamaci). Zmenší se na max. 1280 px a uloží v IndexedDB tohoto prohlížeče. Do exportu JSON se přidají jen na přání.</p>
+      <h3>Klávesové zkratky</h3>
+      <table>
+        <tr><td><kbd>N</kbd></td><td>nový odečet</td></tr>
+        <tr><td><kbd>1</kbd> – <kbd>5</kbd></td><td>přepnout pohled (Přehled, Odečty, Grafy, Náklady, Měřidla)</td></tr>
+        <tr><td><kbd>F1</kbd> nebo <kbd>?</kbd></td><td>nápověda</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>uložit otevřený formulář</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>zavřít nabídku nebo okno</td></tr>
+      </table>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="souborJson" accept=".json,application/json" hidden>
+<input type="file" id="souborCsv" accept=".csv,.txt,text/csv,text/plain" hidden>
+<input type="file" id="souborFoto" accept="image/*" capture="environment" hidden>
+
+<script src="odecty/ui.js"></script>
 </body>
 </html>

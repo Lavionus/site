@@ -2,9 +2,9 @@
 
 Na mostě přes Ohři byl v neděli ráno nápis, který tam v pátek nebyl.
 
-Hana šla z hotelu k autu na parkoviště za řekou pěšky, protože do devíti neměla kam spěchat a protože chtěla vidět řeku. Nápis byl na betonové zdi pod zábradlím, sprejem, černě, písmeny vysokými jako dítě. *LINIE SE NEMÍSÍ.* A pod tím, menšími, jako podpis: *— VRBOVÁ*.
+Hana šla z hotelu k autu za řekou pěšky, protože do devíti neměla kam spěchat a chtěla vidět řeku. Nápis byl na betonové zdi pod zábradlím, sprejem, černě, písmeny vysokými jako dítě. *LINIE SE NEMÍSÍ.* A pod tím, menšími, jako podpis: *— VRBOVÁ*.
 
-Hana se zastavila. Vytáhla telefon a vyfotila to. Ze zvyku. Pak stála a dívala se na své jméno na zdi.
+Hana se zastavila a ze zvyku to vyfotila. Pak stála a dívala se na své jméno na zdi.
 
 Nahoru na stránku sešitu napsala, opřená o zábradlí: *Do 30. 8.: 4 dny.*
 
@@ -12,7 +12,7 @@ Vlevo: *Most přes Ohři, Cheb, 26. 8., 7:40. Sprej. „LINIE SE NEMÍSÍ. — V
 
 Vpravo: *Já jsem to takhle neřekla.*
 
-Pak to škrtla. Řekla to přesně takhle. Tři slova, slovo od slova, ve středu dopoledne, do protokolu. Řekla jen víc.
+Pak to škrtla. Řekla to přesně takhle, slovo od slova, ve středu dopoledne do protokolu. Řekla jen víc.
 
 Vpravo napsala znovu: *Řekla jsem to takhle. Jen ne jenom tohle.*
 
@@ -36,7 +36,7 @@ Hana mu to řekla. Kubeš chvíli mlčel.
 
 *
 
-Kubeš měl pořád stejnou kancelář. Třetí patro, fíkus na okně. Za pět let ho nikdo nezalil a nikdo ho nevyhodil, a fíkus to nějak vydržel. Měl šest listů. V roce třicet jich měl osm.
+Kubeš měl pořád stejnou kancelář. Třetí patro, fíkus na okně. Za pět let ho nikdo nezalil ani nevyhodil a fíkus to nějak vydržel. Měl šest listů. V roce třicet jich měl osm.
 
 Kubešovi bylo pětapadesát. Vlasy měl úplně šedé a na stole pořád hrnek s hokejovým klubem. Propisky ležely rovnoběžně s okrajem stolu. Když si Hana sedla, jednu z nich posunul o milimetr, aby ležela přesně.
 
@@ -56,11 +56,11 @@ Nejdřív obvyklé věci. Země není vaše. Ať táhnou. Nadávky na loď, na v
 
 *ať táhnou i se svejma*
 
-„Pondělí v noci,“ řekl Kubeš. „Nevím, co je v pondělí v noci. *Otevření*. Nevím, co bude otevřené. *Těch 28.* Nevím, co je těch 28. A tohle.“
+„Pondělí v noci,“ řekl Kubeš. „Co je v pondělí v noci? Co bude *otevřené*? Co je *těch 28*? A tohle.“
 
 Položil na stůl čtvrtý list. Fotku.
 
-Byla to fotka mapy. Někdo položil na stůl list papíru a vyfotil ho telefonem. Na listu byla mapa nakreslená rukou. Les, rokle, potok. Přerušovaná čára, která vedla od východního konce hřbetu dovnitř. Poznámky na okraji, německy, drobným písmem technika, který kreslí rád a přesně. A na kraji, zvlášť, tři číslice. *3 – 2 – 4.*
+Někdo položil na stůl list papíru a vyfotil ho telefonem. Na listu byla mapa nakreslená rukou. Les, rokle, potok. Přerušovaná čára, která vedla od východního konce hřbetu dovnitř. Poznámky na okraji, německy, drobným písmem technika, který kreslí rád a přesně. A na kraji, zvlášť, tři číslice. *3 – 2 – 4.*
 
 Hana se na tu mapu dívala dlouho.
 
@@ -82,7 +82,7 @@ Hana se dívala na drobné německé písmo. Na pečlivé šipky. Na číslici *
 
 „Nevím. To je výklad.“
 
-Kubeš kývl. Napsal si to. *Výklad.* Hana to viděla přes stůl, protože psal velkými písmeny.
+Kubeš kývl a napsal si to. Velkými písmeny, takže to Hana přečetla přes stůl. *VÝKLAD.*
 
 *
 
@@ -94,7 +94,7 @@ Kubeš kývl. Napsal si to. *Výklad.* Hana to viděla přes stůl, protože psa
 
 Kubeš se na ni díval.
 
-„Výprava nám nic říct nesmí,“ řekl. „Delegát tomu policistovi u brány v červnu řekl jen, komu obálka patří a že ji nikdo neotevřel. Nic víc.“
+„Výprava nám nic říct nesmí,“ řekl. „Delegát v červnu tomu policistovi u brány řekl jen, komu obálka patří a že ji nikdo neotevřel.“
 
 „Zeptám se ho,“ řekla Hana. „Jestli smí.“
 
@@ -118,7 +118,7 @@ Hana mu napsala adresu.
 
 Sende přijel v půl čtvrté, s Lis Aven, v policejním autě, které pro něj Kubeš poslal na letiště.
 
-Byl bledý a v plné gravitaci stál líp než v červnu. Ve dveřích Kubešovy kanceláře se zastavil a díval se na fíkus, na Kubeše, na Hanu.
+Byl bledý, ale v plné gravitaci stál líp než v červnu. Ve dveřích se zastavil a díval se na fíkus, na Kubeše, na Hanu.
 
 „Kapitáne,“ řekl česky.
 
@@ -126,13 +126,13 @@ Byl bledý a v plné gravitaci stál líp než v červnu. Ve dveřích Kubešovy
 
 Sedl si. Lis Aven si sedla vedle něj a položila na stůl tablet. Kubeš posunul propisky, aby se tablet vešel.
 
-„Nemám pravomoc vám to dát,“ řekl Sende. Mluvil pomalu a Lis Aven mu do toho občas řekla jedno slovo, když zaváhal. „Mandát mi ukládá podávat stanoviska vedoucí výpravy. Ne pozemským orgánům. Vedoucí jsem to oznámil ve 13:40.“ Odmlčel se. „Odpověď nepřišla. Kdybych čekal, přijde možná zítra. Zítra je pondělí.“
+„Nemám pravomoc vám to dát,“ řekl Sende. Mluvil pomalu, a když zaváhal, Lis Aven mu podala slovo. „Stanoviska smím dávat vedoucí výpravy. Ne vám. Vedoucí jsem to oznámil ve 13:40. Odpověď nepřišla. Kdybych čekal, přijde možná zítra. Zítra je pondělí.“
 
 „Proč pondělí?“ zeptal se Kubeš.
 
 „To vám řeknu,“ řekl Sende. „Nejdřív mapa.“
 
-Lis Aven otočila tablet. Na obrazovce byla fotka. Táž fotka. Hana to viděla dřív, než si to stačila říct. Mapa nakreslená rukou na listu papíru, vyfocená shora. Les, rokle, potok. Přerušovaná čára. Německé poznámky. *3 – 2 – 4.*
+Lis Aven otočila tablet. Hana to viděla dřív, než si to stačila říct. Mapa nakreslená rukou, vyfocená shora. Les, rokle, potok. Přerušovaná čára. Německé poznámky. *3 – 2 – 4.*
 
 Kubeš položil svůj vytištěný list vedle tabletu.
 
@@ -140,7 +140,7 @@ Chvíli se jen dívali.
 
 Byla to stejná fotka. Ne stejná mapa. Stejná fotka. V levém dolním rohu byl na obou stín palce, který držel papír, když se fotilo. Na obou byl v pravém horním rohu ohyb, kde byl list kdysi přeložený. Na obou byl u okraje stolu, na kterém papír ležel, kousek něčeho tmavého. Hrana kožené vazby. Kovový roh.
 
-„Tohle poslal pan Wehrle na otevřený kanál výpravy,“ řekl Sende. „Sedmého června. Kanál čte síť. Poslala to velitelce Varo. Velitelka to má v záznamu. Odtud jsem to vzal. Od nás to neodešlo. Ověřil jsem to. Síť zapisuje každé předání. Tahle fotka šla od sítě velitelce a od velitelky mně, dnes ve 14:10. Ven nikam. Fólii z června má velitelka u sebe.“
+„Tohle poslal pan Wehrle na otevřený kanál výpravy,“ řekl Sende. „Sedmého června. Síť to předala velitelce Varo a zapsala si to, jako si zapisuje každé předání. Od velitelky to šlo jen ke mně, dnes ve 14:10. Ven nikam. Fólii z června má velitelka u sebe.“
 
 „Takže to odešlo od něj,“ řekl Kubeš.
 
@@ -150,17 +150,13 @@ Kubeš ukázal na tmavou hranu u okraje fotky. Na kovový roh.
 
 „Co je tohle?“
 
-„Kniha,“ řekl Sende. „Rodová kniha pana Wehrleho. Převázaná v kůži, nejspíš v devatenáctém století, s kovovými rohy. Viděl jsem ji sedmého června. Otevřel ji přede mnou. Mapa ležela na ní, když ji fotil.“ Odmlčel se. „Nesl ji v brašně. Sám.“
-
-„Kdo k ní má přístup?“
-
-„To nevím.“
+„Kniha,“ řekl Sende. „Rodová kniha pana Wehrleho. Převázaná v kůži, nejspíš v devatenáctém století, s kovovými rohy. Sedmého června ji přede mnou otevřel. Mapa ležela na ní, když ji fotil.“ Odmlčel se. „Nesl ji v brašně. Sám.“
 
 Hana se dívala na kovový roh.
 
 „Kdo pro něj tu cestu chodil,“ řekla, „ten s ní uměl pracovat. Ten technik. Z roku třicet.“
 
-Kubeš si něco zapsal a sáhl po telefonu a někomu napsal zprávu, dlouhou, a čekal.
+Kubeš si něco zapsal, sáhl po telefonu, napsal někomu dlouhou zprávu a čekal.
 
 *
 
@@ -168,19 +164,19 @@ Kubeš si něco zapsal a sáhl po telefonu a někomu napsal zprávu, dlouhou, a 
 
 Kubeš zvedl hlavu od telefonu.
 
-„Dvacet osm rodin,“ řekl Sende. „Sto čtyři osoby. Tři generace, s rodokmeny. Tolik nám pan Wehrle nabídl sedmého června. Úplný seznam, prý. Německá policie má jen neúplnou kopii. Šestnáctého srpna to nabídl znovu. Velitelce Varo. Jako základ záznamu svěřenců. Paní Sael u toho byla. Paní doktorka Hronková taky.“
+„Dvacet osm rodin,“ řekl Sende. „Sto čtyři osoby. Tři generace, s rodokmeny. Tolik nám pan Wehrle nabídl sedmého června. Prý úplný seznam, německá policie má jen neúplnou kopii. Šestnáctého srpna to nabídl znovu, velitelce Varo, jako základ záznamu svěřenců. Byla u toho paní Sael i paní doktorka Hronková.“
 
 Kubeš si to napsal. Velkými písmeny. *28 = W.*
 
 „Pondělí v noci,“ řekl.
 
-„Dnes v noci letí člun nahoru,“ řekl Sende. „K lodi. V noci z pondělí na úterý ve dvě deset se vrací. S vybavením pro odstavení stanoviště. Rampa bude otevřená asi čtyřicet minut. Vykládá se na nákladní auta vaší armády a hasičů. Rozpis má společný tým. Šedesát adres. Kraj, hasiči, armáda, ústav, obec. My.“
+„Dnes v noci letí člun nahoru k lodi,“ řekl Sende. „V noci z pondělí na úterý ve dvě deset se vrací, s vybavením pro odstavení stanoviště. Rampa bude otevřená asi čtyřicet minut. Vykládá se na nákladní auta vaší armády a hasičů. Rozpis má společný tým. Šedesát adres. Kraj, hasiči, armáda, ústav, obec. My.“
 
 „Takže čas je od nás,“ řekl Kubeš. „A mapa a seznam od něj.“
 
 „To nevím,“ řekl Sende znovu. „Vím, kdo co měl.“
 
-Kubeš se na něj díval. Hana viděla, že se Kubešovi ten člověk líbí. Nedal to na sobě znát. Jen posunul propisku, která ležela rovně, o milimetr, a pak zpátky.
+Kubeš se na něj díval. Hana viděla, že se mu ten člověk líbí. Nedal to na sobě znát, jen posunul propisku, která ležela rovně, o milimetr a pak zpátky.
 
 „Velitelka ví, že jste tady?“ zeptal se.
 
@@ -200,7 +196,7 @@ Pak Kubeš řekl Haně, ať mu dá všechno, co ví. Ne to, co si myslí. To, co
 
 Hana mu to dala.
 
-Zavolala Hronkové. Hronková to vzala v Brně, v neděli, u oběda, Hana slyšela talíře. Hana jí řekla, oč jde, krátce. Hronková mlčela tři vteřiny.
+Nejdřív zavolala Hronkové. Ta to vzala v Brně u nedělního oběda, Hana slyšela talíře. Když jí Hana řekla, oč jde, mlčela tři vteřiny.
 
 „Dejte mu můj zápis ze šestnáctého,“ řekla pak. „Celý. I to, co Wehrle řekl Sael o šedesáti letech. I to *byl u mě*.“
 
@@ -208,11 +204,11 @@ Zavolala Hronkové. Hronková to vzala v Brně, v neděli, u oběda, Hana slyše
 
 „Je to o seznamu,“ řekla Hronková. „Dejte mu to.“
 
-Hana mu to dala. Hronková zápis poslala za dvacet minut, naskenovaný, s razítkem. Kubeš si ho vytiskl a četl. U věty *Neunikl ode mě, ale byl u mě* se zastavil a podtrhl ji tužkou.
+Zápis přišel za dvacet minut, naskenovaný, s razítkem. Kubeš si ho vytiskl. U věty *Neunikl ode mě, ale byl u mě* se zastavil a podtrhl ji tužkou.
 
-Pak Hana napsala, co ví o staré cestě. Kdo o ní věděl v roce třicet. Ostří. Ona. Policie. Brandl, z evakuačního plánu. Ti tři. Wehrle, protože jeden z nich byl jeho technik. Napsala, kde cesta začíná, protože to policie věděla. Nenapsala, kudy vede uvnitř, protože to nebylo její a protože to policie nepotřebovala.
+Pak Hana sepsala, kdo o staré cestě věděl v roce třicet. Ostří, ona, policie, Brandl z evakuačního plánu, ti tři a Wehrle, protože jeden z nich byl jeho technik. Napsala, kde cesta začíná, protože to policie věděla. Kudy vede uvnitř, nenapsala. To nebylo její a policie to nepotřebovala.
 
-Napsala, co by znamenalo, kdyby se člunu něco stalo. Že na něm letí vybavení, bez kterého společný tým horu nezavře. Že bez toho zbude jen plán velitelky, zával v pátek ráno a evakuace celého Mlýnce. Že Ostří den předtím souhlasili se zavřením za podmínek, které si vyjednali, a že ty podmínky by pak neplatily.
+A napsala, co by znamenalo, kdyby se člunu něco stalo. Bez vybavení, které veze, společný tým horu nezavře. Zbude jen plán velitelky, zával v pátek ráno a evakuace celého Mlýnce. A podmínky, které si Ostří den předtím vyjednali, přestanou platit.
 
 Kubeš to dočetl a řekl nahlas, krátce, jako do protokolu:
 
@@ -226,7 +222,7 @@ Pak mu zavibroval telefon. Přečetl zprávu. Dlouho.
 
 Chvíli byla slyšet jen ventilace.
 
-Sende se díval na tablet. Na stín palce v rohu fotky. Hana se dívala na Sendeho. Nevěděla, na co myslí. Věděla jen, že tenhle člověk před dvěma hodinami udělal něco, co udělat nesměl, a že to ví.
+Sende se díval na stín palce v rohu fotky. Hana se dívala na Sendeho. Nevěděla, na co myslí. Věděla jen, že tenhle člověk před dvěma hodinami udělal něco, co udělat nesměl, a že to ví.
 
 *
 
@@ -234,7 +230,7 @@ Než odešli, podal Kubeš Sendemu list.
 
 „Svědecká výpověď,“ řekl. „Co jste nám řekl. Podepíšete to? Nemusíte.“
 
-Sende si list přečetl. Celý, pomalu. Lis Aven mu dvě slova přeložila. Sende sáhl do kapsy a vytáhl propisku. Modrou, s okousaným koncem. Hana ji poznala. Hronková okusovala všechny své propisky.
+Sende si list přečetl celý, pomalu. Lis Aven mu dvě slova přeložila. Pak sáhl do kapsy a vytáhl modrou propisku s okousaným koncem. Hana ji poznala. Hronková okusovala všechny své propisky.
 
 Sende se podepsal. Latinkou, pomalu, písmem, které vypadalo jako písmo dítěte.
 
@@ -248,9 +244,11 @@ Sende se podepsal. Latinkou, pomalu, písmem, které vypadalo jako písmo dítě
 
 V pondělí byla Hana od rána ve statku.
 
-Ostří se stěhovali. Ne všichni a ne najednou. Škola v Mlýnci ještě nebyla vymalovaná a starostka poslala vzkaz, že do pátku. Ale první věci odjížděly. Krabice s kuchyňským nádobím. Kamna, ta malá, z Kryštofova pokoje. Sešity. Kryštof je nosil na dvůr a Johanin muž je skládal do dodávky, kterou půjčila obec.
+Ostří se stěhovali. Ne všichni a ne najednou, školu v Mlýnci vymalují až do pátku. Ale první věci odjížděly. Krabice s kuchyňským nádobím. Kamna, ta malá, z Kryštofova pokoje. Sešity. Kryštof je nosil na dvůr a Johanin muž je skládal do dodávky, kterou půjčila obec.
 
-Hana tu neměla co dělat. Byla tu kvůli hydrogeologovi, se kterým měli v poledne projít místa, kde se bude měřit, až se začne zavírat. Ale hydrogeolog volal, že přijede ve dvě. Tak seděla na lavici u studny a dívala se.
+Hana tu neměla co dělat. S hydrogeologem měli v poledne projít místa, kde se bude měřit, až se začne zavírat, ale volal, že přijede až ve dvě. Tak seděla na lavici u studny a dívala se.
+
+V telefonu měla od rána zprávu od Krausové, procesní jako všechny: *Čteme dál zbytek válce, přes šest set vrstev. První čtení dáme koncem září. Zatím se nikdo neptá. A. K.* Neptala se ani Hana. Všichni četli protokol.
 
 Lada seděla na židli uprostřed dvora. Kryštof ji tam ráno posadil, aby viděla, co se nosí, a ona tam seděla a dívala se a občas zavrtěla hlavou. Když zavrtěla hlavou, Kryštof krabici vrátil dovnitř.
 
@@ -276,7 +274,7 @@ Ve 14:20:
 
 *Tři zadrženi u Sokolova. Jedna osoba chybí. K.*
 
-Hydrogeolog přijel. Šli spolu kolem rokle, po pěšině nad párou, a on jí ukazoval místa. Tady čidlo. Tady druhé. Tady u pramene, ten jejich starý záznamník, ten zůstane. Hana si to psala do sešitu a nemyslela na nic jiného. Nebo se o to snažila.
+Hydrogeolog přijel. Šli spolu po pěšině nad párou a on jí ukazoval místa. Tady čidlo. Tady druhé. Tady u pramene ten jejich starý záznamník, ten zůstane. Hana si to psala do sešitu a snažila se nemyslet na nic jiného.
 
 Pára nad roklí byla bílá a stoupala rovně. Nebyl vítr.
 
@@ -284,7 +282,7 @@ V 16:48:
 
 *Čtvrtá taky. Nádraží v Chebu. K.*
 
-Hana stála nad roklí a dívala se na to slovo. *Čtvrtá.* Žena. Kubeš to napsal schválně. Psal vždycky přesně.
+Hana stála nad roklí a dívala se na to slovo. *Čtvrtá.* Žena. Kubeš psal vždycky přesně.
 
 V 17:30:
 
@@ -302,7 +300,7 @@ Pak šli dál.
 
 V noci nemohla spát.
 
-Ve dvě byla na letišti. Nevěděla proč. Věděla, že tam nic není potřeba. Věděla, že je to přesně to, co dělají čekatelé v lese u Mlýnce. Stojí u plotu, protože se něco děje, a nemůžou nic.
+Ve dvě byla na letišti. Nebyla tam k ničemu a věděla to. Dělala přesně to, co čekatelé v lese u Mlýnce: stála u plotu, protože se něco dělo, a nemohla nic.
 
 U plotu stálo asi třicet lidí. Pod lampami, se svítícími telefony. Dvě prostěradla. *VÍTEJTE DOMA*, zašedlé a roztrhané v rohu. A nové, které Hana ještě neviděla. *JSME PŘÍBUZNÍ.* Pod tím, tužkou, malým písmem, které přečetla, až když přišla blíž: *vzdálení.*
 
@@ -310,7 +308,7 @@ Za plotem stáli policisté. Víc než v červnu. Stáli v řadě, zády k plotu
 
 Ve 2:09 se nad polem něco pohnulo.
 
-Hana to neslyšela. Nikdo to neslyšel. Byl to tvar proti nebi, tmavší než tma, a pak světlo pod ním, slabé, rozptýlené, jako když se díváte na lampu přes mlhu. Pak prach. Člun dosedl na beton za plotem a prach se zvedl a pomalu klesal.
+Nikdo nic neslyšel. Byl to tvar proti nebi, tmavší než tma, a pod ním slabé rozptýlené světlo jako lampa v mlze. Pak prach. Člun dosedl na beton za plotem a prach se zvedl a pomalu klesal.
 
 ![Člun v noci dosedá na letiště u Chebu, lidé čekají u plotu](obrazky/10_clun_noc.webp)
 
@@ -340,9 +338,9 @@ Hana nic neřekla.
 
 Pak se otočil zpátky k plotu.
 
-Hana stála vedle něj a dívala se na beton. Na bedny, které šly do aut. Na prach, který si sedal. Ten muž měl pravdu. To bylo na tom nejhorší. Ve středu řekla celou větu a teď ve dvě ráno z ní na letišti zbyla půlka. Ta, kterou si kdo vzal.
+Hana stála vedle něj a dívala se na bedny, které šly do aut, a na prach, který si sedal. Bylo jí zima, i když noc byla teplá. Ten muž měl pravdu, a to bylo na tom nejhorší. Ve středu řekla celou větu a teď z ní ve dvě ráno na letišti zbyla půlka. Ta, kterou si kdo vzal.
 
-Nemohla to opravit. Bylo to venku celé. Kdokoli si to mohl přečíst celé. Nikdo nemusel.
+Nemohla to opravit. Celé to bylo venku a kdokoli si to mohl přečíst. Nikdo nemusel.
 
 *
 
@@ -370,7 +368,7 @@ Před hotelem, kde měl Wehrle od června sál, stála dvě policejní auta. Z v
 
 Wehrle seděl na lavičce u kašny. Sám, v dobrém obleku, s rukama na kolenou. Brašnu neměl.
 
-Hana by šla kolem. Chtěla jít kolem. Ale on zvedl hlavu a uviděl ji, a ona se zastavila, protože jít kolem by teď bylo jako odpovědět.
+Hana chtěla jít kolem. Ale on zvedl hlavu a uviděl ji, a ona se zastavila, protože jít kolem by teď bylo jako odpovědět.
 
 „Frau Vrbová,“ řekl.
 
@@ -378,7 +376,7 @@ Hana by šla kolem. Chtěla jít kolem. Ale on zvedl hlavu a uviděl ji, a ona s
 
 Mluvil německy. Hana mu rozuměla. Odpovídala česky a on rozuměl jí.
 
-„Odvezli i mého řidiče. Dvacet let mi řídil auto,“ řekl Wehrle. Nedíval se na ni. Díval se na hotel, na krabice. „Ne archivář. Archivář je u mě od třicátého třetího. Ten, co mi řídil, je u mě dvacet let. Odvezli oba. Ten, co řídil, prý nic nevěděl. Já nevím, jestli věděl.“
+„Odvezli i mého řidiče,“ řekl Wehrle. Nedíval se na ni. Díval se na hotel, na krabice. „Archivář je u mě od třicátého třetího. Řidič dvacet let. Odvezli oba. Řidič prý nic nevěděl. Já nevím, jestli věděl.“
 
 Hana mlčela.
 
@@ -394,11 +392,13 @@ Pak se na ni konečně podíval. Měl staré oči. Hana si vzpomněla, jak je v 
 
 Nedořekl to.
 
-Hana neodpověděla. Věděla, co by mohla říct. Že *dokud* je jen jedno ze dvou čtení. Že pod posledním řádkem je znak, který nikdo nepřečetl. Že nikdo neví, kdo zůstal, a nejmíň on. Mohla by to říct a bylo by to všechno pravda.
+Hana neodpověděla. Věděla, co by mohla říct. Že *dokud* je jen jedno ze dvou čtení. Že pod posledním řádkem je znak, který nikdo nepřečetl. Že nikdo neví, kdo zůstal, a nejmíň on. Bylo by to všechno pravda.
 
-A byl by to výklad.
+A on by si z toho vzal půlku, jako všichni.
 
 Kývla mu a šla přes náměstí dál, ke kostelu, a neotočila se.
+
+![Ranní chebské náměstí: Wehrle sedí sám na lavičce u kašny, policisté vynášejí z hotelu krabice a Hana odchází ke kostelu](obrazky/kap17_kasna_rano.webp)
 
 *
 
@@ -406,9 +406,9 @@ V 7:50 přišla zpráva od Sendeho.
 
 *Velitelka dnes v 7:00 požádala vedoucí o ukončení odkladu pro náhlé zhoršení. Důvod: skupina měla mapu přístupu do stanoviště a byla několik hodin od činu. Vedoucí rozhodne v 9:00. I. S.*
 
-Hana si to přečetla dvakrát a zapsala to vlevo.
+Hana si to přečetla dvakrát. Udělalo se jí zle, jako když se člověk na schodech splete o jeden schod.
 
-Byla to pravda. Skupina měla mapu staré cesty. Do hory, ne jen k člunu. Policie nevěděla, co s ní chtěli. Ani Hana to nevěděla. Velitelka to nevěděla. Ale mapa byla u nich a teď byla v krabici na policii, a velitelka to věděla a měla pravdu, že to ví.
+Byla to pravda. Skupina neměla jen čas člunu. Měla mapu do hory. Co s ní chtěli, nevěděla policie ani Hana, ani velitelka. Ale mapa u nich byla a velitelka to teď mohla položit na stůl.
 
 *
 
@@ -416,15 +416,7 @@ V hotelu otevřela sešit.
 
 Nahoru: *Do 30. 8.: 2 dny.*
 
-Vlevo:
-
-*26. 8. Kubeš: skupina sledovaná od 2030 má „těch 28 i s mapou“. Sende: táž fotka (stín palce, roh vazby) v záznamu výpravy od 7. 6., od Wehrleho; od výpravy neodešla. Já: kdo znal starou cestu, co by znamenalo poškození člunu.*
-
-*27. 8.: archivář nadace a čtyři další zadrženi, u nich seznam, mapa, „prostředky“. Nikdo zraněn.*
-
-*28. 8., 2:09–2:51: člun přistál, nic. 7:00 Hesk žádá o ukončení odkladu. Rozhodnutí v 9:00.*
-
-Vpravo:
+Vlevo zapsala data a časy, jak šly za sebou. Vpravo:
 
 *Nikdo z nás to nevěděl sám. Kubeš neměl mapu z lodi. Sende neměl Kubeše. Já jsem neměla nic, jen jsem věděla, kdo kudy chodil. Dohromady to byl celý řádek.*
 

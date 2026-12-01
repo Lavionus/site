@@ -288,6 +288,7 @@
     .naseptavac img.emoji { width: 26px; height: 26px; border-radius: 6px; margin: 0; }
     .naseptavac .nazev { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+    section h2 .pod-nadpis { color: var(--text-faint); text-transform: none; letter-spacing: 0; font-weight: 400; }
     section h2 .akce { float: right; text-transform: none; letter-spacing: 0; font-weight: 400; }
     .akce button, .tip button.dalsi {
       font: inherit;
@@ -472,6 +473,11 @@
     <div class="tip" id="pokracovat"></div>
   </section>
 
+  <section id="podobneSekce" hidden>
+    <h2>🔗 Souvisí s naposledy otevřenou <span class="pod-nadpis" id="podobneK"></span></h2>
+    <div class="dlazdice" id="podobne"></div>
+  </section>
+
   <section class="tip-sekce">
     <h2>💡 Tip na vyzkoušení</h2>
     <div class="tip" id="tip"></div>
@@ -500,9 +506,21 @@
     <div class="dlazdice" id="casto"></div>
   </section>
 
+  <section id="zapomenuteSekce" hidden>
+    <h2>💤 Dlouho neotevřené <span class="pod-nadpis">– dřív jste je používali, možná se hodí znovu</span></h2>
+    <div class="dlazdice" id="zapomenute"></div>
+  </section>
+
   <section>
     <h2>🕘 Naposledy otevřené</h2>
     <div class="dlazdice" id="nedavne"></div>
+  </section>
+
+  <section id="neobjeveneSekce" hidden>
+    <h2>🌱 Ještě neobjevené <span class="pod-nadpis" id="neobjevenePocet"></span>
+      <span class="akce"><button type="button" id="neobjeveneDalsi" title="Ukázat jiné neotevřené stránky">🎲 Další</button></span>
+    </h2>
+    <div class="dlazdice" id="neobjevene"></div>
   </section>
 
   <section>
@@ -528,6 +546,7 @@
   <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastVratit">Vrátit</button></div>
 
   <script src="../apps.js"></script>
+  <script src="../hledani.js"></script>
   <script src="../assets/index-icons/ikony.js"></script>
   <script>
     const podleSouboru = new Map();
@@ -539,6 +558,7 @@
     const KEY_OBLIBENE = 'webapp_oblibene';
     const KEY_NEDAVNE = 'webapp_nedavne';
     const KEY_POCTY = 'webapp_pocty';
+    const KEY_NAPOSLEDY = 'webapp_naposledy';   // soubor -> čas posledního otevření (vede rozcestník)
     const KEY_VIDENE = 'webapp_videne';   // soubory katalogu známé při minulé návštěvě
     const KEY_NOVE = 'webapp_nove';       // nové a ještě neotevřené (drží se do „Označit jako viděné“)
 
@@ -791,6 +811,87 @@
       if (p) vyplnTip(document.getElementById('pokracovat'), p, 'Pokračovat');
     }
 
+    /* ---- Připomínání zapomenutých a neobjevených stránek ---- */
+    // Souvisí s naposledy otevřenou: příbuzné podle tagů, názvu, popisu a sekce (hledani.js)
+    function ukazPodobne() {
+      const p = podleSouboru.get(nactiJson(KEY_NEDAVNE).find(f => podleSouboru.has(f)));
+      const podobne = p ? Hledani.podobne(HLEDANI, p, 6).map(v => v.p.soubor) : [];
+      document.getElementById('podobneSekce').hidden = !podobne.length;
+      if (!podobne.length) return;
+      document.getElementById('podobneK').textContent = '– ' + preloz(rozdel(p.nazev).text);
+      naplnDlazdice('podobne', podobne, '');
+    }
+
+    /* Dlouho neotevřené: používané stránky (počet otevření), které nejsou mezi
+       oblíbenými a nebyly otevřené 3 týdny. Starší historie čas nemá – tam
+       stačí, že stránka vypadla z 12 naposledy otevřených. Řazení: častěji
+       používané dřív, při shodě ta déle neotevřená. */
+    const DLOUHO = 21 * 86400000;
+    function zapomenute() {
+      const pocty = nactiJson(KEY_POCTY, {});
+      const naposledy = nactiJson(KEY_NAPOSLEDY, {});
+      const obl = new Set(nactiJson(KEY_OBLIBENE));
+      const cerstve = new Set(nactiJson(KEY_NEDAVNE).slice(0, 12));
+      const ted = Date.now();
+      return Object.keys(pocty)
+        .filter(f => podleSouboru.has(f) && !obl.has(f)
+          && (naposledy[f] ? ted - naposledy[f] > DLOUHO : !cerstve.has(f)))
+        .sort((a, b) => (pocty[b] - pocty[a]) || ((naposledy[a] || 0) - (naposledy[b] || 0)))
+        .slice(0, 8);
+    }
+
+    /* Ještě neobjevené: nikdy neotevřené stránky, výběr napříč kategoriemi
+       (po jedné z každé, pak další kolo). Výběr je stálý během dne, 🎲 ho změní. */
+    function neotevrene() {
+      const znam = new Set([...nactiJson(KEY_OBLIBENE), ...nactiJson(KEY_NEDAVNE),
+        ...Object.keys(nactiJson(KEY_POCTY, {})), ...Object.keys(nactiJson(KEY_NAPOSLEDY, {}))]);
+      return vsechny.filter(p => !znam.has(p.soubor));
+    }
+    let neobjeveneSeminko = Math.floor(Date.now() / 86400000);
+    function nahoda(seminko) {   // mulberry32 – opakovatelné míchání podle semínka
+      let a = seminko >>> 0;
+      return () => {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function vyberNeobjevene(kandidati, kolik, seminko) {
+      const rnd = nahoda(seminko);
+      const zamichej = pole => {
+        for (let i = pole.length - 1; i > 0; i--) {
+          const j = Math.floor(rnd() * (i + 1));
+          [pole[i], pole[j]] = [pole[j], pole[i]];
+        }
+        return pole;
+      };
+      const podleSkupiny = new Map();
+      kandidati.forEach(p => {
+        const g = (sekceStranky.get(p.soubor) || [])[0]?.skupina || '';
+        if (!podleSkupiny.has(g)) podleSkupiny.set(g, []);
+        podleSkupiny.get(g).push(p);
+      });
+      const fronty = zamichej([...podleSkupiny.values()].map(zamichej));
+      const vysl = [];
+      while (vysl.length < kolik && fronty.some(f => f.length)) {
+        fronty.forEach(f => { if (f.length && vysl.length < kolik) vysl.push(f.pop()); });
+      }
+      return vysl;
+    }
+    function ukazNeobjevene() {
+      const k = neotevrene();
+      document.getElementById('neobjeveneSekce').hidden = !k.length;
+      if (!k.length) return;
+      document.getElementById('neobjevenePocet').textContent =
+        preloz(`– zatím neotevřeno ${k.length} z ${vsechny.length}`);
+      naplnDlazdice('neobjevene', vyberNeobjevene(k, 8, neobjeveneSeminko).map(p => p.soubor), '');
+    }
+    document.getElementById('neobjeveneDalsi').addEventListener('click', () => {
+      neobjeveneSeminko = Math.floor(Math.random() * 2 ** 31);
+      ukazNeobjevene();
+    });
+
     function prekresli() {
       ukazOblibene();
       const nove = nactiJson(KEY_NOVE);
@@ -802,12 +903,17 @@
       naplnDlazdice('nedavne', nactiJson(KEY_NEDAVNE),
         'Historie je prázdná – otevřete první aplikaci z menu.');
       ukazPokracovat();
+      ukazPodobne();
+      const zap = zapomenute();
+      document.getElementById('zapomenuteSekce').hidden = !zap.length;
+      naplnDlazdice('zapomenute', zap, '');
+      ukazNeobjevene();
       hledej();
       ukazVypis();
     }
     // ★ v menu rozcestníku za otevřené úvodní stránky → překreslit
     window.addEventListener('storage', e => {
-      if ([KEY_OBLIBENE, KEY_NEDAVNE, KEY_POCTY].includes(e.key)) prekresli();
+      if ([KEY_OBLIBENE, KEY_NEDAVNE, KEY_POCTY, KEY_NAPOSLEDY].includes(e.key)) prekresli();
     });
 
     /* ---- Export / import (přenos na jiné zařízení) ---- */
@@ -817,6 +923,7 @@
         oblibene: nactiJson(KEY_OBLIBENE),
         nedavne: nactiJson(KEY_NEDAVNE),
         pocty: nactiJson(KEY_POCTY, {}),
+        naposledy: nactiJson(KEY_NAPOSLEDY, {}),
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -848,6 +955,11 @@
         if (Number.isFinite(n)) pocty[f] = Math.max(pocty[f] || 0, n);
       });
       ulozJson(KEY_POCTY, pocty);
+      const naposledy = nactiJson(KEY_NAPOSLEDY, {});
+      Object.entries(data.naposledy || {}).forEach(([f, t]) => {
+        if (Number.isFinite(t)) naposledy[f] = Math.max(naposledy[f] || 0, t);
+      });
+      ulozJson(KEY_NAPOSLEDY, naposledy);
       prekresli();
       ukazToast(`Načteno – přibylo ${pridane.length} oblíbených.`, null);
     });
@@ -856,18 +968,35 @@
     const hledani = document.getElementById('hledani');
     // hledá se i podle názvu sekce (podkategorie) a skupiny (kategorie)
     const skupinaPodleId = new Map(KATALOG_SKUPINY.map(g => [g.id, g.label]));
-    const kontextHledani = new Map();
-    KATALOG_SEKCE.forEach(s => s.polozky.forEach(p => kontextHledani.set(p.soubor,
-      (kontextHledani.get(p.soubor) || '') + ' ' + dvojjazycne(s.nazev) + ' ' + dvojjazycne(skupinaPodleId.get(s.skupina) || ''))));
-    const hledaciText = new Map(vsechny.map(p => [p, norm(dvojjazycne(p.nazev) + ' '
-      + [...(p.tagy || []), ...tagyJazyka(p.soubor)].join(' ') + (kontextHledani.get(p.soubor) || ''))]));
+    // společný index s rozcestníkem (hledani.js): slova v libovolném pořadí, popis,
+    // koncovky, překlepy, synonyma; stránka ve více sekcích má všechny
+    const sekceStranky = new Map();
+    KATALOG_SEKCE.forEach(s => s.polozky.forEach(p => {
+      if (!sekceStranky.has(p.soubor)) sekceStranky.set(p.soubor, []);
+      sekceStranky.get(p.soubor).push(s);
+    }));
+    const HLEDANI = Hledani.index(vsechny, p => {
+      const sekce = sekceStranky.get(p.soubor) || [];
+      return {
+        nazev: dvojjazycne(p.nazev),
+        tagy: [...(p.tagy || []), ...tagyJazyka(p.soubor)],
+        popis: p.popis ? dvojjazycne(p.popis) : '',
+        sekce: sekce.map(s => dvojjazycne(s.nazev)),
+        skupina: sekce.map(s => dvojjazycne(skupinaPodleId.get(s.skupina) || '')),
+      };
+    });
+    // při stejné shodě oblíbené a často otevírané trochu výš (stejně jako paleta rozcestníku)
+    function bonusHledani() {
+      const obl = new Set(nactiJson(KEY_OBLIBENE)), pocty = nactiJson(KEY_POCTY, {});
+      return p => (obl.has(p.soubor) ? 1.5 : 0) + Math.min(2, 0.5 * Math.log2(1 + (pocty[p.soubor] || 0)));
+    }
     function hledej() {
-      const q = norm(hledani.value.trim());
+      const q = hledani.value.trim();
       document.getElementById('hledaniZrus').disabled = !q;
       const sekce = document.getElementById('vysledkySekce');
       sekce.hidden = !q;
       if (!q) return [];
-      const shody = vsechny.filter(p => hledaciText.get(p).includes(q));
+      const shody = Hledani.hledej(HLEDANI, q, { bonus: bonusHledani() }).map(v => v.p);
       document.getElementById('vysledkyNadpis').textContent =
         `🔍 Výsledky (${shody.length}${shody.length > 24 ? ', prvních 24' : ''})`;
       naplnDlazdice('vysledky', shody.slice(0, 24).map(p => p.soubor), 'Nic nenalezeno.');

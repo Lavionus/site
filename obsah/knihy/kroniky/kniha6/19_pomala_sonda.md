@@ -6,7 +6,7 @@ Nebylo to horší než poprvé. Bylo to stejné, jen to teď znala. Žaludek se 
 
 *Do odletu: 5 dní.*
 
-Dnes ráno je stříhali. Nara to věděla, protože to stálo v návštěvním řádu, který si přečetla celý. *Druhý den před uložením: hygienická příprava.* Hygienická příprava. Vlasy, nehty, všechno, co není tělo. Ilan teď sedí někde v Sedmé loděnici s holou hlavou a dotýká se jí dlaní, tam, kde ještě včera byly vlasy přes uši. Nebo nesedí. Nebo stojí ve frontě. Nara nevěděla, jak to vypadá. Nikdy to neviděla.
+Dnes ráno je stříhali. Nara to věděla, protože to stálo v návštěvním řádu, který si přečetla celý. *Druhý den před uložením: hygienická příprava.* Hygienická příprava. Vlasy, nehty, všechno, co není tělo. Ilan teď sedí někde v Sedmé loděnici s holou hlavou a dotýká se jí dlaní, tam, kde ještě včera byly vlasy přes uši. Nebo nesedí. Nebo stojí ve frontě. Nara nevěděla, jak to vypadá.
 
 Sáhla do kapsy. Provázek tam byl, stočený, měkký. Nechala na něm prsty celou cestu.
 
@@ -16,7 +16,7 @@ Hals na ni nečekal u výtahu do úložiště. Čekal v příletové hale, v ruk
 
 „Dnes nepojedeme dolů,“ řekl. „Aspoň ne hned.“ Podal jí kabát s odřeným límcem. „Ale oblečte si ho. Tam, kde pracuje ona, se netopí o moc víc.“
 
-Vedl ji chodbou, kterou Nara neznala. Nevedla dolů. Vedla do strany, podél vnějšího okraje příletové haly, kolem skladů a kolem dveří s nápisy, které Naře síť ani nenabídla přeložit, protože to byla jen čísla. Chodba byla vylámaná ve skále jako ty v úložišti a měla tutéž barvu. Barvu teras z lomu.
+Vedl ji chodbou, kterou Nara neznala. Nevedla dolů, ale do strany, podél okraje příletové haly, kolem skladů a dveří označených jen čísly. Byla vylámaná ve skále jako chodby v úložišti a měla barvu teras z lomu.
 
 „Kdo je to?“ zeptala se Nara.
 
@@ -34,7 +34,7 @@ Za nimi byla hala. Nízká, široká, vylámaná přímo do svahu, a na protěj�
 
 Uprostřed haly stál na podstavci kámen.
 
-Nara se na něj dívala a chvíli nevěděla, proč se dívá zrovna na něj. Byl tmavě šedý, hrbolatý, delší než široký, se zaoblenými hranami. Kdyby ležel venku na terase, nevšimla by si ho. Byl menší, než čekala. Byl menší než lůžko. Jedna z těch dlouhých úzkých beden, které nakládací rameno zasouvalo do lodi, by ho pojala celý a ještě by zbylo místo.
+Byl tmavě šedý, hrbolatý, delší než široký, se zaoblenými hranami. Kdyby ležel venku na terase, nevšimla by si ho. Byl menší, než čekala, menší než lůžko. Jedna z těch dlouhých úzkých beden, které nakládací rameno zasouvalo do lodi, by ho pojala celý a ještě by zbylo místo.
 
 „To je ona,“ řekl Hals.
 
@@ -54,9 +54,9 @@ Za podstavcem se něco pohnulo. Vstala odtamtud žena, která tam klečela s ruk
 
 *
 
-Mluvila rychle. Nara si toho všimla hned, protože všichni ostatní, kdo s ní poslední dny mluvili, mluvili pomalu. Riv říkala věci tak, jak je viděla, po jedné, a když jí došlo, že Nara nerozumí, nevysvětlovala. Řekla to znovu jinými slovy, kratšími.
+Mluvila rychle. Všichni ostatní, kdo s Narou poslední dny mluvili, mluvili pomalu. Riv říkala věci po jedné, tak, jak je viděla, a když jí došlo, že Nara nerozumí, nevysvětlovala. Řekla to znovu jinými slovy, kratšími.
 
-Program pomalých průzkumných sond skončil před šesti lety. Nikdo ho nezrušil. Jen mu přestali dávat peníze, rok po roce méně, až nezbylo nic. Sondy létaly k sousedním hvězdám, malé a pomalé, a měly mluvit. Posílat domů, co uvidí.
+Program pomalých průzkumných sond skončil před šesti lety. Nikdo ho nezrušil, jen mu rok po roce dávali méně peněz, až nezbylo nic. Sondy létaly k sousedním hvězdám, malé a pomalé, a měly posílat domů, co uvidí.
 
 „Postavila jsem jich devět,“ řekla Riv. „Odletěly dvě. Ty dvě letí pořád a pořád posílají. Jenže na druhé straně už nikdo neposlouchá. Přijímací stanici vypnuli dřív, než doletěly.“ Pokrčila rameny. „Mluví do prázdna. Nevědí to.“
 
@@ -114,7 +114,7 @@ Riv se na ni podívala jinak. Krátce. Pak kývla.
 
 *
 
-Nara obešla podstavec. Pomalu, jak se to na měsíci naučila, aby se hlava stačila otočit. Kámen měl na spodní straně otvor, ten, ve kterém měla Riv ruku. Byl malý. Do něj se vejde všechno, co Nara za těch čtyřicet dva dní udělala. Pokud se vejde.
+Nara obešla podstavec, pomalu, jak se to na měsíci naučila, aby se hlava stačila otočit. Kámen měl na spodní straně otvor, ten, ve kterém měla Riv ruku. Byl malý. Do něj se vejde všechno, co Nara za těch čtyřicet dva dní udělala. Pokud se vejde.
 
 Pak se zastavila a podívala se na ně oba.
 
@@ -122,19 +122,19 @@ Pak se zastavila a podívala se na ně oba.
 
 „Nejste naše advokátka,“ řekl Hals.
 
-„Ne. Kdybych byla, řekla bych vám, ať to neděláte.“ Nara položila ruce na okraj podstavce. Třásly se a ona je tam nechala. „Zákon o výkonu trestu zakazuje styk s odsouzenými po dobu výkonu. A trest je vyhnanství bez přístupu k technologii. Tohle je technologie. Poletí tam, kam letí loď. Tam, kde se trest vykonává.“
+„Ne. Kdybych byla, řekla bych vám, ať to neděláte.“ Nara položila ruce na okraj podstavce. Třásly se a ona je tam nechala. „Zákon o výkonu trestu zakazuje styk s odsouzenými, dokud trest trvá. A trest je vyhnanství bez přístupu k technologii. Tohle je technologie a poletí tam, kam letí loď.“
 
 „Je to kámen,“ řekla Riv.
 
-„Tvrdila bych to. Tvrdila bych, že pasivní archiv, který se nedá přečíst bez energie zvenku, není přístup k technologii. Že odsouzení ho nemohou použít, protože nemají čím. A že doletí za desítky tisíc let, kdy už žádný odsouzený naživu nebude a nebude na kom trest vykonávat.“ Odmlčela se. „Tvrdila bych to dobře. A prohrála bych.“
+„Tak bych to tvrdila. Že kámen, který se bez energie zvenku nedá přečíst, není technologie. Že odsouzení nemají čím ho otevřít. A že doletí za desítky tisíc let, kdy už nikdo z nich nebude naživu.“ Odmlčela se. „Tvrdila bych to dobře. A prohrála bych.“
 
 Nikdo neodpověděl.
 
-„Kdyby se na to přišlo před startem,“ řekla Nara, „bylo by to řízení pro zásah do výkonu trestu. Ne přestupek. Trestní řízení. U vás, paní Riv, k tomu použití odepsaného majetku státu. U vás, pane Halsi, vynesení majetku archivu z úložiště.“ Podívala se na Halse. „A přijdete o místo. Tím začnou.“
+„Kdyby se na to přišlo před startem,“ řekla Nara, „bylo by to trestní řízení. Zásah do výkonu trestu. Paní Riv by k tomu připsali odepsaný majetek státu a vám, pane Halsi, listy vynesené z archivu.“ Podívala se na Halse. „A přijdete o místo. Tím začnou.“
 
 Hals se díval na kámen. Ruce v rukavicích měl spojené za zády.
 
-„Moje jméno je na návrhu, na každé straně,“ řekla Nara. „Kdyby se na to přišlo, budu první. Ale vás to neochrání. Neochrání vás nic.“
+„Moje jméno je na návrhu, na každé straně,“ řekla Nara. „Kdyby se na to přišlo, budu první. Ale vás to neochrání.“
 
 Riv se zasmála. Krátce, nosem, a Nara si vzpomněla na Ilana.
 
@@ -160,11 +160,11 @@ Hals pořád mlčel.
 
 *
 
-Cestou dolů síť slábla jako tehdy a nejdéle vydržel odpočet, *Do odletu: 5 dní.*
+Cestou dolů síť slábla jako tehdy a nejdéle vydržel odpočet.
 
-Dole byla zima. Hals rozsvítil světlo od podlahy a vedl ji mezi regály k oddílu historických spisů. Ne k nice se zalitou schránkou. K jinému stolu, v zadní části, kde Nara nikdy nebyla. Stál na něm přístroj, dlouhý a nízký, se skleněným víkem. Pod víkem ležel list. Průsvitná destička, stejná jako ty, které Nara četla lupou.
+Dole byla zima. Hals rozsvítil světlo od podlahy a vedl ji mezi regály k oddílu historických spisů, ale ne k nice se zalitou schránkou. K jinému stolu, v zadní části, kde Nara nikdy nebyla. Stál na něm přístroj, dlouhý a nízký, se skleněným víkem. Pod víkem ležel list. Průsvitná destička, stejná jako ty, které Nara četla lupou.
 
-„Lept,“ řekl Hals. „Na něm se dělají listy. Jen tady. Nikde jinde v prstenci. Všechno, co je v tomhle úložišti, prošlo tímhle leptem.“ Dotkl se skleněného víka prsty v rukavici. „Riv mi poslala, kolik se vejde. Dvě stě listů, když se leptá nahusto. Tak nahusto, že se to lupou číst nedá. Bude to potřebovat přístroj.“
+„Lept,“ řekl Hals. „Na něm se dělají listy. Jediný v celém prstenci. Všechno, co je v tomhle úložišti, prošlo tudy.“ Dotkl se skleněného víka prsty v rukavici. „Riv mi poslala, kolik se vejde. Dvě stě listů, když se leptá nahusto. Tak nahusto, že se to lupou číst nedá. Bude to potřebovat přístroj.“
 
 „A spis?“
 
@@ -174,7 +174,7 @@ Dole byla zima. Hals rozsvítil světlo od podlahy a vedl ji mezi regály k odd�
 
 „Zbývá jeden.“
 
-Nara se dívala na jeho tabulku. Na řádky psané rukou, nerovné, s tečkami.
+Nara se dívala na řádky psané rukou, nerovné, s tečkami.
 
 „Vy píšete rukou,“ řekla.
 
@@ -190,15 +190,15 @@ Nara ho nikdy neviděla sedět. Při všech těch návštěvách stál, šel, do
 
 Nara čekala.
 
-„Mám klíč,“ řekl Hals. „Ke schránce. Pečeť je pořád pečeť, ale správce smí otevřít, když to nařídí soud. A soud to nařídil. Usnesení devátého dne, nikdo ho nezrušil. Čtení se smí, kolikrát účastník chce, za přítomnosti správce.“ Odmlčel se. „Opisy ne. To vím. Ale kdo by se díval, co dělám s listem, když ho mám vytažený? Na desce se dá udělat opis čehokoli. Za hodinu.“
+„Mám klíč ke schránce,“ řekl Hals. „Usnesení devátého dne vám dovolilo číst, kolikrát budete chtít, se mnou u toho. Nikdo ho nezrušil.“ Odmlčel se. „Opisy ne. To vím. Ale kdo by se díval, co dělám s listem, když ho mám vytažený? Na desce se dá udělat opis čehokoli. Za hodinu.“
 
 „Pane Halsi.“
 
-„Nechte mě to doříct.“ Hals sundal jednu rukavici a zase si ji natáhl, prst po prstu. „Místo zápisu z jednání bych mohl dát opisy listů. Originály. Ne to, co jste o nich řekla nahlas. To, co v nich stojí. Obrazy z průzkumu. Hnízdo, lidi u ohně, tu zvednutou ruku. Stanovisko i s tím *Založeno*, tou rukou, jak tam je.“ Podíval se na ni. „Kdo to jednou najde, nebude muset věřit vám. Uvidí to sám.“
+„Nechte mě to doříct.“ Hals sundal jednu rukavici a zase si ji natáhl, prst po prstu. „Místo zápisu z jednání bych mohl dát opisy listů. Originály. Ne to, co jste o nich řekla. To, co v nich stojí. Obrazy z průzkumu. Hnízdo, lidi u ohně, tu zvednutou ruku. Stanovisko i s tím *Založeno*, tou rukou, jak tam je.“ Podíval se na ni. „Kdo to jednou najde, nebude muset věřit vám. Uvidí to sám.“
 
 Nara mlčela.
 
-Myslela na to. V noci, v kuchyni, s horkou vodou, kterou nepila. Myslela na to od chvíle, kdy Hals v prázdné síni řekl *Kdybyste něco potřebovala z úložiště, víte, kde jsem.* Věděla, že to nabídne. Věděla to, ještě než to věděl on.
+Myslela na to v noci, v kuchyni, nad horkou vodou, kterou nepila. Myslela na to od chvíle, kdy Hals v prázdné síni řekl *Kdybyste něco potřebovala z úložiště, víte, kde jsem.* Věděla, že to nabídne. Věděla to, ještě než to věděl on.
 
 „Ne,“ řekla. „A to usnesení skončilo s řízením. Vy to víte.“
 
@@ -208,11 +208,11 @@ Hals se nepohnul.
 
 „Tam, kam to letí, poloha nikoho neohrozí.“
 
-„Možná ne. Nevím, kdo to bude číst. Vy taky ne.“ Nara se nadechla. „A to druhé. Třicátého sedmého dne jsem před senátem tvrdila, že pečeť chrání listiny a že o zápisu rozhoduje senát. Na tom stojí všechno, co se pak stalo. Že nic z toho, co je v zápisu, nebylo ukradené. Že se to řeklo nahlas, před soudem, a soud řekl, že se to smí.“
+„Možná ne. Nevím, kdo to bude číst. Vy taky ne.“ Nara se nadechla. „A to druhé. Před senátem jsem tvrdila, že pečeť chrání listiny, ale o zápisu rozhoduje senát. Na tom stojí všechno. Že nic z toho, co je v zápisu, nebylo ukradené. Že se to řeklo nahlas, před soudem, a soud řekl, že se to smí.“
 
 „A kdo to najde, to bude vědět?“
 
-„Bude to mít napsané. U dvanáctky. *Zapsáno do veřejného záznamu.*“ Nara se dívala na skleněné víko. „Kdybyste tam dal listy, budou tam dvě věci. To, co se řeklo nahlas. A to, co jste vzal ze schránky, kterou jste měl hlídat. Kdo to najde, nebude vědět, které z toho je spis a které krádež. Možná to bude jedno. Mně ne.“
+„Bude to mít napsané. U dvanáctky. *Zapsáno do veřejného záznamu.*“ Nara se dívala na skleněné víko. „Kdybyste tam dal listy, budou tam dvě věci. To, co zaznělo před soudem. A to, co jste vzal ze schránky, kterou jste měl hlídat. Kdo to najde, nebude vědět, které z toho je spis a které krádež. Možná to bude jedno. Mně ne.“
 
 Dlouho bylo ticho. Pára jim oběma stoupala od úst ke světlu.
 
@@ -270,6 +270,8 @@ Hals se na ni podíval.
 
 Nahoru jela sama. Hals zůstal dole, u leptu. Když se výtah zavíral, viděla ho, jak si sedá na židli a sundává rukavice. Obě. Poprvé.
 
+![Pohled ze zavírajícího se výtahu: Hals v dálce úložiště si u leptu sedá a sundává rukavice](obrazky/kap19_vytah.webp)
+
 Síť se vracela po řádcích, jak výtah stoupal. Nejdřív čas. Pak stav kyvadel na Orse. Pak zprávy. Pokuta pořádkové služby za včerejšek, s upozorněním. Zpráva od Lumi: *Komora ví o vašem včerejším odpojení. Arel to přidal jako třetí bod. Mám to připravit?* A zpráva od Davena. Jedna věta.
 
 *Byl jsem tam ještě jednou, v hale. Už ho ostříhali. Prý mu to sluší. D.*
@@ -308,9 +310,7 @@ Riv se na ni podívala a pak na kámen.
 
 V lince zpátky seděla u průzoru a dívala se, jak se měsíc zmenšuje.
 
-Terasy lomu splynuly se šedí. Pak i světlejší skvrna, pod níž leželo úložiště. Někde tam dole sedí Hals bez rukavic u leptu a dívá se na první list. Někde vedle, v hale s velkým průzorem, stojí kámen menší než lůžko a čeká, až se do něj vloží všechno, co Nara udělala.
-
-Vyndala z kapsy provázek a položila ho na koleno. Sedmdesát jedna uzlíků.
+Terasy lomu splynuly se šedí. Pak i světlejší skvrna, pod níž leželo úložiště. Někde tam dole sedí Hals bez rukavic u leptu a dívá se na první list. Kousek od něj, v hale s velkým průzorem, čeká kámen, až se do něj vloží všechno, co Nara udělala.
 
 Jeden list, oboustranně.
 
@@ -324,4 +324,4 @@ Možná to bude někdo z jeho krve. Možná ne. Možná to bude Konfederace sama
 
 Pod tím: *Přejete si připomenout termín jednání komory?*
 
-Nepřála. Zavřela to. Sevřela provázek v dlani a dívala se do tmy za průzorem, kde nebylo nic, kam by se dalo jít, a kam za osm dní poletí kámen.
+Nepřála. Zavřela to, sevřela v kapse provázek a dívala se do tmy za průzorem, kde nebylo nic, kam by se dalo jít, a kam za osm dní poletí kámen.
