@@ -439,26 +439,51 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/odecty.html",
         "nazev": "🔌 Domácí odečty",
-        "popis": "Zapisuje stavy měřáků elektřiny, vody a plynu s grafy spotřeby",
+        "popis": "Eviduje měřidla energií a vody, spotřebu po měsících, náklady a zálohy",
         "stav": "beta",
         "tagy": [
           "elektřina",
           "voda",
           "plyn",
           "energie",
-          "měřák"
+          "měřák",
+          "odečet",
+          "elektroměr",
+          "vodoměr",
+          "plynoměr",
+          "VT NT",
+          "fotovoltaika",
+          "teplo",
+          "zálohy",
+          "vyúčtování",
+          "přeplatek",
+          "ceník",
+          "domácnost"
         ]
       },
       {
         "soubor": "obsah/car_tracker.html",
         "nazev": "🚗 Spotřeba auta",
-        "popis": "Zapisuje tankování a počítá spotřebu a náklady na kilometr",
+        "popis": "Kniha vozidla: tankování plná–plná, náklady, připomínky STK a servisu",
         "stav": "beta",
         "tagy": [
           "benzín",
           "nafta",
           "tankování",
-          "palivo"
+          "palivo",
+          "auto",
+          "spotřeba",
+          "LPG",
+          "CNG",
+          "elektromobil",
+          "nabíjení",
+          "náklady na km",
+          "servis",
+          "STK",
+          "pojištění",
+          "dálniční známka",
+          "kniha vozidla",
+          "CO2"
         ]
       },
       {
@@ -2190,6 +2215,13 @@ const KATALOG_SEKCE = [
         "popis": "Návody na origami modely krok za krokem a papír k tisku",
         "stav": "vyvoj",
         "tagy": ["origami", "skládání papíru", "návod", "jeřáb", "žabka", "lodička", "vlaštovka", "krabička masu", "sonobe", "modulární origami", "crease pattern", "papír k tisku", "vzory", "oboustranný tisk"]
+      },
+      {
+        "soubor": "obsah/papirove_obaly.html",
+        "nazev": "🎁 Papírové obaly",
+        "popis": "Rozvine krabičky, obálky, tubusy a dárkové tašky k tisku a plotru",
+        "stav": "vyvoj",
+        "tagy": ["obal", "krabička", "dieline", "rozvin", "obálka", "C6", "C5", "DL", "tuck end", "pillow box", "gable box", "crash-lock", "tubus", "dárková taška", "sáček", "potisk", "spadávka", "PDF", "SVG", "DXF", "plotr", "3D"]
       }
     ]
   },
@@ -3063,18 +3095,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/papercraft.html",
         "nazev": "📦 Papírové modely",
-        "popis": "Rozloží 3D model na papírové střihy k vystřižení a slepení",
+        "popis": "Rozloží 3D model (STL/OBJ) na papírové střihy s chlopněmi, PDF k tisku",
         "stav": "beta",
-        "tagy": [
-          "pepakura",
-          "papercraft",
-          "stl",
-          "obj",
-          "3d",
-          "střih",
-          "rozklad",
-          "lepení"
-        ]
+        "tagy": ["pepakura", "papercraft", "stl", "obj", "mtl", "3d", "střih", "rozklad", "lepení", "chlopně", "papírový model", "unfold", "pdf", "svg", "dxf", "plotr"]
       },
       {
         "soubor": "obsah/bludiste3d.html",
@@ -3117,6 +3140,13 @@ const KATALOG_SEKCE = [
         "popis": "Generuje stínítka na lustr různých tvarů a vzorů k 3D tisku",
         "stav": "vyvoj",
         "tagy": ["3D tisk", "STL", "3MF", "stínítko", "lustr", "lampa", "svítidlo", "E14", "E27", "tulipán", "zvon", "litofanie", "režim váza", "výkres", "generátor"]
+      },
+      {
+        "soubor": "obsah/sliceform.html",
+        "nazev": "🧇 Sliceform generátor",
+        "popis": "Rozřeže 3D model na zasouvací pláty s drážkami pro laser, plotr i nůž",
+        "stav": "vyvoj",
+        "tagy": ["sliceform", "pláty", "řezy", "drážky", "zasouvání", "mřížka", "radiální", "žebra", "páteř", "vrstvy", "kolíky", "laser", "plotr", "překližka", "lepenka", "karton", "kerf", "řezný plán", "STL", "OBJ", "SVG", "DXF", "PDF", "3MF", "generátor"]
       }
     ]
   },
@@ -3516,6 +3546,55 @@ const KATALOG_SEKCE = [
         "popis": "Hvězdicové, vroubkované a ergonomické hlavice pro matici nebo šroub",
         "stav": "vyvoj",
         "tagy": ["hlavice", "hvězdicová hlavice", "vroubkovaná hlavice", "upínací hlavice", "knoflík", "matice", "šroub", "zatavovací vložka", "přípravek", "DIN 6336", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/neon_napisy.html",
+        "nazev": "💡 Světelné nápisy",
+        "popis": "Navrhne světelný nápis s drážkou pro LED pásek Neon Flex",
+        "stav": "vyvoj",
+        "tagy": ["neon", "LED pásek", "světelný nápis", "Neon Flex", "reklama", "cedule", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/spirograf_kolecka.html",
+        "nazev": "🏵️ Spirograf – ozubená kolečka",
+        "popis": "Navrhne kolečka a prstence spirografu k tisku a nasimuluje obrazec",
+        "stav": "vyvoj",
+        "tagy": ["spirograf", "ozubená kolečka", "prstenec", "hypotrochoida", "epitrochoida", "kreslení", "obrazec", "ozubení", "evolventa", "modul", "hračka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/pantograf.html",
+        "nazev": "✍️ Pantograf",
+        "popis": "Tisknutelný pantograf k překreslení obrazce zvětšeně i zmenšeně",
+        "stav": "vyvoj",
+        "tagy": ["pantograf", "zvětšení", "zmenšení", "překreslování", "kreslení", "rýsování", "poměr", "kopírování obrazců", "simulace", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/krivitka.html",
+        "nazev": "〰️ Křivítka a šablony",
+        "popis": "Navrhne křivítko podle křivky či funkce a šablony elips a kružnic",
+        "stav": "vyvoj",
+        "tagy": ["křivítko", "pistole", "French curve", "parabola", "elipsa", "hyperbola", "spirála", "klotoida", "Bézier", "spline", "lodní křivítko", "elipsová šablona", "izometrie", "kružnicová šablona", "rýsování", "funkce", "křivost", "laser", "DXF", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/lakovaci_podpery.html",
+        "nazev": "🖌️ Lakovací a sušicí podpěry",
+        "popis": "Navrhne hroty, stojánky a háčky pro lakování s výpočtem rozmístění",
+        "stav": "vyvoj",
+        "tagy": ["lakování", "natírání", "stříkání", "sušení", "podpěry", "hroty", "pyramidy", "stohovatelné", "hřeben", "otočný talíř", "figurky", "háček", "lišty", "průhyb", "Besselovy body", "šablona", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/kombinacni_zamky.html",
+        "nazev": "🔓 Kombinační zámky",
+        "popis": "Navrhne kotoučový zámek k tisku: kryptex, visací i zámek krabičky",
+        "stav": "vyvoj",
+        "tagy": ["kombinační zámek", "kryptex", "visací zámek", "kotouče", "kombinace", "tajná schránka", "hlavolam", "hračka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/knihari.html",
+        "nazev": "📚 Knihařské přípravky",
+        "popis": "Pomůcky pro ruční vazbu: kolébka a šablona stanic, lis, vodítko, kost",
+        "stav": "vyvoj",
+        "tagy": ["knihařství", "knižní vazba", "kolébka", "kettle stitch", "koptská vazba", "japonská vazba", "knižní lis", "bigování", "falcovací kost", "šablona", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },

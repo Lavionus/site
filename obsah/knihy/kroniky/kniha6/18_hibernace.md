@@ -2,11 +2,11 @@
 
 V osm ráno seděla Nara v kuchyni a věděla, že Daven teď sedí u stolu naproti Ilanovi.
 
-Nedívala se na to. Nemohla. Návštěva se zaznamenávala jen tomu, kdo na ní byl, a Daven nebyl člověk, který by jí záznam poslal. Přesto to věděla tak přesně, jako by to měla v koutku vědomí: malá místnost, světlý pruh na stěně, strážná u dveří. Daven si sedne a položí ruce na stůl, protože neví, kam s nimi. Ilan se na něj podívá tím dlouhým pohledem, kterým lidi prokoukne.
+Neviděla to. Záznam návštěvy dostával jen ten, kdo na ní byl, a Daven by jí ho neposlal. Přesto to věděla tak přesně, jako by to měla v koutku vědomí: malá místnost, světlý pruh na stěně, strážná u dveří. Daven si sedne a položí ruce na stůl, protože neví, kam s nimi. Ilan se na něj podívá tím dlouhým pohledem, kterým lidi prokoukne.
 
 *Do odletu: 6 dní.*
 
-Vstala ve čtyři. Ve čtyři vstávala teď pořád. Nalila si horkou vodu oběma rukama, vypila ji a nalila si další, kterou už nepila. Pak seděla a poslouchala ventilaci. V půl deváté si uvědomila, že Davenova návštěva skončí za deset minut, a vstala, jako by ji někdo zavolal.
+Vstala ve čtyři. Ve čtyři vstávala teď pořád. Nalila si horkou vodu oběma rukama, vypila ji a nalila si další, kterou už nepila. Pak jen seděla. V půl deváté si uvědomila, že Davenova návštěva skončí za deset minut, a vstala, jako by ji někdo zavolal.
 
 Kyvadlo k Sedmé loděnici jelo v deset dvacet. Nara byla na nástupišti v devět.
 
@@ -32,7 +32,7 @@ Za oknem visela loď. Celá, uzavřená, šedobílý plášť bez jediného otvo
 
 Nara se zastavila. Tentokrát popis nezavřela. Přečetla ho celý, i s tím, co pod něj síť přidala: *Uloženo: 2 140 z 6 012.*
 
-Zítra jich bude víc. Pozítří ještě víc. Ilan bude mezi nimi za tři dny, podle pořadí, které někdo sestavil a které Nara neznala. Nevěděla ani to, jestli bude ležet vedle Kesi. Nikdy se nezeptala, jak se lůžka řadí.
+Zítra jich bude víc. Pozítří ještě víc. Ilan bude mezi nimi za tři dny, v pořadí, které Nara neznala. Nikdy se nezeptala, jak se lůžka řadí, a nevěděla ani, jestli bude ležet vedle Kesi.
 
 Šla dál a dívala se doleva celou dobu, dokud okno neskončilo.
 
@@ -58,7 +58,7 @@ Chvíli mlčeli. Strážný u vstupu se na ně podíval a pak zase do zdi.
 
 „Že nevím.“ Daven si promnul dlaně o sebe. „Že jsem mu tenkrát lhal. Že jsem nevěděl ani tehdy, a řekl jsem mu, že se nic nezdá, protože jsem chtěl, aby se nebál.“ Odmlčel se. „Řekl, že to ví. Že to věděl hned. Že lžu stejně jako ty, jenom hůř.“
 
-Nara se skoro usmála. Daven taky. Ani jeden to nedotáhl.
+Pátého dne jí v kuchyni řekl, že by mu lhal znova. Nara to věděla a nepřipomněla mu to. Skoro se usmála. Daven taky. Ani jeden to nedotáhl.
 
 „Neplakal,“ řekl Daven. „Já jo.“ Řekl to věcně, jako by hlásil zpoždění na trase. „Mám to zapnuté, a stejně. Nevím, jak je to možné. Asi i zklidnění má nějakou mez.“
 
@@ -80,13 +80,13 @@ Zbývalo dvacet minut.
 
 Rozhodla se už v kyvadle. Možná dřív. Možná v noci, když ležela a počítala uzlíky, které nebyly její.
 
-Návštěva se zaznamenávala. Bude to mít celé, čtyřicet minut, s přepisem. Bude si to moct pustit, kdykoli bude chtít. Za rok, za deset let. Ilanův hlas, jeho ruce, to, jak se tváří, když mluví. Všechno, co si sama nezapamatuje.
+Návštěva se zaznamenávala. Bude to mít celé, čtyřicet minut, s přepisem. Pustí si to, kdykoli bude chtít, za rok, za deset let. Ilanův hlas, jeho ruce, to, jak se tváří, když mluví. Všechno, co si sama nezapamatuje.
 
 *Ty si to přehraješ, kdykoli budeš chtít.*
 
 Pět minut před polednem vstala, šla ke dveřím návštěvních místností a tam, pod světlou tabulí s jejím jménem, přerušila spojení.
 
-Nebylo to jako poprvé. Poprvé to bylo jako skok do vody, o které nevěděla, jak je hluboká. Teď věděla. Řádek v koutku vědomí zhasl. Odpočet zhasl. Tlak vzadu za očima, o kterém do prvního odpojení ani nevěděla, se rozplynul. Zůstala hala, dveře, vlastní dech a ventilace se svými dvěma tóny. Tady zněla výš než na Orse. Nara nevěděla proč. Neměla se koho zeptat.
+Nebylo to jako poprvé. Poprvé to bylo jako skok do vody, o které nevěděla, jak je hluboká. Teď věděla. Řádek v koutku vědomí zhasl i s odpočtem. Tlak vzadu za očima, o kterém do prvního odpojení ani nevěděla, se rozplynul. Zůstala hala, dveře, vlastní dech a ventilace se svými dvěma tóny. Tady zněla výš než na Orse.
 
 Dveře se neotevřely. Neznaly ji.
 
@@ -148,13 +148,13 @@ Nara to věděla. Celou noc to věděla.
 
 Řekla mu to celé.
 
-Neměla nic než sebe, stejně jako v síni. Položila ruce na stůl a začala od palce. Část první. Průzkumné listy, tři sta čtyřicet. Průzkum starší než proces, o kolik, neví nikdo. Sloupec vlevo, sloupec vpravo.
+Neměla nic než sebe, stejně jako v síni. Položila ruce na stůl a začala od palce. Část první. Průzkumné listy, tři sta čtyřicet, starší než proces.
 
 Ilan poslouchal tak, jak poslouchal vždycky, když se na něco opravdu ptal. Díval se jí na ústa. Nepřerušoval ji. Jen jednou, u lidí, zvedl ruku ze stolu a zase ji položil.
 
-V síni uvedla jen levý sloupec. Tady řekla i pravý. Řekla mu, že u lidí u ohně stojí vpravo *Lidé?* s otazníkem a že tomu otazníku se nevěří. Že u hnízda stojí *Signalizace?*. Že u malých podzemních stojí *Rozumní*. Že u vysokých stojí *Rozumní. Pozorují nás.* A že u nočních je pravý sloupec prázdný, jako by průzkumník nevěděl, co si má myslet, nebo se bál to napsat.
+V síni řekla jen levý sloupec. Tady řekla i pravý. Že u lidí u ohně stojí vpravo *Lidé?* s otazníkem. Že u hnízda stojí *Signalizace?*. Že u malých podzemních stojí *Rozumní*. Že u vysokých stojí *Rozumní. Pozorují nás.* A že u nočních je pravý sloupec prázdný, jako by průzkumník nevěděl, co si má myslet, nebo se bál to napsat.
 
-„Tomu se nevěří,“ řekla znovu. „Pravému sloupci. To jsou jen jeho myšlenky.“
+„Tomu se nevěří,“ řekla. „Pravému sloupci. To jsou jen průzkumníkovy myšlenky.“
 
 „Já vím,“ řekl Ilan. „Já mám taky jenom pravej.“
 
@@ -170,7 +170,7 @@ Pak část druhá, statut. Článek po článku, po prstech. Ilan se u třetího
 
 „Nesmí. A vysadí.“
 
-Ilan kývl. Nic víc. Jen kývl, jako by mu potvrdila číslo, které si spočítal sám.
+Ilan jen kývl, jako by mu potvrdila číslo, které si spočítal sám.
 
 Část třetí. Opis protokolu, devět listů, slovo *kontaminant*. Překladatel, který přeložil *izoluje* místo *opatruje* a doporučil ověření, které nikdy nikdo neudělal.
 
@@ -178,7 +178,7 @@ Ilan kývl. Nic víc. Jen kývl, jako by mu potvrdila číslo, které si spočí
 
 „To je pravý sloupec.“
 
-„Říkám přece, že mám jenom pravej.“ Pokrčil rameny. „Ty to nevíš.“
+„Říkám přece, že jinej nemám.“ Pokrčil rameny. „Ty to nevíš.“
 
 „Nevím. Nikdo to neví. Senát to nepřijal od nikoho.“
 
@@ -192,7 +192,7 @@ Pak část čtvrtá. Stanovisko. *Interní. Nezakládá se do spisu. Založeno.*
 
 Tady Ilan dlouho mlčel.
 
-Ventilace střídala své dva tóny. Strážná u dveří přešlápla. Nara slyšela, jak jí šoupla levá podrážka.
+Strážná u dveří přešlápla. Nara slyšela, jak jí šoupla levá podrážka.
 
 „Necelý den chůze,“ řekl Ilan. „Od místa přistání.“
 
@@ -210,7 +210,7 @@ Nara se na něj podívala.
 
 Bylo to jediné, co z přílohy pořád nesměla. Polohu. Věděla, že průzkumná oblast čtrnáct je dnešní oblast šest. Věděla, kde leží ta pára nad vodou a tři kroužky vedle ní. Věděla, kde je přerušovaná čára s nápisem *Nepřistávat*. Senát to z veřejného zápisu vyjmul a ona slíbila, že to nepřednese. Nikomu.
 
-Ilan to slyšel. Nara čekala, co řekne. Čekala na *pořád něco nesmíš* nebo na smích.
+Nara čekala na *pořád něco nesmíš* nebo na smích.
 
 „Dobře,“ řekl Ilan.
 
@@ -226,7 +226,7 @@ Nara mlčela.
 
 „Neumíme rozdělat oheň,“ řekl potom.
 
-Řekl to, jako by o tom přemýšlel dlouho. Možná přemýšlel. Měl na to sedmdesát jedna dní a ventilaci.
+Řekl to, jako by o tom přemýšlel dlouho. Měl na to sedmdesát jedna dní a ventilaci.
 
 „Ne,“ řekla Nara.
 
@@ -236,7 +236,7 @@ Nara mlčela.
 
 „Tak se to od nich naučíme. Jestli nás nechají.“ Odmlčel se. „Nebo jim to vezmeme. Nevím, co z toho. Ty taky ne. Ztráty neodhadnuty.“
 
-Řekl to jejími slovy, přesně, jak je řekla před chvílí. Nara si uvědomila, že si to zapamatoval napoprvé. Neměl nic jiného než paměť.
+Řekl to přesně jejími slovy. Zapamatoval si je napoprvé. Neměl nic jiného než paměť.
 
 „Kesi jsem řekl o těch lidech,“ řekl Ilan. „Ten večer, co jsi napsala o bílé. Nevěděla, jestli se má bát, nebo ne. Já taky ne.“ Podíval se na stůl. „Ptala se, proč jsi to dělala. Proč ses s nimi soudila, když jsi věděla, že prohraješ.“
 
@@ -258,7 +258,7 @@ Ilan zvedl hlavu.
 
 „A?“
 
-„Někteří si nepamatovali nic. Ani to, že usnuli. Jiní říkali, že se jim zdálo pořád totéž, celou dobu. Ale nikdo neví, jestli se jim to zdálo za letu, nebo až při probouzení, v posledních hodinách. Lékařka říkala, že se to změřit nedá.“ Nara se odmlčela. „Nevím, Ilane. Nikdo to neví. Aspoň je zapsané, že se to neví.“
+„Někteří si nepamatovali nic. Ani to, že usnuli. Jiní říkali, že se jim zdálo pořád totéž, celou dobu. Ale nikdo neví, jestli se jim to zdálo za letu, nebo až při probouzení, v posledních hodinách. Lékařka říkala, že se to změřit nedá.“ Nara se odmlčela. „Nevím, Ilane. Aspoň je zapsané, že se to neví.“
 
 Ilan se na ni díval dlouho.
 
@@ -274,7 +274,7 @@ Ilan zavřel oči. Na chvilku. Když je otevřel, byly suché.
 
 „Táta řekl, že neví,“ řekl. „Tys to šla zjistit. To je mezi váma celej rozdíl.“
 
-Nebylo to uznání. Nara to slyšela. Bylo to jen zjištění, levý sloupec, a Ilan ho položil na stůl a nechal ho tam ležet.
+Nebylo to uznání. Bylo to jen zjištění a Ilan ho položil na stůl a nechal ho tam ležet.
 
 *
 
@@ -282,7 +282,7 @@ Strážná u dveří se pohnula.
 
 „Dvacet minut,“ řekla nahlas, směrem ke stěně.
 
-Nara se k ní otočila. Pak pochopila. Neměla řádek, který by jí to řekl. Strážná jí to řekla místo něj.
+Nara se k ní otočila a pak pochopila. Neměla řádek, který by jí to řekl, a strážná jí to řekla místo něj.
 
 „Díky,“ řekla.
 
@@ -292,13 +292,13 @@ Ilan se na zápěstí podíval a pak na Naru.
 
 „Zítra je stříhání,“ řekl. „Vlasy, nehty, všechno. A berou všechno, co není tělo. Oblečení, boty. Tohle taky.“ Zvedl ruku s provázkem. „Ptal jsem se. Nesmí to ani do haly. Prý by to mohlo do něčeho zapadnout.“
 
-Nara se dívala na provázek. Na dvě řady uzlíků, šedé od praní a od palce, který po nich jezdil sedmdesát jedna dní.
+Nara se dívala na provázek. Na dvě řady uzlíků, šedé od praní a od palce, který po nich jezdil každý den.
 
 „Nechci, aby ho vyhodili,“ řekl Ilan. „Do nějaký nádoby se vším ostatním. To nechci.“
 
 Začal ho rozvazovat.
 
-Nešlo to. Uzel, který si uvázal na náměstí, byl utažený sedmdesáti jedna dny mytí a spaní. Ilan do něj zarýval nehet a uzel nepovolil. Zkusil to zuby. Strážná u dveří se pohnula a zase zůstala stát.
+Nešlo to. Uzel, který si uvázal na náměstí, se mytím a spaním utáhl napevno. Ilan do něj zarýval nehet a uzel nepovolil. Zkusil to zuby. Strážná u dveří se pohnula a zase zůstala stát.
 
 „Ukaž,“ řekla Nara.
 
@@ -306,7 +306,9 @@ Ilan se na ni podíval. Pak natáhl ruku přes stůl.
 
 Nara vzala jeho zápěstí do dlaní. Bylo tenké. Tenčí, než si ho pamatovala, když ho naposledy držela, a to bylo dávno, tak dávno, že nevěděla kdy. Kůže pod provázkem byla bledší a měla v sobě vtlačený otisk uzlíků, řadu drobných důlků.
 
-Prsty se jí třásly. Nara to nemohla zastavit, a tak to nezastavovala. Našla konec provázku. Našla, kudy vede uzel. Třikrát jí sklouzl nehet a třikrát začala znovu. Ilan nic neříkal. Díval se na její ruce. Ventilace střídala tóny. Nara neměla nic, co by jí řeklo, jak dlouho to trvá. Trvalo to tak dlouho, jak to trvalo.
+Prsty se jí třásly. Nara to nemohla zastavit, a tak to nezastavovala. Našla konec provázku. Našla, kudy vede uzel. Třikrát jí sklouzl nehet a třikrát začala znovu. Ilan nic neříkal. Díval se na její ruce. Nara neměla nic, co by jí řeklo, jak dlouho to trvá. Trvalo to tak dlouho, jak to trvalo.
+
+![Nařiny ruce rozvazují provázek s dvěma řadami uzlíků na Ilanově zápěstí](obrazky/kap18_provazek.webp)
 
 Pak uzel povolil.
 
@@ -330,13 +332,13 @@ Nara držela provázek a nevěděla, kam s ním. Pak ho položila na stůl, pře
 
 Pak dlouho nemluvili.
 
-Nara měla větu. Nesla si ji celou cestu kyvadlem a ještě předtím, celou noc, a dřív, od chvíle, kdy Tann řekla *zamítá*. Nebyla dlouhá. Mohla ji říct teď, do ticha, kde ji nikdo nezaznamená. Bylo by to jediné místo, kde by se dala říct.
+Nara měla větu. Nesla si ji celou cestu kyvadlem, celou noc a už od chvíle, kdy Tann řekla *zamítá*. Nebyla dlouhá. Mohla ji říct teď, do ticha, kde ji nikdo nezaznamená. Jinde se říct nedala.
 
 Neřekla ji.
 
 Pochopila to, až když ji v sobě měla hotovou a připravenou: každá věta, kterou by teď řekla, by po něm něco chtěla. Odpověď. Kývnutí. Aspoň to, aby si ji odnesl s sebou do haly a tam si ji opakoval. Neměla právo mu nic dávat s sebou. Bral si jen to, co je tělo.
 
-A tak seděla a dívala se na něj. Na vlasy přes uši, které zítra nebude mít. Na ramena, která měl po Davenovi. Na zápěstí s bledým proužkem. Dívala se tak, jak se díval on, dlouho, jako by si ho musela vrýt do paměti, protože nic jiného, než co si teď zapamatuje, mít nebude.
+A tak seděla a dívala se na něj. Na vlasy přes uši, které zítra nebude mít. Na ramena, která měl po Davenovi. Na zápěstí s bledým proužkem. Dívala se tak, jak se díval on, dlouho. Nic jiného než to, co si teď zapamatuje, mít nebude.
 
 Ilan to snášel. Díval se taky.
 
@@ -364,7 +366,7 @@ Ilan došel ke dveřím. Strážná mu je otevřela.
 
 Ve dveřích se zastavil. Otočil se, jako se otáčel vždycky.
 
-Podíval se na ni. Na ni, jak sedí u stolu. Nara viděla, že si toho všiml, že nevstala. Nevěděla, co si o tom myslí. Neměla se koho zeptat a nikdy se nezeptá.
+Podíval se na ni, jak sedí u stolu. Nara viděla, že si všiml, že nevstala. Co si o tom myslí, nevěděla a nikdy se ho nezeptá.
 
 „Ahoj, mami,“ řekl.
 
@@ -404,7 +406,7 @@ Nara se na ten řádek dívala dlouho. Pak ho zavřela.
 
 Neměla nic. Měla jeho vlasy přes uši, které zítra nebudou. Měla *Já mám taky jenom pravej*. Měla *Dobře*. Měla zápěstí, tenké, v dlaních, a bledou kůži s řadou důlků. Měla to všechno jen v sobě a věděla, že si to nezapamatuje celé. Že za rok si to bude pamatovat jinak. Za deset let ještě jinak. A že to bude pořád její.
 
-Otevřela dlaň. Provázek byl šedý a měkký a ležel jí v ruce stočený do klubíčka. Sedmdesát jedna uzlíků. Nepočítala je. Věděla to.
+Otevřela dlaň. Provázek byl šedý a měkký a ležel jí v ruce stočený do klubíčka.
 
 *
 

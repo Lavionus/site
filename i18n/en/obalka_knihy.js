@@ -357,4 +357,7 @@ I18N.pridej('en', {
   'PDF knihy se nepodařilo přečíst: {message}': 'Failed to read the book PDF: {message}',
   '(zaokrouhleno na sudé)': '(rounded up to even)',
   'Načíst návrh ze souboru?': 'Load a design from a file?',
+  'Vazba doma': 'Binding at home',
+  'kolébku na propichování složek, šablonu stanic, knižní lis nebo bigovací vodítko na hřbet si vytisknete na 3D tiskárně v': 'a piercing cradle for signatures, a sewing-station template, a book press or a spine scoring guide can be 3D printed with',
+  'Knihařských přípravcích': 'Bookbinding Jigs',
 });

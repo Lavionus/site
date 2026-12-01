@@ -2,47 +2,47 @@
 
 V pondělí ráno byl statek prázdný. Ne na noc a ne na rok, jako v roce třicet. Natrvalo.
 
-Sael to věděla dřív, než otevřela vrata do dvora. Nebyl cítit chléb. Neozýval se Kryštof, který si u studny vždycky zpíval, když myslel, že ho nikdo neslyší. Okna světnice byla zavřená a za nimi nesvítilo nic. Na zápraží stála jediná věc, kterou Ostří nechali: lavice od kamen, ta, na které sedávala Apolena. Kryštof ji v pátek vynesl ven, protože se nevešla do dodávky, a pak ji tam nechal, protože se mu ji nechtělo nakládat na druhou fůru.
+Sael to věděla dřív, než otevřela vrata do dvora. Nebyl cítit chléb. Neozýval se Kryštof, který si u studny zpíval, když myslel, že ho nikdo neslyší. Okna světnice byla zavřená a za nimi nesvítilo nic. Na zápraží stála jediná věc, kterou Ostří nechali: lavice od kamen, na které sedávala Apolena. Kryštof ji v pátek vynesl ven, protože se nevešla do dodávky, a pak už se mu ji nechtělo nakládat na druhou fůru.
 
 Sael si na ni nesedla. Položila na ni dlaň. Dřevo bylo studené od noci. Byla to první studená věc v tomhle dvoře, kterou si pamatovala.
 
-U brány stáli dva od Hesk. Šedozelené bundy, na rukávech nic. Dívali se ven, k lesu, ne do dvora. Za nimi na louce stála tři hasičská auta, jedno s německou značkou, a bílá dodávka ústavu, ze které hydrogeolog vytahoval cívky kabelu. Hesk stála u auta s velitelem hasičů. Když uviděla Sael, udělala k ní dva kroky a zastavila se.
+U brány stáli dva od Hesk v šedozelených bundách a dívali se ven, k lesu, ne do dvora. Za nimi na louce stála tři hasičská auta, jedno s německou značkou, a bílá dodávka ústavu, ze které hydrogeolog vytahoval cívky kabelu. Hesk stála u auta s velitelem hasičů. Když uviděla Sael, udělala k ní dva kroky a zastavila se.
 
 „Dobré ráno,“ řekla česky. Pomalu, každou slabiku zvlášť. „Hlídáme. Nikoho nepustíme.“
 
 „Dobré ráno,“ řekla Sael.
 
-Hesk se otočila zpátky k veliteli a dál mluvila svou řečí, kterou Sael neznala, a velitel jí odpovídal česky a oba si zřejmě rozuměli líp, než by kdo čekal.
+Hesk se otočila zpátky k veliteli a mluvila dál svou řečí. Velitel jí odpovídal česky a rozuměli si líp, než by kdo čekal.
 
-Lada tu nebyla. Seděla ve škole v Mlýnci, ve třídě, ze které se stal její pokoj, a vedle postele měla na židli telefon. Tadeáš jí měl volat dvakrát denně. Ráno číslo a večer číslo. *Ať to slyším,* řekla Lada v pátek. *Napíšu si to sama. V sobotu, jako vždycky. Ale slyšet to chci každej den.*
+Lada tu nebyla. Seděla ve škole v Mlýnci, ve třídě, ze které se stal její pokoj, a vedle postele měla na židli telefon. Tadeáš jí měl volat ráno číslo a večer číslo. *Ať to slyším,* řekla Lada v pátek. *Napíšu si to sama. V sobotu, jako vždycky. Ale slyšet to chci každej den.*
 
 *
 
-Společný tým měl šest jmen na listu, který visel na dveřích kůlny. Sael ten list četla každé ráno, i když se nezměnil.
+Na dveřích kůlny visel list se jmény společného týmu. Sael ho četla každé ráno, i když se nezměnil.
 
 *E. Marn – stanoviště. Tadeáš – vnější okruh. Velitel HZS Cheb a 8 osob. Feuerwehr Waldsassen, 4 osoby, čerpadla. Ústav (hydrogeologie) – čidla. H. Vrbová – měření.*
 
 A dole, menším písmem, Tadeášovou rukou: *Lada – teplo.*
 
-Sael na listu nebyla. Tadeáš se jí v neděli zeptal, jestli tam chce být. Řekla, že ne. Že bude u toho. Že nic dělat nebude.
+Sael na listu nebyla. Když se jí Tadeáš v neděli zeptal, jestli chce být na listu, řekla, že bude u toho, ale nic dělat nebude.
 
 „Tak budeš u vrat,“ řekl Tadeáš. „Vidíš potmě. To se hodí.“
 
-Byla u vrat. První týden se tam skoro nic nedělo, co by šlo vidět.
+Byla u vrat. První týden tam nebylo skoro nic vidět.
 
-Čerpalo se. Hadice vedly z dolní chodby nahoru po schodech, přes archiv, chodbou k vratům a ven, do rokle, a byly horké tak, že se jich nikdo nedotýkal holou rukou. Voda z nich tekla do potoka pod roklí a potok se kouřil celou svou délkou až k mlýnu, jak to v Mlýnci nikdo nepamatoval. Lidé z Mlýnce se na to chodili dívat z mostu. Hasiči z Waldsassenu měli čerpadla, která hučela dnem i nocí, a jejich nejstarší, šedivý muž s tváří jako z kůry, sedal po službě na Apolenině lavici a kouřil. Sael mu jednou řekla, na čí lavici sedí. Omluvil se, vstal a příště si přinesl stoličku.
+Čerpalo se. Hadice vedly z dolní chodby nahoru po schodech, přes archiv a chodbou k vratům, ven do rokle. Byly tak horké, že se jich nikdo nedotýkal holou rukou. Potok pod roklí se kouřil celou délkou až k mlýnu, jak to v Mlýnci nikdo nepamatoval, a lidé se na to chodili dívat z mostu. Hasiči z Waldsassenu měli čerpadla, která hučela dnem i nocí, a jejich nejstarší, šedivý muž s tváří jako z kůry, sedal po službě na Apolenině lavici a kouřil. Sael mu jednou řekla, na čí lavici sedí. Omluvil se, vstal a příště si přinesl stoličku.
 
 Tadeáš volal Ladě ráno a večer. Sael ho slyšela přes dvůr.
 
 „Třicet jedna,“ řekl v úterý ráno.
 
-„Třicet jedna,“ opakovala Lada v telefonu. Sael to slyšela, protože Lada mluvila do telefonu nahlas, jako by Tadeáš stál na druhém konci údolí.
+„Třicet jedna,“ opakovala Lada. Mluvila do telefonu tak nahlas, jako by Tadeáš stál na druhém konci údolí, a Sael ji slyšela taky.
 
 „Třicet tři,“ ve středu večer.
 
 „Třicet tři.“
 
-Číslo schodu rostlo. Voda klesala. Teplota ne. Šedesát jedna, šedesát jedna, šedesát jedna. Hana měřila u pramene pod Hřbetem každý den, ne jen v pátek, a posílala čísla všem stranám v sedm ráno. Pramen se nehnul.
+Číslo schodu rostlo. Voda klesala. Teplota ne, šedesát jedna pořád dokola. Hana měřila u pramene pod Hřbetem každý den, ne jen v pátek, a v sedm ráno rozesílala čísla. Pramen se nehnul.
 
 V sobotu napsala Lada do modrého sešitu *61. 34*. Kryštof to Haně vyfotil a Hana to poslala Sael.
 
@@ -52,7 +52,7 @@ Pod fotkou stálo jen: *Voda dolů. Teplo ne.*
 
 V úterý jedenáctého bylo ucho suché.
 
-Tadeáš to oznámil v šest ráno, ve dvoře, s hrnkem v ruce. Nikomu zvlášť. Řekl to do vzduchu, jako se říká počasí.
+Tadeáš to oznámil v šest ráno ve dvoře, s hrnkem v ruce, nikomu zvlášť. Jako se říká počasí.
 
 „Ucho je suchý.“
 
@@ -66,7 +66,7 @@ Sael se na něj podívala.
 
 „No,“ řekl Tadeáš. „Tak to říkám.“ Napil se z hrnku. „Ty víš, kde se mu zlomilo olůvko. Já ne.“
 
-Hana přišla s pouzdrem, které Sael znala. Černé, ošoupané, s lepicí páskou na rohu. Vytáhla z něj měřítko. Dvě kostky na tyči, černobílé dílky, štítek s číslem. Neřekla nic. Položila ho na kapotu dodávky a vedle něj druhé, ocelové pravítko z ústavu, a dílek po dílku je porovnala. Velitel hasičů a hydrogeolog se dívali, jak to dělá ještě jednou, stejně pomalu.
+Hana přišla s pouzdrem, které Sael znala. Černé, ošoupané, s lepicí páskou na rohu. Vytáhla z něj měřítko, dvě kostky na tyči s černobílými dílky a štítkem s číslem. Beze slova ho položila na kapotu dodávky vedle ocelového pravítka z ústavu a dílek po dílku je porovnala. Pak ještě jednou, stejně pomalu, a velitel hasičů s hydrogeologem se dívali.
 
 „Sedí,“ řekla. Podala měřítko Tadeášovi. „Ke každé řadě. Vždycky ve stejné vzdálenosti, souběžně s řadou. A fotku každé řady dvakrát, jednou s bleskem, jednou bez.“
 
@@ -80,9 +80,11 @@ Tadeáš se poprvé za ten týden zasmál.
 
 *
 
-Ucho odbočovalo ze staré cesty kus před krkem. V roce třicet ho míjeli. Lada se tu tehdy zastavila jen na chvíli a položila dlaň na ohlazené místo na konci, kde Ostra poslouchala. Dál se nechodilo, za ním byla voda. Sael si pamatovala průvan a pamatovala si Apoleniny ruce kolem svého krku, malé a tvrdé, když ji pak nesla korytem.
+V roce třicet ucho míjeli. Lada se tu tehdy zastavila jen na chvíli a položila dlaň na ohlazené místo na konci, kde Ostra poslouchala. Dál byla voda. Sael si pamatovala průvan a Apoleniny ruce kolem svého krku, malé a tvrdé, když ji pak nesla korytem.
 
-Teď tu byl průvan zase. Teplý, vlhký, vycházel z hory jako dech. Za nimi hučela čerpadla, slabší a slabší, jak šli dál. Tadeáš šel první, s čelovkou, s měřítkem přes rameno a s fotoaparátem na prsou, a nemusel se shýbat. Sael se shýbat musela. Ucho bylo dělané pro lidi o hlavu menší. Skála se jí otírala o záda a o ramena a místy musela jít bokem. Na stěnách byly žlábky po rukou. Ostří se tu přidržovali tisíce let a skála si to pamatovala líp než oni.
+U vchodu jim velitel hasičů nasadil masky dýchacích přístrojů, utáhl popruhy a každému připnul na prsa detektor plynu. Pára tu nesla i to, co nebylo cítit.
+
+Průvan byl zase tady, teplý a vlhký, jako dech hory. Čerpadla za nimi hučela slabší a slabší. Tadeáš šel první, s čelovkou, s měřítkem přes rameno a s fotoaparátem na prsou, a nemusel se shýbat. Sael musela a lahev na zádech jí drhla o strop. Ucho bylo dělané pro lidi o hlavu menší. Skála se jí otírala o záda a o ramena a místy musela jít bokem. Na stěnách byly žlábky po rukou. Ostří se tu přidržovali tisíce let a skála si to pamatovala líp než oni.
 
 Kámen pod nohama byl kluzký a teplý. Voda z něj odešla teprve v noci. V prohlubních ještě stála, po kotníky, a kouřila.
 
@@ -98,7 +100,7 @@ Sael stála a dívala se. Tadeáš sklonil čelovku a světlo na podlahu dopadlo
 
 „Jo,“ řekl tiše. Víc neřekl.
 
-Znala je. Znala je ze dvoustrany kodexu, kterou kdysi celé měsíce skoro denně držela v rukavicích pod lampou. Znala mnichovy tahy, olovo pod inkoustem, opatrné a stejné, a jeho tečky na okraji. Teď stála před tím, co mnich obkresloval. Před originálem. Rýhy byly větší, než si je představovala. A byly hlubší. Mnich kreslil, co viděl, a neměl jak nakreslit hloubku.
+Znala je ze dvoustrany kodexu, kterou kdysi celé měsíce skoro denně držela v rukavicích pod lampou. Znala mnichovy tahy, olovo pod inkoustem, opatrné a stejné, a jeho tečky na okraji. Teď stála před tím, co obkresloval. Rýhy byly větší, než si je představovala, a hlubší. Mnich neměl jak nakreslit hloubku.
 
 „Kde začneme?“ zeptal se Tadeáš.
 
@@ -106,13 +108,13 @@ Znala je. Znala je ze dvoustrany kodexu, kterou kdysi celé měsíce skoro denn�
 
 Tadeáš položil měřítko na kámen vedle první řady, rovně, ve vzdálenosti, kterou mu Hana ukázala. Rýh se nedotkl. Fotil. Blesk se v uchu rozprskl bíle a Sael na okamžik neviděla nic. Pak zase rýhy, druhá fotka bez blesku a druhá řada.
 
-Šlo to pomalu. Neměli kam spěchat a zároveň měli. Hasiči jim dali dvě hodiny.
+Šlo to pomalu. Hasiči jim dali dvě hodiny.
 
 *
 
 U třetí řady našla Sael první skupinu se čtyřmi rýhami.
 
-Čtyři, prostřední kratší. Vedle nich v kameni malá prohlubeň, okrouhlá, hladká, jako by v ní kdysi něco leželo dlouho a těžce. Zrno, napsala Fuchsová do zprávy. Mnich tam nakreslil kroužek. A o kus dál druhá prohlubeň, hranatá. Krystal. Prázdná.
+Čtyři, prostřední kratší. Vedle nich v kameni malá okrouhlá prohlubeň, hladká, jako by v ní kdysi něco leželo dlouho a těžce. Zrno, napsala Fuchsová do zprávy, a mnich tam nakreslil kroužek. O kus dál druhá prohlubeň, hranatá. Krystal. Prázdná.
 
 Na okraji té skupiny, blíž ke stěně, malá hladká skvrna v sintru, velká jako konec palce. Sael na ni posvítila víc a pak to pochopila. Tam se kůra nevytvořila, protože tam někdo dlouho držel prst. Ne dlouho jednou. Dlouho mnohokrát.
 
@@ -126,11 +128,11 @@ Tadeáš se díval s ní. Natáhl ruku, otevřenou dlaní k podlaze, a zastavil 
 
 Fotil.
 
-Sael si všimla, že dýchá jinak. Pomaleji. Jako když v archivu otevírala svazek, o kterém věděla, že ho naposledy otvírala Rokyta.
+Sael slyšela v masce vlastní dech, pomalejší než předtím. Jako když v archivu otevírala svazek, o kterém věděla, že ho naposledy otvírala Rokyta.
 
 *
 
-V předposlední řadě byly tahy kratší. Sael to věděla předem. Řekla to v červenci v Chebu a Šindelářová si to zapsala stranou, s časem. Tady to bylo vidět i na podlaze. Ne na mnichově kresbě, ale na kameni samém. Tahy v té řadě byly mělčí a užší, jako by je dělala jiná ruka. Menší. Nebo jiná generace drápů, pomyslela si Sael, a hned tu myšlenku odložila na stranu, kam patřila. Mnich tu řadu kreslil olůvkem a olůvko se mu ve vedlejší řadě zlomilo. Na kresbě to bylo vidět: dva tahy silnější a pak dál tenčí, jinou stranou hrotu.
+V předposlední řadě byly tahy kratší. Sael to věděla předem, řekla to v červenci v Chebu a Šindelářová si to zapsala stranou, s časem. Tady to bylo vidět i na kameni. Tahy v té řadě byly mělčí a užší, jako by je dělala jiná, menší ruka. Nebo jiná generace drápů, napadlo Sael, a nechala to být. Mnich tu řadu kreslil olůvkem a olůvko se mu ve vedlejší řadě zlomilo. Na kresbě to bylo vidět: dva tahy silnější a dál tenčí, jinou stranou hrotu.
 
 Na kameni to vidět nebylo.
 
@@ -150,7 +152,7 @@ Skupinu, u které mnich napsal *sic*, našla Sael v sedmé řadě.
 
 Jedna rýha se v polovině dělila na dvě. Jako větev. Na jednom konci jedna, na druhém dvě vedle sebe, a mezi nimi úzký hřbítek kamene, nepoškozený. Žádný škrábanec. Žádná oprava. Kdo to dělal, dělal to tak schválně.
 
-Mnich ji tehdy obkreslil přesně a vedle napsal to jedno slovo, aby si nikdo nemyslel, že se přepsal. Tak to stálo v kodexu. Tak to stálo i na kameni.
+Mnich ji tehdy obkreslil přesně a vedle napsal to jedno slovo, aby si nikdo nemyslel, že se přepsal. Na kameni to bylo stejné.
 
 „Co to je?“ zeptal se Tadeáš.
 
@@ -160,9 +162,9 @@ Mnich ji tehdy obkreslil přesně a vedle napsal to jedno slovo, aby si nikdo ne
 
 „Já taky ne.“
 
-Tadeáš se na to díval dlouho, než to vyfotil, tak jako všechno ostatní, s měřítkem, s bleskem a bez blesku. Nic víc.
+Tadeáš se na to dlouho díval. Pak to vyfotil jako všechno ostatní, s měřítkem, s bleskem a bez blesku.
 
-Sael se dívala na rozdvojenou rýhu a myslela na to, že tohle je poslední den, kdy ji někdo vidí. Pak se sem vrátí voda, nebo nevrátí, a klenba se usadí, nebo neusadí, a do ucha se už nikdo nevejde. Ta rýha tu bude dál. Ve tmě. A nikdo ji nepřečte.
+Sael se dívala na rozdvojenou rýhu. Dnes ji někdo vidí naposledy. Pak se sem vrátí voda, nebo nevrátí, klenba se usadí, nebo neusadí, a do ucha se už nikdo nevejde. Rýha tu zůstane ve tmě a nikdo ji nepřečte.
 
 Nebylo to špatně, pomyslela si. Bylo to jen tak.
 
@@ -182,13 +184,13 @@ Stáli tam spolu.
 
 Tadeáš se otočil a šel první, a Sael za ním, shýbnutá, s rukama na stěnách, v žlábcích, které vyhladili Ostří.
 
-Venku bylo jedenáct dopoledne a slunce. Sael přimhouřila oči a dlouho nic neviděla. Slyšela čerpadla a Hanin hlas. Hana se ptala, jestli jsou v pořádku, a Tadeáš odpověděl, že jo, a pak řekl, ať mu nikdo nesahá na foťák.
+Venku bylo jedenáct dopoledne a slunce. Sael přimhouřila oči a dlouho nic neviděla. Slyšela čerpadla a Hanu, která se ptala, jestli jsou v pořádku. Tadeáš řekl, že jo, a ať mu nikdo nesahá na foťák.
 
 Fotky nejdřív uvidí Ostří. Tak to stálo v bodě dva.
 
 *
 
-Tadeáš je odvezl do Mlýnce sám, ve svém autě, s fotoaparátem na sedadle spolujezdce, připoutaným pásem. Sael jela s ním, protože ji o to požádala Lada. Telefonem, v poledne, jednou větou: *Ať jede taky ta, co to četla v knize.*
+Tadeáš je odvezl do Mlýnce sám, ve svém autě, s fotoaparátem na sedadle spolujezdce, připoutaným pásem. Sael jela s ním, protože ji o to v poledne telefonem požádala Lada: *Ať jede taky ta, co to četla v knize.*
 
 Ve škole byla cítit barva a polévka. Na chodbě visely ještě staré nástěnky, nikdo je nesundal. *Naše obec v minulosti.* Fotky mlýna, hřbitova, hasičské zbrojnice. Ve třídě, která byla teď Ladin pokoj, stála Ladina postel, rovně pod oknem, a vedle ní na zemi prkno z Apoleniny postele. Lada seděla na posteli. Kryštof přinesl notebook a Johana přinesla židle.
 
@@ -198,7 +200,7 @@ U třetí řady se zastavila.
 
 „Tohle,“ řekla. Ukázala prstem na čtyři rýhy. Na prostřední kratší. „To jsou oni? Ti od teplý vody?“
 
-„Podle klíče,“ řekla Sael. „Vysoká jistota, že je to ta skupina. Jestli jste to vy, kresba neříká.“
+„Podle klíče je to ta skupina,“ řekla Sael. „Jestli jste to vy, kresba neříká.“
 
 „Kresba ne,“ řekla Lada. Dívala se dál na fotku. „Čtyři. A prostřední kratší.“ Odmlčela se. „Tak se u nás chodí, když se jde dolů. Dva vepředu, dva vzadu. A dítě mezi nima. Aby nespadlo.“
 
@@ -218,7 +220,7 @@ Lada se opřela. Zavřela oči. Kryštof jí pustil loket.
 
 „Tak pošlete to,“ řekla. „Všem. Ať to viděj.“
 
-Tadeáš to poslal ve 14:00. Všem stranám jednání, současně, s fotkami, s měřítkem, s časem každého snímku. Pod to napsal větu, kterou mu nikdo nediktoval.
+Tadeáš to poslal ve 14:00 všem stranám jednání, s měřítkem a s časem každého snímku. Pod to napsal větu, kterou mu nikdo nediktoval.
 
 *Nic se neodneslo. Ostří to viděli první.*
 
@@ -238,7 +240,7 @@ Sael list složila a dala do kapsy.
 
 V neděli šestnáctého se poprvé otevřela spodní síň bez vody.
 
-Vypadala jinak, než ji Sael znala. Vždycky ji znala v páře, s vodou v žlábcích, s mokrou klenbou. Teď byla klenba pořád mokrá, ale podlaha ne. Ležely na ní nánosy, rezavé a bílé, a v jednom rohu Haniny stativy, které už nikdo nezvedl, protože nebylo proč. Hana přinesla nové. Postavila je o metr dál a nic neřekla.
+Sael ji vždycky znala v páře, s vodou v žlábcích a s mokrou klenbou. Klenba byla mokrá i teď, ale podlaha ne. Ležely na ní nánosy, rezavé a bílé, a v jednom rohu Haniny stativy, které už nikdo nezvedl, protože nebylo proč. Hana přinesla nové. Postavila je o metr dál a nic neřekla. Všichni měli masky hasičů a detektory na prsou, Sael taky.
 
 Téhož rána sešel Tadeáš po pěti letech do strojovny. Čerpadla tam dobírala poslední vodu z nejnižšího místa dolní chodby, po kotníky, a on šel v hasičských holínkách. Tři kola ventilů u stropu zarostla bílou krustou a ručičky manometrů pod nimi stály. Třetí kolo, to, které tam Lada té noci v květnu třicet nechala otevřené, nepovolilo napoprvé ani napodruhé. Napotřetí se do něj Tadeáš opřel ramenem a kolo šlo. Zavřel ho. Ladě to řekl až večer, ve škole, u její postele.
 
@@ -246,7 +248,7 @@ Téhož rána sešel Tadeáš po pěti letech do strojovny. Čerpadla tam dobír
 
 „Tak,“ řekla Lada. Víc nic.
 
-Marn potom řekl, že na stanoviště to vliv nemá. Ventil pouštěl vodu do skleníku, ne teplo ze skály. Ladě na tom nezáleželo. Pět let čekala, až to někdo udělá, a udělal to Ostrý.
+Marn potom řekl, že na stanoviště to vliv nemá, ventil pouštěl jen vodu do skleníku. Ladě na tom nezáleželo. Pět let čekala, až to někdo udělá, a udělal to Ostrý.
 
 Ve spodní síni byla skála pořád teplá. Tloukla v ní skvrna velká jako dlaň. Tři, dva, čtyři.
 
@@ -260,9 +262,9 @@ Marn se na ni podíval přes masku.
 
 „Počkali,“ řekla Sael. „Po pátku už to nepůjde. Teď se to přečte, nebo nikdy.“
 
-Marn kývl. Chvíli stál a díval se na čáry. Byly to jiné čáry než v červnu. Hustší, drobnější. Řádek za řádkem, tisíce řádků.
+Marn kývl. Po skále běžely jiné čáry než v červnu, hustší a drobnější, řádek za řádkem. Marn se na ně nedíval. Sael už věděla, že je nečte. Skála mluvila k jeho síti a čáry kreslila pro ty, kdo síť nemají.
 
-„Ukládám,“ řekl anglicky. „Všechno. Nahoře se to porovná se seznamem ze sondy. Všechny strany současně. Tady to celé nepřečtu. Je to dlouhé jako město.“
+„Ukládám,“ řekl anglicky. „Všechno. Nahoře se to porovná se seznamem ze sondy. Tady to celé nepřečtu. Je to dlouhé jako město.“
 
 „Jeden řádek,“ řekla Sael. „Nahlas.“
 
@@ -270,7 +272,7 @@ Marn kývl. Chvíli stál a díval se na čáry. Byly to jiné čáry než v če
 
 „Ten, který všichni znají ze spisu.“
 
-Marn hledal déle, než Sael čekala. Nakonec se zastavil a dlouho se díval na jedno místo na skále, tam, kde se mezi čarami nic nehýbalo.
+Marn hledal déle, než Sael čekala. Stál se skloněnou hlavou, jako když člověk poslouchá hlas v sousední místnosti. Pak se narovnal.
 
 „Oblast šest,“ řekl. „Modul čtyři. Řádek dvě stě osm.“ Odmlčel se. „Eren. Technik údržby distribučních sítí. Přiznání podepsáno. Doprovod: Maela, Tio. Dcera, šest let.“
 
@@ -284,7 +286,7 @@ Marn četl dál, tiše, pro sebe, než řekl:
 
 „Dál nic,“ řekl Marn. „Rejstřík modulů končí výsadkem. Kdo přistál, s kým, v kterém modulu. Co bylo potom, tu není.“
 
-Sael stála a dívala se na ten řádek, který nedokázala přečíst. Sto čtyřicet let četla jména v knize pod horou. Narození, svatby, úmrtí. Tady bylo jedno jméno a pod ním nic. Ani datum smrti. Jen to, že přistál.
+Sael se dívala na čáry, ze kterých by sama nevyčetla ani slovo. Sto čtyřicet let četla v knize pod horou narození, svatby a úmrtí. Tady bylo jedno jméno a pod ním nic. Ani datum smrti. Jen to, že přistál.
 
 Pak se zeptala ještě na jedno.
 
@@ -296,11 +298,11 @@ Marn hledal. Netrvalo to dlouho.
 
 „Já vím,“ řekla Sael.
 
-Věděla to. Zeptala se přesto. Marn se na ni díval přes sklo masky a neptal se proč.
+Zeptala se přesto. Marn se na ni díval přes sklo masky a neptal se proč.
 
 *
 
-Porovnání přišlo ve středu. Lis Aven a Krausová ho dělaly s lingvistkou z Prahy dva dny a dvě noci, a jejich zpráva byla krátká.
+Porovnání přišlo ve středu. Lis Aven a Krausová ho s lingvistkou z Prahy dělaly dva dny a dvě noci a zpráva byla krátká.
 
 *Rejstřík modulů stanoviště 3 (přečten 16. 9. 2035 na místě) a jmenný seznam Terry ze sondy (položka 3, rozsudek Terra, veřejná část) se v porovnaných oddílech shodují. Porovnány oblasti 1–8, řádky s čitelným jménem. Neshody: 0 ve jménech, 14 v čitelnosti (poškozený znak v jednom z pramenů). Příklad: „Oblast 6. Modul 4. Eren.“ v obou pramenech. Seznam ze sondy je seznam odsouzených. Rejstřík je seznam těch, kdo přistáli. O dalším osudu osob neříká nic žádný z nich.*
 
@@ -312,15 +314,15 @@ Hana to Sael přeposlala s jedinou větou nahoře.
 
 V pátek jednadvacátého zbýval poslední okruh.
 
-Ve spodní síni jich stálo šest. Marn u lavice, Tadeáš u stěny vpravo, kde ze skály vycházelo kolo velké jako talíř a kde Ostří tři sta let a déle otáčeli tím, čemu stanoviště říkalo *vnější okruh*. Velitel hasičů u vchodu, s vysílačkou. Hana se svými stativy. Sael u vrat, o dva schody výš, odkud viděla celou síň. A starý hasič z Waldsassenu, ten s tváří jako z kůry, s velkým světlem v ruce, protože ho velitel o to požádal a protože se nabídl sám.
+Ve spodní síni jich stálo šest, všichni v maskách. Marn u lavice. Tadeáš u stěny vpravo, kde ze skály vycházelo kolo velké jako talíř a kde Ostří tři sta let a déle otáčeli tím, čemu stanoviště říkalo *vnější okruh*. Velitel hasičů u vchodu, s vysílačkou. Hana se svými stativy. Sael u vrat, o dva schody výš, odkud viděla celou síň. A starý hasič z Waldsassenu, ten s tváří jako z kůry, s velkým světlem v ruce. Nabídl se sám.
 
-Nahoře ve dvoře stála Hesk se svými lidmi. Ve škole v Mlýnci seděla Lada u telefonu, a telefon ležel na posteli vedle ní, na hlasitém odposlechu, a u něj Kryštof a Johana a kdo se vešel do třídy. Tadeáš měl u ucha sluchátko a mluvil do něj krátce.
+Nahoře ve dvoře stála Hesk se svými lidmi. Ve škole v Mlýnci ležel na Ladině posteli telefon na hlasitém odposlechu a kolem něj seděli Kryštof, Johana a kdo se vešel do třídy. Tadeáš měl u ucha sluchátko.
 
 „Jsme dole.“
 
 „Slyším,“ řekla Lada.
 
-Dva týdny zavírali Marn a Tadeáš okruh za okruhem. Sael tomu nerozuměla a nesnažila se. Viděla jen to, co se dalo vidět. Že skála tluče pomaleji. Že skvrna je menší. Že teplo z ní už nesálá do tváře, když člověk stojí u lavice, jen do dlaní, když je k ní natáhne. Že voda v žlábcích, kterou čerpadla nestačila vzít, už nekouří.
+Dva týdny zavírali Marn a Tadeáš okruh za okruhem. Sael tomu nerozuměla a nesnažila se. Viděla jen, že skála tluče pomaleji a skvrna se zmenšuje. Že teplo už nesálá do tváře, když člověk stojí u lavice, jen do dlaní, když je k ní natáhne. Že voda v žlábcích, kterou čerpadla nestačila vzít, už nekouří.
 
 Marn se podíval na Tadeáše.
 
@@ -354,7 +356,7 @@ A nad nimi, z jiné strany tmy, světlo, které nepadalo. Přicházelo. Jako čl
 
 Pak tma. A znovu hvězdy.
 
-Sael věděla, co vidí. Četla to. V kodexu to stálo osm set let latinsky, písmem, které se na tom místě zmenšilo, jako by se ruka bála. *Vidi lumina multa, sicut stellas. Ex eis novem cadebant.* Mnich to viděl tady. Tři kroky od místa, kde teď stála ona. A zapsal, že neví, co to je.
+Sael věděla, co vidí. V kodexu to stálo osm set let latinsky, písmem, které se na tom místě zmenšilo, jako by se ruka bála. *Vidi lumina multa, sicut stellas. Ex eis novem cadebant.* Mnich to viděl tady. Tři kroky od místa, kde teď stála ona. A zapsal, že neví, co to je.
 
 Ani ona to nevěděla.
 
@@ -374,7 +376,7 @@ Pomalu. Celou vahou, a Sael viděla, jak se mu na levém předloktí napjala jiz
 
 „Zavřeno,“ řekl Tadeáš do sluchátka.
 
-V Tadeášově sluchátku bylo ticho. Sael ho poznala z jeho tváře. Takové ticho bývá jen tam, kde na druhé straně poslouchá hodně lidí.
+V Tadeášově sluchátku bylo ticho. Sael ho poznala z jeho tváře. Takové ticho bývá, jen když na druhé straně poslouchá hodně lidí.
 
 Světlo v klenbě zhaslo.
 
@@ -388,7 +390,7 @@ Tiše, pro sebe. Nikdo se ho nezeptal, o čem.
 
 *
 
-Tadeáš pustil kolo, chvíli stál a díval se na ně, a potom přešel k lavici a sedl si na ni. Na to světlejší místo, ohlazené, kam si sedala Apolena a kam v červnu položil Marn svůj předmět.
+Tadeáš pustil kolo a chvíli se na ně díval. Pak přešel k lavici a sedl si na světlejší ohlazené místo, kam si sedala Apolena a kam v červnu položil Marn svůj předmět.
 
 Položil obě dlaně na kámen.
 
@@ -406,7 +408,7 @@ Sael to přeložila. Tadeáš kývl a ruce nesundal.
 
 Seděl tak, dokud velitel nezavolal, že je čas. Pak vstal, vzal z lavice Marnův předmět a podal mu ho. Šel k vratům. Na schodech se zastavil vedle Sael a nic neřekl. Ona taky ne.
 
-Nahoře ve dvoře se Hesk otočila od brány, když vycházeli. Byla to dlouhá chvíle. Pak udělala věc, kterou Sael u ní nikdy neviděla. Sklonila hlavu. Krátce, jako se kývá na pohřbu u hrobu člověka, kterého jsi neznal.
+Když vycházeli, otočila se Hesk nahoře ve dvoře od brány. Dlouho se na ně dívala. Pak udělala věc, kterou u ní Sael nikdy neviděla. Sklonila hlavu. Krátce, jako se kývá na pohřbu člověka, kterého jsi neznal.
 
 *
 
@@ -414,11 +416,13 @@ V noci šla loď nad Chebskem ve 23:41. Sael stála v sadu a viděla ji přejít
 
 Hora mlčela.
 
-Kamera u dubových vrat svítila zeleně a nezachytila nic. Kalina to napsal Haně v 23:43 a Hana to přeposlala Sael. Jedno slovo.
+Kamera u dubových vrat nezachytila nic. Kalina to napsal Haně v 23:43 a Hana to přeposlala Sael. Jedno slovo.
 
 *Nic.*
 
-Ráno nad roklí stoupala pára. Slabší než jindy. Ne rovně, jako po staletí za bezvětří. Rozplývala se nízko nad smrčím a vítr ji bral k lesu. Hasiči z Waldsassenu balili čerpadla. Stála od večera a voda se přes noc vrátila do dolní chodby. Zastavila se na pětatřicátém schodu. Výš nešla. Starý muž s tváří jako z kůry přišel k Sael, podal jí ruku a řekl německy, že jeho praděd byl v klášteře zahradníkem a že tam o téhle hoře nikdy nikdo nic nevyprávěl. Pak dodal, že teď už bude.
+Ráno nad roklí stoupala pára, slabší než jindy. Ne rovně, jako po staletí za bezvětří. Rozplývala se nízko nad smrčím a vítr ji bral k lesu. Hasiči z Waldsassenu balili čerpadla, která stála od večera, a voda se přes noc vrátila do dolní chodby. Zastavila se na pětatřicátém schodu a výš nešla.
+
+Starý muž s tváří jako z kůry přišel k Sael, podal jí ruku a řekl německy, že jeho praděd byl v klášteře zahradníkem a že tam o téhle hoře nikdy nikdo nic nevyprávěl. Pak dodal, že teď už bude.
 
 *
 
@@ -449,6 +453,8 @@ Pak se podívala na prkno z Apoleniny postele, které leželo u postele na zemi.
 „Nehřeje,“ řekla. „Nikdy nehřálo. Je to jen prkno.“ Odmlčela se. „Ale je z hory.“
 
 Nohu nechala na prkně. Sael viděla, jak se dívá z okna, přes střechy Mlýnce, k hřbetu. Na hoře nebylo nic vidět. Les, skála, nebe. Pára nad roklí se z Mlýnce vidět nedala ani dřív.
+
+![Ladin pokoj ve staré škole v Mlýnci: Lada sedí na posteli s bosou nohou na prkně z Apoleniny postele a drží Sael za ruku, Tadeáš stojí u okna s výhledem na hřbet](obrazky/kap19_prkno_skola.webp)
 
 „Bylo to slyšet,“ řekla Lada. „V tom telefonu. Jak řekl *zavřeno*. Johana brečela. Kryštof ne. Já nevím. Já to nevím.“
 

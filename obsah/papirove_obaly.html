@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 Papírové obaly – generátor rozvinů krabiček, obálek a tašek</title>
+<meta name="description" content="Generátor papírových obalů: krabička se zásuvným víkem (STE/RTE), s okénkem, se zámkovým dnem (crash-lock, 1-2-3), s víkem a dnem, polštářek, gable box, šestiboká krabička, pyramida, obálky C6/C5/DL, obálka na CD, tubus, dárková taška a sáček. Automatický rozvin s čarami řezu, ohybu hora/údolí, perforace, lepení, spadávka, potisk, 3D náhled složení, PDF 1:1, SVG a DXF pro plotr.">
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js"></script>
+<script src="../tvary.js"></script>
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="papirove_obaly/jadro.js"></script>
+<script src="papirove_obaly/druhy.js"></script>
+<script src="papirove_obaly/vystup.js"></script>
+<script src="papirove_obaly/nahled3d.js"></script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.4 var(--font,system-ui,sans-serif);background:var(--bg-deep);color:var(--text);min-height:100vh}
+button,select,input,textarea{font:inherit;color:inherit}
+
+/* horní lišta – skupiny s nadpisem (vzor prompty.html) */
+.lista{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.lista::-webkit-scrollbar{display:none}
+.lista>*{flex-shrink:0}
+.lista h1{font-size:1rem;font-weight:600;white-space:nowrap;margin:0 6px 0 0}
+.lista .skup{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:1px 4px 3px;border-radius:9px;background:color-mix(in srgb,var(--bg-control) 45%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.lista .skup-nazev{font-size:9.5px;line-height:1.25;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);text-align:center;user-select:none}
+.lista .skup-tl{display:flex;align-items:center;gap:3px}
+.lista .vpravo{margin-left:auto;display:flex;gap:4px}
+.samostatne .lista{padding-right:72px}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover{background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.mini{padding:2px 7px;font-size:.78rem}
+@media (max-width:1150px){.lista .txt{display:none}}
+
+/* rozbalovací nabídky */
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:min(280px,calc(100vw - 12px));max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px 2px;text-transform:uppercase;letter-spacing:.04em}
+.nabidka .pole{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 10px;font-size:.84rem}
+.nabidka .pole>span:first-child{color:var(--text-muted)}
+.nabidka .zaskrt{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:.84rem;cursor:pointer}
+.nabidka .pozn{font-size:.76rem;color:var(--text-faint);padding:2px 10px 4px;max-width:320px}
+.vstup{background:var(--bg-input);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 6px;font-size:.84rem;min-width:0}
+.nabidka input.vstup[type=number]{width:76px}
+input[type=checkbox],input[type=range],input[type=radio]{accent-color:var(--accent)}
+
+/* plocha: levý box | střed */
+.plocha{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:12px;padding:12px;align-items:start}
+@media (max-width:900px){.plocha{grid-template-columns:minmax(0,1fr);padding:8px}}
+.box{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius,8px);min-width:0;overflow:hidden}
+.box-hlava{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:600}
+.box-hlava h2{font-size:.95rem;margin:0}
+/* dlaždice druhů (vzor gen3d/gui.css .typy) */
+.typy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.typy button{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-control,var(--bg-elevated));color:var(--text);cursor:pointer;text-align:left;min-width:0;font-size:.78rem;line-height:1.2}
+.typy button span:first-child{font-size:1.15rem;flex:none}
+.typy button:hover{background:var(--bg-hover)}
+.typy button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:330px){.typy{grid-template-columns:1fr}}
+.popis-druhu{font-size:.78rem;color:var(--text-muted);padding:8px 12px 0;line-height:1.45}
+details.oddil{border-bottom:1px solid var(--border)}
+details.oddil>summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:8px;list-style:none}
+details.oddil>summary::-webkit-details-marker{display:none}
+details.oddil>summary::before{content:'▸';color:var(--text-faint);transition:transform .15s}
+details.oddil[open]>summary::before{transform:rotate(90deg)}
+details.oddil .souhrn{margin-left:auto;font-weight:400;font-size:.76rem;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.oddil-telo{padding:0 12px 12px}
+.mrizka{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.mrizka .cela{grid-column:1/-1}
+.pole label{display:block;font-size:.76rem;color:var(--text-muted);margin:4px 0 2px}
+.pole input[type=number],.pole input[type=text],.pole select,.pole textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:5px;color:var(--text);padding:5px 7px;font-size:.88rem}
+.pole input:focus,.pole select:focus,.pole textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.pole .s-jedn{display:flex;align-items:center;gap:4px}
+.pole .s-jedn span{font-size:.75rem;color:var(--text-faint)}
+.chk{display:flex;align-items:center;gap:7px;font-size:.84rem;color:var(--text);cursor:pointer;margin-top:4px}
+.prepinac{display:flex;border:1px solid var(--border-strong);border-radius:6px;overflow:hidden;margin-top:4px}
+.prepinac button{flex:1;border:0;background:var(--bg-control);padding:5px 6px;cursor:pointer;font-size:.8rem;color:var(--text)}
+.prepinac button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff)}
+.napoveda-pole{font-size:.74rem;color:var(--text-faint);margin-top:6px;line-height:1.4}
+.btn{background:var(--bg-control);color:var(--text);border:1px solid var(--border-strong);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:.82rem}
+.btn:hover{background:var(--bg-hover)}
+.btn.hlavni{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+.radek-tl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* potisk */
+.polozka{border:1px solid var(--border);border-radius:7px;padding:6px 8px;margin-top:8px;background:var(--bg)}
+.polozka .hlava{display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600}
+.polozka .hlava .x{margin-left:auto;background:none;border:0;color:var(--text-faint);cursor:pointer;font-size:1rem}
+.polozka .hlava img{width:28px;height:28px;object-fit:cover;border-radius:4px;border:1px solid var(--border)}
+.barvy{display:flex;align-items:center;gap:8px;margin-top:4px}
+.barvy input[type=color]{width:42px;height:28px;padding:0;border:1px solid var(--border-strong);border-radius:5px;background:none}
+
+/* střed */
+.stred{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;min-width:0}
+@media (max-width:1300px){.stred{grid-template-columns:minmax(0,1fr)}}
+.karta{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius,8px);padding:10px;min-width:0}
+.karta h2{font-size:.95rem;margin:0 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.karta h2 .vpravo{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.karta.siroka{grid-column:1/-1}
+#plocha2d{position:relative;background:#fff;border:1px solid var(--border);border-radius:6px;height:min(64vh,560px);overflow:hidden;touch-action:none;cursor:grab}
+#plocha2d svg{width:100%;height:100%;display:block}
+#plocha2d.tahne{cursor:grabbing}
+@media (max-width:600px){#plocha2d{height:min(55vh,95vw)}#c3d{height:min(50vh,90vw)}}
+.napoveda2d{position:absolute;right:8px;bottom:6px;font-size:.7rem;color:#555;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:4px;pointer-events:none}
+#c3d{display:block;width:100%;height:min(52vh,460px);background:var(--bg-deep);border:1px solid var(--border);border-radius:6px;touch-action:none;cursor:grab}
+.slozit{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:.84rem;color:var(--text-muted)}
+.slozit input{flex:1 1 140px}
+.legenda{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.76rem;color:var(--text-muted);margin-top:8px}
+.legenda span{display:inline-flex;align-items:center;gap:5px}
+.legenda svg{width:28px;height:6px}
+.tab{width:100%;border-collapse:collapse;font-size:.84rem}
+.tab td{padding:4px 0;border-bottom:1px dashed var(--border);vertical-align:top}
+.tab td:first-child{color:var(--text-muted);padding-right:10px}
+.tab td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.kontrola{list-style:none;margin:0;padding:0;font-size:.84rem}
+.kontrola li{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border);line-height:1.4}
+.kontrola li .zn{flex:none;width:1.3em;text-align:center}
+.kontrola li.chyba{color:var(--danger)}
+.kontrola li.warn .zn{color:var(--warn)}
+.kontrola li.ok .zn{color:var(--ok)}
+.odznak{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;padding:0 6px;border-radius:9px;font-size:.72rem;font-weight:700;background:var(--ok);color:var(--on-accent,#fff)}
+.odznak.warn{background:var(--warn)}
+.odznak.chyba{background:var(--danger)}
+.mereni td:nth-child(2){color:var(--text-faint)}
+.pozn{font-size:.76rem;color:var(--text-faint);margin-top:6px;line-height:1.45}
+a{color:var(--accent)}
+
+/* nápověda */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);max-width:760px;width:100%;max-height:calc(100vh - 24px);overflow:auto;padding:16px 20px}
+.modal h2{margin:0 0 8px;font-size:1.1rem}
+.modal h3{margin:14px 0 4px;font-size:.95rem}
+.modal ul,.modal ol{margin:4px 0 4px 18px;padding:0}
+.modal li{margin:3px 0;line-height:1.45}
+.modal .zavrit{float:right}
+.modal table{border-collapse:collapse;font-size:.84rem;margin-top:4px}
+.modal td,.modal th{border:1px solid var(--border);padding:3px 8px;text-align:left}
+</style>
+</head>
+<body>
+<header class="lista" id="lista">
+  <h1 title="Papírové obaly – generátor rozvinů">🎁<span class="txt"> Papírové obaly</span></h1>
+  <div class="skup" role="group" aria-label="Soubor"><span class="skup-nazev" aria-hidden="true">Soubor</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabSoubor" title="Projekt, uložené tvary, sdílení, export">📁<span class="txt"> Soubor</span> ▾</button>
+    <button class="tl hlavni-tl" data-prikaz="pdf" title="Stáhnout PDF 1:1 k tisku">⬇ PDF</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Úpravy"><span class="skup-nazev" aria-hidden="true">Úpravy</span><div class="skup-tl">
+    <button class="tl" id="btnZpet" data-prikaz="zpet" title="Zpět (Ctrl+Z)" aria-label="Zpět" disabled>↶</button>
+    <button class="tl" id="btnZnovu" data-prikaz="znovu" title="Znovu (Ctrl+Y)" aria-label="Znovu" disabled>↷</button>
+    <button class="tl" data-prikaz="vychozi" title="Vrátit výchozí hodnoty zvoleného druhu">↺<span class="txt"> Výchozí</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Tisk"><span class="skup-nazev" aria-hidden="true">Tisk</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabArch" title="Formát archu, okraje, počet kusů, dělení na listy">📄<span class="txt"> Arch</span> ▾</button>
+    <button class="tl" data-nabidka="nabCary" title="Popisky, spadávka, bezpečná zóna, perforace">✂<span class="txt"> Čáry</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Zobrazit"><span class="skup-nazev" aria-hidden="true">Zobrazit</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabZobrazit" title="Pohledy 3D, rozvržení">👁<span class="txt"> Zobrazit</span> ▾</button>
+  </div></div>
+  <span class="vpravo"><button class="tl" data-prikaz="napoveda" title="Nápověda: tisk 1:1, rýhování, skládání (F1)" aria-label="Nápověda">❓</button></span>
+</header>
+
+<div id="nabSoubor" class="nabidka" hidden>
+  <div class="titulek">Projekt</div>
+  <button class="tl" data-prikaz="ulozitProjekt">💾 Uložit projekt (JSON i s obrázky) <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="nacistProjekt">📂 Načíst projekt…</button>
+  <button class="tl" data-prikaz="sdilet">🔗 Sdílet odkazem (bez obrázků)</button>
+  <button class="tl" data-prikaz="tvary">⭐ Uložené tvary…</button>
+  <hr>
+  <div class="titulek">Export</div>
+  <button class="tl" data-prikaz="pdf">📄 PDF 1:1 k tisku</button>
+  <button class="tl" data-prikaz="svg">🖼 SVG – arch s potiskem</button>
+  <button class="tl" data-prikaz="plotr">✂ SVG pro plotr / laser (vrstvy)</button>
+  <button class="tl" data-prikaz="dxf">📐 DXF (vrstvy řez, ohyb, perforace, potisk)</button>
+  <button class="tl" data-prikaz="png">🖼 PNG 300 dpi (rozvin s potiskem)</button>
+  <input type="file" id="soubProjekt" accept=".json,application/json" hidden>
+</div>
+
+<div id="nabArch" class="nabidka" hidden>
+  <label class="pole"><span>Formát</span><select id="a_format" class="vstup">
+    <option value="A4">A4</option><option value="A3">A3</option><option value="A5">A5</option><option value="SRA3">SRA3 (320 × 450)</option><option value="Letter">Letter</option><option value="Legal">Legal</option><option value="vlastni">vlastní</option>
+  </select></label>
+  <div id="a_vlastni" hidden>
+    <label class="pole"><span>Šířka (mm)</span><input type="number" id="a_sirka" class="vstup" min="50" max="2000" step="1"></label>
+    <label class="pole"><span>Výška (mm)</span><input type="number" id="a_vyska" class="vstup" min="50" max="3000" step="1"></label>
+  </div>
+  <label class="pole"><span>Orientace</span><select id="a_orientace" class="vstup"><option value="auto">podle rozvinu</option><option value="p">na výšku</option><option value="l">na šířku</option></select></label>
+  <label class="pole"><span>Okraj archu (mm)</span><input type="number" id="a_okraj" class="vstup" min="0" max="40" step="1"></label>
+  <label class="pole"><span>Mezera mezi kusy (mm)</span><input type="number" id="a_mezera" class="vstup" min="0" max="40" step="0.5"></label>
+  <label class="pole"><span>Počet kusů (0 = plný arch)</span><input type="number" id="a_kusu" class="vstup" min="0" max="500" step="1"></label>
+  <label class="zaskrt"><input type="checkbox" id="a_otaceni"> otáčet kusy o 90° a střídat řady (úspora)</label>
+  <hr>
+  <label class="pole"><span>Překryv listů (mm)</span><input type="number" id="a_prekryv" class="vstup" min="0" max="50" step="1"></label>
+  <div class="pozn">Když se rozvin nevejde na arch, rozdělí se na více listů s překryvem a značkami pro slepení.</div>
+  <label class="zaskrt"><input type="checkbox" id="a_info"> úvodní list s legendou a postupem</label>
+</div>
+
+<div id="nabCary" class="nabidka" hidden>
+  <label class="zaskrt"><input type="checkbox" id="c_popisky"> popisky stěn (přední, víko…)</label>
+  <label class="pole"><span>Spadávka (mm)</span><input type="number" id="c_spadavka" class="vstup" min="0" max="10" step="0.5"></label>
+  <label class="pole"><span>Bezpečná zóna (mm)</span><input type="number" id="c_bezpecna" class="vstup" min="0" max="15" step="0.5"></label>
+  <div class="pozn">Spadávka a bezpečná zóna se kreslí, jen když má obal potisk (podklad nebo položky).</div>
+  <hr>
+  <label class="zaskrt"><input type="checkbox" id="c_perfRez"> perforace pro plotr jako přerušovaný řez (1 mm / 1 mm)</label>
+  <label class="zaskrt"><input type="checkbox" id="c_legenda"> legenda pod rozvinem</label>
+</div>
+
+<div id="nabZobrazit" class="nabidka" hidden>
+  <div class="titulek">3D náhled</div>
+  <button class="tl" data-prikaz="pohled-sikmo">🧊 Šikmo</button>
+  <button class="tl" data-prikaz="pohled-zepredu">⬜ Zepředu</button>
+  <button class="tl" data-prikaz="pohled-shora">⬆ Shora</button>
+  <button class="tl" data-prikaz="pohled-zboku">◧ Z boku</button>
+  <button class="tl" data-prikaz="prehrat">▶ Přehrát skládání</button>
+  <hr>
+  <label class="zaskrt"><input type="checkbox" id="z_3d"> 3D náhled</label>
+  <label class="zaskrt"><input type="checkbox" id="z_vedle"> rozvin a 3D vedle sebe (široké okno)</label>
+</div>
+
+<main class="plocha">
+  <aside class="box" id="levy" aria-label="Druh obalu a parametry">
+    <div class="box-hlava"><span aria-hidden="true">🎁</span><h2>Druh a rozměry</h2></div>
+    <div class="typy" id="typy" role="group" aria-label="Druh obalu"></div>
+    <p class="popis-druhu" id="popisDruhu"></p>
+    <details class="oddil" open>
+      <summary><span>Předvolby</span><span class="souhrn" id="sPredvolby"></span></summary>
+      <div class="oddil-telo pole"><select id="predvolba" aria-label="Předvolba rozměrů"></select></div>
+    </details>
+    <details class="oddil" open>
+      <summary><span>Rozměry</span><span class="souhrn" id="sRozmery"></span></summary>
+      <div class="oddil-telo">
+        <div class="prepinac" id="prepRozmer" role="group" aria-label="Zadané rozměry">
+          <button type="button" data-rozmer="vnitrni" aria-pressed="true" title="Rozměr obsahu – vnitřní světlost">vnitřní (obsah)</button>
+          <button type="button" data-rozmer="vnejsi" aria-pressed="false" title="Vnější rozměr složené krabičky">vnější</button>
+        </div>
+        <div class="mrizka" id="poleRozmery" style="margin-top:6px"></div>
+        <p class="napoveda-pole" id="napRozmery"></p>
+      </div>
+    </details>
+    <details class="oddil" open>
+      <summary><span>Materiál</span><span class="souhrn" id="sMaterial"></span></summary>
+      <div class="oddil-telo">
+        <div class="pole"><label for="material">Papír / karton</label><select id="material"></select></div>
+        <div class="mrizka">
+          <div class="pole"><label for="g">Gramáž (g/m²)</label><input type="number" id="g" min="30" max="2000" step="10" inputmode="decimal"></div>
+          <div class="pole"><label for="t">Tloušťka t (mm)</label><input type="number" id="t" min="0.05" max="3" step="0.01" inputmode="decimal"></div>
+        </div>
+        <p class="napoveda-pole" id="napMaterial"></p>
+      </div>
+    </details>
+    <details class="oddil" open>
+      <summary><span>Konstrukce</span><span class="souhrn" id="sKonstrukce"></span></summary>
+      <div class="oddil-telo"><div class="mrizka" id="poleKonstrukce"></div></div>
+    </details>
+    <details class="oddil" id="oddOkno">
+      <summary><span>Okénko</span><span class="souhrn" id="sOkno"></span></summary>
+      <div class="oddil-telo"><div class="mrizka" id="poleOkno"></div><p class="napoveda-pole">Fólie (acetát, PET 0,15–0,2 mm) se lepí zevnitř; fialový obrys ukazuje její velikost s přesahem.</p></div>
+    </details>
+    <details class="oddil" id="oddPotisk">
+      <summary><span>Potisk</span><span class="souhrn" id="sPotisk"></span></summary>
+      <div class="oddil-telo">
+        <label class="chk"><input type="checkbox" id="podkladZap"> barva podkladu (celý vnějšek)</label>
+        <div class="barvy"><input type="color" id="podkladBarva" value="#f2d7d0" aria-label="Barva podkladu"><span class="napoveda-pole" style="margin:0">přetiskne se i do spadávky</span></div>
+        <div id="polozky"></div>
+        <div class="radek-tl">
+          <button class="btn" type="button" id="pridatText">＋ Text</button>
+          <button class="btn" type="button" id="pridatObr">＋ Obrázek</button>
+          <button class="btn" type="button" id="pridatBarvu">＋ Barva stěny</button>
+          <input type="file" id="soubObr" accept="image/*" hidden>
+        </div>
+        <p class="napoveda-pole">Položka se umístí na zvolenou stěnu tak, aby po složení stála správně (ne vzhůru nohama). Posun X/Y je od středu stěny, Y nahoru.</p>
+      </div>
+    </details>
+    <details class="oddil" id="oddTvary">
+      <summary><span>Uložené tvary</span></summary>
+      <div class="oddil-telo" id="tvary"></div>
+    </details>
+  </aside>
+
+  <section class="stred" id="stred">
+    <div class="karta" id="karta2d">
+      <h2>Rozvin <span class="odznak" id="odznak2d" hidden></span><span class="vpravo"><button class="tl mini" id="z2dFit" title="Celý rozvin (0)">⤢ Celé</button><button class="tl mini" id="z2dPlus" aria-label="Přiblížit">+</button><button class="tl mini" id="z2dMinus" aria-label="Oddálit">−</button><button class="tl mini" id="z2dArch" aria-pressed="false" title="Ukázat celý arch s rozmístěnými kusy">📄 Arch</button></span></h2>
+      <div id="plocha2d" aria-label="Náhled rozvinu – kolečko zoom, tažení posun"><span class="napoveda2d">kolečko = zoom · tažení = posun</span></div>
+      <div class="legenda" id="legenda"></div>
+    </div>
+    <div class="karta" id="karta3d">
+      <h2>3D náhled složení <span class="vpravo"><button class="tl mini" data-prikaz="pohled-sikmo" title="Výchozí pohled">⟲</button></span></h2>
+      <canvas id="c3d" aria-label="3D náhled – tažením otáčet, kolečkem zoom"></canvas>
+      <div class="slozit">
+        <button class="tl mini" data-prikaz="prehrat" title="Přehrát skládání">▶<span class="txt"> Složit</span></button>
+        <input type="range" id="slozeni" min="0" max="1000" value="1000" aria-label="Míra složení">
+        <output id="slozeniHod">100 %</output>
+      </div>
+      <p class="pozn">Barva z vnějšku = potisk, uvnitř barva materiálu. Přeložené vrstvy jsou odsazené o tloušťku materiálu.</p>
+    </div>
+    <div class="karta">
+      <h2>Výsledky</h2>
+      <table class="tab" id="vysledky"></table>
+      <p class="pozn" id="poznVysledky"></p>
+    </div>
+    <div class="karta">
+      <h2>Kontrola <span class="odznak" id="odznak"></span></h2>
+      <ul class="kontrola" id="kontrola"></ul>
+      <table class="tab mereni" id="mereni" style="margin-top:8px"></table>
+      <p class="pozn">Rozměry se měří na složeném 3D modelu (paprsky mezi středními rovinami stěn, tloušťka t odečtena). Přepravní krabice z vlnité lepenky podle kódů FEFCO řeší stránka <a href="krabice_fefco.html">📦 Krabice z kartonu (FEFCO)</a>.</p>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="napoveda" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="napTitul">
+    <button class="tl zavrit" data-prikaz="zavritNapovedu" aria-label="Zavřít">✕</button>
+    <h2 id="napTitul">Jak na papírový obal</h2>
+    <ol>
+      <li>Vyber <b>druh</b> dlaždicí vlevo a zadej <b>vnitřní rozměry obsahu</b> (nebo přepni na vnější). Přídavky na tloušťku materiálu se dopočítají.</li>
+      <li>Zvol <b>materiál</b> – tloušťka z tabulky je typická, nejlépe ji změř mikrometrem nebo vezmi z listu výrobce.</li>
+      <li>Případně přidej <b>potisk</b> (barva, text, obrázek) – v 3D náhledu uvidíš, jak bude stát po složení.</li>
+      <li>Zkontroluj <b>Kontrolu</b> (kolize chlopní, velikost chlopní, vejde se na arch) a stáhni <b>PDF 1:1</b> nebo SVG/DXF pro plotr.</li>
+    </ol>
+    <h3>Tisk 1:1</h3>
+    <ul>
+      <li>V tiskovém dialogu nastav <b>Skutečná velikost / 100 %</b>, ne „Přizpůsobit stránce“. Na stránce je měřítko 50 mm – po vytištění ho přeměř.</li>
+      <li>Karton nad 200 g/m² tiskni zadním (ručním) podavačem, ať se neohýbá. Silný karton (nad 300 g/m²) spíš potiskni na papír a nalep.</li>
+      <li>Spadávka (2–3 mm) je barva přetažená přes čáru řezu, aby po vyříznutí nezůstal bílý okraj. Text a důležité prvky drž uvnitř bezpečné zóny.</li>
+      <li>Velký rozvin se rozdělí na listy s překryvem: odstřihni okraj podle tečkované čáry, přilož na sousední list podle křížků a slep.</li>
+    </ul>
+    <h3>Rýhování a skládání</h3>
+    <ul>
+      <li><b>Řez</b> – plná černá čára. <b>Hora</b> (červená čerchovaná) – ohni od sebe, hřbet ohybu míří k tobě. <b>Údolí</b> (modrá čárkovaná) – ohni k sobě. Perforace (zelená tečkovaná) – jen naseknout.</li>
+      <li>Ohyby <b>prorýhuj před vystřižením</b> podle kovového pravítka: tupá strana nože, vypsaná propiska, kostěná rýhovací kost. Rýhuj ze strany, ke které se ohyb zavírá (u hory zezadu, u údolí z líce) – papír se nezláme.</li>
+      <li>Na plotru (Cricut, Silhouette) použij vrstvu <i>ryhovani</i> s rýhovacím nástrojem nebo s malým přítlakem nože; laser na rýhy jen s malým výkonem.</li>
+      <li>Zakřivené ohyby polštářku rýhuj velmi pečlivě a ohýbej postupně po celé délce oblouku.</li>
+    </ul>
+    <h3>Lepení</h3>
+    <ul>
+      <li>Lepí se jen <b>šrafované plochy</b>. Na karton disperzní lepidlo (Herkules) v tenké vrstvě nebo oboustranná lepicí páska; vteřinové lepidlo papír zvlní.</li>
+      <li>Nejdřív slep plášť (lepicí chlopeň), nech zaschnout pod zatížením, teprve potom skládej dno a víko.</li>
+      <li>Automatické dno (crash-lock): trojúhelníky přilep se složenou krabicí naplocho – po rozevření dno zapadne samo.</li>
+      <li>Okénko: fólii nalep zevnitř podle fialového obrysu, lepidlo jen na karton kolem výřezu.</li>
+    </ul>
+    <h3>Jak se počítají rozměry</h3>
+    <ul>
+      <li>Ohyby leží ve střední rovině materiálu – stěna z jedné vrstvy přidá ½ t na každé straně, takže rozměr mezi ohyby = vnitřní + t. Víko a dno přidají po ½ t, každá další vrstva chlopní uvnitř (prachové chlopně, zámkové dno) celé t.</li>
+      <li>Víko dvoudílné krabice: vnitřní rozměr víka = vnější rozměr dna + vůle. Víčko tubusu: průměr = vnější průměr tubusu + vůle.</li>
+      <li>Obálky C6 114 × 162, C5 162 × 229, C4 229 × 324, DL 110 × 220 mm (ISO 269 / DIN 678-1; ISO 269 byla zrušena 2009, rozměry se dál používají). Okénko DL podle DIN 680: 90 × 45 mm, 20 mm zleva a 15 mm zdola – před výrobou ověřte u pošty/tiskárny.</li>
+      <li>Tloušťky materiálů v tabulce jsou typické hodnoty (stav <span id="napDatum">11/2026</span>) – ověřte měřením.</li>
+    </ul>
+    <h3>Klávesy</h3>
+    <ul><li><kbd>Ctrl+Z</kbd> zpět, <kbd>Ctrl+Y</kbd> znovu, <kbd>Ctrl+S</kbd> uložit projekt, <kbd>0</kbd> celý rozvin, <kbd>F1</kbd> nápověda.</li></ul>
+    <p class="pozn">Přepravní krabice z vlnité lepenky podle kódů FEFCO: <a href="krabice_fefco.html">📦 Krabice z kartonu (FEFCO)</a>. Papírové modely z 3D sítě: <a href="papercraft.html">Papírové modely</a>.</p>
+  </div>
+</div>
+
+<script src="papirove_obaly/ui.js"></script>
+</body>
+</html>

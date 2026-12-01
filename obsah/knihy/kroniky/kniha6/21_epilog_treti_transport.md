@@ -20,7 +20,7 @@ To bylo první, čeho si všimla. Řízení nebylo písemné. Proběhlo jednán�
 
 Soud se naučil podpis rukou. Trvalo mu to třicet jedna let.
 
-V odůvodnění, v oddílu o vadách řízení, stálo, že soud postupoval podle standardů, které Spolkový soud mezitím stanovil. Nara se na to dívala dlouho. Všechno, co tehdy chybělo čtyřem stům jednomu, tihle dostali. Obhájce, jednání, čas. A rozsudek stál pevněji než ten nad Ilanem. Nebylo na něm nic, co by se dalo vrátit pro vady. Ten nad Ilanem se vrátit dal a vrátil se. Nové projednání věci čtyř set jednoho soud v prvním roce přerušil, protože obžalovaní jsou mimo dosah soudu, a už ho neobnovil.
+V odůvodnění, v oddílu o vadách řízení, stálo, že soud postupoval podle standardů, které Spolkový soud mezitím stanovil. Nara se na to dívala dlouho. Všechno, co tehdy chybělo čtyřem stům jednomu, tihle dostali: obhájce, jednání, čas. Proto stál rozsudek pevněji než ten nad Ilanem a nebylo na něm nic, co by se dalo vrátit pro vady. Ten nad Ilanem se vrátit dal a vrátil se. Jenže nové projednání věci čtyř set jednoho soud v prvním roce přerušil, protože obžalovaní byli mimo jeho dosah, a už ho neobnovil.
 
 Pak našla odstavec, který hledala.
 
@@ -54,13 +54,13 @@ Stejná lhůta. Nikdo ji nezměnil, protože ji nikdo nepotřeboval měnit.
 
 Asko zemřel před dvaceti lety. Kapradina umřela dřív než on, a on pak nechal květináč stát na stole s hlínou, kterou zaléval dál. Říkal, že ze zvyku.
 
-Hals odešel z úložiště v osmdesáti a zemřel o dva roky později ve svém bytě o dvě patra nad úložištěm. O místo nepřišel nikdy. Nikdo se ho nikdy nezeptal, kam zmizelo dvě stě archivních listů, protože nikdo nevěděl, že zmizely. Síť to nevěděla, protože se jí na to nikdo nezeptal.
+Hals odešel z úložiště v osmdesáti a zemřel o dva roky později ve svém bytě o dvě patra nad úložištěm. O místo nepřišel nikdy. Nikdo se ho nikdy nezeptal, kam zmizelo dvě stě archivních listů, protože nikdo nevěděl, že zmizely.
 
 Ardaine odešla z úřadu před dvanácti lety. Den po odchodu poslala Naře jednu větu, bez oslovení a bez podpisu, ale Nara poznala, kdo ji psal. Jedna myšlenka, tečka. *Pořád je větší.*
 
 Daven zemřel před čtyřmi lety. Se zapnutým zklidněním, v klidu, jak chtěl. Posledních dvacet let se vídali jednou ročně, v den, kdy loď odletěla, v kuchyni, kde mu Nara nalévala horkou vodu a on ji pil. Mluvili o drahách a o zpožděných ventilech. O Ilanovi nemluvili. Jednou, poslední rok, se jí Daven zeptal, jestli si myslí, že letí přesně. Nara řekla, že ano. Daven řekl, že on to ví. Že to viděl.
 
-Shromáždění Konfederace byl rozsudek ve věci Vess doručen, jak určoval výrok sedmý. Za třicet jedna let dalo statut chráněného světa třikrát na pořad jednání. Ani jednou o něm nejednalo. Pokaždé se ten bod přesunul na příště, mezi věci, které nikdo nepotřeboval rozhodnout hned.
+Shromáždění Konfederace rozsudek ve věci Vess dostalo, jak určoval výrok sedmý. Za třicet jedna let dalo statut chráněného světa třikrát na pořad jednání a ani jednou o něm nejednalo. Pokaždé se ten bod přesunul na příště, mezi věci, které nikdo nepotřeboval rozhodnout hned.
 
 *
 
@@ -70,7 +70,7 @@ Riv už dávno nepracovala na měsíci. Program pomalých sond nikdo nikdy nezru
 
 *Podle dráhy. Vzdálenost od nás: …* A pod tím vždycky totéž: *Má se za to, že letí.*
 
-Nara to četla každý rok a každý rok si vzpomněla na dvě slabiky v odstavci tři sta devadesát jedna. Domněnka. Vyvratitelná. Nikdo ji nemohl vyvrátit a nikdo potvrdit. Sonda neměla vysílač a nikdy mít nebude. Někde tam venku, za okrajem soustavy, kam nikdo nelétal, se pomalu vzdaloval kámen z lomu Severní terasa a nevěděl nic. Byl tam, nebo nebyl. Letěl, nebo ho něco zastavilo. Nara to nevěděla a nebude to vědět nikdy.
+Nara to četla každý rok a každý rok si vzpomněla na dvě slabiky v odstavci tři sta devadesát jedna. Domněnka. Vyvratitelná. Jenže tuhle nemohl nikdo vyvrátit ani potvrdit, protože sonda neměla vysílač. Někde tam venku, za okrajem soustavy, kam nikdo nelétal, se pomalu vzdaloval kámen z lomu Severní terasa a nevěděl nic. Letěl, nebo ho něco zastavilo.
 
 Za třicet jedna let neurazil skoro nic. Riv jí to jednou napsala, celou větou, jedinou, kterou jí kdy napsala mimo čísla: *Je teprve na začátku. Jestli vám to pomůže, na začátku je to nejbezpečnější.*
 
@@ -132,15 +132,15 @@ Nara se na ni podívala. Lumi nečekala odpověď. Ptala se, jak se ptala tehdy,
 
 *
 
-Nara si to četla celé odpoledne.
-
-Lumi odešla a Nara seděla v kanceláři sama a četla. Návrh byl dobrý. Lepší, než byl ten její. Lumi citovala výrok první, třetí a čtvrtý věci Vess, přesně, se stranami. Citovala zápis z jednání, levý sloupec. Citovala poznámku k překladu jednoho slova u části třetí přílohy, která byla připojena v plném znění, *v každé podobě spisu*. Nara se u toho zastavila a pak četla dál.
+Lumi odešla a Nara četla celé odpoledne. Návrh byl dobrý. Lepší, než byl ten její. Lumi citovala výrok první, třetí a čtvrtý věci Vess, přesně, se stranami. Citovala zápis z jednání, levý sloupec. Citovala poznámku k překladu jednoho slova u části třetí přílohy, která byla připojena v plném znění, *v každé podobě spisu*. Nara se u toho zastavila a pak četla dál.
 
 Na čtrnácté straně to našla.
 
-Lumi tam psala, že výkon je dnešní čin. A že místo výkonu je součástí výkonu. Napsala to lépe než Nara před třiceti jedna lety. Bylo to přesnější, kratší a čistší. A pořád to tam bylo. Ta díra. Místo výkonu neurčil výkon. Určil ho rozsudek. A rozsudek žádný senát nepřezkoumá.
+Lumi tam psala, že výkon je dnešní čin a místo výkonu je jeho součástí. Napsala to lépe než Nara před třiceti jedna lety, přesněji a stručněji. A pořád to tam bylo. Ta díra. Místo výkonu neurčil výkon, určil ho rozsudek. A rozsudek žádný senát nepřezkoumá.
 
 Nara vzala psací desku a rydlo. Ruce se jí třásly, jako vždycky, a znaky se chvěly. To bylo jedno. Kdo to bude číst, pozná, že to psala ruka.
+
+![Osmdesátiletá Nara píše rydlem na psací desku, na stole kámen, provázek a ústava](obrazky/kap21_tady_te_chyti.webp)
 
 Napsala: *Str. 14. Tady tě chytí.*
 

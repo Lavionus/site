@@ -163,4 +163,6 @@ I18N.pridej('en', {
   'rozloží strany na archy A4 (sešitek, složky, lepená vazba) a případnou spadávku sám odřízne. Obálku s hřbetem vyrobí': 'it lays the pages out on A4 sheets (booklet, signatures, perfect binding) and trims any bleed by itself. The cover with the spine is made by',
   'Obálka knihy': 'Book cover',
   'Neznámé dílo {diloId}': 'Unknown work {diloId}',
+  'Kolébku na propichování složek, šablonu stanic a knižní lis k ruční vazbě navrhnou': 'A piercing cradle for signatures, a sewing-station template and a book press for hand binding are designed by',
+  'Knihařské přípravky': 'Bookbinding Jigs',
 });

@@ -169,4 +169,6 @@ I18N.pridej('en', {
   'plášť: {n} × {n2} mm': 'body: {n} × {n2} mm',
   'Výška pláště klopových krabic (02xx) = V + ½ t × počet vrstev klop nad a pod obsahem: {n} a {n2}': 'Body height of slotted boxes (02xx) = H + ½ t × number of flap layers above and below the contents: {n} and {n2}',
   'Materiál: {m}, tl. {t} mm, {g} g/m² Přířez: {p} mm, plocha {a} m², ≈ {h} g': 'Material: {m}, thk. {t} mm, {g} g/m² Blank: {p} mm, area {a} m², ≈ {h} g',
+  'Rozvinutý střih (výsek) krabice z vlnité lepenky podle kódů FEFCO-ESBO nebo kartonové skládačky. Zadáte vnitřní rozměry a materiál, přídavky na tloušťku se dopočítají. Export pro řezací plotr či laser (SVG, DXF) a tisk šablony 1:1 do PDF. Dárkové krabičky, obálky, tubusy a tašky z papíru s potiskem': 'Flat pattern (die-cut) of a corrugated board box by FEFCO-ESBO codes, or a folding carton. Enter the inside dimensions and material; thickness allowances are calculated. Export for a cutting plotter or laser (SVG, DXF) and print the template 1:1 to PDF. Gift boxes, envelopes, tubes and bags made of paper with artwork',
+  'Papírové obaly': 'Paper Packaging',
 });

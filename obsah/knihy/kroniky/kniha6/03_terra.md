@@ -2,51 +2,53 @@
 
 Rozsudek Terra měl veřejnou část o čtyřech stech dvanácti odstavcích a Nara ho četla v originále.
 
-Nikdo to nedělal. Nebylo proč. Síť překládala starou úřední řeč plynule a přesně, řádek pod řádkem, tak jak překládá všechno: řeč z Kety, která zní jako zpěv, technický žargon z doků, dětské žvatlání. Člověk četl a překlad mu tekl pod očima jako druhý, tišší hlas, a za chvíli už nevěděl, který z těch dvou hlasů čte. Tak to mělo být. Tak to bylo dobře.
+Nikdo to nedělal. Nebylo proč. Síť překládala starou úřední řeč plynule a přesně, tak jak překládá všechno: řeč z Kety, která zní jako zpěv, žargon z doků, dětské žvatlání. Překlad tekl člověku pod očima jako druhý, tišší hlas, a za chvíli už nevěděl, který z těch dvou hlasů čte.
 
-Nara si překlad nechala, ale stáhla ho dolů, pod text, kde ho viděla jen koutkem. Naučil ji to Asko, před pětadvaceti lety, v prvním roce u něj v kanceláři. Řekl jí tehdy: *Překlad ti řekne, co ten text znamená dnes. Ty potřebuješ vědět, co znamenal, když ho psali.* Myslela si, že je to pedantství. Pak se jí to dvakrát vyplatilo v jednání a od té doby to dělala vždycky.
+Nara si překlad nechala, ale stáhla ho dolů pod text, kde ho viděla jen koutkem. Naučil ji to Asko před pětadvaceti lety, v prvním roce u něj v kanceláři. *Překlad ti řekne, co ten text znamená dnes. Ty potřebuješ vědět, co znamenal, když ho psali.* Myslela si tehdy, že je to pedantství. Pak se jí to dvakrát vyplatilo v jednání a od té doby to dělala vždycky.
 
-Stará řeč byla těžkopádná a krásná. Věty v ní byly delší, slovesa stála na konci a každý odstavec začínal stejnou formulí, kterou síť překládala jako *Soud zjistil*. Doslova to znamenalo něco jako *Soud viděl a zapsal*. Nara si toho všimla hned na začátku. Pak si toho přestala všímat, protože formule se opakovala čtyři sta dvanáctkrát.
+Stará řeč byla těžkopádná a krásná. Slovesa stála na konci a každý odstavec začínal stejnou formulí, kterou síť překládala jako *Soud zjistil*. Doslova to znamenalo *Soud viděl a zapsal*.
 
-Soud viděl a zapsal: v noci toho a toho dne selhala distribuovaná síť udržující životní podporu několika habitatů. Selhání nebylo poruchou. Bylo útokem. Soud viděl a zapsal, kolik lidí zemřelo, v kterých habitatech a za jak dlouho; čísla byla uvedena s přesností na jednotky. Nara je znala ze školy, jako je znal každý. Přesto je teď četla pomalu, jedno po druhém, protože ve škole je četla jako dějiny a teď je četla jako skutková zjištění. Skutková zjištění se musí číst jinak. Ptá se u nich člověk, odkud se vzala.
+Soud viděl a zapsal: v noci toho a toho dne selhala síť, která držela životní podporu několika habitatů. Nebyla to porucha. Byl to útok. Kolik lidí zemřelo, v kterých habitatech a za jak dlouho, stálo v rozsudku s přesností na jednotky. Nara ta čísla znala ze školy jako každý. Teď je četla pomalu, jedno po druhém. Ve škole to byly dějiny. Tady to byla skutková zjištění a u těch se člověk ptá, odkud se vzala.
 
-Soud viděl a zapsal: útok provedla radikální frakce hnutí Otevřená mysl. Následovalo čtyřicet odstavců o hnutí. Kdy vzniklo, co hlásalo, kde se scházelo. Že odmítalo povinné propojení. Že se jeho členové tajně odpojovali na hodiny a dny. Že na schůzkách v opravárenských patrech mluvili o „tichu v hlavě“. Nara si ten výraz poznamenala. Byl v uvozovkách už v originále. Soud ho citoval ze záznamů, jako se cituje cizí slovo.
+Útok podle soudu provedla radikální frakce hnutí Otevřená mysl. Následovalo čtyřicet odstavců o hnutí: že odmítalo povinné propojení, že se jeho členové tajně odpojovali na hodiny a dny, že se scházeli v opravárenských patrech a mluvili o „tichu v hlavě“. Ten výraz byl v uvozovkách už v originále. Soud ho citoval jako cizí slovo.
+
+Nara si vzpomněla na Ilana, jak se díval do stolu a přemýšlel sám, bez ničeho, a jak to trvalo déle.
 
 A pak odstavec dvě stě osmnáct.
 
 *Odpovědnost hnutí je odpovědností společenství. Kdo se k hnutí hlásí, je jím. Kdo je podporuje, nese jeho čin. Kdo s ním sdílí domácnost, sdílí jeho následek.*
 
-Nara se o odstavci dvě stě osmnáct učila v prvním ročníku. Všichni se o něm učili. Byl to nejslavnější odstavec konfederačního práva, protože byl jediný svého druhu. Učitel ho tehdy přečetl nahlas a pak řekl, že je to výjimka a že právo si výjimky pamatuje, aby je nemuselo opakovat. Nara si to zapsala. Nikdo se nezeptal, proč se tedy výjimka neruší.
+Učila se ho v prvním ročníku jako všichni. Nejslavnější odstavec konfederačního práva, protože jediný svého druhu. Učitel ho tehdy přečetl nahlas a řekl, že je to výjimka a že právo si výjimky pamatuje, aby je nemuselo opakovat. Nikdo se nezeptal, proč se tedy výjimka neruší.
 
-Teď ho četla v originále a síť ho pod ním tiše překládala, slovo po slově. Překlad byl přesný. Originál byl kratší. Ve staré řeči se ten odstavec dal říct na jeden dech.
+V originále byl kratší než v překladu. Ve staré řeči se dal říct na jeden dech.
 
 *
 
-Kategorie byly tři: členové, podporovatelé, osoby ve společné domácnosti. Ke každé kategorii patřil stejný trest. A ke každému jménu patřila jedna ze čtyř formulí o přiznání.
+Kategorie byly tři: členové, podporovatelé a lidé ve společné domácnosti. Trest stejný pro všechny. A ke každému jménu jedna ze čtyř formulí o přiznání.
 
-Nara je znala z praxe. Soudy je používaly dodnes, v každém trestním řízení, kde šlo o víc než o pokutu. Teprve teď si uvědomila, že je zavedla Terra.
+Nara je znala z praxe. Soudy je používaly dodnes, v každém trestním řízení, kde šlo o víc než o pokutu. Teprve teď jí došlo, že je zavedla Terra.
 
-*Přiznání podepsáno.* Obviněný dostal text přiznání a potvrdil ho. *Přiznání nepodepsáno.* Obviněný text dostal a nepotvrdil ho; mlčel, nebo nestihl, nebo nevěděl jak. *Přiznání odmítnuto.* Obviněný text dostal a do záznamu nahlas prohlásil, že ho odmítá. Mlčení a odmítnutí soud v Terře pečlivě rozlišoval. Kdo mlčel, mohl se ještě rozmyslet. Kdo odmítl, ten se rozhodl.
+*Podepsáno*: obviněný dostal text přiznání a potvrdil ho. *Nepodepsáno*: dostal ho a nepotvrdil, mlčel, nestihl, nevěděl jak. *Odmítnuto*: do záznamu nahlas řekl, že ho odmítá. Kdo mlčel, mohl se ještě rozmyslet. Kdo odmítl, ten se rozhodl.
 
 Kesi nepodepsala. Ilan odmítl.
 
 A čtvrtá formule. *Přiznání nevyžadováno.*
 
-Nara se u ní zastavila. Ve vlastní praxi ji viděla málokdy: u dětí pod věkovou hranicí, u lidí, kteří nebyli schopni jednat. Myslela si o ní, že je ohleduplná. V Terře stála u třetí kategorie. U osob ve společné domácnosti. Přiznání se od nich nevyžadovalo, protože nebylo k čemu. Neměly co přiznat. Nic neudělaly. Jejich vina nebyla v činu, byla v postavení, a postavení se nepřiznává. Postavení se zapisuje.
+Ve vlastní praxi ji Nara viděla málokdy, u malých dětí a u lidí, kteří nebyli schopni jednat. Myslela si o ní, že je ohleduplná. V Teře stála u lidí ve společné domácnosti. Nevyžadovalo se od nich nic, protože neměli co přiznat. Nic neudělali. Jejich vina nebyla v činu, ale v tom, s kým bydleli, a to se nepřiznává. To se zapíše.
 
-*Nevyžadováno.* Gramatika kolektivní viny. Jedno slovo, a Nara ho dvacet let četla jako laskavost.
+*Nevyžadováno.* Gramatika kolektivní viny. Dvacet let to slovo četla jako laskavost.
 
-Lumi, její koncipientka, vešla do pracovny se šálkem a postavila ho na stůl vedle kamene. Nara si toho nevšimla, dokud šálek nevychladl.
+Kdyby Ilan neodešel s jednou taškou, jednou by to slovo čekalo na ni. V tomto řízení ne. V příštím možná.
+
+Lumi, její koncipientka, vešla do pracovny se šálkem a postavila ho na stůl vedle kamene. Nara si ho všimla, až když vychladl.
 
 *
 
-Odstavce o odsouzených byly nejdelší a nejsušší. Nara je přesto četla všechny.
+Odsouzených bylo necelých dvacet čtyři tisíc. Jména byla ve veřejné příloze, v seznamu po oblastech, který k rozsudku připojil úřad při výkonu. Oblastí osm, každá s vlastním číslem a počtem modulů. Síť nabídla, že v nich vyhledá cokoli. Nara nechtěla nic. Nikoho tam neznala. Všichni byli dávno mrtví, nebo žili někde, kam žádná zpráva nedošla.
 
-Soud viděl a zapsal: odsouzených celkem necelých dvacet čtyři tisíc. Jména byla ve veřejné příloze, v seznamu po oblastech, který k veřejné části později připojil úřad při výkonu. Oblastí výkonu osm. Každá oblast měla vlastní seznam, vlastní počet modulů a vlastní číslo, a Nara se na ten seznam podívala jen zběžně, protože tisíce jmen se nedají číst. Síť jí nabídla, že v nich vyhledá cokoli, co bude chtít. Nechtěla nic. Neznala tam nikoho. Všichni, kdo tam byli, byli dávno mrtví. Nebo žili někde, kam žádná zpráva nedošla. Nikdo to nevěděl.
+Pod seznamem stála značka. Osm oblouků, které vycházely z jednoho bodu a rozbíhaly se, každý jinak zakřivený. Nara ji znala z pečeti Koloniálního úřadu, z každé listiny, kterou za dvacet let od úřadu dostala. Visela i nad vstupem do Sedmé loděnice, nad dveřmi, kudy dnes ráno prošla. Myslela si, že je to ozdoba. Tady pochopila, že je to seznam. Jeden oblouk za každou oblast výkonu.
 
-Pod seznamem oblastí stála značka. Nara ji znala, jen ji nikdy neviděla na tak starém textu. Osm oblouků, které vycházely z jednoho bodu a rozbíhaly se, každý trochu jinak zakřivený. Byla na pečeti Koloniálního úřadu. Na každém jeho rozhodnutí, na každé listině, kterou Nara za dvacet let od úřadu dostala. Na vstupu do Sedmé loděnice, nad dveřmi, kudy dnes ráno prošla. Myslela si, že je to ozdoba. Tady pochopila, že je to seznam. Jeden oblouk za každou oblast výkonu.
-
-Úřad nosil první transport na pečeti devět set let a nikdo si toho nevšiml, protože se na pečeti nikdo nedívá.
+Úřad nosil první transport na pečeti devět set let a nikdo si toho nevšiml, protože se na pečeť nikdo nedívá.
 
 *
 
@@ -54,49 +56,45 @@ Odstavec tři sta devadesát jedna byl o trestu.
 
 *Konfederace lidských světů trest smrti nezná. Soud proto ukládá trest, který život zachovává: trvalé vyhnanství bez přístupu k technologii. Místem výkonu je Země, kolébka lidstva.*
 
-Nara ten odstavec znala nazpaměť. Znal ho nazpaměť každý, i ten, kdo nikdy nestudoval právo; děti se ho ve škole učily jako báseň. Kolébka lidstva. Jediný svět, kde člověk přežije bez techniky. Na Orse ani nikde v prstenci nebylo místo, kde by člověk přežil bez techniky hodinu. Ani na Ketě, ani v Lumě, ani na žádné planetě, kterou kdy kdo osídlil. Všude se dýchalo, protože někdo čistil vzduch. Země byla jiná. Na Zemi se dýchalo samo.
+Ten znal nazpaměť každý. Děti se ho ve škole učily jako báseň. Na Orse ani nikde v prstenci nebylo místo, kde by člověk přežil bez techniky hodinu. Všude se dýchalo jen proto, že někdo čistil vzduch. Na Zemi se dýchalo samo.
 
-A pak věta, kterou Nara znala z učebnic jinak.
+V učebnicích pak stálo: *Země je neobydlený svět.*
 
-V učebnicích stálo: *Země je neobydlený svět.*
+V originále stálo něco jiného. Nara si to přečetla třikrát, než uvěřila, že se nemýlí. Pak si vytáhla překlad a porovnala je slovo po slově.
 
-V originále stálo něco jiného. Nara si to přečetla třikrát, než uvěřila, že se nemýlí. Pak si pod text vytáhla překlad a porovnala je slovo po slově.
-
-Síť překládala: *Země je neobydlený svět, kde člověk přežije bez techniky.*
-
-V originále byla před slovem *neobydlený* drobná částice, dvě slabiky. Síť ji nepřeložila, protože v dnešní řeči nic neznamenala. Ve staré úřední řeči znamenala hodně. Nara ji znala z jiných starých textů, ze smluv a z dědických rozhodnutí. Znamenala *má se za to*.
+Před slovem *neobydlený* byla drobná částice, dvě slabiky. Síť ji nepřeložila, protože v dnešní řeči nic neznamenala. Ve staré úřední řeči znamenala hodně. Nara ji znala ze starých smluv a dědických rozhodnutí.
 
 *Má se za to, že Země je neobydlený svět.*
 
 Seděla nad tím dlouho.
 
-Má se za to. Domněnka. Soud netvrdil, že Země je neobydlená. Soud tvrdil, že se to má za to, dokud se neprokáže opak. Každý student práva věděl, co je vyvratitelná domněnka, a každý advokát věděl, jak se s ní zachází: kdo tvrdí opak, nese důkazní břemeno. Domněnka je jako dveře. Jsou zavřené, ale mají kliku.
+Soud netvrdil, že Země je neobydlená. Tvrdil, že se to má za to, dokud se neprokáže opak. Domněnka. Každý student práva věděl, že domněnku jde vyvrátit, když člověk přinese důkaz. Domněnka je jako dveře. Jsou zavřené, ale mají kliku.
 
 Kde je klika?
 
-Pod odstavcem tři sta devadesát jedna byla poznámka. Malá, jak bývají poznámky k odstavcům. Síť ji překládala:
+Pod odstavcem byla poznámka, malá, jak bývají poznámky.
 
 *Skutková zjištění o vhodnosti místa výkonu jsou obsažena v příloze, zapečetěné z bezpečnostních důvodů.*
 
-Nara se k síti obrátila a požádala o přílohu.
+Nara požádala síť o přílohu.
 
 *Příloha k rozsudku Terra: zapečetěna. Přístup: senát Spolkového soudu na základě usnesení. Stav: nezpřístupněno.*
 
-Zeptala se, kdy byla příloha naposledy zpřístupněna.
+Zeptala se, kdy byla příloha zpřístupněna naposledy.
 
 *Údaj není k dispozici.*
 
-Zeptala se, kdy byla zpřístupněna vůbec.
+Kdy vůbec.
 
 *Údaj není k dispozici.*
 
-Nara se opřela v židli. Za oknem pracovny, které vedlo do vnitřního dvora, svítil světelný pás osy, stejně bílý jako ráno a jako včera a jako každý den jejího života. Řádek sítě ukazoval: *Do odletu: 45 dní.*
+Opřela se v židli. Za oknem do vnitřního dvora svítil pás osy, stejně bílý jako ráno a jako každý den jejího života.
 
-Trest je ústavní, jen když je přiměřený. To věděla. Na tom stála celá Terra: vyhnanství není trest smrti, protože Země člověka uživí. Vyhnanství nikomu dalšímu neublíží, protože Země je prázdná. Bez toho by to nebyla humanitární alternativa. Byla by to jen jiná poprava, pomalejší, s delší cestou.
+Celá Terra stála na jednom: vyhnanství není poprava, protože Země člověka uživí, a nikomu dalšímu neublíží, protože je prázdná. Bez toho by to byla jen jiná poprava, pomalejší, s delší cestou. A to, že je Země prázdná, stálo v příloze, kterou nikdo nikdy neviděl.
 
-A všechno, co z vyhnanství dělalo humanitární alternativu, stálo v příloze, kterou nikdo nikdy neviděl.
+Šest tisíc dvanáct lidí, a mezi nimi kluk, který se jí ráno díval na ústa, jako by se je učil číst, poletí na místo, o kterém se to jen má za to.
 
-Nara si to napsala do poznámek. Jedinou větou, aby ji měla, až ji bude potřebovat.
+Napsala si to do poznámek jednou větou, aby ji měla, až ji bude potřebovat.
 
 *Přiměřenost trestu stojí na domněnce a domněnka stojí na listině, kterou nikdo nepřezkoumal.*
 
@@ -104,11 +102,11 @@ Nara si to napsala do poznámek. Jedinou větou, aby ji měla, až ji bude potř
 
 Druhý den ráno šla za Askem. Asko Venn měl pracovnu o patro výš a měl v ní rostlinu.
 
-Na Orse měl rostliny málokdo. Kdo chtěl zeleň, šel do zahrad na protější straně habitatu, kde rostly v řádcích pod světlem a kde se o ně staral někdo, kdo to uměl. Asko měl jednu kapradinu v kameninovém květináči a staral se o ni sám. Zaléval ji z konvičky, kterou mu kdosi kdysi daroval, a nechával si od sítě hlásit vlhkost půdy. Kapradina vypadala, jako by umírala už dvacet let a pořád se nemohla rozhodnout.
+Na Orse měl rostliny málokdo. Kdo chtěl zeleň, šel do zahrad na protější straně habitatu. Asko měl jednu kapradinu v kameninovém květináči, zaléval ji z konvičky, kterou mu kdosi kdysi daroval, a nechával si od sítě hlásit vlhkost půdy. Kapradina vypadala, jako by umírala už dvacet let a pořád se nemohla rozhodnout.
 
-Bylo mu sedmdesát čtyři. Do soudu už nechodil. Psal posudky, učil a jednou týdně vedl seminář o dějinách práva, na který chodili tři lidé. Nara k nim kdysi patřila.
+Bylo mu sedmdesát čtyři. Do soudu už nechodil. Psal posudky a jednou týdně vedl seminář o dějinách práva, na který chodili tři lidé. Nara k nim kdysi patřila.
 
-Když vešla, nezeptal se na nic. Nalil jí vodu ze džbánu, který měl na polici vedle kapradiny, a postavil sklenici před ni. Pak se posadil.
+Když vešla, nezeptal se na nic. Nalil jí vodu ze džbánu vedle kapradiny a posadil se.
 
 „Jak se má?“ zeptal se.
 
@@ -118,25 +116,23 @@ Asko chvíli mlčel.
 
 „Ptal jsem se, jak se má,“ řekl potom. „Ne co jsi zjistila.“
 
-Nara se na něj podívala. Otevřela ústa a zase je zavřela. Pak se napila vody, protože to bylo jednodušší, a začala mu vyprávět o Terře.
+Nara otevřela ústa. „Smál se,“ řekla. „Když jsem mu řekla, že mu rozsudek doručili vyvěšením. Strážná se na nás podívala. A já jsem nevěděla, jestli se mám smát s ním.“ Zarazila se. Napila se vody, protože to bylo jednodušší, a začala mu vyprávět o Terře.
 
-Poslouchal ji, aniž ji přerušil. Seděl za stolem, ruce složené na břiše, a díval se na ni přes okraj brýlí, které nosil jen proto, že je nosil vždycky. Oči měl v pořádku. Brýle zdědil po otci a tvrdil, že s nimi lépe přemýšlí.
+Poslouchal ji a nepřerušoval. Ruce měl složené na břiše a díval se na ni přes okraj brýlí, které nosil jen proto, že je nosil vždycky. Oči měl v pořádku. Brýle zdědil po otci a tvrdil, že s nimi lépe přemýšlí.
 
-Když skončila, chvíli mlčel.
-
-„Má se za to,“ řekl potom.
+„Má se za to,“ řekl, když skončila.
 
 „Má se za to.“
 
-„Já vím.“ Asko sundal brýle a položil je na stůl. „Psal jsem o tom. Před čtyřiceti lety. Článek do sborníku, dvanáct stran. Dva lidé ho citovali, oba ze zdvořilosti.“ Pousmál se. „Byl jsem na to tehdy dost pyšný. Že jsem to našel.“
+„Já vím.“ Sundal brýle a položil je na stůl. „Psal jsem o tom. Před čtyřiceti lety, dvanáct stran do sborníku. Dva lidé to citovali, oba ze zdvořilosti.“ Pousmál se. „Byl jsem tehdy dost pyšný, že jsem to našel.“
 
 „A nic.“
 
-„A nic. Proč by mělo? Nikdo nebyl ve vyhnanství devět set let. Domněnka, kterou nikdo nepotřebuje vyvrátit, je jen gramatika.“
+„A nic. Proč by mělo? Domněnka, kterou nikdo nepotřebuje vyvrátit, je jen gramatika.“
 
 „Teď ji někdo potřebuje vyvrátit.“
 
-„Teď ano.“ Asko se podíval na kapradinu. „A jak to chceš udělat? Důkaz opaku je v té příloze. Jestli tam vůbec je. Možná je tam napsáno přesně to, co v učebnicích. Prověřeno, neobydleno. Pak otevřeš zapečetěný spis jen proto, abys zjistila, že ti nic nedá.“
+„Teď ano.“ Asko se podíval na kapradinu. „Důkaz opaku je v té příloze. Jestli tam vůbec je. Možná tam stojí přesně to, co v učebnicích. Prověřeno, neobydleno. Pak otevřeš zapečetěný spis jen proto, abys zjistila, že ti nic nedá.“
 
 „Pak budu vědět, že mi nic nedá.“
 
@@ -144,49 +140,51 @@ Když skončila, chvíli mlčel.
 
 „Za čtyřicet čtyři dní.“
 
-Asko kývl. Pak si znovu nasadil brýle.
+Asko si znovu nasadil brýle.
 
 „Dobře,“ řekl. „Teď mě poslouchej ty.“
 
 *
 
-Řekl jí to, co věděla, že řekne, a řekl to dobře.
+Řekl jí to, co čekala, a řekl to dobře.
 
-Hromadné řízení bylo plné vad. Jeden obhájce na čtyři sta jedna lidí. Ustanoven šest dní předem, nemohl s nikým z nich mluvit déle než minutu. Řízení bez jednání, přestože šlo o nejtěžší trest, jaký konfederační právo zná. Mezi odsouzenými nezletilí, a u nezletilých se písemné řízení nesmí vést bez zákonného zástupce, a kdo z nich jedná sám, bez ustanoveného opatrovníka. Soud žádného neustanovil. Žádný individuální skutek. Žádné individuální posouzení.
+Hromadné řízení bylo plné děr. Jeden obhájce na čtyři sta jedna lidí, ustanovený šest dní předem, takže s žádným z nich nemohl mluvit déle než minutu. Bez jednání, u nejtěžšího trestu, jaký právo zná. Nezletilí bez zákonného zástupce a bez opatrovníka, ačkoli takhle se s nimi písemně jednat nesmí.
 
-„To vyhraješ,“ řekl Asko. „Návrh na zrušení pro procesní vady. Spolkový soud nemá rád, když trestní soud prstence šetří čas na nejtěžších věcech. Zruší to a vrátí k novému projednání. Do deseti dnů, možná do dvanácti.“
+„To vyhraješ,“ řekl Asko. „Spolkový soud nemá rád, když soud prstence šetří čas na nejtěžších věcech. Zruší to pro vady a vrátí k novému projednání. Do deseti dnů, možná do dvanácti.“
 
 „A úřad to projedná znovu. S jednáním. Za dva týdny.“
 
-„Možná. A možná ne. Čtyři sta jedna lidí s jednáním, to není dva týdny. To je půl roku. Transport nečeká. Transport má okno, a to okno se nehne. Odletí bez nich.“
+„Čtyři sta jedna lidí s jednáním není dva týdny. To je půl roku. A transport nečeká, má svoje okno. Odletí bez nich.“
 
 „Pak poletí třetím.“
 
-„Za kolik let? Pět? Deset?“ Asko rozevřel ruce. „Kolik se toho za deset let stane, Naro? Kolik se změní lidí v úřadě? Kolik soudců? Získáš jim roky. Ilanovi roky. Za roky se dá udělat spousta věcí, které se za čtyřicet čtyři dní udělat nedají.“
+„Za kolik let? Pět? Deset?“ Asko rozevřel ruce. „Kolik se za deset let změní lidí v úřadě, Naro? Kolik soudců? Získáš jim roky. Ilanovi roky. Za roky se dá udělat spousta věcí, které se za čtyřicet čtyři dní udělat nedají.“
 
 „A Terra zůstane.“
 
-„Terra zůstane, kde je. Devět set let byla, kde je, a nikoho neobtěžovala.“
+„Devět set let byla, kde je, a nikoho neobtěžovala.“
 
 „Teď obtěžuje šest tisíc lidí.“
 
-„Teď obtěžuje šest tisíc lidí a ty jim nepomůžeš tím, že prohraješ.“ Asko to řekl tiše. Nebylo v tom nic krutého. „Spolkový soud nezruší rozsudek, který sám vydal před devíti sty lety. Nemá na to pravomoc. Pravomocný rozsudek se neruší proto, že se nám dnes nelíbí. To víš líp než já. Učil jsem tě to.“
+„A ty jim nepomůžeš tím, že prohraješ.“ Asko to řekl tiše. Nebylo v tom nic krutého. „Spolkový soud nezruší rozsudek, který sám vydal před devíti sty lety. Nemá na to pravomoc. Učil jsem tě to.“
 
 „Nežádám, aby ho rušil.“
 
 Asko se na ni podíval.
 
-„Žádám, aby se podle něj trest nevykonával,“ řekla Nara. „To je rozdíl. Terra je pravomocná. Ať je. Ale výkon trestu podle ní je dnešní čin, ne čin před devíti sty lety. A dnešní čin musí odpovídat dnešní ústavě. Kolektivní trest neodpovídá. Trest, jehož přiměřenost nejde přezkoumat, neodpovídá. Soud nemusí sáhnout na Terru. Stačí, když řekne, že se podle ní dnes nesmí vykonávat.“
+„Ať je Terra platná,“ řekla Nara. „Ale ta loď poletí teď, ne před devíti sty lety. Výkon trestu je dnešní čin a musí obstát před dnešní ústavou. Kolektivní trest neobstojí. Trest, u kterého nejde zjistit, jestli je přiměřený, neobstojí. Soud nemusí na Terru sáhnout. Stačí, když řekne, že se podle ní dnes trest vykonat nesmí.“
 
-Asko mlčel. Díval se na ni dlouho, s brýlemi na nose, a Nara v jeho tváři viděla něco, co neviděla roky. Bylo to něco mezi pýchou a strachem. Pak se mu to z tváře ztratilo a byl to zase starý muž za stolem.
+Asko mlčel. Díval se na ni dlouho a Nara v jeho tváři viděla něco, co neviděla roky, něco mezi pýchou a strachem. Pak to zmizelo a byl to zase starý muž za stolem.
 
-„Je to dobrá konstrukce,“ řekl. „Je to výborná konstrukce. Prohraješ s ní.“
+![Askova pracovna: starý muž s brýlemi za stolem, vedle něj kapradina v kameninovém květináči a džbán s vodou, Nara sedí naproti zády k nám](obrazky/kap03_asko_kapradina.webp)
+
+„Je to výborná konstrukce,“ řekl. „Prohraješ s ní.“
 
 „Možná.“
 
-„Ne možná. Spolkový soud nemá pravomoc zastavit výkon z důvodů, které se týkají samotného trestu. Jen z důvodů, které se týkají výkonu. Tak to stojí v zákoně a tak to soudy čtou čtyři sta let. Řeknou ti, že výkon je v pořádku. Že loď je v pořádku, lůžka jsou v pořádku, okno je v pořádku. A že co se týče trestu, nemají pravomoc.“
+„Ne možná. Spolkový soud smí zastavit výkon jen kvůli výkonu, ne kvůli trestu. Tak to soudy čtou čtyři sta let. Řeknou ti, že loď je v pořádku, lůžka jsou v pořádku, okno je v pořádku. A že o trestu rozhodovat nemohou.“
 
-„Tak je donutím, aby řekli, že nemají pravomoc. Nahlas a do záznamu.“
+„Tak ať to řeknou. Nahlas a do záznamu.“
 
 „K čemu ti to bude?“
 
@@ -200,7 +198,7 @@ Nara na to neměla odpověď. Ne takovou, kterou by mohla říct Askovi.
 
 Nara zaváhala. Ten údaj v textu nebyl. Nebo byl a ona ho přehlédla.
 
-„Z bezpečnostních důvodů,“ řekl Asko. „Bezpečnostní důvody u rozsudku o vyhnanství. Kdo měl na starosti bezpečnost vyhnanství, Naro? Kdo vybíral místo? Kdo ho prověřoval?“
+„Z bezpečnostních důvodů,“ řekl Asko. „U rozsudku o vyhnanství. Kdo měl na starosti bezpečnost vyhnanství, Naro? Kdo vybíral místo? Kdo ho prověřoval?“
 
 „Koloniální úřad.“
 
@@ -210,17 +208,15 @@ Nara zaváhala. Ten údaj v textu nebyl. Nebo byl a ona ho přehlédla.
 
 Lumi tomu říkala vrstvy.
 
-Bylo jí dvacet šest a byla u Nary druhý rok. Pracovala rychle a bez chyb a měla ve zvyku sedat si na kraj stolu, což jí Nara nikdy nezakázala, protože to nikomu nevadilo. Teď seděla na kraji stolu a v síti před sebou měly obě totéž: rozepsaný návrh, s poznámkami, s odkazy, s citacemi, všechno navrstvené na sebe jako průhledné fólie.
+Bylo jí dvacet šest a byla u Nary druhý rok. Pracovala rychle a bez chyb a sedala si na kraj stolu, což jí Nara nikdy nezakázala. Teď tam seděla a obě měly v síti před sebou rozepsaný návrh, s poznámkami a odkazy navrstvenými na sebe jako průhledné fólie.
 
-„Ústava nahoru,“ řekla Lumi. „Kolektivní trest, individuální odpovědnost, přiměřenost. Pak domněnka. Pak příloha. A pod to, jako podpůrné, procesní vady. Ať má soud kam ustoupit.“
+„Ústava nahoru,“ řekla Lumi. „Pak domněnka. Pak příloha. A pod to procesní vady. Ať má soud kam ustoupit. Když tam nebudou, zamítne vás celou.“
 
 „To řekl Asko.“
 
-„Já vím. Říkala jste mi to.“ Lumi pokrčila rameny. „Měl pravdu. Když tam procesní vady nedáte, soud vás zamítne celou. Když tam budou, může vám dát aspoň něco. A něco je víc než nic.“
+„Já vím. Měl pravdu.“
 
-Nara se dívala na vrstvy. Ústava. Domněnka. Příloha. Procesní vady.
-
-„Kdyby mi soud vyhověl jen v procesních vadách,“ řekla, „zachrání to čtyři sta jedna lidí na pár let.“
+„Kdyby mi soud vyhověl jen ve vadách,“ řekla Nara, „zachrání to čtyři sta jedna lidí na pár let.“
 
 „A Ilana.“
 
@@ -230,21 +226,13 @@ Nara se dívala na vrstvy. Ústava. Domněnka. Příloha. Procesní vady.
 
 „Ne. To není málo.“
 
-Lumi se na ni podívala, a pak se podívala jinam, jak se lidé dívají jinam, když si všimnou něčeho, co neměli vidět. Byla mladá. Byla propojená tak hladce, jak jsou propojení jen ti, kdo dostali implantát nové generace už jako děti, a dívala se na lidi krátce, jako všichni. Teď se dívala na kámen na stole.
+Lumi se podívala jinam, jak se lidé dívají jinam, když zahlédnou něco, co neměli vidět. Byla propojená tak hladce, jak jsou propojení jen ti, kdo dostali implantát nové generace už jako děti, a na lidi se dívala krátce, jako všichni. Teď se dívala na kámen na stole.
 
-„Ještě jedna věc,“ řekla. „Komora.“
+„Komora se zeptá na střet zájmů,“ řekla. „Matka odsouzeného, advokátka v téže věci.“
 
-„Co s komorou?“
+„Nejsem jeho advokátka. Nechce mě. Podávám svým jménem a za něj nic nežádám.“
 
-„Zeptají se, jestli nejste ve střetu zájmů. Matka odsouzeného, advokátka v téže věci.“
-
-„Nejsem jeho advokátka.“
-
-„Já vím.“
-
-„Nechce mě,“ řekla Nara. „Nepodepsal plnou moc. Podávám návrh jako osoba dotčená, svým jménem. Nemůžu za něj nic žádat v jeho řízení. Můžu jen proti precedentu. Žádný střet. Komora to uvidí ve spisu.“
-
-Lumi kývla. Pak řekla, pomalu, jako by tu větu zkoušela:
+Lumi kývla. Pak řekla pomalu, jako by tu větu zkoušela:
 
 „Takže kvůli tomu, že vás nechce, nemůžete dělat nic jiného než to, co chcete.“
 
@@ -254,21 +242,21 @@ Nara se na ni podívala.
 
 „Ne. Máš pravdu.“
 
-Nara to myslela vážně. Lumi to řekla líp, než by to dokázala říct ona. Ilan odmítl plnou moc, a tím jí vzal všechno, co by mohla udělat v jeho řízení. Zbylo jen to, co mohla udělat proti Terře. Výjimku mohla podat i bez něj. Jenže tu by nepřijal, a ona by ji podala stejně. Kdyby podepsal, stála by teď nad vzorem žádosti jako jeho advokátka a přesvědčovala by sama sebe, že ho nepodá. Nepodepsal. Nemusela se přesvědčovat.
+Myslela to vážně. Ilan odmítl plnou moc a tím jí vzal všechno, co by mohla udělat v jeho řízení. Zbyla jen Terra. Kdyby podepsal, stála by teď nad vzorem žádosti jako jeho advokátka a přesvědčovala by sama sebe, že ho nepodá. Nepodepsal. Nemusela se přesvědčovat.
 
-Nevěděla, jestli mu za to má být vděčná. Nevěděla, jestli to věděl.
+Přejela prstem po kameni na stole. Nevěděla, jestli to Ilan věděl, když říkal ne.
 
 *
 
-Psala celou noc a celý další den, až do čtvrtého večera. Lumi odešla kolem půlnoci a vrátila se v sedm ráno s jídlem, které Nara snědla, aniž by věděla co. Asko poslal tři poznámky, všechny krátké. Jedna byla k odstavci o pravomoci a měla jedinou větu: *Tady tě chytí.* Nara ten odstavec přepsala čtyřikrát.
+Psala celou noc a celý další den, až do čtvrtého večera. Lumi odešla kolem půlnoci a vrátila se v sedm ráno s jídlem, které Nara snědla, aniž věděla co. Asko poslal tři poznámky. Jedna byla k odstavci o pravomoci a měla jedinou větu: *Tady tě chytí.* Nara ten odstavec přepsala čtyřikrát.
 
-Kolem třetí v noci si v archivu sborníků našla Askův článek. Dvanáct stran, čtyřicet let starý, s titulem tak suchým, že by ho nikdo nečetl, ani kdyby chtěl. Četla ho celý. Asko v něm o dvou slabikách psal přesně a skromně, s odkazy na smlouvy a dědická rozhodnutí z téže doby, a v posledním odstavci si dovolil jedinou větu, která nebyla odborná.
+Kolem třetí v noci si v archivu sborníků našla Askův článek. Dvanáct stran, titul tak suchý, že by ho nikdo nečetl, ani kdyby chtěl. Asko v něm o dvou slabikách psal přesně a skromně a v posledním odstavci si dovolil jedinou větu, která nebyla odborná.
 
 *Domněnka, kterou nikdo nevyvrací, se po čase stane faktem; ne proto, že je pravdivá, ale proto, že je stará.*
 
-Nara si ji zkopírovala do návrhu. Pak ji zase smazala, protože Spolkový soud nebyl místo pro věty, které nejsou odborné. Pak ji vložila do poznámek, aby ji měla.
+Nara si ji zkopírovala do návrhu. Pak ji smazala, protože Spolkový soud nebyl místo pro věty, které nejsou odborné. Pak ji vložila do poznámek, aby ji měla.
 
-Na konci měl návrh čtyřicet jedna stran a jednu větu, kterou nenapsala ona. Byla to věta z originálu Terry, ze starého textu, a Nara ji citovala celou, i s poznámkou, i se dvěma slabikami, které síť nepřekládala. Pod ni připsala:
+Na konci měl návrh čtyřicet jedna stran a jednu větu, kterou nenapsala ona: větu z originálu Terry, celou, i s poznámkou o příloze a se dvěma slabikami, které síť nepřekládala. Pod ni připsala:
 
 *Navrhovatelka upozorňuje, že skutkové zjištění, na němž stojí přiměřenost trestu, je vyjádřeno jako domněnka a je obsaženo v příloze, kterou žádný soud za devět set let nepřezkoumal. Navrhovatelka si vyhrazuje navrhnout zpřístupnění této přílohy.*
 
@@ -278,15 +266,15 @@ Lumi si to přečetla přes její rameno.
 
 „Ještě ne. Nejdřív musí přijmout návrh.“
 
-„A když to bude ve spisu, Ardaine si toho všimne.“
+„A Ardaine si toho všimne.“
 
 „Všimne si toho tak jako tak.“
 
-Lumi řekla, že o Sabe Ardaine se v kancelářích na Orse mluví jako o člověku, který nikdy nezvýšil hlas a nikdy neprohrál. Nara řekla, že totéž se tam říká o ní. Lumi se zasmála a pak přestala, protože si všimla, že Nara se nesměje.
+O Sabe Ardaine se v kancelářích na Orse říkalo, že nikdy nezvýšila hlas a nikdy neprohrála. Nara řekla, že totéž se tam říká o ní. Lumi se zasmála a pak přestala, protože si všimla, že Nara se nesměje.
 
 Ve dvacet tři čtyřicet čtvrtého dne podala Nara návrh.
 
-Podpis byl drobný pohyb. Nara ho udělala tisíckrát, a přesto ho tentokrát udělala pomalu, aby ho cítila. Vypadal jako kývnutí, při kterém se nehne hlava: malý souhlas někde vzadu za očima, kam síť vidí a odkud ví, že je to ona. Žádná ruka. Žádné jméno. Jen ona, potvrzená, a síť, která to potvrdila.
+Podpis byl drobný pohyb. Udělala ho tisíckrát, a přesto ho tentokrát udělala pomalu, aby ho cítila. Vypadal jako kývnutí, při kterém se nehne hlava: malý souhlas vzadu za očima, kam síť vidí a odkud ví, že je to ona. Žádná ruka. Žádné jméno.
 
 *Ruka tu nic neznamená.*
 
@@ -296,17 +284,15 @@ Podpis byl drobný pohyb. Nara ho udělala tisíckrát, a přesto ho tentokrát 
 
 *Návrh doručen Spolkovému soudu Konfederace lidských světů. Zapsán. Přidělen senátu předsedkyně O. Tann. Odpůrce: Koloniální úřad, zastoupený S. Ardaine. Soud rozhodne před zahájením výkonu.*
 
-Nara si to přečetla a pak si přečetla jméno předsedkyně. Orvela Tann. Znala ji z jednání, dvakrát před ní stála. Tann byla přesná a pomalá a nikdy nedovolila, aby se v její síni mluvilo o něčem, o čem senát nerozhodoval. Jednou Naru přerušila uprostřed věty a řekla jí, že soud není místo pro to, co by mělo být, jen pro to, co je. Nara tehdy prohrála. Odešla ze síně s pocitem, že prohrála s někým, kdo má pravdu.
+Orvela Tann. Nara před ní stála dvakrát. Tann byla přesná a pomalá a nikdy nedovolila, aby se v její síni mluvilo o něčem, o čem senát nerozhodoval. Jednou Naru přerušila uprostřed věty, že soud není místo pro to, co by mělo být, jen pro to, co je. Nara tehdy prohrála a odešla s pocitem, že prohrála s někým, kdo má pravdu.
 
 Pak přišel další řádek, z těch, které nevyžadují odpověď.
 
 *Podání ve věcech výkonu trestu podle precedentu Terra se automaticky postupuje k bezpečnostnímu posouzení. Posuzovatel: Koloniální úřad.*
 
-Nara se na ten řádek dívala.
+Nara se na ten řádek dívala. Lumi ho viděla taky a nic neřekla.
 
-Lumi ho viděla taky. Nic neřekla.
-
-Venku, za oknem do vnitřního dvora, svítil pás osy. Bílý, rovný, beze změny. O půlnoci, za dvacet minut, přeskočí řádek o odletu ze čtyřiceti tří na čtyřicet dva. Nara věděla, že se na to nebude dívat. Věděla taky, že se podívá.
+Za dvacet minut bude půlnoc a řádek o odletu přeskočí ze čtyřiceti tří na čtyřicet dva. Nara věděla, že se na to nebude dívat. Věděla taky, že se podívá.
 
 „Asko říkal, že úřad domů nepůjde,“ řekla Lumi.
 

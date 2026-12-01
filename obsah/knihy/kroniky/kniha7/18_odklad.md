@@ -1,30 +1,26 @@
 # 18. Odklad
 
-Kerr se připojila v 9:00 z lodi a do člunu nepřišla. Nepřišla dolů ani jednou za celé léto.
+Kerr se připojila v 9:00 z lodi a do člunu nepřišla. Za celé léto nesešla dolů ani jednou.
 
-Jednací místnost v člunu neměla okno. Měla stěnu, na kterou síť promítala, co bylo třeba, a teď na ní byla Kerr. Seděla zády k oknu, jako vždycky, a za ní v okně byla Terra, kus denní strany. Sende se na to díval a myslel si, že je to divné. Sedí na Terře a dívá se na ni přes stěnu z lodi.
+Jednací místnost v člunu neměla okno, jen stěnu, na kterou síť promítala Kerr. Kerr na lodi seděla zády ke svému oknu, jako vždycky, a za ní v něm visel kus denní strany Terry. Sende seděl na Terře a díval se na ni přes stěnu, z lodi. Bylo to divné.
 
 Hesk stála. Marn seděl u kraje stolu s tabletem na kolenou. Lis Aven seděla vedle Sendeho a měla zavřené oči. Neposlouchala síť. Poslouchala místnost.
 
 „Velitelko,“ řekla Kerr.
 
-Hesk mluvila krátce. Síť její žádost rozeslala všem v sedm ráno a Sende ji znal skoro nazpaměť, ale Hesk ji stejně řekla nahlas. Tak to dělala vždycky. Co se píše, má se taky říct.
+Síť žádost rozeslala všem už v sedm, ale Hesk ji stejně řekla nahlas. Co se píše, má se taky říct.
 
-Žádá o ukončení odkladu pro náhlé zhoršení. Tři důvody. Hlášení stanoviště z 6:00: teplota jádra plus pět setin za týden, klenba se hýbe dvakrát rychleji než v dubnu. Skupina, kterou místní policie včera zadržela, měla mapu přístupu do stanoviště, který nevede přes dům. Byla několik hodin od činu. Nevíme, kolik takových map existuje. A obyvatelé statku se začali stěhovat. Statek bude do pátku prázdný. Lepší chvíle pro evakuaci nebude.
+Náhlé zhoršení. Stanoviště v šest ráno hlásilo jádro teplejší o pět setin za týden a klenbu, která se hýbe dvakrát rychleji než v dubnu. Zadržená skupina měla mapu přístupu, který nevede přes dům, a byla několik hodin od činu. Kolik takových map existuje, nikdo neví. A statek bude do pátku prázdný. Lepší chvíle pro evakuaci nebude.
 
 „Navrhuji,“ řekla Hesk, „evakuaci okruhu dvou kilometrů ve středu od osmnácti hodin. Zával komory ve čtvrtek v šest ráno. Před koncem lhůty.“
 
 „Delegáte,“ řekla Kerr.
 
-„Doporučuji odklad neukončit,“ řekl Sende. „A prodloužit ho do odstavení stanoviště společným týmem. Vybavení je od dnešních tří ráno na místě. Dotčení souhlasili v sobotu. Začít mohou v pondělí.“
+„Doporučuji odklad neukončit,“ řekl Sende. „A prodloužit ho do odstavení stanoviště společným týmem. Vybavení je od dnešních tří ráno na místě. Dotčení v sobotu souhlasili. Začít mohou v pondělí.“
 
 Kerr se dívala před sebe. Nebo na ně. Přes stěnu se to nedalo poznat.
 
-„Rozhodnutí,“ řekla.
-
-Síť to zapisovala. Sende to cítil. Řádek po řádku, do záznamu, který se nemění.
-
-„Odklad neukončuji,“ řekla Kerr. „Zhoršení je. Náhlé není. Skupina je zadržená. Stanoviště se zhoršuje tak, jak se zhoršovalo v dubnu, jen rychleji. Kvůli tomu jsem odklad nevyhlásila a kvůli tomu ho neukončím.“
+„Odklad neukončuji,“ řekla. „Zhoršení je. Náhlé není. Skupina je zadržená. Stanoviště se zhoršuje tak, jak se zhoršovalo v dubnu, jen rychleji. Kvůli tomu jsem odklad nevyhlásila a kvůli tomu ho neukončím.“
 
 Hesk se nepohnula.
 
@@ -36,17 +32,11 @@ Hesk se nepohnula.
 
 „Při evakuaci se osoby zapíší,“ řekla Hesk. „Kdo, kde, kolik. Je to bezpečnostní postup. Ne správa.“
 
-Sende se na ni podíval.
+*Kdo, kde, kolik.* Bod tři jejího návrhu ze dvacátého. Záznam svěřenců, jen se mu teď říkalo jinak. Sendemu se stáhl žaludek.
 
-*Kdo, kde, kolik.* Bod tři jejího návrhu ze dvacátého. Záznam svěřenců. Jen se mu teď říkalo jinak.
+„Velitelko,“ řekl Marn. Bylo to poprvé, co na jednání promluvil sám, aniž se ho kdo zeptal. „Zával…“
 
-„Velitelko,“ řekl Marn. Bylo to poprvé, co na jednání promluvil sám, bez toho, aby se ho někdo zeptal. „Zával…“
-
-„Máte to v písemné zprávě,“ řekla Hesk. „Četla jsem ji.“
-
-„A?“
-
-„Ve vaší zprávě stojí, že zával nezastaví ohřev.“ Hesk se na Marna podívala a v jejím pohledu nebylo nic nepřátelského. „Já nechci zastavit ohřev, techniku. Chci, aby se k němu nikdo nedostal. Ani ti s mapou. Ani lidé, kteří by tam šli zavírat okruhy dva týdny pod klenbou, která se hýbe. A ohřev bude dva kilometry od lidí.“
+„Máte to v písemné zprávě,“ řekla Hesk. „Četla jsem ji. Stojí v ní, že zával nezastaví ohřev.“ Podívala se na Marna a v jejím pohledu nebylo nic nepřátelského. „Já nechci zastavit ohřev, techniku. Chci, aby se k němu nikdo nedostal. Ani ti s mapou. Ani lidé, kteří by tam dva týdny zavírali okruhy pod klenbou, která se hýbe. A ohřev bude dva kilometry od lidí.“
 
 Marn mlčel a sklopil oči k tabletu.
 
@@ -56,35 +46,31 @@ Obraz na stěně zhasl.
 
 *
 
-Sende zůstal sedět. Hesk odešla první. U dveří se nezastavila.
+Hesk odešla první a u dveří se nezastavila. Marn seděl dál s tabletem na kolenou a díval se do něj, jako by v něm něco hledal.
 
-Marn seděl dál, s tabletem na kolenou, a díval se do něj, jako by v něm něco hledal.
-
-„Napsal jsem to dobře,“ řekl po chvíli. Řekl to anglicky. Nebyl to jazyk, kterým spolu mluvili. Byl to jazyk, kterým Marn mluvil s Ostrými, a Sende pochopil, že to neříká jen jemu. „Tu zprávu. Napsal jsem ji dobře.“
+„Napsal jsem to dobře,“ řekl po chvíli. Anglicky. Tím jazykem nemluvil se Sendem, mluvil jím s Ostrými, a Sende pochopil, že to neříká jen jemu. „Tu zprávu. Napsal jsem ji dobře.“
 
 „Ano.“
 
-„Ona má pravdu. Že zával nikoho nepustí dovnitř.“ Marn se odmlčel. „Nemá pravdu v tom ostatním. Ale tohle jsem nenapsal. Napsal jsem, co se stane s teplem. Ne co se stane s lidmi.“
+„Ona má pravdu. Že zával nikoho nepustí dovnitř.“ Marn se odmlčel. „V tom ostatním pravdu nemá. Ale tohle jsem nenapsal. Napsal jsem, co se stane s teplem. Ne co se stane s lidmi.“
 
 „To napsali jiní,“ řekl Sende.
 
 *
 
-Měl to všechno před sebou. Celé odpoledne.
+Celé odpoledne četl, co kdo k závalu napsal.
 
-Marnovu zprávu z dvacátého sedmého. Čtyři strany, technická řeč, podepsaná *E. Marn, technik pozorovací sítě*. Zával utěsní komoru. Nezastaví ohřev. Jádro se bude hřát dál, jen to nikdo neuvidí a nikdo nebude měřit. Teplo a plyn budou hledat cestu. Jakou, to stanoviště neví a Marn taky ne.
+Marn na čtyřech stranách, podepsaných *E. Marn, technik pozorovací sítě*: zával utěsní komoru, ale ohřev nezastaví. Jádro se bude hřát dál, jen to nikdo neuvidí a nikdo nebude měřit, a teplo s plynem si najdou cestu, kterou nezná ani stanoviště.
 
-Zprávu velitele hasičů z Chebu. Česky, s překladem Lis Aven. Okruh dvou kilometrů: obec Mlýnec, dvě stě osmdesát sedm obyvatel, statek, louka, lesní tábor, asi šedesát osob podle počasí. Evakuace je proveditelná. Návrat neurčitý. Pro únik plynu do údolí po závalu nemají hasiči plán, protože nikdo neví, kudy by šel.
+Velitel hasičů z Chebu: v okruhu leží Mlýnec s dvěma sty osmdesáti sedmi obyvateli, statek, louka a lesní tábor, v něm asi šedesát lidí podle počasí. Evakuace se dá provést, návrat je neurčitý. Pro únik plynu do údolí po závalu plán nemají, protože nikdo neví, kudy by šel.
 
-Poznámku hydrogeologa ze státního ústavu, s grafem. Pod grafem odkaz na data, která zveřejnila Hana Vrbová dvaadvacátého v sedm ráno. Pramen pod Hřbetem od roku třicet. Teplota, průtok, plyn. Pramen se hřeje s horou. Od jara třicet o devět stupňů, od léta třicet o tři. Voda z hory a voda z pramene spolu souvisejí. Jak, to se neví. *Zával může změnit cesty vody a plynu. Odhad rizika nelze podat. Lze jen měřit.*
+Hydrogeolog ze státního ústavu, s grafem z dat, která Hana Vrbová zveřejnila dvaadvacátého v sedm ráno. Pramen pod Hřbetem se hřeje s horou. Od jara třicátého o devět stupňů. Od toho léta, kdy skočil, už jen o tři. *Zával může změnit cesty vody a plynu. Odhad rizika nelze podat. Lze jen měřit.*
 
-Pak souhlas Ostrých ze soboty. Body jedna až čtyři. Podmínky. *Poslední okruh zavře Ostrý. Rukou.*
-
-A přílohu. Tu Sende otevřel až nakonec.
+Pak sobotní souhlas Ostrých s podmínkami. A příloha, kterou otevřel až nakonec.
 
 *Zápisy stanoviště 3 o kontaktu s rozhraním a o vnějším okruhu. Zveřejněno se souhlasem Ostrých 25. 8. 2035.*
 
-Pod tím věta, kterou Tadeáš připsal sám. Česky, a Lis Aven ji Sendemu přeložila v sobotu večer, když to přišlo.
+Pod tím stála česky věta, kterou Tadeáš připsal sám. Lis Aven ji Sendemu přeložila už v sobotu večer, když to přišlo.
 
 *Lada vzkazuje: ať si to přečte, než něco podepíše. Ať ví, kdo tu byl.*
 
@@ -98,29 +84,27 @@ Sende četl.
 
 *Vnější okruh. Zásah. Místní. Neautorizovaný.*
 
-*Vnější okruh. Zásah. Místní. Neautorizovaný.*
+Tisíce řádků za tři sta let. Síť mu nabídla, že je spočítá a seřadí. Odmítl. Četl je tak, jak byly, jeden za druhým, dokud se mu slova nezačala slévat. Pak četl dál.
 
-Tisíce řádků. Tři sta let. Síť mu nabídla, že je spočítá a seřadí. Odmítl. Četl je tak, jak byly, jeden za druhým, dokud se mu slova nezačala slévat. Pak četl dál.
-
-Někdo tři sta let chodil dolů a otáčel ventilem. Někdo tři sta let sedal na lavici a pokládal dlaně na kámen. Čtyřicet jedna minut. Dvě hodiny a šest minut. Jedenáct minut. Stanoviště to všechno měřilo a pod každý řádek napsalo *neautorizovaný*. A celou tu dobu se díky těm rukám nepřehřálo.
+Někdo tři sta let chodil dolů a otáčel ventilem. Někdo tři sta let sedal na lavici a pokládal dlaně na kámen. Čtyřicet jedna minut. Dvě hodiny a šest minut. Jedenáct minut. Stanoviště to všechno změřilo a pod každý řádek napsalo *neautorizovaný*. A celou tu dobu se díky těm rukám nepřehřálo.
 
 *Kdo na světě zůstává, odpovídá za svěřence.*
 
-Sende zavřel přílohu a otevřel svou poznámku. Pět bodů ze třináctého srpna. Pod čtvrtým malým písmem otázka.
+Sende zavřel přílohu a otevřel svou poznámku ze třináctého srpna. Pět bodů a pod čtvrtým malým písmem otázka.
 
 *Ověřit: kdo.*
 
-Díval se na to dlouho, než napsal pod otázku jedno slovo a datum.
+Díval se na to dlouho. Pak pod ni napsal jedno slovo a datum.
 
 *Ověřeno. 25. 8.*
 
 *
 
-Lis Aven přišla večer. Zaklepala, i když dveře kajuty byly otevřené. Sedla si na jedinou židli. Sende seděl na lůžku.
+Lis Aven přišla večer. Zaklepala, i když dveře kajuty byly otevřené, a sedla si na jedinou židli. Sende seděl na lůžku.
 
 „Co uděláte?“ zeptala se.
 
-Sende jí to řekl. Ne všechno. Ten zápis komise. Sedm ku dvěma. Odkladný účinek zamítnut. *Delegát nesmí mít moc, kterou nemá vedoucí.* A převažující výklad, jasný a dobře napsaný. Delegát doporučuje.
+Sende jí řekl o zápisu komise z Iretu. Sedm ku dvěma, odkladný účinek zamítnut. *Delegát nesmí mít moc, kterou nemá vedoucí.* Delegát jen doporučuje.
 
 „A vedoucí tu moc nemá,“ řekla Lis Aven.
 
@@ -132,7 +116,7 @@ Sende jí to řekl. Ne všechno. Ten zápis komise. Sedm ku dvěma. Odkladný ú
 
 Lis Aven chvíli mlčela.
 
-„Na náměstí,“ řekla pak. Sende nejdřív nevěděl, o kterém mluví. Pak to věděl. O náměstí, o kterém psala Nara Vess. Čtyři sta lidí. „Tam to taky nikdo nemohl zastavit. Tak si sedli na zem.“
+„Na náměstí,“ řekla pak. Myslela to, o kterém psala Nara Vess. Čtyři sta lidí. „Tam to taky nikdo nemohl zastavit. Tak si sedli na zem.“
 
 „Já si na zem sednout nemůžu.“
 
@@ -140,7 +124,7 @@ Lis Aven chvíli mlčela.
 
 Podívala se na poličku nad lůžkem. Na modrou propisku s okousaným koncem.
 
-„Hana Vrbová by řekla,“ řekla Lis Aven, „vlevo, co víte. Vpravo, co si myslíte.“
+„Hana Vrbová by řekla: vlevo, co víte. Vpravo, co si myslíte.“
 
 „A kam patří, co udělám?“
 
@@ -152,21 +136,21 @@ Lis Aven se na něj podívala a usmála se.
 
 Psal to celou noc. Sám.
 
-Síť se ho čtyřikrát zeptala, jestli si přeje návrh. Měla po ruce vzory stanovisek ze šesti set let, převažující výklad i odhad, jak takové stanovisko obstojí v přezkumu. Ten odhad si přečetl. Byl nízký. Zbytek nechal zavřený.
+Síť mu čtyřikrát nabídla návrh. Měla po ruce vzory ze šesti set let i odhad, jak takové stanovisko obstojí v přezkumu. Odhad si přečetl. Byl nízký. Zbytek nechal zavřený.
 
-Zklidnění měl vypnuté čtrnáct dní. Strach přišel kolem půlnoci a zůstal. Nebyl to celý strach najednou. Byl to strach po kouscích, jako vždycky od čtrnáctého. Ale tentokrát se nedal odložit, protože to, čeho se bál, psal vlastníma rukama.
+Zklidnění měl vypnuté čtrnáct dní. Kolem půlnoci přišel strach a zůstal. Ne celý najednou, po kouscích, jako pořád od čtrnáctého. Studily ho prsty a musel si je třít o koleno, než mohl psát dál. Tentokrát se strach nedal odložit, protože to, čeho se bál, psal vlastníma rukama.
 
-Psal v řeči řádu, protože jinak to platit nemohlo. Řeč řádu má na takové věci přesná slova a Sende je znal. Učil se je dvanáct let. Teď mu připadala těžká, jako nástroje, které člověk drží poprvé v plné gravitaci.
+Psal v řeči řádu, protože jinak by to neplatilo. Přesná slova pro takové věci se učil dvanáct let. Teď mu připadala těžká jako nástroje, které člověk drží poprvé v plné gravitaci.
 
 *Stanovisko delegáta pro právní přezkum o nezákonnosti úkonu. S odkladným účinkem.*
 
 *Výprava nástupnického řádu na chráněný svět Terra. 29. 8. 2035 místního počtu.*
 
-Bod jedna, úkon. Zával a utěsnění komory stanoviště 3, plánované na 31. 8. Evakuace okruhu dvou kilometrů s evidencí osob. Vyznačení hory jako místa svěřenců podle návrhu ze dvacátého. Tři věci, jeden úkon. Napsal to jako jeden úkon, protože tak to Hesk naplánovala. Evidence a vyznačená hora nebyly přílohou závalu. Byly jeho součástí.
+Bod jedna, úkon. Zával komory, evakuace s evidencí osob a vyznačení hory jako místa svěřenců. Napsal to jako jeden úkon, protože tak to Hesk naplánovala. Seznam lidí a vyznačená hora nebyly přílohou závalu. Byly jeho součástí.
 
-Bod dva, opora. Předpis o sanaci nemá v úplném znění oporu. To už řekl sedmnáctého a Kerr to uznala. Zbývá bezpečnost. *Úkon z bezpečnostního důvodu, který ohrožuje osoby, jež má chránit, nemá oporu ani v bezpečnosti.*
+Pak opora. Že sanace oporu nemá, řekl už sedmnáctého a Kerr to uznala. Zbývala bezpečnost a na tu stačila jedna věta. *Úkon z bezpečnostního důvodu, který ohrožuje osoby, jež má chránit, nemá oporu ani v bezpečnosti.*
 
-Bod tři, ochrana osob. Citoval válec. Dvě věty, ne víc.
+Pak ochrana osob. Z válce citoval dvě věty, ne víc.
 
 *„Svěřenec se neničí. Ani tehdy, když hranici překročil.“*
 
@@ -174,11 +158,11 @@ Bod tři, ochrana osob. Citoval válec. Dvě věty, ne víc.
 
 Za slovem *život* se zastavil. Věděl, co je za ním. *Za jejich místo. Za jejich počet.* Společné stanovisko pozemských delegací citovalo tu větu jen po *život*. Hana Vrbová ji ve středu přečetla celou, nahlas, i když ji o to nikdo nežádal.
 
-Napsal i místo a počet. Celou větu. Pak napsal, co s tím udělá. Ale až později, v šestém bodě. Tady ne.
+Napsal i místo a počet. Celou větu. Co s tím udělá, nechal na šestý bod.
 
 *
 
-Bod čtyři, nedostatky. Ty psal pečlivě, protože musely být přesné. Každý s odkazem.
+Nedostatky psal pečlivě, každý s odkazem, protože musely být přesné.
 
 *a) Plán vznikl 24. 4. z hlášení stanoviště, bez deníku a bez místních údajů. Deník byl přečten až 16. 6.*
 
@@ -194,35 +178,31 @@ Pak bod pět, kvůli kterému seděl nad stolem do tří.
 
 *Kdo na světě zůstává.*
 
-Napsal, co stálo v deníku. Tři sta let zápisů. Vnější okruh, zásah, místní. Kontakt s rozhraním, biologický. Tisíce řádků pod slovem *neautorizovaný*. Napsal, že ti, kdo ty řádky způsobili, stanoviště chladili. Že bez nich by se přehřálo dávno. Že nikam neodletěli. Že zůstali.
+Napsal, že ti, kdo tři sta let způsobovali řádky *neautorizovaný*, stanoviště chladili a bez nich by se dávno přehřálo. Že nikam neodletěli. Že zůstali.
 
 *Odmítli správu podle protokolu (odpovědi sítí 18. a 19. 8.). Souhlasili s odstavením (25. 8.). Zápisy „neautorizovaný“ jsou záznamem odpovědnosti, ne poruchy.*
 
-Pak se zastavil. Bylo půl čtvrté. Za stěnou kajuty byl beton a za betonem plot a za plotem nikdo, protože bylo pozdě.
+Bylo půl čtvrté. Za stěnou kajuty byl beton, za betonem plot a za plotem nikdo, protože bylo pozdě.
 
 Zbýval šestý bod. Ten, který v poznámce ze třináctého chyběl.
 
 *
 
-Od třináctého ho v sobě nosil a nenapsal. Věděl, co v něm bude. Nechtěl to mít napsané.
+Nosil ho v sobě od třináctého. Věděl, co v něm bude, a nechtěl to mít napsané.
 
 Teď to napsal.
 
 *6. Úplné znění drží ochranu a izolaci v jednom textu, pod jedním nepřečteným znakem. Toto stanovisko je odděluje. Text to nedovoluje. Vím, že to není výklad. Je to výběr. Činím ho, protože doslovné provedení izolační části by poškodilo ty, které chrání ochranná část, a protože ti, které chrání, ho odmítli. Za tento výběr odpovídám já. Ne text.*
 
-Přečetl si to. Pak ještě jednou.
+Přečetl si to dvakrát.
 
-Na Iretu by za takový odstavec neprošel prvním ročníkem. Kdo vybírá z textu, co se mu hodí, nedělá výklad. Hesk to řekla na lodi. *Vy si nemůžete vybrat půlku. Já taky ne.*
+Na Iretu by s takovým odstavcem neprošel prvním ročníkem. Na lodi mu Hesk řekla: *Vy si nemůžete vybrat půlku. Já taky ne.*
 
-On si ji vybral. A napsal to tam. Že si ji vybral.
-
-Nevěděl, jestli to je lepší, nebo horší. Věděl, že je to pravda.
+On si ji vybral. A napsal tam, že si ji vybral. Nevěděl, jestli je to lepší, nebo horší. Věděl, že je to pravda.
 
 *
 
-Bod sedm, pravomoc.
-
-To byl nejkratší bod a psal ho nejdéle.
+Bod sedm, pravomoc, byl nejkratší a psal ho nejdéle.
 
 *7. Podle převažujícího výkladu delegát doporučuje a jeho stanoviska nemají odkladný účinek (zápis komise pro jmenování delegátů, Iret, návrh zamítnut 7:2). Vydávám stanovisko s odkladným účinkem. Překračuji tím převažující výklad svého mandátu.*
 
@@ -230,9 +210,9 @@ To byl nejkratší bod a psal ho nejdéle.
 
 *Za překročení odpovídám osobně.*
 
-Bod osm, účinek. Dvě věty. *Do rozhodnutí o přezkumu se úkony uvedené v bodě 1 neprovedou. Evidence osob se nevede.*
+Bod osm, účinek, měl dvě věty. *Do rozhodnutí o přezkumu se úkony uvedené v bodě 1 neprovedou. Evidence osob se nevede.*
 
-A bod devět, přezkum. Ten psal naposled a nebyl si jistý, jestli ho tam má nechat.
+Bod devět psal naposled a nebyl si jistý, jestli ho tam má nechat.
 
 *9. Přezkum stanoviska může navrhnout kterýkoli člen výpravy. Navrhnout ho může i kdokoli, koho se úkon týká, i když v právu řádu nemá postavení účastníka. Tento bod nemá v předpisu oporu. Připojuji ho jako svůj.*
 
@@ -246,11 +226,11 @@ A úplně dole, menším písmem, jak se píšou poznámky:
 
 *
 
-Síť chtěla podepsat. Tak se to dělá. Delegát schválí a síť připojí podpis role, záznam o tom, že stanovisko vydal delegát pro právní přezkum výpravy.
+Síť chtěla podepsat. Tak se to dělá. Delegát schválí a síť připojí podpis role.
 
-Sende ho schválil a vzal z poličky propisku.
+Sende stanovisko schválil a vzal z poličky propisku.
 
-Na stole ležela kopie jeho výpovědi, kterou mu v neděli dal Kubeš. Neměl ji kam dát. Druhá strana byla bílá, prázdná, pozemská. Sende list otočil a napsal na něj rukou, latinkou, pomalu:
+Na stole ležela kopie jeho výpovědi, kterou mu v neděli dal Kubeš. Rub byl bílý, prázdný, pozemský. Sende list otočil a napsal na něj rukou, latinkou, pomalu:
 
 *Za stanovisko z 29. 8. 2035 odpovídám osobně.*
 
@@ -258,7 +238,7 @@ Na stole ležela kopie jeho výpovědi, kterou mu v neděli dal Kubeš. Neměl j
 
 Písmena vypadala jako písmena dítěte. *S* mu ujelo dolů. Nechal to tak.
 
-Vyfotil list a připojil ho ke stanovisku. Síť se zeptala, co to je. Řekl, že podpis. Síť odpověděla, že podpis už je připojen. Řekl, že tohle je jiný podpis. Síť to zapsala jako přílohu bez kategorie.
+List vyfotil a připojil ke stanovisku. Síť se zeptala, co to je. Řekl, že podpis. Síť odpověděla, že podpis už je připojen. Řekl, že tohle je jiný podpis. Síť to zapsala jako přílohu bez kategorie.
 
 Bylo 5:40.
 
@@ -266,13 +246,9 @@ Bylo 5:40.
 
 V 6:00 to poslal.
 
-Vedoucí výpravy. Velitelce bezpečnostní složky. A všem stranám jednání z prvního června, současně. Vládě, Němcům, Rakušanům, Mexičanům. Radě sítí. Ostrým, na adresu, kterou v červnu Tadeáš nadiktoval Lis Aven ve dvoře u studny.
+Vedoucí, velitelce a ve stejné vteřině všem stranám z prvního června: vládě, Němcům, Rakušanům, Mexičanům, radě sítí a Ostrým. V pěti jazycích. Lis Aven to v noci překládala ve vedlejší kajutě a taky nespala.
 
-Ve stejné vteřině, ve stejném znění. Česky, německy, anglicky, španělsky, v řeči řádu. Lis Aven to přeložila v noci, ve vedlejší kajutě, a taky nespala.
-
-Nebylo to v předpisu. Stanoviska delegáta dostává vedoucí. Ne pozemské vlády. Ne lidé, kteří v právu řádu nemají postavení účastníka.
-
-Sende to poslal všem. Naučil se to od ženy, která v červnu stála pod horou na schodu nad Marnem, v masce, a řekla mu: *Ne loď a pak ostatní.* Marn to měl v záznamu. Sende si ho přečetl v červnu dvakrát.
+V předpisu to nebylo. Stanoviska delegáta dostává vedoucí, ne pozemské vlády. Sende to poslal všem. Naučil se to od Sael, která v červnu stála pod horou na schodu nad Marnem, v masce, a řekla Marnovi: *Ne loď a pak ostatní.* Marn to měl v záznamu. Sende si ho tehdy přečetl dvakrát.
 
 *
 
@@ -290,7 +266,7 @@ Nezaklepala. Otevřela dveře kajuty a zůstala stát na prahu, protože uvnitř
 
 „Četla jsem bod sedm.“ Hesk se na něj dívala. „Podle jakého výkladu ano?“
 
-„Podle slova, které jsem v komisi prosadil,“ řekl Sende. „*Přezkoumat.* Myslel jsem tehdy, že vím, co znamená. Teď to vím.“
+„Podle slova, které jsem v komisi prosadil. *Přezkoumat.* Myslel jsem tehdy, že vím, co znamená. Teď to vím.“
 
 Hesk mlčela.
 
@@ -306,11 +282,11 @@ Hesk mlčela.
 
 „Ano,“ řekl Sende.
 
-Hesk se dívala na něj a pak na poličku nad lůžkem. Na propisku. Na kopii výpovědi, která ležela vedle ní rubem nahoru, s podpisem.
+Hesk se podívala na poličku nad lůžkem. Na propisku. Na kopii výpovědi, která ležela vedle ní rubem nahoru, s podpisem.
 
 „Do přezkumu platí,“ řekla.
 
-Sende se nadechl. Nevěděl, že to Hesk řekne. Doufal v to, ale nevěděl to.
+Sende se nadechl. Doufal, že to řekne, ale nevěděl to.
 
 „Obecné pravidlo,“ řekla Hesk. „Námitka proti stanovisku orgánu přezkumu nemá odkladný účinek. Stanovisko platí, dokud o něm nerozhodne přezkum. Nevymyslela jsem si to. Je to tam.“ Odmlčela se. „Tvrdím, že nejste orgán přezkumu. Ale to musí říct přezkum. Ne já.“
 
@@ -338,7 +314,7 @@ Sende neodpověděl. Měla pravdu. Celou.
 
 Udělala krok zpátky na chodbu a zastavila se.
 
-„Moji lidé budou u hory,“ řekla. „Když už to budete zavírat, ať to zavíráte s někým, kdo hlídá. Ať tam nepřijde nikdo s mapou.“
+„Moji lidé budou u hory. Když už to budete zavírat, ať to zavíráte s někým, kdo hlídá. Ať tam nepřijde nikdo s mapou.“
 
 „Řeknu to společnému týmu.“
 
@@ -346,7 +322,7 @@ Udělala krok zpátky na chodbu a zastavila se.
 
 Pak se na něj podívala ještě jednou. Dlouho.
 
-„Nevím, jestli jste měl pravdu,“ řekla. „Vím, že jste neměl pravomoc. Obojí zapíšu.“
+„Nevím, jestli jste měl pravdu. Vím, že jste neměl pravomoc. Obojí zapíšu.“
 
 Odešla. Dveře nechala otevřené.
 
@@ -354,7 +330,7 @@ Odešla. Dveře nechala otevřené.
 
 V 8:00 se připojila Kerr. Jen do jeho sítě, ne na stěnu.
 
-Neviděl ji. Slyšel ji. Byl to její hlas, starý a klidný, hlas soudkyně, která v životě slyšela tolik odpovědí, že už ji žádná nepřekvapí.
+Neviděl ji, jen slyšel. Starý klidný hlas soudkyně, kterou už žádná odpověď nepřekvapí.
 
 „Delegáte. Stanovisko a námitka velitelky jsou přijaty do záznamu. Odklad úkonů podle stanoviska trvá do rozhodnutí o přezkumu. Rozhodnutí vedoucí: žádné.“
 
@@ -368,25 +344,25 @@ Pauza.
 
 „Já vím.“
 
-„Ten druhý podpis,“ řekla Kerr. „Na papíře. Síť ho zapsala jako přílohu bez kategorie.“
+„Ten druhý podpis,“ řekla Kerr. „Na papíře.“
 
 „Ano.“
 
-„Nechte ho tam,“ řekla Kerr. „Kategorii mu někdo najde. Možná za čtyři sta osmdesát let.“
+„Nechte ho tam. Kategorii mu někdo najde. Možná za čtyři sta osmdesát let.“
 
 Pak se odpojila. Nerozloučila se. Nikdy se neloučila.
 
 *
 
-Odpovědi přicházely celé dopoledne. Sende je četl, jak přicházely, a nečetl shrnutí.
+Odpovědi přicházely celé dopoledne. Sende je četl, jak přicházely, bez shrnutí.
 
-Zmocněnec, česky, s pečetí ministerstva: *Vláda České republiky bere stanovisko na vědomí a vítá jeho odkladný účinek.* Tři řádky. Pod tím jedna věta, která do úředního dopisu nepatřila. *Nevím, jestli jste to směl. Jsem rád, že jste to udělal.*
+Zmocněnec, česky, s pečetí ministerstva: *Vláda České republiky bere stanovisko na vědomí a vítá jeho odkladný účinek.* Tři řádky. Pod tím věta, která do úředního dopisu nepatřila. *Nevím, jestli jste to směl. Jsem rád, že jste to udělal.*
 
 Ines, za radu sítí. *Přečteno. Bod 9 jsme si přečetli dvakrát. Rada.*
 
-Mexické velvyslanectví, španělsky. Marisol Couoh, zvlášť, z Méridy, dvě slova: *Tentokrát podepisujete vy.*
+Mexické velvyslanectví, španělsky. A zvlášť z Méridy Marisol Couoh: *Tentokrát podepisujete vy.*
 
-Pak, v 6:00 a dvě vteřiny, ta úplně první. Přišla dřív než všechny ostatní, ale Sende ji našel až teď, protože byla krátká a zapadla.
+Pak ta úplně první, z 6:00 a dvou vteřin. Přišla dřív než všechny ostatní, ale Sende ji našel až teď, protože byla krátká a zapadla.
 
 *Dostala jsem to v 6:00. Jako ostatní. H.*
 
@@ -400,15 +376,13 @@ Sende se na tu poslední větu díval dlouho. Nebyla to otázka. Lada se neptala
 
 Ve čtvrtek se nedělo nic.
 
-Hesk byla u hory se šesti lidmi a s velitelem hasičů a učila se česky věty, které bude potřebovat. Marn byl ve statku s Tadeášem nad papíry a kreslil kroužky. Ostří stěhovali krabice do školy v Mlýnci, která voněla barvou. Sende to všechno věděl ze záznamu a z toho, co mu napsala Lis Aven. Sám byl v člunu. Neměl tam co dělat. Nikde neměl co dělat.
+Hesk byla se šesti lidmi a s velitelem hasičů u hory a učila se české věty, které bude potřebovat. Marn seděl s Tadeášem ve statku nad papíry. Ostří stěhovali krabice do školy v Mlýnci, která voněla barvou. Sende seděl v člunu a nikde neměl co dělat.
 
-Večer napsal ještě jednu věc. Ne do sítě. Do své poznámky, pod pět bodů ze třináctého a pod otázku *Ověřit: kdo*.
-
-Napsal větu ze zápisu komise.
+Večer otevřel svou poznámku, pět bodů ze třináctého a pod nimi *Ověřit: kdo*. Připsal pod to větu ze zápisu komise.
 
 *Soudkyně: A pak?*
 
-A pod to, latinkou, pomalu, aby to vypadalo jako ta věta na papíře:
+A pod ni, latinkou, pomalu, aby to vypadalo jako ta věta na papíře:
 
 *Pak to zastaví. A podepíše.*
 
@@ -416,28 +390,28 @@ A pod to, latinkou, pomalu, aby to vypadalo jako ta věta na papíře:
 
 Ve 23:50 vyšel ven.
 
-Pršelo. Nikdo to nenaplánoval. Na Iretu prší jen v zahradním prstenci, podle rozpisu, a Sende to věděl od června a pořád ho to překvapilo. Voda mu padala do vlasů a za límec, studená, a beton letiště byl černý a v prohlubních stály louže.
+Pršelo. Nikdo to nenaplánoval. Na Iretu prší jen v zahradním prstenci, podle rozpisu, a Sende to věděl od června a pořád ho to překvapilo. Voda mu padala do vlasů a za límec, studená, beton letiště byl černý a v prohlubních stály louže.
 
-Za plotem stálo pár lidí. Pod jednou lampou, s jedním prostěradlem, které déšť smáčel a které už nešlo přečíst. Policista u brány se na Sendeho podíval a kývl.
+Za plotem stálo pod lampou pár lidí s prostěradlem, které déšť smáčel tak, že už nešlo přečíst. Policista u brány na Sendeho kývl.
 
 Sende stál na betonu a čekal.
 
-Ve 23:59 se na severozápadě nad lesem pohnulo světlo. Pomalé, rovné, jasnější než hvězdy kolem. Šlo přes mraky, tam, kde se mraky trhaly, a pak za ně, a pak zase ven. Loď.
+Ve 23:59 se na severozápadě nad lesem pohnulo světlo. Pomalé, rovné, jasnější než hvězdy kolem. Šlo přes mraky, tam, kde se trhaly, pak za ně a zase ven. Loď.
 
-Sende ji našel sám, bez kroužku. Díval se na to světlo, jak jde nad Chebskem, a věděl, že teď, v této minutě, se v hoře rozsvítila skála. Bledě, celou plochou. Pak skvrna, tři, dva, čtyři. Kalina to spočítal. Na minutu přesně.
+Sende ji našel sám, bez kroužku. Díval se, jak to světlo jde nad Chebskem, a věděl, že teď, v této minutě, se v hoře rozsvítila skála. Bledě, celou plochou. Pak skvrna, tři, dva, čtyři. Kalina to spočítal na minutu přesně.
 
 Ještě několikrát. Pak už ne.
 
 Půlnoc přišla a nic se nestalo.
 
-Lhůta skončila. Devadesát dní, od prvního června. Sende si v dubnu myslel, že odklad je slovo pro čas, který dává někdo, kdo má moc, těm, kdo ji nemají. Lis Aven mu ho tehdy přeložila a on si ho zapsal.
+Lhůta skončila. Devadesát dní od prvního června. V dubnu si Sende myslel, že odklad je čas, který dává ten, kdo má moc, těm, kdo ji nemají. Tenhle čas dal on. Bez moci.
 
-Teď to slovo znamenalo něco jiného. Čas, který dal on. Bez moci, kterou na to neměl.
+Zklidnění měl vypnuté šestnáct dní a strach byl studený a těžký jako ten déšť za límcem. Že pod horou někdo umře a on bude mít jen podpis. Že Hesk má pravdu. Že ji nemá a on to nikdy nebude vědět jistě.
 
-Bál se. Zklidnění měl vypnuté šestnáct dní. Strach byl studený a těžký, jako ten déšť za límcem, a nedal se odložit. Bál se, že pod horou někdo umře a on bude mít jen podpis. Bál se přezkumu, který přijde, až tu nebude nikdo. Bál se, že Hesk má pravdu. Bál se, že ji nemá a že on to nikdy nebude vědět jistě.
-
-Ale viděl. Viděl beton, louže, plot a jednu lampu. Viděl světlo nad lesem, které právě zapadlo za mraky. Viděl, kde je.
+Ale viděl. Beton, louže, plot a jednu lampu. Světlo nad lesem, které právě zapadlo za mraky. Viděl, kde je.
 
 Stál v dešti ještě chvíli, než se otočil a šel zpátky k rampě. Policista u brány zvedl ruku. Sende nevěděl, co to znamená.
+
+![Půlnoc v dešti na letišti u Chebu: Sende stojí sám na mokrém betonu, u plotu pod lampou drží pár lidí promáčené prostěradlo a mezi mraky jde světlo lodi](obrazky/kap18_dest_pulnoc.webp)
 
 Zvedl ruku taky.

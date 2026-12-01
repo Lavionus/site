@@ -19,13 +19,14 @@
    nechává běžet naplno.
 
    Rozcestník volá:
-     Zalozky.init({ lista, ramy, domovska, popis, platna, prejdi, zmena })
+     Zalozky.init({ lista, ramy, domovska, popis, platna, prejdi, zmena, klavesa? })
        lista   – prvek pro lištu záložek
        ramy    – prvek, do kterého se vkládají iframy
        popis(soubor) → { nazev, emoji, ikona } nebo null
        platna(soubor) → stránku jde otevřít (je v katalogu)
        prejdi(page, nahradit) – navigace rozcestníku (hash → otevri())
        zmena(page) – aktivní stránka sama přešla jinam (odkaz uvnitř)
+       klavesa(e) – zkratka rozcestníku i uvnitř stránek (Ctrl+K), volitelné
      Zalozky.ukaz(page)        – otevřít / přepnout (volá otevri())
      Zalozky.posliVsem(zprava) – postMessage do všech živých stránek
      Zalozky.ulozenaAktivni()  – aktivní záložka z minulé návštěvy
@@ -272,6 +273,8 @@ const Zalozky = (function () {
     let w;
     try { w = f.contentWindow; void w.document.title; } catch { obnovKartu(k); return; }
     w.addEventListener('keydown', klavesa, true);
+    // zkratky rozcestníku (Ctrl+K) – až po stránce, ať si vlastní zkratku může nechat
+    if (o.klavesa) w.addEventListener('keydown', o.klavesa);
     // klik do stránky zavře rozbalené nabídky lišty (události z iframu do rozcestníku nedojdou)
     w.addEventListener('pointerdown', zavriVyskakovaci, true);
     hlidejZvuk(w);

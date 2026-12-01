@@ -2,7 +2,7 @@
 
 Dveře ho pustily v šest deset ráno.
 
-Nara stála u linky a čekala, až se ohřeje voda. Uslyšela cvaknutí v předsíni a pak kroky, které znala. Neotočila se hned. Nechala si ještě vteřinu, jako se nechává vteřina před otevřením rozsudku.
+Nara stála u linky a čekala, až se ohřeje voda. Uslyšela cvaknutí v předsíni a pak kroky, které znala. Dopřála si ještě vteřinu, než se otočila.
 
 Daven zůstal stát ve dveřích kuchyně. Byl oblečený do práce, ale košili měl zapnutou o knoflík vedle. Na to by ho dřív upozornila síť. Dnes ne, nebo ji neposlouchal.
 
@@ -18,11 +18,11 @@ Ukázal jí ho. Ne v ruce, v síti, tím drobným ťuknutím cizí listiny.
 
 „Tak mi to řekni celé.“
 
-Řekla mu to celé. Stála u linky, voda za ní dosáhla teploty a síť to ohlásila tichým tónem, a Nara mluvila dál. Úřad. Jeho žádost, rozhodnutá kladně, do dvou dnů. Zúžení návrhu. Pečeť. Lhůta do konce zítřka. Souhlas odsouzeného se u nezletilého nevyžaduje. Daven poslouchal a nepohnul se ze dveří.
+Řekla mu to celé. Voda za ní dosáhla teploty, síť to ohlásila tichým tónem a Nara mluvila dál. Úřad. Jeho žádost, kladně vyřízená do dvou dnů. Návrh zúžený na procesní vady. Příloha zůstane pod pečetí. Odpověď do konce zítřka. A Ilana se nikdo ptát nemusí, protože je nezletilý. Daven poslouchal a nepohnul se ze dveří.
 
 Když skončila, chvíli bylo ticho.
 
-Pak si Nara všimla jeho rukou. Třásly se. Ne moc. Prsty pravé ruky se mu chvěly u boku, jako by je měl studené. Daven se podíval, kam se dívá ona, a pak sevřel ruku v pěst.
+Pak si Nara všimla jeho rukou. Třásly se. Ne moc. Prsty pravé ruky se mu chvěly u boku, jako by je měl studené. Daven se podíval, kam se dívá ona, a sevřel ruku v pěst.
 
 „Vypnul jsem to,“ řekl.
 
@@ -42,11 +42,11 @@ Nezlobil se dobře. Nara to viděla a bylo to horší, než kdyby křičel. Nev�
 
 „Patří to jemu.“
 
-„Ne!“ Řekl to tak nahlas, že se oba zarazili. Síť se Nary opatrně zeptala, jestli je v bezpečí. Nara otázku zavřela. Daven pokračoval tišeji, ale hlas se mu třásl dál. „Ne. Jemu to nepatří. Je mu sedmnáct. Proto ho můžou vyjmout bez jeho souhlasu. Protože ze zákona ještě nerozhoduje. Za něj rozhodujeme my. Od toho jsme jeho rodiče.“
+„Ne!“ Řekl to tak nahlas, že se oba zarazili. Síť se Nary opatrně zeptala, jestli je v bezpečí. Nara otázku zavřela. Daven pokračoval tišeji, ale hlas se mu třásl dál. „Ne. Jemu to nepatří. Je mu sedmnáct. Proto ho můžou vyjmout bez jeho souhlasu. Ještě nerozhoduje sám. Za něj rozhodujeme my. Od toho jsme jeho rodiče.“
 
 „Celý život jsem za něj rozhodovala. Vyčítal mi to.“
 
-„O řádku. O zklidnění. O tom, s kým se smí vídat.“ Daven zavrtěl hlavou. „O věcech, na kterých nezáleželo. Rozhodovala jsi za něj o všem, na čem nezáleželo. A teď, jedinkrát, když na tom záleží, se bojíš rozhodnout. Protože by ti to vyčítal.“
+„O řádku. O zklidnění. O tom, s kým se smí vídat.“ Daven zavrtěl hlavou. „Rozhodovala jsi za něj o všem, na čem nezáleželo. A teď, jedinkrát, když na tom záleží, se bojíš rozhodnout. Protože by ti to vyčítal.“
 
 Nara mlčela.
 
@@ -56,11 +56,13 @@ Nara mlčela.
 
 „Tak co řekl?“
 
-Nara se na něj podívala. Pak se podívala na Ilanův vzkaz, který Daven pořád držel otevřený mezi nimi. *Já už to vím.*
+Nara se podívala na Ilanův vzkaz, který Daven pořád držel otevřený mezi nimi. *Já už to vím.*
 
 „Řekl, že ti to řekne sám,“ řekla.
 
-Daven zbledl. Nara to viděla. Krev mu odtekla z obličeje a on se chytil zárubně, ne proto, že by padal, ale aby měl ruku na něčem pevném.
+Daven zbledl. Krev mu odtekla z obličeje a on se chytil zárubně. Ne proto, že by padal. Potřeboval mít ruku na něčem pevném.
+
+![Ráno v kuchyni: Daven stojí ve dveřích a drží se zárubně, Nara u linky naproti němu](obrazky/kap14_rano.webp)
 
 „Takže on to chce,“ řekl. „Chce to, a ty…“
 
@@ -82,7 +84,7 @@ Seděli pak u stolu. Daven na židli, která byla dřív jeho a pak Ilanova. Nar
 
 „Ty víš. Ty víš.“ Zasmál se a smích se mu zlomil. „Čím to je, že ty všechno víš a nic z toho nepomáhá?“
 
-Pak vstal. Bylo to náhlé, jako by ho něco zvedlo.
+Pak vstal, náhle, jako by ho něco zvedlo.
 
 „Půjdu tam,“ řekl. „Za ní. Do úřadu.“
 
@@ -124,7 +126,7 @@ Lumi se na ni dívala.
 
 „Od kdy?“
 
-Nara otevřela nastavení vlastní komunikace. Nikdy tam nebyla. Neměla důvod. Všechno, co poslala, vždycky došlo.
+Nara otevřela nastavení vlastní komunikace. Nikdy tam nebyla. Všechno, co poslala, vždycky došlo.
 
 *Hodnocení rizika: zvýšené. Zdroj: bezpečnostní posouzení podání (8. den). Důsledek: odchozí komunikace se posuzuje před doručením. Příchozí komunikace s rizikovým obsahem se filtruje.*
 
@@ -136,7 +138,7 @@ A pod tím číslo.
 
 Nara si ho prohlédla, jak se prohlíží položka v rozpočtu, o které nikdo nevěděl.
 
-Čtyři tisíce dvě stě sedm zpráv, které jí kdosi poslal a které nikdy neviděla. Od dvacátého druhého dne, od chvíle, kdy podala Erenův odstavec a hlášení sítě do veřejné části. Síť je třídila potichu a Naře mezitím doručovala jen obyčejné zprávy: kancelář, soud, Lumi, Daven. Nara si toho nevšimla, protože obyčejných zpráv bylo dost.
+Čtyři tisíce dvě stě sedm zpráv, které jí kdosi poslal a které nikdy neviděla. Přicházely od dvacátého druhého dne, od chvíle, kdy podala Erenův odstavec a hlášení sítě do veřejné části. Síť je potichu odkládala a doručovala jí jen obyčejné zprávy: kancelář, soud, Lumi, Daven. Těch bylo dost, a tak si Nara ničeho nevšimla.
 
 *Zobrazit filtrovaný obsah? Zobrazení rizikového obsahu v době rodinné krize se nedoporučuje. Bude zaznamenáno.*
 
@@ -144,7 +146,7 @@ Nara si ho prohlédla, jak se prohlíží položka v rozpočtu, o které nikdo n
 
 Nara to udělala.
 
-Nejdřív nevěděla, na co se dívá. Zprávy šly jedna za druhou, krátké i dlouhé, s podpisy i bez nich, a síť je nesetřídila, protože k tomu nedostala pokyn. Seřadila je jen podle času.
+Nejdřív nevěděla, na co se dívá. Zprávy šly jedna za druhou, krátké i dlouhé, s podpisy i bez nich. Síť je seřadila jen podle času, protože jiný pokyn nedostala.
 
 *Děkuju.*
 
@@ -168,7 +170,7 @@ Tuhle větu někdo poslal bez podpisu a bez dalšího slova. Nara ji poznala, pr
 
 *Hledám v seznamu prvního transportu jméno. Jakékoli. Vybrala jsem si jedno. Oblast 3, modul 2, žena, 34 let, pekařka. Nevím proč. Chci, aby přistála. Je to hloupé?*
 
-Pod touhle zprávou byl odkaz. Nara ho otevřela. Vedl do sítě, na místo, které tam čtyři dny předtím nebylo. Někdo vzal veřejnou přílohu Terry, seznam necelých dvaceti čtyř tisíc jmen podle oblastí a modulů, a dal ho do sítě. Kdo chtěl, mohl si jedno jméno vzít. Napsat k němu, že ho má. Že na něj myslí.
+Pod touhle zprávou byl odkaz. Vedl do sítě, na místo, které tam čtyři dny předtím nebylo. Někdo vzal veřejnou přílohu Terry, seznam necelých dvaceti čtyř tisíc jmen podle oblastí a modulů, a dal ho do sítě. Kdo chtěl, mohl si jedno jméno vzít. Napsat k němu, že ho má. Že na něj myslí.
 
 Vzatých jmen bylo přes devět tisíc.
 
@@ -186,7 +188,7 @@ Nara zavřela síť. Dlouho seděla a dívala se do stolu.
 
 Ten den přišly ještě tři listiny. Síť je doručila včas, protože byly úřední.
 
-První poslala správa vodního okruhu. Klient, pro kterého Nara první den vyhrála jednání o přídělu vody. Krátce a zdvořile: *Z důvodu změny rizikového hodnocení advokátní kanceláře správa vodního okruhu ukončuje spolupráci. Děkujeme za dosavadní služby.* Pod tím znak správy a podpis, ke kterému patřil člověk. Nara ho znala. Kdysi spolu po jednání pili čaj na chodbě a on jí vyprávěl o dceři.
+První poslala správa vodního okruhu, klient, pro kterého Nara první den vyhrála jednání o přídělu vody. *Z důvodu změny rizikového hodnocení advokátní kanceláře správa vodního okruhu ukončuje spolupráci. Děkujeme za dosavadní služby.* Pod tím znak správy a podpis, ke kterému patřil člověk. Nara ho znala. Kdysi spolu po jednání pili čaj na chodbě a on jí vyprávěl o dceři.
 
 Druhá přišla ze soudu.
 
@@ -196,15 +198,11 @@ Lumi si to přečetla dvakrát.
 
 „Třicátý sedmý,“ řekla. „Den po…“
 
-„Den po lhůtě pana Davena.“
+„Den po lhůtě pana Davena,“ řekla Nara.
 
-„Ví to? Předsedkyně?“
+Nevěděla, jestli to Tann udělala schválně. Třicátý sedmý byl den, kdy už nebude co vzít zpět.
 
-„Zná zákon o výkonu trestu,“ řekla Nara. „Ví všechno, co víme my.“
-
-Nevěděla, jestli to Tann udělala schválně. Nevěděla, jestli by si to přála. Datum bylo jen datum. Den, kdy už nebude nic k vzetí zpět.
-
-Třetí listinu poslal Koloniální úřad. Nebyla určena Naře. Byla určena všem, a síť jí ji ukázala, protože se týkala věci, kterou vedla. Veřejné prohlášení.
+Třetí listinu poslal Koloniální úřad. Nebyla určena Naře, byla určena všem. Síť jí ji ukázala, protože se týkala věci, kterou vedla.
 
 *Koloniální úřad potvrzuje: souhrnné hlášení pozorovací sítě prokazuje, že první transport dorazil do místa výkonu a výsadek byl dokončen. Výkon trestu vyhnanství bez techniky se tím osvědčil jako humanitární alternativa, jak předpokládal rozsudek Terra.*
 
@@ -244,11 +242,11 @@ Komora volala ve dvě.
 
 Volal Matis Arel, předseda kárné sekce. Před dvaceti lety jí gratuloval k prvnímu ústavnímu vítězství a před dvaceti dny jí poslal zdvořilý dotaz na střet zájmů. Teď mluvil pomalu, jako mluví člověk, který ví, že je nahráván.
 
-„Komora zahajuje předběžné šetření,“ řekl. „Jedná se o střet zájmů. A o hodnocení rizika. Dostali jsme hlášení.“
+„Komora zahajuje předběžné šetření,“ řekl. „Kvůli střetu zájmů. A kvůli hodnocení rizika. Dostali jsme hlášení.“
 
 „Od koho?“
 
-„Od sítě. Automatické.“ Odmlčel se. „Naro, já ti nechci nic. Neříkám, že máš přestat. Říkám ti, jak to bude vypadat. Matka odsouzeného vede jménem osoby dotčené spor o celý transport a síť ji hodnotí jako rizikovou. Když prohraješ, budou se ptát, proč jsi to dělala. Když vyhraješ, budou se ptát ještě víc.“
+„Od sítě. Automatické.“ Odmlčel se. „Naro, já ti nechci nic. Neříkám, že máš přestat. Říkám ti, jak to bude vypadat. Matka odsouzeného se soudí o celý transport a síť ji vede jako rizikovou. Když prohraješ, budou se ptát, proč jsi to dělala. Když vyhraješ, budou se ptát ještě víc.“
 
 „A když to stáhnu?“
 
@@ -262,7 +260,7 @@ Arel chvíli mlčel.
 
 „Nemůžu ti říct nic.“
 
-„Já vím, že nemůžeš.“ Arel si povzdechl. Bylo to slyšet i přes síť. „To je na tom to nejhorší. Nemůžeš se bránit tím, co víš. Tak se nebraň. Vyjádření do sedmi dnů. Napiš mi, že jednáš podle svého svědomí. Na to se neptám.“
+„Já vím, že nemůžeš.“ Arel si povzdechl. Bylo to slyšet i přes síť. „To je na tom to nejhorší. Nemůžeš se bránit tím, co víš. Tak se nebraň. Vyjádření do sedmi dnů. Napiš mi, že jednáš podle svého svědomí. Na víc se neptám.“
 
 Ukončil hovor. Nara seděla nad ztichlou linkou a myslela na to, že lhůta k vyjádření skončí pět dní před jednáním. Arel s tím počítal. Dal jí sedm dní, protože jí víc dát nemohl. Ani on nebyl zlý.
 
@@ -274,17 +272,15 @@ Davenova zpráva přišla v pět. Šla rovnou, bez zpoždění. Daven nebyl rizi
 
 *Byl jsem u ní. Pustila mě. Řekl jsem, že žádost je moje a že nabídku přijímám. Řekla, že to není moje nabídka, že je tvoje a že moje žádost čeká na tebe. Řekla, že je jí to líto. Nevím, jestli to myslela vážně. Měl jsem to zapnuté, tak jsem se nezlobil. D.*
 
-Nara si to přečetla dvakrát. Ardaine mu řekla pravdu. Celou, přesně a bez laskavosti. Ardaine nic jiného neuměla.
+Nara si to přečetla dvakrát. Ardaine mu řekla pravdu. Celou, přesně a bez laskavosti. Nic jiného neuměla.
 
 Neodpověděla mu. Ne proto, že by nechtěla. Nevěděla, co by mu napsala, aby to nebylo *ne* ani *ano*.
-
-*Do odpovědi: 1 den.*
 
 *
 
 V deset večer seděla v kuchyni a na stole měla dvě volby.
 
-Ne na stole. V nastavení, kam se člověk nedívá. Jedna byla známá. *Zklidnění: automatické. Vypnout.* A pod ní menším písmem, že se to zaznamená. Druhá byla hlouběji, v nastavení, do kterého Nara nikdy nesáhla, protože nebylo proč. Síť ji tam schovávala, jako se schovávají věci, které má mít každý a nemá je používat nikdo.
+Ne na stole. V nastavení, kam se člověk nedívá. Jedna byla známá. *Zklidnění: automatické. Vypnout.* A pod ní menším písmem, že se to zaznamená. Druhá byla hlouběji, v nastavení, do kterého Nara nikdy nesáhla. Síť ji tam schovávala, jako se schovávají věci, které má mít každý a nemá je používat nikdo.
 
 *Spojení. Přerušit.*
 
@@ -298,7 +294,7 @@ Zklidnění se vypnulo bez přechodu.
 
 Nečekala to tak. Myslela si, že to bude jako ventilace, která přejde z nočního režimu do denního. Pomalu. Nebylo to pomalu. Bylo to, jako když někdo otevře dveře do místnosti, kde se křičí.
 
-Strach. Ten přišel první. Ne o sebe. O Ilana, celý a najednou. Všechno, co síť od prvního dne hladila a odkládala vedle ní na židli, teď leželo v ní. Hala. Šest set let. Ticho, který neznám. Pak hněv, horký a hloupý, na Davena, na Ardaine, na Peru Lind se šálkem v ruce, na sebe. Pak něco, co neuměla pojmenovat. Bylo to pod tím vším a bylo to největší.
+Strach. Ten přišel první. Ne o sebe. O Ilana, celý a najednou. Všechno, co síť od prvního dne hladila a odkládala vedle ní na židli, teď leželo v ní. Hala. Šest set let. *Ticho, který neznám.* Pak hněv, horký a hloupý, na Davena, na Ardaine, na Peru Lind se šálkem v ruce, na sebe. Pak něco, co neuměla pojmenovat. Bylo to pod tím vším a bylo to největší.
 
 Nara se chytila hrany stolu a dýchala.
 
@@ -326,7 +322,7 @@ Ventilaci. Ilan říkal, že má dva tóny. Měl pravdu. Jeden nízký, stálý,
 
 Pak vodu. Ve stěně za linkou tekla potrubím k sousedům, tiše, s drobným cuknutím pokaždé, když někdo pustil kohoutek. Pak bzučení chladicí skříně. Pak vlastní dech. Pak, ve spáncích, srdce.
 
-Nevěděla, kolik je hodin. To bylo nejdivnější. Neměla se kde podívat. Čas byl vždycky v řádku, přesný na vteřinu, a teď byl pryč a místo něj zbylo jen to, jak dlouho sedí. Nevěděla, jestli minutu, nebo deset. Uvědomila si, že nikdy v životě neodhadovala, kolik času uběhlo. Nebylo proč.
+Nevěděla, kolik je hodin. To bylo nejdivnější. Čas byl vždycky v řádku, přesný na vteřinu, a teď byl pryč a místo něj zbylo jen to, jak dlouho sedí. Nevěděla, jestli minutu, nebo deset. Uvědomila si, že nikdy v životě neodhadovala, kolik času uběhlo.
 
 Hodina, řekla si. Rozhodla se pro hodinu. Teď nevěděla, jak dlouho hodina trvá.
 
@@ -336,7 +332,7 @@ Pak si vzpomněla na světla. Ve dvacet tři hodin přecházely chodby Orsy na n
 
 Brečela. Nevěděla, kdy to začalo.
 
-Nebyl to pláč, jaký znala ze záznamů. Neměla ho kde vidět. Nikdo jí neukázal, jak vypadá, a nikdo se nezeptal, jestli je v bezpečí. Seděla u stolu, ruce na desce, a z očí jí teklo, a ona tomu nechala volný průběh, protože nebylo nic, co by to zastavilo. Ani ona to nezkoušela.
+Nebyl to pláč, jaký znala ze záznamů. Nikdo jí neukázal, jak vypadá, a nikdo se nezeptal, jestli je v bezpečí. Seděla u stolu, ruce na desce, a z očí jí teklo. Nebylo nic, co by to zastavilo. Ani ona to nezkoušela.
 
 Za tři týdny nebrečela ani jednou. Myslela si, že je silná.
 
@@ -348,15 +344,15 @@ Neudělala to z rozhodnutí. Prostě si sedla, tam, kde stála, mezi stolem a dv
 
 *Sedni si.*
 
-Na náměstí. Jednatřicet dní před rozsudkem. Ilan seděl na dlažbě a udělal jí vedle sebe místo, a ona ustoupila krokem doleva.
+Na náměstí. Jednatřicet dní před rozsudkem. Ilan seděl na dlažbě a posunul se, aby vedle něj bylo volno, a ona ustoupila krokem doleva.
 
 Teď seděla. Nikdo ji neviděl. Nikdo to nezaznamenal.
 
 *
 
-Myslela v tichu jinak.
+V tichu myslela jinak.
 
-Bez záznamu a bez toho, co jí síť podávala dřív, než se zeptala. Bez citací. Snažila se vybavit si přesné znění nabídky Sabe Ardaine a nešlo to. Měla ho v záznamu slovo od slova a teď z něj zbylo jen pár vět. *To není laskavost. To je řemeslo.* A *jen bude větší*. Zbytek byl pryč, nebo ležel někde, kam bez sítě nedosáhla.
+Bez záznamu, bez citací, bez toho, co jí síť podávala dřív, než se zeptala. Snažila se vybavit si přesné znění nabídky Sabe Ardaine a nešlo to. Měla ho v záznamu slovo od slova a teď z něj zbylo jen pár vět. *To není laskavost. To je řemeslo.* A *jen bude větší*. Zbytek byl pryč, nebo ležel někde, kam bez sítě nedosáhla.
 
 Jiné věty zbyly celé. Nemusela je hledat.
 
@@ -368,7 +364,7 @@ Jiné věty zbyly celé. Nemusela je hledat.
 
 *Doufám, že čtvrtý přistál.*
 
-Nara seděla na podlaze a tyhle věty jí ležely v hlavě vedle sebe. Nedaly se sečíst. Na náměstí to zkoušela a nešlo to. Nešlo to ani teď. Jen tu teď nebyl nikdo, kdo by ji od toho odvedl, aby se jí ulevilo.
+Ležely jí v hlavě vedle sebe a nedaly se sečíst. Na náměstí to zkoušela a nešlo to. Nešlo to ani teď. Jen tu teď nebyl nikdo, kdo by ji od toho odvedl, aby se jí ulevilo.
 
 Ilan by žil. Byl by doma. Mohla by se ho za deset let zeptat na cokoli.
 
@@ -386,7 +382,7 @@ Pomalu, jak to dělalo vždycky, na čtvrtinu. Nara se na to dívala z podlahy. 
 
 Hodina. Možná trochu víc.
 
-Nara se zvedla. Nohy měla ztuhlé. Postavila se ke stolu, kde seděla předtím, a ještě chvíli stála a poslouchala ventilaci. Dva tóny. Nízký a ten, co se zvedá.
+Nara se zvedla. Nohy měla ztuhlé. Ještě chvíli stála u stolu a poslouchala, jak se vyšší tón ventilace zvedá a klesá.
 
 Pak udělala ten pohyb, který dělala celý život, a síť se vrátila.
 

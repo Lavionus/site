@@ -52,4 +52,6 @@ I18N.pridej('en', {
   'cíp': 'point',
   'cípy': 'points',
   'cípů': 'points',
+  'Kolečko o poloměru r se odvaluje uvnitř (hypotrochoida) nebo vně (epitrochoida) pevného kruhu R a pero ve vzdálenosti d od středu kolečka kreslí křivku. Skládej víc vrstev, měň barvy a exportuj do PNG nebo SVG. Skutečná kolečka a prstence k 3D tisku navrhne': 'A wheel of radius r rolls inside (hypotrochoid) or outside (epitrochoid) a fixed ring R, and a pen at distance d from the wheel centre draws the curve. Stack several layers, change colours and export to PNG or SVG. Real wheels and rings for 3D printing are designed by',
+  'Spirograf – ozubená kolečka': 'Spirograph – Gear Wheels',
 });

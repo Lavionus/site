@@ -44,4 +44,13 @@ I18N.pridej('en', {
   '⚖️ Osobní projekt autora, poskytovaný bez záruky. Výpočty a údaje jsou orientační a nenahrazují odborníka; za škody vzniklé použitím stránek autor neodpovídá. Celý web je duševním vlastnictvím autora (© hdm@seznam.cz), kromě převzatých knihoven a podkladů uvedených u nich. Více v':
     '⚖️ A personal project of the author, provided without warranty. Calculations and data are indicative and do not replace an expert; the author is not liable for any damage caused by using the pages. The whole website is the author’s intellectual property (© hdm@seznam.cz), except for third-party libraries and materials credited with them. More in the',
   'podmínkách užívání na stránce O projektu': 'terms of use on the About page',
+  'Souvisí s naposledy otevřenou': 'Related to the last opened',
+  'Dlouho neotevřené': 'Not opened for a long time',
+  'dřív jste je používali, možná se hodí znovu': 'you used them before – they may come in handy again',
+  'Ještě neobjevené': 'Not discovered yet',
+  'Ukázat jiné neotevřené stránky': 'Show other unopened pages',
+  'Další': 'More',
+  'zatím neotevřeno {n} z {n2}': '{n} of {n2} not opened yet',
+  'Aplikací: {pocet} · kategorie': 'Apps: {pocet} · category',
+  'Aplikací: {pocet} v {n} podkategoriích': 'Apps: {pocet} in {n} subcategories',
 });
