@@ -1,13 +1,16 @@
 /* Vykrajovátka – ovládání stránky nad společným zapojením gen3d/aplikace.js:
    tady jen to, co je pro vykrajovátka zvláštní (galerie, text a obrázek z plátna, posuvníky, půdorys, výsledky).
    Stav = plochý projekt CC.VYCHOZI (+ vlastni), stejný jako dřív ve „vykrajovatko_nastaveni“ a v uložených tvarech. */
-/* global CC, CC_NAHLED, KRAB, G3D, Dialog, TrubkyGui, Tvary, THREE */
+/* global CC, CC_SKLAD, CC_NAHLED, KRAB, G3D, Dialog, TrubkyGui, Tvary, THREE, PANTO_SAB, I18N */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
   const css = (n, z) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || z;
   const fmt = G3D.fmt;
   let vys = null, sbirka = null, obrazekPlatno = null, zpravyVlastni = [], na2d = false;
+  // režim Skládané tvary: výsledek sady, manifold (načte se až při prvním přepnutí), pohled náhledu (díly / sestava)
+  let vysS = null, klicS = '', wasm = null, chybaW = '', nacitamW = false, pohledS = 'dily', tiskS = null;
+  const sklad = () => app.p.rezim === 'sklad';
   const stavZobr = { tisk: true };
   const nahled = CC_NAHLED.vytvorNahled($('platno'));
 
@@ -29,10 +32,15 @@
     poNaplneni: q => vyplnVlastni(q),
     prepocitej: () => naplanuj(),
     png: () => (na2d ? $('obrys-plocha').toDataURL('image/png') : nahled.png()),
+    soubor: q => (q.rezim === 'sklad' ? 'vykrajovatka_' + q.sklad.druh : 'vykrajovatko'),
     pohled: j => pohled(j),
     exportStl: () => exportuj('stl'),
     doModelare: () => (lzeExport() ? { data: soubor3mf(), pripona: '.3mf' } : null),
     nahodny: q => {
+      if (q.rezim === 'sklad') {
+        const P = CC_SKLAD.PREDVOLBY, v = P[Math.floor(Math.random() * P.length)];
+        return predvolbaSkladu(G3D.kopie(q), v);
+      }
       const t = CC.KATALOG.filter(x => x.id !== 'text' && x.id !== 'image' && x.id !== q.shapeType);
       const n = Object.assign(G3D.kopie(q), { shapeType: t[Math.floor(Math.random() * t.length)].id });
       if (n.lockAspect) n.length = CC.delkaPodlePomeru(n);
@@ -215,7 +223,7 @@
   });
   $('textValue').addEventListener('input', () => { clearTimeout(casovace.text); casovace.text = setTimeout(() => nastav('textValue', $('textValue').value, 'textValue'), 180); });
   // barva objektu a průhlednost hned při tažení (bez přestavby sítě)
-  $('objectColorPicker').addEventListener('input', () => nahled.vzhled(0, $('objectColorPicker').value));
+  $('objectColorPicker').addEventListener('input', () => { if (!sklad()) nahled.vzhled(0, $('objectColorPicker').value); });
   $('imageFile').addEventListener('change', async e => {
     const soubor = e.target.files && e.target.files[0];
     if (!soubor) return;
@@ -237,9 +245,23 @@
     document.querySelectorAll('[data-r]').forEach(el => { el.value = q[el.dataset.r]; popisek(el.dataset.r, q[el.dataset.r]); });
     $('tHrany').setAttribute('aria-pressed', String(q.showEdges));
     $('tMrizka').setAttribute('aria-pressed', String(q.showGrid));
+    $('testo').value = q.sklad.testo;
   }
   function viditelnost() {
     const q = app.p;
+    const jeS = q.rezim === 'sklad';
+    document.querySelectorAll('[data-rezim]').forEach(el => { el.hidden = (el.dataset.rezim === 'sklad') !== jeS; });
+    document.querySelectorAll('[data-druh]').forEach(el => { el.hidden = el.dataset.druh !== q.sklad.druh; });
+    $('typy').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.typRezim ? !jeS : jeS && b.dataset.typDruh === q.sklad.druh)));
+    $('tabSestava').hidden = !jeS;
+    $('karta3d').hidden = na2d && jeS;
+    if (!jeS && $('tabSestava').getAttribute('aria-selected') === 'true') prepniNahled('3d');
+    const otevrena = document.querySelector('.zalozky [aria-selected="true"]');
+    if (otevrena && otevrena.hidden) TrubkyGui.otevriZalozku('vysledky');
+    $('zasDiluPole').hidden = q.sklad.zasMotiv === 'sobik';
+    $('formaPole').style.opacity = q.sklad.forma ? '1' : '.45';
+    $('formaJamek').disabled = $('formaHloubka').disabled = !q.sklad.forma;
+    $('kvetListu').disabled = !q.sklad.kvetListy;
     const mapa = { star: 'starOptions', polygon: 'polygonOptions', flower: 'flowerOptions', snowflake: 'snowOptions', tree: 'treeOptions', text: 'textOptions', image: 'imageOptions' };
     document.querySelectorAll('.shape-options').forEach(e => e.classList.toggle('active', e.id === mapa[q.shapeType]));
     $('galerie').querySelectorAll('button').forEach(b => {
@@ -271,6 +293,8 @@
     return q;
   }
   function prepocitej(novyPohled) {
+    if (sklad()) { prepocitejSklad(novyPohled); return; }
+    $('animPanel').hidden = true;
     const q = projektKVypoctu();
     if (q.shapeType !== 'text' && q.shapeType !== 'image') zpravyVlastni = [];
     nahled.barvy(css('--border-strong'), css('--border'), css('--text'));
@@ -340,6 +364,7 @@
   /* ---------- půdorys (2D) ---------- */
   function vykresliPudorys() {
     const platno = $('obrys-plocha');
+    if (na2d && sklad()) { kresliPudorysSkladu(platno); return; }
     if (!na2d || !vys || !vys.o) return;
     const sirkaCss = platno.clientWidth || 400, vyskaCss = platno.clientHeight || 400;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -369,16 +394,27 @@
     ctx.fillStyle = css('--text-muted', '#b0b0b0'); ctx.font = '13px ' + css('--font', 'sans-serif');
     ctx.fillText('— vnější obrys   – – vnitřní líc stěny   ⋯ límec   ▫ čtverec mřížky 10 mm', 12, vyskaCss - 30);
   }
-  function prepniNahled(dvaD) {
+  /** Náhled: '3d' (model / díly sady), '2d' (půdorys), 'sestava' (složení z těsta – jen sada). */
+  function prepniNahled(co) {
+    if (co === true) co = '2d'; else if (co === false) co = '3d';
+    const dvaD = co === '2d', sest = co === 'sestava' && sklad();
     na2d = dvaD;
-    $('tab3d').setAttribute('aria-selected', String(!dvaD)); $('tab2d').setAttribute('aria-selected', String(dvaD));
+    $('tab3d').setAttribute('aria-selected', String(co === '3d')); $('tab2d').setAttribute('aria-selected', String(dvaD));
+    $('tabSestava').setAttribute('aria-selected', String(sest));
     $('obrys-plocha').hidden = !dvaD;
+    $('karta3d').hidden = dvaD && sklad();   // půdorys sady zabírá celou plochu
+    if (sklad() && !dvaD) {
+      const novy = sest ? 'sestava' : 'dily';
+      if (novy !== pohledS) { pohledS = novy; zastavAnimaci(); zobrazSklad(true); }
+    }
+    $('animPanel').hidden = !(sklad() && !dvaD && pohledS === 'sestava');
     if (dvaD) vykresliPudorys(); else nahled.prekresli();
   }
-  $('tab3d').addEventListener('click', () => prepniNahled(false));
-  $('tab2d').addEventListener('click', () => prepniNahled(true));
+  $('tab3d').addEventListener('click', () => prepniNahled('3d'));
+  $('tab2d').addEventListener('click', () => prepniNahled('2d'));
+  $('tabSestava').addEventListener('click', () => prepniNahled('sestava'));
   new ResizeObserver(() => vykresliPudorys()).observe($('canvas-container'));
-  function pohled(j) { prepniNahled(false); nahled.pohled(j); }
+  function pohled(j) { if (na2d) prepniNahled('3d'); nahled.pohled(j); }
 
   /* ---------- nabídky, export ---------- */
   TrubkyGui.pripoj({ klic: 'webapp_vykrajovatko_gui', pohled: j => pohled(j) });
@@ -399,6 +435,10 @@
     $('seznamPredvoleb').appendChild(b);
   }
   function lzeExport() {
+    if (sklad()) {
+      if (!vysS || !vysS.dily.length) { Dialog.chyba(vysS && vysS.chyba || chybaW || 'Sada se ještě počítá.'); return false; }
+      return true;
+    }
     if (!vys || !vys.poz) { Dialog.chyba(vys && vys.chyba || 'Nejdřív je potřeba vykrajovátko vygenerovat.'); return false; }
     return true;
   }
@@ -409,9 +449,10 @@
     const cisty = zaklad.replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'tvar';
     return `vykrajovatko_${cisty}.${pripona}`;
   }
-  const soubor3mf = () => { const s = CC.svar(vys.poz, vys.idx); return KRAB.soubor3mf([{ nazev: 'Vykrajovátko', poz: s.poz, idx: s.idx, barva: app.p.objectColor }], app.p.nazev || 'Vykrajovátko'); };
+  const soubor3mf = () => { if (sklad()) return soubor3mfSkladu(); const s = CC.svar(vys.poz, vys.idx); return KRAB.soubor3mf([{ nazev: 'Vykrajovátko', poz: s.poz, idx: s.idx, barva: app.p.objectColor }], app.p.nazev || 'Vykrajovátko'); };
   function exportuj(druh) {
     if (!lzeExport()) return;
+    if (sklad()) { exportujSklad(druh); return; }
     if (druh === 'stl') { app.stahni(CC.stl(vys.poz, vys.idx), jmenoSouboru('stl'), 'model/stl'); Dialog.info('STL uloženo (mm, Z nahoru, stojí na podložce).'); }
     else if (druh === '3mf') app.stahni(soubor3mf(), jmenoSouboru('3mf'), 'model/3mf');
     else if (druh === 'obj') { app.stahni(CC.obj(vys.poz, vys.idx), jmenoSouboru('obj'), 'text/plain'); Dialog.info('OBJ uloženo.'); }
@@ -421,16 +462,392 @@
   $('btn3mf').addEventListener('click', () => exportuj('3mf'));
   $('btnObj').addEventListener('click', () => exportuj('obj'));
   $('btnSvg').addEventListener('click', () => exportuj('svg'));
-  $('btnFit').addEventListener('click', () => { prepniNahled(false); nahled.pohled('ponech'); });
+  $('btnFit').addEventListener('click', () => { if (na2d) prepniNahled('3d'); nahled.pohled('ponech'); });
   $('btnGenerate').addEventListener('click', () => { prepocitej(true); });
   app.prepinac('tRez', h => { nahled.prepni('rez', h); $('legRez').hidden = !h; });
   app.prepinac('tPrevisy', h => { nahled.prepni('previsy', h); $('legPrevisy').hidden = !(h && stavZobr.tisk); }, true);
   app.prepinac('tPravitka', h => nahled.prepni('pravitka', h), true);
-  app.prepinac('tTisk', h => { stavZobr.tisk = h; zobrazModel(true); });
+  app.prepinac('tTisk', h => { stavZobr.tisk = h; if (sklad()) zobrazSklad(true); else zobrazModel(true); });
+
+  /* ==================================================================
+     Režim Skládané tvary – sada vykrajovátek (cookieCutter/sklad.js nad manifoldem)
+     ================================================================== */
+  const KONSTR = ['height', 'wallThickness', 'bladeThickness', 'bladeHeight', 'bladeInside', 'collarOn', 'collarHeight', 'collarWidth', 'collarFillet', 'collarFilletRadius', 'resolution'];
+  const tr = t => (typeof I18N !== 'undefined' && I18N.preloz ? I18N.preloz(t) : t);
+  const esc = G3D.esc;
+  function predvolbaSkladu(q, v) {
+    q.rezim = 'sklad';
+    Object.assign(q.sklad, v.s);
+    const T = CC.TESTA[q.sklad.testo];
+    if (T && q.sklad.testo !== 'vlastni') { q.sklad.nakynuti = T.nakynuti; q.sklad.rozteceni = T.rozteceni; }
+    return q;
+  }
+  for (const v of CC_SKLAD.PREDVOLBY) {
+    const b = document.createElement('button'); b.className = 'pol'; b.setAttribute('role', 'menuitem');
+    b.innerHTML = `${esc(v.nazev)}<span class="pozn">${esc(v.popis)}</span>`;
+    b.addEventListener('click', () => { app.zmen(q => predvolbaSkladu(q, v)); app.naplnFormular(); });
+    $('seznamSkladu').appendChild(b);
+  }
+  // dlaždice druhu vlevo nahoře
+  $('typy').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    app.zmen(q => { if (b.dataset.typRezim) q.rezim = 'jeden'; else { q.rezim = 'sklad'; q.sklad.druh = b.dataset.typDruh; } });
+    app.naplnFormular();
+  });
+  // těsto: typické hodnoty nakynutí a roztečení; ruční změna → „vlastní hodnoty“
+  for (const [k, T] of Object.entries(CC.TESTA)) { const o = document.createElement('option'); o.value = k; o.textContent = T.nazev; $('testo').appendChild(o); }
+  $('testo').addEventListener('change', () => {
+    const v = $('testo').value, T = CC.TESTA[v];
+    app.zmen(q => { q.sklad.testo = v; if (v !== 'vlastni') { q.sklad.nakynuti = T.nakynuti; q.sklad.rozteceni = T.rozteceni; } });
+    app.naplnFormular();
+  });
+  for (const k of ['nakynuti', 'rozteceni']) {
+    const el = $(k); el.dataset.g3d = 'ne';
+    el.addEventListener('change', () => {
+      const x = G3D.ctiCislo(el.value);
+      if (!Number.isFinite(x)) { el.classList.add('spatne'); return; }
+      el.classList.remove('spatne');
+      app.zmen(q => { q.sklad[k] = x; const T = CC.TESTA[q.sklad.testo]; if (T && q.sklad.testo !== 'vlastni' && Math.abs(T[k] - x) > 1e-9) q.sklad.testo = 'vlastni'; });
+      app.naplnFormular();
+    });
+  }
+  $('listekDruh').addEventListener('change', () => {
+    const v = $('listekDruh').value, L = CC_SKLAD.LISTKY[v];
+    app.zmen(q => { q.sklad.listekDruh = v; q.sklad.listekVelikosti = L.velikosti; q.sklad.listkuNaKvet = L.pocet; });
+    app.naplnFormular();
+  });
+
+  function prepocitejSklad(novyPohled) {
+    const q = app.p, st = $('stav3d');
+    nahled.barvy(css('--border-strong'), css('--border'), css('--text'));
+    nahled.prepni('hrany', q.showEdges);
+    nahled.stav.mrizka = q.showGrid;
+    if (!wasm) {
+      if (!nacitamW && !chybaW) {
+        nacitamW = true;
+        app.manifold().then(w => { wasm = w; naplanuj(); })
+          .catch(e => { chybaW = 'Geometrické jádro (manifold-3d) se nenačetlo: ' + (e && e.message || e); naplanuj(); });
+      }
+      st.textContent = chybaW || 'Načítám geometrické jádro…'; st.classList.toggle('chyba', !!chybaW);
+      if (chybaW) app.hlaseni([], { chybaStavby: chybaW, boxy: ['boxTvar', 'boxKonstrukce'] });
+      return;
+    }
+    const klic = JSON.stringify([q.sklad, KONSTR.map(k => q[k])]);
+    if (klic !== klicS) {
+      vysS = CC_SKLAD.vypocet(wasm, q); klicS = klic; tiskS = null; novyPohled = true;
+      animT = Infinity;
+      exportDilu();
+    }
+    st.textContent = vysS.chyba || ''; st.classList.toggle('chyba', !!vysS.chyba);
+    zobrazSklad(novyPohled);
+    app.hlaseni(vysS.H.concat([{ uroven: 'info', text: 'Potraviny: PLA/PETG jen na krátký kontakt s těstem, filament s certifikací pro potraviny, mýt ve vlažné vodě (ne v myčce), poškrábané vyměnit.', pole: [] }]),
+      { chybaStavby: vysS.chyba ? 'Sadu nelze sestavit: ' + vysS.chyba : '', boxy: ['boxTvar', 'boxKonstrukce'] });
+    vypisSklad(q);
+    vykresliPudorys();
+  }
+  /** Díly k tisku vedle sebe na podložce (vykrajovátka límcem dolů, razítka a forma dnem dolů). */
+  function tiskDily() {
+    if (!tiskS) tiskS = G3D.tiskoveRozlozeni(vysS.dily.map(d => ({ nazev: d.nazev, jmeno: 'dil' + d.cislo, poz: d.poz, idx: d.idx, barva: d.barva, otocit: false, druhDilu: d.druhDilu, cislo: d.cislo })), 1, 6, 220);
+    return tiskS;
+  }
+  function zobrazSklad(novyPohled) {
+    const q = app.p;
+    if (!vysS || !vysS.dily.length) { nahled.nastav(null); $('legPrevisy').hidden = true; $('animPanel').hidden = true; return; }
+    const pozadi = q.bgAuto ? null : q.bgColor;
+    if (pohledS === 'sestava') {
+      nahled.nastav(vysS.sestava.map(d => ({ poz: d.poz, idx: d.idx, barva: d.barva, kryti: 1 })), { tisk: false, uhel: 45, pozadi, novyPohled, animace: animFce() });
+      $('legPrevisy').hidden = true;
+      if (!na2d) $('animPanel').hidden = false;
+      popisAnimace();
+    } else {
+      const L = tiskDily();
+      nahled.nastav(L.map(d => {
+        const b = G3D.obal(d.poz);
+        return { poz: stavZobr.tisk ? d.poz : preklop(d.poz, b[5]), idx: d.idx, barva: d.barva, kryti: q.opacity / 100 };
+      }), { tisk: stavZobr.tisk, uhel: 45, pozadi, novyPohled });
+      $('legPrevisy').hidden = !(stavZobr.tisk && nahled.stav.previsy);
+      $('animPanel').hidden = true;
+    }
+  }
+
+  /* ---------- animace složení ---------- */
+  let animT = Infinity, animBezi = false, animCas = 0;
+  const pocetKroku = () => (vysS && vysS.sestava.length ? Math.max(...vysS.sestava.map(d => d.krok)) + 1 : 1);
+  function animFce() {
+    if (!vysS) return null;
+    const K = pocetKroku(), zdvih = Math.max(25, (vysS.vyska || 30) * 0.7);
+    return i => {
+      const d = vysS.sestava[i]; if (!d) return [0, 0, 0];
+      if (animT >= K) return [0, 0, 0];
+      if (animT < d.krok) return null;
+      const u = Math.min(1, animT - d.krok), e = 1 - Math.pow(1 - u, 3);
+      return [0, 0, (1 - e) * zdvih];
+    };
+  }
+  function popisAnimace() {
+    const K = pocetKroku(), t = Math.min(animT, K);
+    $('animKrok').max = String(K); $('animKrok').value = String(t);
+    $('animCislo').textContent = `${Math.min(K, Math.floor(t) + (t >= K ? 0 : 1))} / ${K}`;
+    const kroky = vysS ? vysS.animKroky : [];
+    $('animText').textContent = t >= K ? tr('Složeno') + ' – ' + (vysS ? CC_SKLAD.popis(app.p).replace(/^\S+\s/, '') : '') : (kroky[Math.floor(t)] || '');
+  }
+  function nastavAnimaci(t) { animT = t; nahled.animuj(animFce()); popisAnimace(); }
+  function zastavAnimaci() { animBezi = false; $('btnAnim').textContent = '▶ Složit'; }
+  function prehraj() {
+    if (!sklad() || !vysS) return;
+    if (pohledS !== 'sestava' || na2d) prepniNahled('sestava');
+    if (animBezi) { zastavAnimaci(); return; }
+    if (animT >= pocetKroku()) animT = 0;
+    animBezi = true; animCas = performance.now(); $('btnAnim').textContent = '⏸ Pauza';
+    const krok = ted => {
+      if (!animBezi) return;
+      const dt = Math.min(0.1, (ted - animCas) / 1000); animCas = ted;
+      const t = animT + dt * 0.9, K = pocetKroku();
+      nastavAnimaci(Math.min(t, K));
+      if (t >= K) { zastavAnimaci(); return; }
+      requestAnimationFrame(krok);
+    };
+    requestAnimationFrame(krok);
+  }
+  $('btnAnim').addEventListener('click', prehraj);
+  $('btnAnim2').addEventListener('click', () => { animT = Infinity; prehraj(); });
+  $('animKrok').addEventListener('input', () => { zastavAnimaci(); nastavAnimaci(+$('animKrok').value); });
+
+  /* ---------- výsledky, kusovník, návod, vzorce ---------- */
+  function vypisSklad(q) {
+    const el = $('vVysledky'), d = CC_SKLAD.DRUHY[q.sklad.druh];
+    const T = CC_SKLAD.testo(q.sklad);
+    $('infoShape').textContent = d.znak + ' ' + d.nazev;
+    if (!vysS || !vysS.dily.length) {
+      el.innerHTML = box('Sada', 'nelze sestavit', vysS && vysS.chyba);
+      for (const id of ['dimensionsInfo', 'wallInfo', 'volumeInfo', 'triInfo']) $(id).textContent = '';
+      $('vSit').innerHTML = ''; $('kusovnik').innerHTML = ''; $('navod').innerHTML = '';
+      souhrnySkladu(q); vzorce(q, T);
+      return;
+    }
+    const vyk = vysS.dily.filter(x => x.druhDilu === 'vykrajovatko');
+    const kusu = vyk.reduce((a, x) => a + x.kusu, 0);
+    const nej = vysS.dily.reduce((a, x) => (Math.max(x.rozmer.s, x.rozmer.v) > Math.max(a.rozmer.s, a.rozmer.v) ? x : a));
+    const odh = G3D.odhadTisku(vysS.objem, CC.HUSTOTA_PLA * 1000, { dilu: vysS.dily.length });
+    const dalsi = vysS.dily.length - vyk.length;
+    const nv = vyk.length;
+    $('dimensionsInfo').textContent = dalsi ? `${nv} vykrajovátek + ${dalsi} další díly · ${kusu} kusů těsta na sestavu` : `${nv} vykrajovátek · ${kusu} kusů těsta na sestavu`;
+    $('wallInfo').textContent = `stěna ${mm(q.wallThickness)} mm · ostří ${mm(Math.min(q.bladeThickness, q.wallThickness))} mm`;
+    $('volumeInfo').textContent = `≈ ${mm(odh.g)} g PLA`;
+    $('triInfo').textContent = `${vysS.troj.toLocaleString('cs-CZ')} trojúhelníků`;
+    let h = box('Sada', `${vyk.length} vykrajovátek`, dalsi ? `+ ${vysS.dily.filter(x => x.druhDilu === 'razitko').length} razítek, ${vysS.dily.filter(x => x.druhDilu === 'forma').length} forma` : 'bez razítek a formy');
+    h += box('Kusů těsta', `${kusu} ks na sestavu`, `${kusu * q.sklad.sad} celkem na ${q.sklad.sad} ${q.sklad.sad === 1 ? 'sestavu' : q.sklad.sad < 5 ? 'sestavy' : 'sestav'}`);
+    h += box('Největší díl', `${fmt(nej.rozmer.s, 0)} × ${fmt(nej.rozmer.v, 0)} mm`, nej.nazev);
+    h += box('Sestava', `výška ≈ ${fmt(vysS.vyska, 0)} mm`, `plát po upečení ${fmt(T.tb, 2)} mm`);
+    if (vysS.zarez) h += box('Zářez', `${fmt(vysS.zarez.sirka, 2)} mm`, `hloubka ${[...new Set(vysS.zarez.hloubky.map(x => fmt(x, 1)))].join(' / ')} mm${vysS.zarez.uhel !== 90 ? ', díly po 60°' : ''}`);
+    if (vysS.vnoreni) h += box('Vnoření sady', vysS.vnoreni.ok ? '✔ vejde se' : '✖ nevejde se', `nejmenší vůle ${fmt(vysS.vnoreni.min, 1)} mm`, vysS.vnoreni.ok ? 'ok-t' : 'chyba-t');
+    h += box('Objem', `${fmt(vysS.objem / 1000, 2)} cm³`, 'všechny díly');
+    h += box('Hmotnost', `${fmt(odh.g, 1)} g`, 'PLA 1,24 g/cm³');
+    h += box('Filament', `${fmt(odh.metru, 2)} m`, 'průměr 1,75 mm');
+    h += box('Doba tisku', `≈ ${odh.minut < 60 ? odh.minut + ' min' : fmt(odh.minut / 60, 1) + ' h'}`, 'hrubý odhad, vrstva 0,2 mm');
+    el.innerHTML = h;
+    // síť každého dílu
+    let tesnych = 0;
+    for (const x of vysS.dily) {
+      const sv = x.druhDilu === 'vykrajovatko' ? CC.svar(x.poz, x.idx) : x, k = KRAB.kontrolaSite(sv.poz, sv.idx);
+      if (k.uzavrena && k.teles === 1) tesnych++;
+    }
+    $('vSit').innerHTML = box('Sítě dílů', tesnych === vysS.dily.length ? '✔ těsné' : `✖ ${vysS.dily.length - tesnych} netěsné`, `${vysS.dily.length} dílů, každý jedno těleso`, tesnych === vysS.dily.length ? 'ok-t' : 'chyba-t');
+    // kusovník
+    let t = '<table class="kusovnik"><thead><tr><th>#</th><th>Díl</th><th class="c">Rozměr (mm)</th><th class="c">Na sestavu</th><th class="c">Celkem</th><th></th></tr></thead><tbody>';
+    for (const x of vysS.dily) {
+      const r = `${fmt(x.rozmer.s, 0)} × ${fmt(x.rozmer.v, 0)}${x.rozmer.h ? ' × ' + fmt(x.rozmer.h, 0) : ''}`;
+      const vk = x.druhDilu === 'vykrajovatko';
+      t += `<tr><td>${x.cislo}</td><td><i class="barva" style="background:${x.barva}"></i>${esc(x.nazev)}</td><td class="c">${r}</td>`
+        + `<td class="c">${vk ? x.kusu + ' ks' : '–'}</td><td class="c">${vk ? x.celkem + ' ks' : '1×'}</td><td><button type="button" data-stl="${x.cislo}">⬇ STL</button></td></tr>`;
+    }
+    t += '</tbody></table>';
+    if (vysS.vnoreni) t += `<p class="vzorec" style="margin-top:8px">Uložení do sebe: ${vysS.vnoreni.retez.join(' ⊃ ')} – ${vysS.vnoreni.ok ? 'vejde se' : 'nevejde se'} (nejmenší vůle ${fmt(vysS.vnoreni.min, 1)} mm).</p>`;
+    $('kusovnik').innerHTML = t;
+    $('navod').innerHTML = vysS.kroky.map(k => `<li>${esc(k)}</li>`).join('');
+    souhrnySkladu(q); vzorce(q, T);
+  }
+  $('kusovnik').addEventListener('click', e => {
+    const b = e.target.closest('[data-stl]'); if (!b || !lzeExport()) return;
+    const d = vysS.dily.find(x => x.cislo === +b.dataset.stl);
+    if (d) app.stahni(KRAB.stlBinarni(G3D.tiskoveRozlozeni([d], 1), 'vykrajovatka - ' + d.nazev), jmenoDilu(d, 'stl'), 'model/stl');
+  });
+  function souhrnySkladu(q) {
+    TrubkyGui.souhrn('sSestava', CC_SKLAD.popis(q).replace(/^\S+\s/, ''), true);
+    TrubkyGui.souhrn('sTesto', `${fmt(q.sklad.tloustka)} mm · vůle ${fmt(q.sklad.vule, 2)}`, true);
+    const hv = fmt(q.height), st = fmt(q.wallThickness, 2), os = fmt(q.bladeThickness, 2);
+    TrubkyGui.souhrn('sKonstrukce', q.collarOn ? `výška ${hv} · stěna ${st} · ostří ${os} · límec` : `výška ${hv} · stěna ${st} · ostří ${os}`, true);
+  }
+  function vzorce(q, T) {
+    const s = q.sklad;
+    const z90 = CC_SKLAD.zarezSirka(T.tb, 90, T.vule) + 2 * T.e;
+    const tb = fmt(T.tb, 2), tt = fmt(T.t), kn = fmt(1 + s.nakynuti / 100, 2), vl = fmt(T.vule, 2), ee = fmt(T.e, 2), zz = fmt(z90, 2);
+    $('testoVzorec').textContent = `Plát po upečení ≈ ${tb} mm. Zářez pro kříž = ${tt} × ${kn} + vůle ${vl} + 2 × ${ee} = ${zz} mm.`;
+    const z = vysS && vysS.zarez;
+    let zv = '';
+    if (z && s.druh === 'zasouvaci') {
+      const sr = fmt(z.sirka, 2), hl = [...new Set(z.hloubky.map(x => fmt(x, 1)))].join(' / ');
+      zv = z.uhel !== 90 ? `Zářez ${sr} mm (díly po 60°: plát/sin 60° + plát/tan 60° + vůle), hloubka ${hl} mm – třetiny společné výšky dílů (+ roztečení).`
+        : `Zářez ${sr} mm (plát po upečení + vůle + 2 × roztečení), hloubka ${hl} mm – polovina společné výšky dílů (+ roztečení).`;
+    }
+    $('zarezVzorec').textContent = zv;
+    let hv2 = '';
+    if (s.druh === 'hvezda' && vysS && vysS.dily.length) {
+      const nv = vysS.sestava.length - (s.spicka ? 1 : 0), tl = fmt(T.tb, 1), vy = fmt(nv * T.tb, 0), po = fmt((s.hvezdaMax - s.hvezdaMin) / Math.max(1, s.hvezdaVelikosti - 1), 1);
+      hv2 = s.spicka ? `Vrstev ${nv} × ${tl} mm = ${vy} mm + špička; velikosti po ${po} mm.` : `Vrstev ${nv} × ${tl} mm = ${vy} mm; velikosti po ${po} mm.`;
+    }
+    $('hvezdaVzorec').textContent = hv2;
+    $('kalibVzorec').innerHTML = '';
+    if (s.druh === 'kalibrace' && z && z.kalibrace) {
+      const seznam = z.kalibrace.map(x => `${fmt(x.t)} → ${fmt(x.sirka, 2)}`).join(' · ');
+      const a = document.createElement('span'); a.textContent = `Zářezy (plát → zářez, mm): ${seznam}.`;
+      const b = document.createElement('span'); b.textContent = ' Platí zářez, který drží bez tlačení – jeho tloušťku zadejte do „Tloušťka plátu“.';
+      $('kalibVzorec').append(a, b);
+    }
+  }
+
+  /* ---------- půdorys sady: vnořená sada soustředně, ostatní díly vedle ---------- */
+  function kresliPudorysSkladu(platno) {
+    const sirkaCss = platno.clientWidth || 400, vyskaCss = platno.clientHeight || 400;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    platno.width = Math.max(1, Math.round(sirkaCss * dpr)); platno.height = Math.max(1, Math.round(vyskaCss * dpr));
+    const ctx = platno.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = css('--bg-deep', '#121212'); ctx.fillRect(0, 0, sirkaCss, vyskaCss);
+    if (!vysS || !vysS.dily.length) return;
+    const vyk = vysS.dily.filter(x => x.druhDilu === 'vykrajovatko');
+    const vnor = vysS.vnoreni ? vysS.vnoreni.retez.map(c => vyk.find(x => x.cislo === c)) : [];
+    const bunky = [];
+    if (vnor.length) bunky.push({ dily: vnor, nazev: 'vnořená sada ' + vysS.vnoreni.retez.join(' ⊃ ') });
+    for (const x of vyk) if (!vnor.includes(x)) bunky.push({ dily: [x], nazev: x.cislo + '. ' + x.nazev });
+    for (const b of bunky) {
+      const r = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+      const posun = x => {
+        if (!vysS.vnoreni || b.dily.length < 2 || x === b.dily[0]) return [0, 0];
+        let dx = 0, dy = 0;   // posuny po řetězu (lístky se srovnávají na střed obálky)
+        for (const p of vysS.vnoreni.pary) { dx += p.posun[0]; dy += p.posun[1]; if (p.mensi === x.cislo) break; }
+        return [dx, dy];
+      };
+      b.posun = posun;
+      for (const x of b.dily) { const [dx, dy] = posun(x); for (const c of [x.cc.o.limec, x.cc.o.zaklad]) if (c) for (const q of c) { r.x0 = Math.min(r.x0, q.x + dx); r.x1 = Math.max(r.x1, q.x + dx); r.y0 = Math.min(r.y0, q.y + dy); r.y1 = Math.max(r.y1, q.y + dy); } }
+      b.r = r;
+    }
+    // rozložení do řádků ve stejném měřítku
+    const mez = 14, celkS = bunky.reduce((a, b) => a + b.r.x1 - b.r.x0 + mez, 0);
+    let mer = Infinity, rozl = null;
+    for (let radku = 1; radku <= bunky.length; radku++) {
+      const naRadek = Math.ceil(bunky.length / radku), R = [];
+      for (let i = 0; i < bunky.length; i += naRadek) R.push(bunky.slice(i, i + naRadek));
+      const W = Math.max(...R.map(rr => rr.reduce((a, b) => a + b.r.x1 - b.r.x0 + mez, 0)));
+      const Hh = R.reduce((a, rr) => a + Math.max(...rr.map(b => b.r.y1 - b.r.y0)) + mez + 6, 0);
+      const m = Math.min((sirkaCss - 20) / W, (vyskaCss - 90) / Hh);
+      if (m > (Number.isFinite(mer) ? mer : 0)) { mer = m; rozl = R; }
+    }
+    void celkS;
+    ctx.font = '12px ' + css('--font', 'sans-serif');
+    let y = 52;
+    for (const R of rozl) {
+      const vyskaR = Math.max(...R.map(b => b.r.y1 - b.r.y0));
+      const W = R.reduce((a, b) => a + b.r.x1 - b.r.x0 + mez, 0) - mez;
+      let x = (sirkaCss - W * mer) / 2;
+      for (const b of R) {
+        const cx = x - b.r.x0 * mer, cy = y + 14 + b.r.y1 * mer;
+        for (const d of b.dily) {
+          const [dx, dy] = b.posun(d), o = d.cc.o;
+          const cesta = (c, barva, sirka, dash) => {
+            ctx.save(); ctx.setLineDash(dash || []); ctx.strokeStyle = barva; ctx.lineWidth = sirka; ctx.beginPath();
+            c.forEach((q, i) => { const px = cx + (q.x + dx) * mer, py = cy - (q.y + dy) * mer; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+            ctx.closePath(); ctx.stroke(); ctx.restore();
+          };
+          if (o.limec) cesta(o.limec, css('--text-faint', '#888'), 1, [5, 3]);
+          cesta(o.zaklad, d.barva, 2);
+          cesta(d.obrys, css('--text', '#ddd'), 1, [3, 2]);
+        }
+        ctx.fillStyle = css('--text-muted', '#b0b0b0');
+        ctx.fillText(b.nazev.slice(0, Math.max(14, Math.floor((b.r.x1 - b.r.x0) * mer / 6.5))), x, y + 8);
+        x += (b.r.x1 - b.r.x0 + mez) * mer;
+      }
+      y += (vyskaR + mez + 6) * mer + 14;
+    }
+    ctx.fillStyle = css('--text-muted', '#b0b0b0'); ctx.font = '13px ' + css('--font', 'sans-serif');
+    ctx.fillText('— vnější obrys vykrajovátka   ┄ výřez z těsta   – – límec', 12, vyskaCss - 30);
+  }
+
+  /* ---------- exporty sady ---------- */
+  const slug = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 40);
+  const jmenoDilu = (d, pripona) => app.jmeno('_' + String(d.cislo).padStart(2, '0') + '_' + slug(d.nazev) + '.' + pripona);
+  function soubor3mfSkladu() {
+    const L = tiskDily().map(d => (d.druhDilu === 'vykrajovatko' ? Object.assign({}, d, CC.svar(d.poz, d.idx)) : d));
+    return KRAB.soubor3mf(L, app.p.nazev || CC_SKLAD.popis(app.p).replace(/^\S+\s/, ''));
+  }
+  function exportDilu() {
+    const el = $('exportDilu'); el.innerHTML = '';
+    if (!vysS || vysS.dily.length < 2) return;
+    for (const d of vysS.dily) {
+      const b = document.createElement('button'); b.className = 'pol'; b.setAttribute('role', 'menuitem');
+      b.innerHTML = `⬇ STL – ${esc(d.cislo + '. ' + d.nazev)}<span class="pozn">jen tento díl</span>`;
+      b.addEventListener('click', () => { if (lzeExport()) app.stahni(KRAB.stlBinarni(G3D.tiskoveRozlozeni([d], 1), 'vykrajovatka - ' + slug(d.nazev)), jmenoDilu(d, 'stl'), 'model/stl'); });
+      el.appendChild(b);
+    }
+  }
+  function svgSkladu() {
+    const vyk = vysS.dily.filter(x => x.druhDilu === 'vykrajovatko');
+    let x = 5, H = 0;
+    const casti = [];
+    for (const d of vyk) {
+      const r = CC.rozsah(d.obrys);
+      casti.push(`<g><title>${esc(d.cislo + '. ' + d.nazev)}</title><path d="${d.obrys.map((q, i) => `${i ? 'L' : 'M'}${(q.x - r.x0 + x).toFixed(3)},${(r.y1 - q.y + 8).toFixed(3)}`).join(' ')} Z" fill="none" stroke="#000" stroke-width="0.3"/>`
+        + `<text x="${x.toFixed(2)}" y="5" font-size="3.5" font-family="sans-serif">${d.cislo}</text></g>`);
+      x += r.sirka + 6; H = Math.max(H, r.vyska);
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${x.toFixed(2)}mm" height="${(H + 13).toFixed(2)}mm" viewBox="0 0 ${x.toFixed(2)} ${(H + 13).toFixed(2)}">\n${casti.join('\n')}\n</svg>`;
+  }
+  function objSkladu() {
+    const radky = ['# vykrajovatka – sada (mm, Z nahoru)'];
+    let off = 0;
+    for (const d of tiskDily()) {
+      radky.push('o dil_' + d.cislo);
+      for (let i = 0; i < d.poz.length; i += 3) radky.push(`v ${d.poz[i].toFixed(4)} ${d.poz[i + 1].toFixed(4)} ${d.poz[i + 2].toFixed(4)}`);
+      for (let i = 0; i < d.idx.length; i += 3) radky.push(`f ${d.idx[i] + 1 + off} ${d.idx[i + 1] + 1 + off} ${d.idx[i + 2] + 1 + off}`);
+      off += d.poz.length / 3;
+    }
+    return radky.join('\n') + '\n';
+  }
+  function exportujSklad(druh) {
+    if (druh === 'stl') { app.stahni(KRAB.stlBinarni(tiskDily(), 'vykrajovatka - sada'), app.jmeno('.stl'), 'model/stl'); Dialog.info('STL uloženo – všechny díly vedle sebe, límcem na podložce.'); }
+    else if (druh === '3mf') app.stahni(soubor3mfSkladu(), app.jmeno('.3mf'), 'model/3mf');
+    else if (druh === 'obj') { app.stahni(objSkladu(), app.jmeno('.obj'), 'text/plain'); Dialog.info('OBJ uloženo.'); }
+    else if (druh === 'zip') {
+      app.stahni(KRAB.zip(vysS.dily.map(d => ({ name: jmenoDilu(d, 'stl'), data: KRAB.stlBinarni(G3D.tiskoveRozlozeni([d], 1), 'vykrajovatka - ' + slug(d.nazev)) }))), app.jmeno('_dily.zip'), 'application/zip');
+    } else app.stahni(svgSkladu(), app.jmeno('_vyrezy.svg'), 'image/svg+xml');
+  }
+  $('btnZip').addEventListener('click', () => { if (lzeExport()) exportujSklad('zip'); });
+  function nactiPismo() {
+    if (window.FONTY_JS && window.FONTY_JS['LiberationSans-Regular.ttf']) return Promise.resolve(window.FONTY_JS['LiberationSans-Regular.ttf']);
+    return new Promise(ok => {
+      const s = document.createElement('script'); s.src = 'stitky_panely/fonty/LiberationSans-Regular.ttf.js';
+      s.onload = () => ok((window.FONTY_JS || {})['LiberationSans-Regular.ttf'] || null);
+      s.onerror = () => ok(null);
+      document.head.appendChild(s);
+    });
+  }
+  async function navodPdf() {
+    if (!lzeExport()) return;
+    try {
+      if (!window.jspdf) throw new Error('Knihovna jsPDF se nenačetla.');
+      const pismo = await nactiPismo();
+      const strany = CC_SKLAD.navodStranky(vysS, app.p, tr);
+      const doc = PANTO_SAB.pdfStranky(window.jspdf.jsPDF, strany, { pismo, nazev: app.p.nazev || CC_SKLAD.popis(app.p).replace(/^\S+\s/, '') });
+      app.stahni(doc.output('blob'), app.jmeno('_navod.pdf'), 'application/pdf');
+      if (!pismo) Dialog.info('Písmo se nepodařilo načíst – PDF je bez diakritiky.');
+    } catch (e) { Dialog.chyba('PDF se nepodařilo vytvořit: ' + (e && e.message || e)); }
+  }
+  $('btnNavodPdf').addEventListener('click', navodPdf);
+  $('btnNavodPdf2').addEventListener('click', navodPdf);
 
   /* ---------- start ---------- */
   postavNabidku();
   app.start();
   setTimeout(nakresliNahledy, 60);
-  window.CC_UI = { get p() { return app.p; }, get vys() { return vys; }, nastav, prepocitej, nahled, app };
+  window.CC_UI = { get p() { return app.p; }, get vys() { return vys; }, get vysS() { return vysS; }, get animT() { return animT; }, get pohledS() { return pohledS; }, nastav, prepocitej, nahled, app, prepniNahled, nastavAnimaci };
 })();

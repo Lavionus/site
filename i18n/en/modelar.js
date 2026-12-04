@@ -2160,4 +2160,8 @@ I18N.pridej('en', {
   '◜ Zaoblení': '◜ Fillet',
   '◜ Zaoblení hran': '◜ Fillet edges',
   '🖨 Kontrola tisku': '🖨 Print check',
+  'Dosochat v Sochařské dílně': 'Continue sculpting in Sculpting Studio',
+  'Není co předat – v projektu není žádné viditelné těleso.': 'Nothing to pass on – the project has no visible body.',
+  'Předávka mezi stránkami tu není k dispozici – exportujte STL a otevřete ho v Sochařské dílně.': 'Passing between pages is not available here – export an STL and open it in Sculpting Studio.',
+  'Předání do Sochařské dílny selhalo': 'Passing to Sculpting Studio failed',
 });

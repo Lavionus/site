@@ -18,7 +18,10 @@
   <script src="gen3d/aplikace.js"></script>
   <script src="gen3d/predavka.js"></script>
   <script src="krabicky/jadro.js"></script>
+  <script src="lib/jspdf.umd.min.js" defer></script>
   <script src="cookieCutter/jadro.js"></script>
+  <script src="cookieCutter/sklad.js"></script>
+  <script src="pantograf/sablona.js"></script>
   <script src="cookieCutter/nahled.js"></script>
   <script src="../tvary.js"></script>
   <style>
@@ -122,6 +125,28 @@
     .lista-stav .odznak:hover { background: var(--bg-hover); }
     .odznak.ok { color: var(--ok); } .odznak.mez { color: var(--warn); } .odznak.chyba { color: var(--danger); }
     @media (max-width: 600px) { .karta3d { display: none; } }
+
+    /* režim Skládané tvary */
+    .typy button { text-align: left; }
+    .typy button span:last-child { min-width: 0; overflow-wrap: anywhere; }
+    .vzorec { font-size: .76rem; color: var(--text-muted); line-height: 1.45; margin: -4px 0 10px; }
+    .vzorec b { color: var(--text); }
+    .anim { position: absolute; left: 50%; transform: translateX(-50%); bottom: 34px; z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      max-width: calc(100% - 20px); width: 560px; box-sizing: border-box; background: color-mix(in srgb, var(--bg-panel) 92%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: .78rem; color: var(--text-muted); }
+    .anim input[type=range] { flex: 1 1 140px; min-width: 100px; accent-color: var(--accent); }
+    .anim .tl { padding: 3px 10px; }
+    .anim #animText { flex: 1 1 100%; color: var(--text); min-height: 1.2em; }
+    .kusovnik-obal { overflow-x: auto; }
+    table.kusovnik { border-collapse: collapse; width: 100%; font-size: .8rem; }
+    table.kusovnik th, table.kusovnik td { border-bottom: 1px solid var(--border); padding: 4px 6px; text-align: left; white-space: nowrap; }
+    table.kusovnik td.c, table.kusovnik th.c { text-align: right; }
+    table.kusovnik i.barva { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--border-strong); }
+    table.kusovnik button { padding: 2px 8px; font-size: .74rem; border: 1px solid var(--border-strong); background: var(--bg-control); border-radius: 5px; cursor: pointer; }
+    ol.navod { margin: 0; padding-left: 22px; font-size: .82rem; line-height: 1.5; }
+    ol.navod li { margin-bottom: 4px; }
+    .radek-tl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .radek-tl .tl { border: 1px solid var(--border-strong); background: var(--bg-control); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+    .bezpecnost { border-left-color: var(--warn); }
   </style>
 </head>
 <body>
@@ -144,8 +169,11 @@
             <div class="nab-nadpis">Export pro 3D tisk (stojí límcem na podložce)</div>
             <button class="pol" id="btnStl" role="menuitem">⬇ STL – vše <span class="pozn">Ctrl+S</span></button>
             <button class="pol" id="btn3mf" role="menuitem">⬇ 3MF – vše</button>
+            <button class="pol" id="btnZip" role="menuitem" data-rezim="sklad" hidden>⬇ STL – díly zvlášť <span class="pozn">ZIP</span></button>
+            <div class="sloupec-nab" id="exportDilu" data-rezim="sklad" hidden></div>
             <button class="pol" id="btnObj" role="menuitem">📄 OBJ</button>
             <button class="pol" id="btnSvg" role="menuitem">✂️ SVG obrysu <span class="pozn">1:1 v mm – šablona</span></button>
+            <button class="pol" id="btnNavodPdf" role="menuitem" data-rezim="sklad" hidden>📄 Návod ke složení <span class="pozn">PDF A4 – kusovník, postup, šablony 1:1</span></button>
             <hr>
             <button class="pol" id="btnPng" role="menuitem">🖼 Obrázek náhledu <span class="pozn">PNG (3D i půdorys)</span></button>
             <button class="pol" id="btnModelar" role="menuitem">🧊 Otevřít v Modeláři <span class="pozn">další úpravy</span></button>
@@ -154,6 +182,9 @@
         <div class="menu">
           <button class="tl" data-nabidka="nabPredvolby" aria-haspopup="true" aria-expanded="false">✨ Předvolby<span class="sipka"> ▾</span></button>
           <div class="nabidka" id="nabPredvolby" role="menu" hidden>
+            <div class="nab-nadpis">Skládané tvary – sady</div>
+            <div class="sloupec-nab" id="seznamSkladu"></div>
+            <hr>
             <div class="nab-nadpis">Velikost a stěna (tvar zůstane)</div>
             <div class="sloupec-nab" id="seznamPredvoleb"></div>
             <hr>
@@ -204,7 +235,15 @@
       <aside class="box box-in" id="boxTvar" data-box="in" aria-label="Tvar a rozměry">
         <div class="box-hlava"><span class="box-znak" aria-hidden="true">🍪</span><h2>Tvar a rozměry</h2><span class="box-chyba" aria-hidden="true">!</span></div>
         <div class="box-telo">
-          <details class="oddil" data-oddil="tvar" open>
+          <div class="typy" role="group" aria-label="Druh" id="typy">
+            <button type="button" data-typ-rezim="jeden" aria-pressed="true"><span>🍪</span><span>Vykrajovátko</span></button>
+            <button type="button" data-typ-druh="kvet" aria-pressed="false"><span>🌸</span><span>Vrstvený květ</span></button>
+            <button type="button" data-typ-druh="listky" aria-pressed="false"><span>🌹</span><span>Květ z lístků</span></button>
+            <button type="button" data-typ-druh="hvezda" aria-pressed="false"><span>🎄</span><span>Hvězdy na sebe</span></button>
+            <button type="button" data-typ-druh="zasouvaci" aria-pressed="false"><span>🧩</span><span>Zasouvací 3D</span></button>
+            <button type="button" data-typ-druh="kalibrace" aria-pressed="false"><span>📏</span><span>Kalibrace zářezů</span></button>
+          </div>
+          <details class="oddil" data-oddil="tvar" data-rezim="jeden" open>
             <summary><span class="oddil-nazev">Tvar</span><span class="souhrn" id="sTvar"></span></summary>
             <div class="oddil-telo">
               <div class="form-group">
@@ -313,7 +352,7 @@
               </div>
             </div>
           </details>
-          <details class="oddil" data-oddil="rozmery" open>
+          <details class="oddil" data-oddil="rozmery" data-rezim="jeden" open>
             <summary><span class="oddil-nazev">Rozměry</span><span class="souhrn" id="sRozmery"></span></summary>
             <div class="oddil-telo">
               <div class="inline-group">
@@ -343,6 +382,96 @@
               </div>
             </div>
           </details>
+          <details class="oddil" data-oddil="sestava" data-rezim="sklad" open hidden>
+            <summary><span class="oddil-nazev">Sestava</span><span class="souhrn" id="sSestava"></span></summary>
+            <div class="oddil-telo">
+              <div data-druh="kvet">
+                <div class="inline-group">
+                  <div class="form-group"><label for="kvetListku">Lístků okvětí (5–8)</label><input type="text" inputmode="decimal" id="kvetListku" data-p="sklad.kvetListku"></div>
+                  <div class="form-group"><label for="kvetVrstev">Vrstev</label><input type="text" inputmode="decimal" id="kvetVrstev" data-p="sklad.kvetVrstev"></div>
+                </div>
+                <div class="inline-group">
+                  <div class="form-group"><label for="kvetPrumer">Největší vrstva Ø (mm)</label><input type="text" inputmode="decimal" id="kvetPrumer" data-p="sklad.kvetPrumer"></div>
+                  <div class="form-group"><label for="kvetKrok">Každá další menší o (%)</label><input type="text" inputmode="decimal" id="kvetKrok" data-p="sklad.kvetKrok"></div>
+                </div>
+                <div class="inline-group">
+                  <div class="form-group"><label for="kvetTvar">Tvar lístků</label><select id="kvetTvar" data-p="sklad.kvetTvar" data-typ="text"><option value="kulate">kulaté</option><option value="spicate">špičaté</option><option value="srdcite">srdčité (s výřezem)</option></select></div>
+                  <div class="form-group"><label for="kvetHloubka">Hloubka zářezů (%)</label><input type="text" inputmode="decimal" id="kvetHloubka" data-p="sklad.kvetHloubka"></div>
+                </div>
+                <div class="form-group"><label for="kvetStred">Střed květu</label><select id="kvetStred" data-p="sklad.kvetStred" data-typ="text"><option value="kolecko">kolečko</option><option value="tycinky">tyčinky (vroubkované kolečko)</option><option value="zadny">bez středu</option></select></div>
+                <label class="prepinac"><input type="checkbox" id="kvetListy" data-p="sklad.kvetListy" data-typ="bool"> Lístky listů pod květem</label>
+                <div class="form-group"><label for="kvetListu">Lístků listů na květ</label><input type="text" inputmode="decimal" id="kvetListu" data-p="sklad.kvetListu"></div>
+                <label class="prepinac"><input type="checkbox" data-p="sklad.zilky" data-typ="bool"> Razítko žilek listu (vyhazovač)</label>
+                <p class="vzorec">Vrstvy se skládají každá pootočená o půl lístku. Sada se ukládá do sebe – Kontrola hlídá, že se každé menší vykrajovátko vejde do většího.</p>
+              </div>
+              <div data-druh="listky">
+                <div class="form-group"><label for="listekDruh">Květina</label><select id="listekDruh" data-p="sklad.listekDruh" data-typ="text" data-g3d="ne"><option value="ruze">růže</option><option value="sedmikraska">sedmikráska</option><option value="tulipan">tulipán</option><option value="pivonka">pivoňka</option></select></div>
+                <div class="inline-group">
+                  <div class="form-group"><label for="listekDelka">Největší lístek (mm)</label><input type="text" inputmode="decimal" id="listekDelka" data-p="sklad.listekDelka"></div>
+                  <div class="form-group"><label for="listekVelikosti">Velikostí lístků (1–3)</label><input type="text" inputmode="decimal" id="listekVelikosti" data-p="sklad.listekVelikosti"></div>
+                </div>
+                <div class="form-group"><label for="listkuNaKvet">Lístků na jeden květ</label><input type="text" inputmode="decimal" id="listkuNaKvet" data-p="sklad.listkuNaKvet"></div>
+                <label class="prepinac"><input type="checkbox" data-p="sklad.zilky" data-typ="bool"> Razítko žilek (vyhazovač) pro každou velikost</label>
+                <label class="prepinac"><input type="checkbox" id="forma" data-p="sklad.forma" data-typ="bool"> Forma na schnutí lístků (miska s jamkami)</label>
+                <div class="inline-group" id="formaPole">
+                  <div class="form-group"><label for="formaJamek">Jamek (1–6)</label><input type="text" inputmode="decimal" id="formaJamek" data-p="sklad.formaJamek"></div>
+                  <div class="form-group"><label for="formaHloubka">Hloubka jamky (mm)</label><input type="text" inputmode="decimal" id="formaHloubka" data-p="sklad.formaHloubka"></div>
+                </div>
+                <p class="vzorec">Růže a pivoňka se skládají po spirále od nejmenšího lístku. Forma je pro lístky z hmoty (fondán, marcipán) – do trouby nepatří.</p>
+              </div>
+              <div data-druh="hvezda">
+                <div class="inline-group">
+                  <div class="form-group"><label for="hvezdaCipu">Cípů (5–8)</label><input type="text" inputmode="decimal" id="hvezdaCipu" data-p="sklad.hvezdaCipu"></div>
+                  <div class="form-group"><label for="hvezdaVelikosti">Velikostí hvězd</label><input type="text" inputmode="decimal" id="hvezdaVelikosti" data-p="sklad.hvezdaVelikosti"></div>
+                </div>
+                <div class="inline-group">
+                  <div class="form-group"><label for="hvezdaMax">Největší Ø (mm)</label><input type="text" inputmode="decimal" id="hvezdaMax" data-p="sklad.hvezdaMax"></div>
+                  <div class="form-group"><label for="hvezdaMin">Nejmenší Ø (mm)</label><input type="text" inputmode="decimal" id="hvezdaMin" data-p="sklad.hvezdaMin"></div>
+                </div>
+                <div class="inline-group">
+                  <div class="form-group"><label for="hvezdaHloubka">Hloubka cípů (%)</label><input type="text" inputmode="decimal" id="hvezdaHloubka" data-p="sklad.hvezdaHloubka"></div>
+                  <div class="form-group"><label for="hvezdaZaobleni">Zaoblení cípů (mm)</label><input type="text" inputmode="decimal" id="hvezdaZaobleni" data-p="sklad.hvezdaZaobleni" data-krok="0.5"></div>
+                </div>
+                <div class="form-group"><label for="stromVyska">Výška stromečku (mm)</label><input type="text" inputmode="decimal" id="stromVyska" data-p="sklad.stromVyska"></div>
+                <label class="prepinac"><input type="checkbox" data-p="sklad.spicka" data-typ="bool"> Špička – nejmenší hvězda nastojato</label>
+                <p class="vzorec" id="hvezdaVzorec"></p>
+              </div>
+              <div data-druh="zasouvaci">
+                <div class="form-group"><label for="zasMotiv">Motiv</label><select id="zasMotiv" data-p="sklad.zasMotiv" data-typ="text"><option value="stromek">stromeček</option><option value="hvezda">hvězda</option><option value="sobik">sobík (tělo + 2× nohy)</option></select></div>
+                <div class="inline-group">
+                  <div class="form-group"><label for="zasVyska">Výška tvaru (mm)</label><input type="text" inputmode="decimal" id="zasVyska" data-p="sklad.zasVyska"></div>
+                  <div class="form-group" id="zasDiluPole"><label for="zasDilu">Dílů</label><select id="zasDilu" data-p="sklad.zasDilu"><option value="2">2 – kříž (90°)</option><option value="3">3 – hvězdice (60°)</option></select></div>
+                </div>
+                <p class="vzorec" id="zarezVzorec"></p>
+              </div>
+              <div data-druh="kalibrace">
+                <div class="inline-group">
+                  <div class="form-group"><label for="kalibOd">Od tloušťky (mm)</label><input type="text" inputmode="decimal" id="kalibOd" data-p="sklad.kalibOd"></div>
+                  <div class="form-group"><label for="kalibDo">Do tloušťky (mm)</label><input type="text" inputmode="decimal" id="kalibDo" data-p="sklad.kalibDo"></div>
+                </div>
+                <div class="form-group"><label for="kalibKrok">Krok (mm)</label><input type="text" inputmode="decimal" id="kalibKrok" data-p="sklad.kalibKrok" data-krok="0.5"></div>
+                <p class="vzorec" id="kalibVzorec"></p>
+              </div>
+              <div class="form-group"><label for="sad">Kolik sestav upéct (násobí kusy)</label><input type="text" inputmode="decimal" id="sad" data-p="sklad.sad"></div>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="testo" data-rezim="sklad" open hidden>
+            <summary><span class="oddil-nazev">Těsto a lícování</span><span class="souhrn" id="sTesto"></span></summary>
+            <div class="oddil-telo">
+              <div class="form-group"><label for="testo">Těsto <span class="pozn">(typické – ověřit 12/2026)</span></label><select id="testo" data-p="sklad.testo" data-typ="text" data-g3d="ne"></select></div>
+              <div class="inline-group">
+                <div class="form-group"><label for="tloustka">Tloušťka plátu (mm)</label><input type="text" inputmode="decimal" id="tloustka" data-p="sklad.tloustka" data-krok="0.5"></div>
+                <div class="form-group"><label for="vule">Vůle zářezu (mm)</label><input type="text" inputmode="decimal" id="vule" data-p="sklad.vule" data-krok="0.1"></div>
+              </div>
+              <div class="inline-group">
+                <div class="form-group"><label for="nakynuti">Nakynutí tloušťky (%)</label><input type="text" inputmode="decimal" id="nakynuti" data-p="sklad.nakynuti"></div>
+                <div class="form-group"><label for="rozteceni">Roztečení okraje (mm)</label><input type="text" inputmode="decimal" id="rozteceni" data-p="sklad.rozteceni" data-krok="0.1"></div>
+              </div>
+              <p class="vzorec" id="testoVzorec"></p>
+              <div class="napoveda">Rozměry se zadávají jako <strong>výřez z těsta</strong> (vnitřní líc břitu). <strong>Nakynutí</strong> zvětší tloušťku upečeného plátu,
+                <strong>roztečení</strong> posune okraj ven (záporné = smrštění) – obojí se promítne do šířky a hloubky zářezů. Čísla jsou orientační; pro zasouvací tvary nejdřív upečte kalibrační hřeben.</div>
+            </div>
+          </details>
         </div>
       </aside>
 
@@ -353,6 +482,13 @@
           <div class="prepinac-nahledu" role="tablist" aria-label="Náhled">
             <button type="button" id="tab3d" role="tab" aria-selected="true">🧊 3D model</button>
             <button type="button" id="tab2d" role="tab" aria-selected="false">🗺 Půdorys</button>
+            <button type="button" id="tabSestava" role="tab" aria-selected="false" hidden>🧁 Sestava</button>
+          </div>
+          <div class="anim" id="animPanel" hidden>
+            <button type="button" class="tl" id="btnAnim" title="Přehrát složení">▶ Složit</button>
+            <input type="range" id="animKrok" min="0" max="1" step="0.01" value="1" aria-label="Krok složení">
+            <span id="animCislo"></span>
+            <span id="animText" aria-live="polite"></span>
           </div>
           <div class="stav3d" id="stav3d">Načítám…</div>
           <div class="karta3d" id="karta3d" aria-live="polite">
@@ -365,10 +501,17 @@
         <div class="box box-obecne" aria-label="Výsledky a kontrola">
           <div class="zalozky" role="tablist">
             <button role="tab" data-zalozka="vysledky" aria-selected="true">📊 Výsledky</button>
+            <button role="tab" data-zalozka="kusovnik" aria-selected="false" data-rezim="sklad" hidden>🧩 Kusovník</button>
+            <button role="tab" data-zalozka="navod" aria-selected="false" data-rezim="sklad" hidden>📋 Návod</button>
             <button role="tab" data-zalozka="kontrola" aria-selected="false">✔ Kontrola <span class="souhrn-zal" id="sKontrola"></span></button>
             <button role="tab" data-zalozka="tvary" aria-selected="false">💾 Moje vykrajovátka</button>
           </div>
           <div class="zalozka-telo" data-telo="vysledky" role="tabpanel"><div class="vysledky" id="vVysledky"></div></div>
+          <div class="zalozka-telo" data-telo="kusovnik" role="tabpanel" hidden><div class="kusovnik-obal" id="kusovnik"></div></div>
+          <div class="zalozka-telo" data-telo="navod" role="tabpanel" hidden>
+            <div class="radek-tl"><button type="button" class="tl" id="btnNavodPdf2">📄 Návod PDF</button><button type="button" class="tl" id="btnAnim2">▶ Ukázat složení</button></div>
+            <ol class="navod" id="navod"></ol>
+          </div>
           <div class="zalozka-telo" data-telo="kontrola" role="tabpanel" hidden>
             <ul class="hlaseni" id="hlaseni"></ul>
             <div class="vysledky" id="vSit" style="margin-top:8px"></div>
@@ -383,6 +526,10 @@
           <details class="oddil" data-oddil="konstrukce" open>
             <summary><span class="oddil-nazev">Límec a ostří</span><span class="souhrn" id="sKonstrukce"></span></summary>
             <div class="oddil-telo">
+              <div class="inline-group" data-rezim="sklad" hidden>
+                <div class="form-group"><label for="heightS">Výška břitu (mm)</label><input type="text" inputmode="decimal" id="heightS" data-p="height"></div>
+                <div class="form-group"><label for="wallS">Tloušťka stěny (mm)</label><input type="text" inputmode="decimal" id="wallS" data-p="wallThickness"></div>
+              </div>
               <label class="prepinac"><input type="checkbox" id="collarOn" data-p="collarOn" data-typ="bool"> Límec na prsty (dole, směrem ven)</label>
               <div class="inline-group" id="collarFields">
                 <div class="form-group">
@@ -423,6 +570,8 @@
                 pod 0,4 mm už tryska 0,4 nedokáže vytáhnout souvislou stěnu.
                 <strong>Ostří zevnitř</strong> nechá vnější stranu rovnou po celé výšce a zkosení udělá na vnitřní straně — výkrojek má svislý okraj.
               </div>
+              <div class="napoveda bezpecnost"><strong>Potraviny:</strong> vykrajovátko z PLA nebo PETG je na krátký kontakt s těstem. Tiskněte z filamentu
+                s certifikací pro styk s potravinami (i barvivo), myjte ve vlažné vodě, ne v myčce (PLA měkne od ~55 °C), a poškrábané vyměňte – v rýhách po vrstvách se drží bakterie.</div>
             </div>
           </details>
           <details class="oddil" data-oddil="vzhled">
@@ -463,6 +612,12 @@
       tenkou stěnu a ostří pro trysku 0,4 mm a velikost podložky. Klepnutím na hlášení skočíte na pole. <b>Půdorys</b> ukáže obrysy: vnější, vnitřní líc a límec.</p>
     <p><b>Export.</b> STL, 3MF a OBJ (mm, Z nahoru, stojí na podložce), SVG obrysu 1:1 jako šablona na papír nebo řezací plotr. Moje vykrajovátka si pamatují
       i vlastní obrys z písmene nebo obrázku.</p>
+    <p><b>Skládané tvary.</b> Dlaždice vlevo přepnou na sadu vykrajovátek, z jejichž výřezů se složí tvar: <b>vrstvený květ</b> (vrstvy pootočené o půl lístku, střed, listy),
+      <b>květ z lístků</b> (růže, sedmikráska, tulipán, pivoňka + forma na schnutí a razítko žilek), <b>hvězdy na sebe</b> (stromeček – velikosti a počet kusů podle výšky),
+      <b>zasouvací 3D tvar</b> (stromeček, hvězda, sobík – zářez široký jako plát po upečení + vůle, hloubka do poloviny) a <b>kalibrační hřeben</b> pro tloušťky těsta.
+      Rozměry jsou výřez z těsta; stěnu, límec a ostří bere sada z boxu Konstrukce. Záložka <b>Sestava</b> ukáže složení z upečených kusů s animací,
+      <b>Kusovník</b> kolik kusů kterým vykrajovátkem, <b>Návod</b> postup a PDF k tisku (s šablonami výřezů 1:1). Export: vše na podložku, nebo každý díl zvlášť.</p>
+    <p><b>Potraviny.</b> PLA/PETG jen na krátký kontakt, filament s certifikací pro potraviny, mýt ve vlažné vodě, poškrábané vyměnit.</p>
     <p><b>Klávesy:</b> <kbd>1</kbd>–<kbd>5</kbd> pohledy, <kbd>H</kbd> hrany, <kbd>M</kbd> tisková poloha, <kbd>P</kbd> převisy, <kbd>R</kbd> řez, <kbd>L</kbd> pravítka,
       <kbd>G</kbd> mřížka, <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> zpět/znovu, <kbd>Ctrl+S</kbd> STL, <kbd>Ctrl+Shift+S</kbd> projekt, <kbd>F1</kbd> nápověda.</p>
   </div>

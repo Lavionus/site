@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🗿 Sochařská dílna – digitální sochání z hlíny</title>
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="sochar/sochar.css">
+<!-- Sochařská dílna: plán docs/plany/Sochar_PLAN.md. Vlastní kód, SculptGL jen jako vzor funkcí. -->
+</head>
+<body>
+<header class="lista" id="lista">
+  <div class="skup skup-projekt">
+    <h1><span aria-hidden="true">🗿</span><span class="txt"> Sochařská dílna</span></h1>
+    <span class="nazev-projektu" id="nazevProjektu" title="Socha v Moje sochy"></span>
+  </div>
+  <div class="skup" role="group" aria-label="Soubor"><span class="skup-nazev" aria-hidden="true">Soubor</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabSoubor" title="Nová socha, export">📁<span class="txt"> Soubor</span> ▾</button>
+    <button class="tl hlavni-tl" data-prikaz="generator" title="Generátor tvarů – hlava, busta, tvor, kámen… (náhodně se semínkem)">🎲<span class="txt"> Generátor</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Upravit"><span class="skup-nazev" aria-hidden="true">Upravit</span><div class="skup-tl">
+    <button class="tl ik" data-prikaz="zpet" id="btnZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět" disabled>↶</button>
+    <button class="tl ik" data-prikaz="znovu" id="btnZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu" disabled>↷</button>
+    <button class="tl" data-nabidka="nabUpravit" title="Další úpravy">🛠<span class="txt"> Upravit</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Tělesa a tisk"><span class="skup-nazev" aria-hidden="true">Tělesa · tisk</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabTelesa" title="Víc těles: přidat, duplikovat, zrcadlová kopie, sloučit">🧩<span class="txt"> Tělesa<span id="telesaPocet"></span></span> ▾</button>
+    <button class="tl" data-nabidka="nabTisk" title="Rovné dno, dutá socha, převisy, kontrola a hmotnost">🖨<span class="txt"> Tisk</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Topologie"><span class="skup-nazev" aria-hidden="true">Topologie</span><div class="skup-tl">
+    <button class="tl" data-prikaz="dyntopo" id="btnDyn" aria-pressed="false" title="Dynamická topologie – detail sítě přibývá tam, kde sochaříte (Ctrl+D)">◇<span class="txt"> Dynamická</span></button>
+    <button class="tl" data-nabidka="nabTopologie" title="Detail sítě, zjemnit celou sochu">▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Maska"><span class="skup-nazev" aria-hidden="true">Maska</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabMaska" title="Invertovat, vyčistit, rozmazat, vytáhnout masku na desku">🎭<span class="txt"> Maska</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Symetrie"><span class="skup-nazev" aria-hidden="true">Zrcadlení</span><div class="skup-tl">
+    <button class="tl ik" data-prikaz="symX" id="btnSymX" aria-pressed="true" title="Zrcadlit podle osy X – levá a pravá strana (X)">⇆ X</button>
+    <button class="tl ik" data-prikaz="symY" id="btnSymY" aria-pressed="false" title="Zrcadlit podle osy Y – nahoře a dole">⇅ Y</button>
+    <button class="tl ik" data-prikaz="symZ" id="btnSymZ" aria-pressed="false" title="Zrcadlit podle osy Z – vpředu a vzadu">⤢ Z</button>
+    <button class="tl" data-nabidka="nabZrcadleni" title="Symetrizovat, radiální zrcadlení, mapa nesouměrnosti">🪞<span class="txt"> Zrcadlení</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Zobrazení"><span class="skup-nazev" aria-hidden="true">Zobrazení</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabZobrazeni" title="Materiál, drátěný model, pohledy">👁<span class="txt"> Zobrazení</span> ▾</button>
+  </div></div>
+  <span class="vpravo">
+    <button class="tl ik" id="btnPanel" data-prikaz="panel" aria-pressed="true" title="Panel nastavení štětce" aria-label="Panel nastavení štětce">⚙</button>
+    <button class="tl ik" data-prikaz="napoveda" title="Nápověda a klávesové zkratky (F1)" aria-label="Nápověda">❓</button>
+  </span>
+</header>
+
+<div id="nabSoubor" class="nabidka" hidden>
+  <div class="titulek">Nová socha</div>
+  <button class="tl" data-prikaz="generator">🎲 Z generátoru – hlava, busta, tvor, kámen…</button>
+  <button class="tl" data-prikaz="novaKoule">⚪ Koule</button>
+  <button class="tl" data-prikaz="novaKrychle">🟫 Zaoblená krychle</button>
+  <button class="tl" data-prikaz="novyValec">🛢 Válec</button>
+  <button class="tl" data-prikaz="novyTorus">🍩 Torus</button>
+  <button class="tl" data-prikaz="novaDeska">▬ Deska (reliéf)</button>
+  <hr>
+  <button class="tl" data-prikaz="mojeSochy">🗂 Moje sochy…</button>
+  <button class="tl" data-prikaz="ulozitMoje">💾 Uložit do Moje sochy <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="ulozitJako">💾 Uložit jako novou sochu…</button>
+  <hr>
+  <button class="tl" data-prikaz="otevrit">📂 Otevřít soubor… <small>(STL, OBJ, 3MF, PLY, GLB, .sochar)</small> <kbd>Ctrl+O</kbd></button>
+  <button class="tl" data-prikaz="pridatSoubor">➕ Přidat těleso ze souboru…</button>
+  <button class="tl" data-prikaz="ulozitProjekt">⬇️ Stáhnout projekt (.sochar)</button>
+  <hr>
+  <div class="titulek">Uložit jako</div>
+  <button class="tl" data-prikaz="exportStl">⬇️ STL pro 3D tisk</button>
+  <button class="tl" data-prikaz="export3mf">⬇️ 3MF <small>(každé těleso zvlášť)</small></button>
+  <button class="tl" data-prikaz="exportObj">⬇️ OBJ <small>(s barvami)</small></button>
+  <button class="tl" data-prikaz="exportPly">⬇️ PLY <small>(barevný tisk, prohlížeče)</small></button>
+  <button class="tl" data-prikaz="exportGlb">⬇️ GLB <small>(web, AR, Blender – s barvami)</small></button>
+  <button class="tl" data-prikaz="snimek">🖼 Obrázek PNG</button>
+  <hr>
+  <button class="tl" data-prikaz="doModelare">🧊 Otevřít v Modeláři <small>(díry, spojení s díly)</small></button>
+</div>
+<div id="nabUpravit" class="nabidka" hidden>
+  <button class="tl" data-prikaz="zpet">↶ Zpět <kbd>Ctrl+Z</kbd></button>
+  <button class="tl" data-prikaz="znovu">↷ Znovu <kbd>Ctrl+Y</kbd></button>
+  <button class="tl" data-prikaz="rychle">⚡ Rychlé menu štětců <kbd>Mezerník</kbd></button>
+  <hr>
+  <div class="titulek">Barva</div>
+  <button class="tl" data-prikaz="stetec-barva">🖌️ Malovat barvou (štětec) <kbd>B</kbd></button>
+  <button class="tl" data-prikaz="vyplnTeleso">🎨 Vyplnit těleso vybranou barvou</button>
+  <button class="tl" data-prikaz="vyplnMasku">🎭 Obarvit zamaskovaná místa</button>
+  <button class="tl" data-prikaz="zrcadliBarvu">🪞 Zrcadlit barvu zprava doleva</button>
+  <button class="tl" data-prikaz="smazBarvy">⬜ Smazat barvy</button>
+  <hr>
+  <div class="titulek">Velikost sochy</div>
+  <button class="tl" data-prikaz="velikost">📏 Výška a měřítko (figurky 28 mm, 1:35…)…</button>
+</div>
+<div id="nabTelesa" class="nabidka nabidka-telesa" hidden>
+  <div class="titulek">Tělesa – sochá se na aktivním (●)</div>
+  <div id="seznamTeles" class="seznam-teles"></div>
+  <hr>
+  <div class="titulek">Přidat těleso</div>
+  <div class="radek-tl">
+    <button class="tl" data-prikaz="pridat-koule" title="Koule">⚪</button><button class="tl" data-prikaz="pridat-krychle" title="Krychle">🟫</button>
+    <button class="tl" data-prikaz="pridat-valec" title="Válec">🛢</button><button class="tl" data-prikaz="pridat-torus" title="Torus">🍩</button>
+    <button class="tl" data-prikaz="pridat-deska" title="Deska">▬</button><button class="tl" data-prikaz="generator" title="Z generátoru (zaškrtněte „přidat jako těleso“)">🎲</button>
+  </div>
+  <button class="tl" data-prikaz="duplikovat">⧉ Duplikovat aktivní těleso</button>
+  <button class="tl" data-prikaz="zrcadlovaKopie">🪞 Zrcadlová kopie <small>(druhé ucho, oko)</small></button>
+  <button class="tl" data-prikaz="stetec-teleso">✥ Přesouvat těleso myší <kbd>Q</kbd></button>
+  <hr>
+  <button class="tl" data-prikaz="sloucitRemesh">🔗 Sloučit viditelná tělesa… <small>(přesíťováním, jedno těleso)</small></button>
+  <button class="tl" data-prikaz="spojit">📎 Spojit bez přesíťování <small>(rychlé, části se překrývají)</small></button>
+</div>
+<div id="nabTisk" class="nabidka" hidden>
+  <div class="titulek">Příprava k 3D tisku (aktivní těleso)</div>
+  <button class="tl" data-prikaz="rovneDno">⬓ Rovné dno…</button>
+  <button class="tl" data-prikaz="dutaSocha">🥚 Dutá socha se stěnou a otvorem…</button>
+  <button class="tl prep" data-prikaz="previsy" id="mnPrevisy" aria-pressed="false">🎨 Převisy nad 45°</button>
+  <button class="tl" data-prikaz="opravit">🩹 Opravit síť <small>(voxelový remesh)</small></button>
+  <hr>
+  <button class="tl" data-prikaz="podstavec">🏛 Podstavec s nápisem…</button>
+  <button class="tl" data-prikaz="kontrola">🔍 Kontrola, rozměry a hmotnost…</button>
+  <button class="tl" data-prikaz="velikost">📏 Výška a měřítko (figurky 28 mm, 1:35…)…</button>
+</div>
+<div id="nabTopologie" class="nabidka" hidden>
+  <div class="titulek">Dynamická topologie</div>
+  <button class="tl prep" data-prikaz="dyntopo" id="mnDyn">Zjemňovat síť pod štětcem <kbd>Ctrl+D</kbd></button>
+  <button class="tl prep" data-prikaz="dynRel" id="mnDynRel">Detail podle velikosti štětce</button>
+  <button class="tl prep" data-prikaz="dynMm" id="mnDynMm">Detail pevně v mm</button>
+  <hr>
+  <div class="titulek">Aktivní těleso</div>
+  <button class="tl" data-prikaz="remesh">🧊 Voxelový remesh… <small>(rovnoměrná síť, sjednotí překryvy)</small></button>
+  <button class="tl" data-prikaz="zjemniVse">🔷 Přesíťovat na délku hrany…</button>
+  <button class="tl" data-prikaz="deleni">➗ Zjemnit dělením <small>(4× víc, hladce)</small></button>
+  <button class="tl" data-prikaz="zjednodus">🔻 Zjednodušit na počet trojúhelníků…</button>
+  <button class="tl" data-prikaz="uklid">🧹 Uklidit síť</button>
+</div>
+<div id="nabMaska" class="nabidka" hidden>
+  <div class="titulek">Maska – co se nemá hýbat</div>
+  <button class="tl" data-prikaz="stetec-maska">🎭 Malovat masku (štětec) <kbd>M</kbd></button>
+  <button class="tl" data-prikaz="maskaInvert">◐ Invertovat masku <kbd>Ctrl+I</kbd></button>
+  <button class="tl" data-prikaz="maskaVycistit">⌫ Vyčistit masku <kbd>Alt+M</kbd></button>
+  <button class="tl" data-prikaz="maskaRozmaz">🌫 Rozmazat okraj</button>
+  <button class="tl" data-prikaz="maskaZostri">🔪 Zostřit okraj</button>
+  <button class="tl" data-prikaz="zrcadliMasku">🪞 Zrcadlit masku zprava doleva</button>
+  <hr>
+  <button class="tl" data-prikaz="maskaVytahni">🛡 Vytáhnout masku na desku…</button>
+</div>
+<div id="nabZrcadleni" class="nabidka" hidden>
+  <div class="titulek">Živé zrcadlení při sochání</div>
+  <button class="tl prep" data-prikaz="symX" id="mnSymX">⇆ Podle osy X – levá a pravá strana <kbd>X</kbd></button>
+  <button class="tl prep" data-prikaz="symY" id="mnSymY">⇅ Podle osy Y – nahoře a dole</button>
+  <button class="tl prep" data-prikaz="symZ" id="mnSymZ">⤢ Podle osy Z – vpředu a vzadu</button>
+  <div class="radialne" role="group" aria-label="Radiálně kolem svislé osy">
+    <span>Radiálně kolem svislé osy</span>
+    <span class="volby" id="volbyRadialne"></span>
+  </div>
+  <button class="tl prep" data-prikaz="rovina" id="mnRovina" aria-pressed="false">Ukázat rovinu zrcadlení</button>
+  <button class="tl prep" data-prikaz="zrcKurzor" id="mnZrcKurzor" aria-pressed="true">Zrcadlový kurzor</button>
+  <button class="tl" data-prikaz="najdiRovinu">🔍 Najít rovinu souměrnosti <small>(u importu sama)</small></button>
+  <button class="tl" data-prikaz="stredSochy">🎯 Rovinu do středu sochy</button>
+  <button class="tl" data-prikaz="stredNula">⊕ Rovinu do počátku</button>
+  <hr>
+  <div class="titulek">Symetrizovat – přenést jednu polovinu na druhou</div>
+  <button class="tl" data-prikaz="symetrizuj-0-1">◧ Pravou polovinu na levou <small>(+X → −X, pohled zepředu)</small></button>
+  <button class="tl" data-prikaz="symetrizuj-0--1">◨ Levou polovinu na pravou <small>(−X → +X)</small></button>
+  <button class="tl" data-prikaz="symetrizuj-1-1">⬒ Horní na dolní <small>(+Y → −Y)</small></button>
+  <button class="tl" data-prikaz="symetrizuj-2-1">⬓ Přední na zadní <small>(+Z → −Z)</small></button>
+  <hr>
+  <div class="titulek">Kontrola a oprava</div>
+  <button class="tl prep" data-prikaz="mapa" id="mnMapa" aria-pressed="false">🌡 Mapa nesouměrnosti <kbd>N</kbd></button>
+  <button class="tl" data-prikaz="srovnat-50">⚖️ Srovnat nesouměrnost napůl</button>
+  <button class="tl" data-prikaz="srovnat-100">⚖️ Srovnat nesouměrnost úplně</button>
+  <button class="tl" data-prikaz="zrcadliMasku">🎭 Zrcadlit masku zprava doleva</button>
+  <button class="tl" data-prikaz="prevrat">🔁 Převrátit sochu zrcadlově</button>
+</div>
+<div id="nabZobrazeni" class="nabidka" hidden>
+  <div class="titulek">Materiál</div>
+  <div id="seznamMatcapu" class="matcapy"></div>
+  <button class="tl prep" data-prikaz="pbr" id="mnPbr" aria-pressed="false">🔆 Realistické světlo (PBR) – barvy jako ve skutečnosti</button>
+  <div class="pbr-volby" id="pbrVolby" hidden>
+    <label>Drsnost <input type="range" id="iDrsnost" min="0.05" max="1" step="0.01"></label>
+    <label>Kov <input type="range" id="iKov" min="0" max="1" step="0.01"></label>
+  </div>
+  <div class="titulek">Pozadí</div>
+  <div class="radek-tl" id="volbyPozadi">
+    <button class="tl" data-prikaz="pozadi-motiv" title="Podle motivu webu">◐</button><button class="tl" data-prikaz="pozadi-tmave" title="Tmavé">⬛</button>
+    <button class="tl" data-prikaz="pozadi-sede" title="Šedé">◼</button><button class="tl" data-prikaz="pozadi-svetle" title="Světlé">⬜</button>
+    <button class="tl" data-prikaz="pozadi-modre" title="Studio (modrošedé)">🟦</button>
+  </div>
+  <hr>
+  <button class="tl prep" data-prikaz="drat" id="mnDrat" aria-pressed="false">Drátěný model <kbd>W</kbd></button>
+  <button class="tl prep" data-prikaz="mrizka" id="mnMrizka" aria-pressed="true">Mřížka podložky</button>
+  <button class="tl" data-prikaz="reference">🖼 Referenční obrázky… <small>(fotka zepředu, z boku)</small></button>
+  <hr>
+  <div class="titulek">Pohled</div>
+  <button class="tl" data-prikaz="pohled-zepredu">Zepředu <kbd>1</kbd></button>
+  <button class="tl" data-prikaz="pohled-zboku">Zboku <kbd>2</kbd></button>
+  <button class="tl" data-prikaz="pohled-shora">Shora <kbd>3</kbd></button>
+  <button class="tl" data-prikaz="pohled-zezadu">Zezadu <kbd>4</kbd></button>
+  <button class="tl" data-prikaz="pohled-iso">Šikmo <kbd>5</kbd></button>
+  <button class="tl" data-prikaz="vycentruj">🎯 Celá socha <kbd>Home</kbd></button>
+</div>
+
+<div class="plocha" id="plocha">
+  <nav class="stetce" id="stetce" aria-label="Štětce"></nav>
+  <div class="vyhled" id="vyhled">
+    <canvas id="platno" tabindex="0" aria-label="Socha – táhněte myší po soše, mimo sochu se kamera otáčí"></canvas>
+    <div class="hlaska" id="hlaska" hidden></div>
+    <div class="rychle" id="rychle" hidden role="dialog" aria-label="Rychlé menu štětců"></div>
+    <div class="pruvodce" id="pruvodce" hidden role="dialog" aria-live="polite">
+      <div id="pruvodceText"></div>
+      <div class="tlacitka"><span id="pruvodceKrok"></span><button class="tl" id="pruvodcePreskocit">Přeskočit</button><button class="tl hlavni-tl" id="pruvodceDalsi">Další</button></div>
+    </div>
+    <div class="uvod" id="uvod" hidden>
+      <b>Čím začít?</b>
+      <p>Sochejte z koule, nebo si nechte vygenerovat hlavu, bustu, tvora či kámen jako „rozdělanou hlínu“.</p>
+      <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="generator">🎲 Generátor tvarů</button><button class="tl" id="uvodZavrit">Sochat z koule</button></div>
+    </div>
+    <div class="legenda" id="legenda" hidden><b>Mapa nesouměrnosti</b><div class="pruh"></div>
+      <div class="popisky"><span id="legMin"></span><span>souměrné</span><span id="legMax"></span></div>
+      <div>červená = vystupuje víc než protějšek</div></div>
+    <div class="legenda" id="legendaTisk" hidden><b>Převisy nad 45°</b> – <span id="legTiskPodil"></span>
+      <div class="radek-leg"><i></i>podpěry <i></i>na hraně <i></i>podložka</div></div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Nastavení štětce">
+    <h2 id="pStetec">Štětec</h2>
+    <p class="popis" id="pPopis"></p>
+    <label class="radek"><span>Poloměr <output id="oPolomer"></output></span>
+      <input type="range" id="iPolomer" min="5" max="300" step="1"></label>
+    <label class="radek"><span>Síla <output id="oSila"></output></span>
+      <input type="range" id="iSila" min="0.02" max="1" step="0.01"></label>
+    <div class="radek"><span>Útlum k okraji</span>
+      <div class="krivka"><canvas id="cKrivka" width="120" height="44" aria-hidden="true"></canvas><select id="iKrivka" class="tl" aria-label="Útlum k okraji"></select></div></div>
+    <div class="radek dva">
+      <button class="tl" id="btnSmer" aria-pressed="false" title="Obrácený směr – vyhloubit místo navršit (podržte Ctrl)">➖ Obrátit směr</button>
+    </div>
+    <div class="dily-panel" id="pDil" hidden>
+      <div class="dily" id="dily" role="group" aria-label="Díly"></div>
+      <label class="radek"><span>Velikost <output id="oDilVel"></output></span><input type="range" id="iDilVel" min="1" max="120" step="0.5"></label>
+      <label class="radek"><span>Natočení <output id="oDilNat"></output></span><input type="range" id="iDilNat" min="-180" max="180" step="5"></label>
+      <label class="radek"><span>Zapuštění do sochy <output id="oDilZap"></output></span><input type="range" id="iDilZap" min="0" max="0.6" step="0.02"></label>
+      <p class="pozn">Díl je samostatné těleso (sochá se dál na soše); se zrcadlením vznikne i protějšek. Napojit: Tělesa → Sloučit, pak dosochat.</p>
+    </div>
+    <div class="barvy" id="pBarva" hidden>
+      <div class="radek"><span>Barva</span>
+        <div class="barva-vyber"><input type="color" id="iBarva" aria-label="Barva štětce"><button class="tl" id="btnKapatko" aria-pressed="false" title="Kapátko – klikněte na sochu a převezmete její barvu (E)">💧 Kapátko</button></div></div>
+      <div class="paleta" id="paleta" role="group" aria-label="Paleta"></div>
+      <div class="paleta nedavne" id="nedavne" role="group" aria-label="Naposledy použité barvy"></div>
+      <div class="radek dva"><button class="tl" data-prikaz="vyplnTeleso" title="Obarví celé aktivní těleso">Vyplnit těleso</button><button class="tl" data-prikaz="vyplnMasku" title="Obarví zamaskovaná místa">Obarvit masku</button></div>
+    </div>
+    <div class="dyn" id="pDyn" hidden>
+      <div class="radek"><span>◇ Dynamická topologie</span></div>
+      <label class="radek" id="pDynRel"><span>Detail <output id="oDetail"></output></span>
+        <input type="range" id="iDetail" min="0.04" max="0.4" step="0.01" title="Délka hrany jako podíl poloměru štětce – menší = jemnější"></label>
+      <label class="radek" id="pDynMm"><span>Délka hrany v mm</span>
+        <input type="number" id="iDetailMm" min="0.05" max="20" step="0.05" class="tl"></label>
+    </div>
+    <details id="detAlfa">
+      <summary>Razítko (alfa) <span id="oAlfa" class="pozn-alfa"></span></summary>
+      <div class="alfy" id="alfy" role="group" aria-label="Razítko"></div>
+      <label class="radek"><span>Použití</span>
+        <select id="iAlfaRezim" class="tl"><option value="vzor">vzor po povrchu (souvislý)</option><option value="razitko">jeden otisk (po směru tahu)</option></select></label>
+      <label class="radek" id="rMeritko"><span>Velikost vzoru <output id="oMeritko"></output></span>
+        <input type="range" id="iMeritko" min="0.2" max="3" step="0.05"></label>
+      <label class="radek"><span>Síla razítka <output id="oAlfaSila"></output></span>
+        <input type="range" id="iAlfaSila" min="0.1" max="1" step="0.05"></label>
+      <input type="file" id="alfaSoubor" accept="image/*" hidden>
+    </details>
+    <details>
+      <summary>Podrobnosti tahu</summary>
+      <label class="radek"><span>Tah</span>
+        <select id="iRezimTahu" class="tl"><option value="souvisly">souvislý</option><option value="tecky">tečky (otisky vedle sebe)</option><option value="nataz">razítko natažením (táhněte velikost a směr)</option></select></label>
+      <label class="radek"><span>Rozteč razítek <output id="oRoztec"></output></span>
+        <input type="range" id="iRoztec" min="0.05" max="0.6" step="0.01"></label>
+      <label class="radek"><span>Líná myš – stabilizace <output id="oLina"></output></span>
+        <input type="range" id="iLina" min="0" max="1" step="0.05" title="Štětec jde za ukazatelem na „provázku“ – klidné čáry, rýhy, švy"></label>
+      <label class="zaskrt"><input type="checkbox" id="iTlak" checked> Přítlak pera mění sílu</label>
+      <label class="zaskrt"><input type="checkbox" id="iTlakVel"> Přítlak pera mění velikost</label>
+    </details>
+    <div class="tipy">
+      <b>Ovládání</b>
+      <ul>
+        <li>Tah po soše = sochání, <kbd>Ctrl</kbd> obrátí směr, <kbd>Shift</kbd> vyhlazuje.</li>
+        <li>Uchopit, Zkroutit a Zvětšit: chyťte hlínu a táhněte (Zkroutit a Zvětšit vodorovně).</li>
+        <li>Tah mimo sochu nebo pravým tlačítkem = otáčení, kolečko = přiblížení, prostřední tlačítko nebo <kbd>Shift</kbd>+pravé = posun.</li>
+        <li><kbd>[</kbd> <kbd>]</kbd> poloměr, <kbd>Shift</kbd>+<kbd>[</kbd> <kbd>]</kbd> síla.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+<footer class="stav" id="stav">
+  <span id="sTroj"></span><span id="sRozmer"></span><span id="sSym"></span><span id="sFps"></span><span class="sNapoveda" id="sNapoveda"></span>
+</footer>
+
+<dialog id="dlgGenerator" class="dialog generator" aria-labelledby="genNadpis">
+  <div class="gen-hlava"><h2 id="genNadpis">🎲 Generátor tvarů</h2><button class="tl ik" id="genZavrit" aria-label="Zavřít">✕</button></div>
+  <div class="gen-telo">
+    <div class="gen-levy">
+      <div class="typy" id="genDruhy" role="group" aria-label="Druh tvaru"></div>
+      <div class="typy styly" id="genStyly" role="group" aria-label="Styl hlavy"></div>
+      <div class="gen-semeno">
+        <label>Semínko <input type="number" id="genSemeno" class="tl" min="0" max="4294967295"></label>
+        <button class="tl hlavni-tl" id="genNahoda" title="Nové náhodné varianty (zamčené parametry zůstanou)">🎲 Náhoda</button>
+        <button class="tl" id="genPodobne" title="Varianty podobné vybrané">≈ Podobné</button>
+      </div>
+      <div class="gen-param" id="genParam"></div>
+      <button class="tl" id="genVychozi">↺ Výchozí hodnoty</button>
+    </div>
+    <div class="gen-pravy">
+      <div class="gen-nahledy" id="genNahledy"></div>
+      <div class="gen-popis" id="genPopis"></div>
+    </div>
+  </div>
+  <div class="gen-pata">
+    <label><input type="checkbox" id="genJakoTeleso"> Přidat jako další těleso</label>
+    <label>Hustota sítě <select id="genHustota" class="tl"><option value="90">hrubá (rychlé)</option><option value="140" selected>střední</option><option value="200">jemná</option></select></label>
+    <span class="mezera"></span>
+    <button class="tl" id="genZrusit">Zrušit</button>
+    <button class="tl hlavni-tl" id="genPouzit">✔ Použít vybraný tvar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgReference" class="dialog reference" aria-labelledby="refNadpis">
+  <div class="gen-hlava"><h2 id="refNadpis">🖼 Referenční obrázky</h2><button class="tl ik" id="refZavrit" aria-label="Zavřít">✕</button></div>
+  <p class="pozn">Obrázek (fotka, kresba) se ukáže jako průhledná deska za sochou – jen když se díváte z jeho strany
+    (pohled zepředu <kbd>1</kbd>, zboku <kbd>2</kbd>, shora <kbd>3</kbd>). Štětce ho nevidí. Obrázky zůstanou uložené v prohlížeči.</p>
+  <div id="refRadky" class="ref-radky"></div>
+  <input type="file" id="refSoubor" accept="image/*" hidden>
+</dialog>
+
+<dialog id="dlgPodstavec" class="dialog" aria-labelledby="podNadpis">
+  <h2 id="podNadpis">🏛 Podstavec s nápisem</h2>
+  <div class="formular">
+    <label>Tvar <select class="tl" id="podTvar">
+      <option value="valec">Kulatý (válec)</option><option value="kvadr">Hranatý</option><option value="osmiuhelnik">Osmiboký</option><option value="skala">Skála (nepravidelný)</option></select></label>
+    <label><span id="podSirkaPopis">Průměr</span> <input type="number" class="tl" id="podSirka" min="5" max="1000" step="1"> mm</label>
+    <label id="podHloubkaRadek">Hloubka <input type="number" class="tl" id="podHloubka" min="5" max="1000" step="1"> mm</label>
+    <label>Výška <input type="number" class="tl" id="podVyska" min="1" max="300" step="0.5"> mm</label>
+    <label>Zaoblení hran <input type="number" class="tl" id="podZaobleni" min="0" max="20" step="0.5"> mm</label>
+    <label class="siroky">Nápis <input type="text" class="tl" id="podText" maxlength="40" placeholder="(bez nápisu)"></label>
+    <label>Písmo <select class="tl" id="podPismo"><option value="sans">Bezpatkové</option><option value="serif">Patkové</option></select></label>
+    <label>Výška písma <input type="number" class="tl" id="podVyskaTextu" min="2" max="100" step="0.5"> mm</label>
+    <label>Hloubka písma <input type="number" class="tl" id="podHloubkaTextu" min="0.2" max="5" step="0.1"> mm</label>
+    <label>Písmo je <select class="tl" id="podVystouply"><option value="0">vyryté</option><option value="1">vystouplé</option></select></label>
+  </div>
+  <p class="pozn">Podstavec se přidá jako těleso přímo pod sochu (rozměr je předvyplněný podle ní). Nápis je na přední straně
+    (u kulatého po obvodu). Pro tisk: písmo aspoň 5 mm, hloubka 0,6–1 mm. Spojit se sochou: Tělesa → Sloučit.</p>
+  <form method="dialog"><button class="tl" value="ne">Zrušit</button> <button class="tl hlavni-tl" value="ano" id="podVytvorit">Vytvořit podstavec</button></form>
+</dialog>
+
+<dialog id="dlgVelikost" class="dialog" aria-labelledby="velNadpis">
+  <h2 id="velNadpis">📏 Výška a měřítko</h2>
+  <div class="formular">
+    <label class="siroky">Měřítko <select class="tl" id="velMeritko"></select></label>
+    <label class="siroky" id="velPredlohaRadek">Předloha <select class="tl" id="velPredloha"></select></label>
+    <label id="velSkutecnaRadek">Skutečná výška předlohy <input type="number" class="tl" id="velSkutecna" min="0.1" max="100000" step="0.1"> cm</label>
+    <label>Výsledná výška <input type="number" class="tl" id="velVyska" min="0.5" max="5000" step="0.1"> mm</label>
+    <label class="siroky" id="velRozsahRadek">Změnit <select class="tl" id="velRozsah"><option value="aktivni">aktivní těleso</option><option value="vse">všechna viditelná tělesa (socha + doplňky, podstavec)</option></select></label>
+  </div>
+  <p class="pozn" id="velInfo"></p>
+  <form method="dialog"><button class="tl" value="ne">Zrušit</button> <button class="tl hlavni-tl" value="ano" id="velPouzit">Použít</button></form>
+</dialog>
+
+<dialog id="dlgKontrola" class="dialog" aria-labelledby="kontrolaNadpis">
+  <h2 id="kontrolaNadpis">🔍 Kontrola pro 3D tisk</h2>
+  <label class="material">Materiál <select id="kontrolaMaterial" class="tl"></select></label>
+  <div id="kontrolaTelo"></div>
+  <form method="dialog"><button class="tl hlavni-tl">Zavřít</button></form>
+</dialog>
+<input type="file" id="souborVstup" accept=".stl,.obj,.3mf,.ply,.glb,.sochar" hidden>
+<dialog id="dlgMoje" class="dialog moje" aria-labelledby="mojeNadpis">
+  <div class="gen-hlava"><h2 id="mojeNadpis">🗂 Moje sochy</h2><button class="tl ik" id="mojeZavrit" aria-label="Zavřít">✕</button></div>
+  <p class="pozn">Sochy jsou uložené jen v tomto prohlížeči. Pro zálohu nebo jiný počítač použijte Soubor → Stáhnout projekt (.sochar).</p>
+  <div class="moje-seznam" id="mojeSeznam"></div>
+</dialog>
+
+<dialog id="dlgNapoveda" class="dialog" aria-labelledby="napovedaNadpis">
+  <h2 id="napovedaNadpis">❓ Sochařská dílna – nápověda</h2>
+  <p>Socha se modeluje štětci jako hlína. Táhněte po soše myší, perem nebo prstem. Výsledek uložíte jako STL pro 3D tisk (Soubor → STL).</p>
+  <h3>Myš</h3>
+  <table class="zkratky"><tbody>
+    <tr><td>Tah levým tlačítkem po soše</td><td>sochání vybraným štětcem</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + tah</td><td>obrácený směr (vyhloubit, splasknout…)</td></tr>
+    <tr><td><kbd>Shift</kbd> + tah</td><td>vyhladit</td></tr>
+    <tr><td>Tah mimo sochu / pravé tlačítko / <kbd>Alt</kbd> + tah</td><td>otáčení kamery</td></tr>
+    <tr><td>Prostřední tlačítko / <kbd>Shift</kbd> + pravé</td><td>posun kamery</td></tr>
+    <tr><td>Kolečko</td><td>přiblížení k ukazateli</td></tr>
+  </tbody></table>
+  <h3>Klávesy</h3>
+  <table class="zkratky"><tbody id="tabKlaves"></tbody></table>
+  <h3>Dotyk a pero</h3>
+  <table class="zkratky"><tbody>
+    <tr><td>Jeden prst po soše</td><td>sochání (tah začne po malém pohybu, ťuknutí = jedno razítko)</td></tr>
+    <tr><td>Jeden prst mimo sochu</td><td>otáčení</td></tr>
+    <tr><td>Dva prsty</td><td>otáčení, roztažení = přiblížení</td></tr>
+    <tr><td>Tři prsty</td><td>posun</td></tr>
+    <tr><td>Ťuknutí dvěma / třemi prsty</td><td>Zpět / Znovu</td></tr>
+    <tr><td>Pero</td><td>přítlak mění sílu (a podle volby i velikost), gumovací konec = obrácený směr</td></tr>
+  </tbody></table>
+  <h3>Zrcadlení</h3>
+  <p>Zrcadlení podle osy X je zapnuté od začátku – co vytvarujete na jedné straně obličeje, objeví se i na druhé. Klávesa <kbd>X</kbd> ho přepíná. Zrcadlí se podle polohy, takže funguje i na soše, která není úplně souměrná.</p>
+  <ul class="seznam">
+    <li><b>Symetrizovat</b> přenese jednu polovinu sochy na druhou – socha je pak přesně souměrná.</li>
+    <li><b>Mapa nesouměrnosti</b> (<kbd>N</kbd>) obarví místa, kde se strany liší: červená vystupuje víc než protějšek, modrá méně.</li>
+    <li><b>Srovnat nesouměrnost</b> přitáhne obě strany k sobě. Co je zamaskované, zůstane – tak se zachová záměrně nesouměrný detail (úsměv napůl, jizva).</li>
+    <li><b>Radiálně</b> opakuje tah dokola kolem svislé osy – květiny, rozety, hvězdice.</li>
+  </ul>
+  <form method="dialog"><button class="tl" data-prikaz="pruvodce" type="button">▶ Spustit průvodce</button> <button class="tl hlavni-tl">Zavřít</button></form>
+</dialog>
+
+<script src="lib/three.0.160.0.min.js"></script>
+<script src="sochar/jadro/sit.js"></script>
+<script src="sochar/jadro/bvh.js"></script>
+<script src="sochar/jadro/historie.js"></script>
+<script src="sochar/jadro/zrcadlo.js"></script>
+<script src="sochar/jadro/stetce.js"></script>
+<script src="sochar/jadro/maska.js"></script>
+<script src="sochar/jadro/alfy.js"></script>
+<script src="sochar/jadro/topologie.js"></script>
+<script src="sochar/jadro/remesh.js"></script>
+<script src="sochar/jadro/sdf.js"></script>
+<script src="sochar/jadro/generator.js"></script>
+<script src="sochar/jadro/gen_doplnky.js"></script>
+<script src="sochar/jadro/dily.js"></script>
+<script src="sochar/jadro/tisk.js"></script>
+<script src="sochar/jadro/podstavec.js"></script>
+<script src="gen3d/predavka.js"></script>
+<script src="sochar/jadro/soubory.js"></script>
+<script src="sochar/zobrazeni.js"></script>
+<script src="sochar/ui.js"></script>
+<script src="sochar/ui_generator.js"></script>
+<script src="sochar/ui_telesa.js"></script>
+<script src="sochar/ui_doplnky.js"></script>
+</body>
+</html>

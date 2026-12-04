@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🖍️ Obkreslování kamerou</title>
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="obkreslovani/jadro.js"></script>
+<script src="obkreslovani/projekty.js"></script>
+<script src="obkreslovani/zaznam.js"></script>
+<script src="obkreslovani/app.js" defer></script>
+<style>
+html,body{height:100%}
+body{background:var(--bg-deep);margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font);color:var(--text)}
+[hidden]{display:none !important}
+
+/* horní lišta se skupinami a rozbalovacími nabídkami (vzor prompty.html) */
+.lista{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.lista::-webkit-scrollbar{display:none}
+.lista > *{flex-shrink:0}
+.lista h1{font-size:1.02rem;font-weight:600;white-space:nowrap;margin:0}
+.lista .skup{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:1px 4px 3px;border-radius:9px;background:color-mix(in srgb,var(--bg-control) 45%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.lista .skup-projekt{flex-direction:row;align-items:baseline;gap:8px;background:none;border-color:transparent;padding-left:0;margin-right:4px}
+.lista .skup-nazev{font-size:9.5px;line-height:1.25;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);text-align:center;user-select:none}
+.lista .skup-tl{display:flex;align-items:center;gap:2px}
+.lista .vpravo{margin-left:auto;display:flex;gap:4px}
+.samostatne .lista{padding-right:72px}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl.ik{min-width:32px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover{background:var(--accent-hover)}
+.tl.nahrava{border-color:var(--danger);color:var(--danger)}
+.tl:disabled{opacity:.45;cursor:default}
+@media (max-width:1180px){.lista .txt{display:none}}
+@media (max-width:760px){.lista .skup-nazev{display:none}.lista h1 .dlouhy{display:none}}
+
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:7px 10px}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+.nabidka .tl.prep::before{content:'';display:inline-block;width:1em;color:var(--accent);font-weight:700}
+.nabidka .tl.prep[aria-pressed="true"]{background:none;border-color:transparent}
+.nabidka .tl.prep[aria-pressed="true"]::before{content:'✓'}
+.nabidka .radek{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:.84rem}
+.nabidka .radek input[type=range]{flex:1;min-width:0}
+.nabidka select{background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-family:inherit}
+.hodn{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--text-muted)}
+
+/* scéna: kamera přes celou plochu, nad ní předloha a vektorová vrstva */
+.scena{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#3a3a3a;cursor:grab}
+.scena[data-pozadi="bila"]{background:#fff}
+.scena[data-pozadi="cerna"]{background:#000}
+.scena[data-pozadi="sachovnice"]{background:repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/24px 24px}
+.scena.tahne{cursor:grabbing}
+.scena.zamceno{cursor:default}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#predloha{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform}
+#vektory{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+#vektory .papir-obrys{fill:none;stroke:#19e36b;stroke-width:2;stroke-dasharray:9 6}
+#vektory .slabe{fill:none;stroke:#00d0ff;stroke-opacity:.35;stroke-width:1}
+#vektory .silne{fill:none;stroke:#00d0ff;stroke-opacity:.75;stroke-width:1.3}
+#vektory .pravitko{fill:none;stroke:#00d0ff;stroke-width:1.4}
+#vektory text{font:600 12px var(--font);fill:#fff;stroke:#000;stroke-width:3px;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
+#vektory .pravitko-text{fill:#bff3ff}
+#mrizkaCesta{fill:none;stroke-width:1.5}
+#osyCesta{fill:none;stroke-width:2;stroke-dasharray:12 4 3 4}
+#otoceniCara{fill:none;stroke:var(--accent);stroke-width:2}
+.roh.zmena{width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:7px;border-width:2px;background:color-mix(in srgb,var(--bg-panel) 70%,transparent)}
+.roh.zmena::after{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:2px}
+.roh.zmena[data-roh="0"],.roh.zmena[data-roh="2"]{cursor:nwse-resize}
+.roh.zmena[data-roh="1"],.roh.zmena[data-roh="3"]{cursor:nesw-resize}
+.roh.otoceni{width:32px;height:32px;margin:-16px 0 0 -16px;cursor:grab;background:color-mix(in srgb,var(--bg-panel) 70%,transparent);border-width:2px}
+.roh.otoceni::after{content:'↻';width:auto;height:auto;margin:0;background:none;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:var(--text);font:700 16px/1 var(--font)}
+.scena.pipeta,.scena.pipeta .roh{cursor:crosshair}
+body.cisty .roh.zmena,body.cisty .roh.otoceni{display:none !important}
+#reflektor{fill:rgba(0,0,0,.55);fill-rule:evenodd}
+#poleObrys{fill:none;stroke:var(--accent);stroke-width:3}
+#polyRohu{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 5}
+.roh{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent);box-shadow:0 0 0 2px rgba(0,0,0,.35);cursor:move;touch-action:none;z-index:9}
+.roh::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent)}
+.roh.papir{border-color:#19e36b;background:rgba(25,227,107,.22)}
+.roh.papir::after{background:#19e36b}
+.roh.papir span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:700 13px var(--font);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+
+/* úvodní karta */
+.uvod{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:6;pointer-events:none}
+.uvod .karta{pointer-events:auto;max-width:540px;background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;line-height:1.5;max-height:100%;overflow:auto}
+.uvod h2{margin:0 0 6px;font-size:1.2rem}
+.uvod ol{margin:8px 0 12px;padding-left:20px;font-size:.9rem;color:var(--text-muted)}
+.uvod .akce{display:flex;gap:8px;flex-wrap:wrap}
+.uvod .poznamka{font-size:.78rem;color:var(--text-faint);margin:10px 0 0}
+.scena.preta .uvod .karta{outline:3px dashed var(--accent);outline-offset:4px}
+
+/* spodní ovladač – po ruce i při kreslení */
+.spodni{position:absolute;left:8px;right:8px;margin-inline:auto;width:fit-content;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:color-mix(in srgb,var(--bg-panel) 88%,transparent);border:1px solid var(--border);box-shadow:var(--shadow);flex-wrap:wrap;justify-content:center}
+.spodni label{display:flex;align-items:center;gap:6px;font-size:.84rem;white-space:nowrap}
+.spodni input[type=range]{width:min(170px,30vw)}
+.spodni .tl{padding:7px 10px;font-size:.95rem}
+.spodni .skupinka{display:flex;align-items:center;gap:4px;padding-left:6px;border-left:1px solid var(--border)}
+.spodni .pole-nazev{min-width:2.6em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.spodni .zaznam-info{font-size:.8rem;color:var(--danger);font-variant-numeric:tabular-nums;white-space:nowrap}
+#btnBlik{touch-action:none}
+
+/* plovoucí panely (vždy jen jeden) */
+.panel{position:absolute;right:10px;top:10px;z-index:8;width:min(320px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;font-size:.86rem}
+.panel h3{margin:0 0 8px;font-size:.95rem;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.panel h4{margin:12px 0 4px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint)}
+.panel .zav{background:none;border:0;color:var(--text-muted);font-size:1.1rem;cursor:pointer;padding:2px 6px}
+.panel .pole{display:flex;flex-direction:column;gap:3px;margin:8px 0}
+.panel .pole > span{display:flex;justify-content:space-between;color:var(--text-muted);font-size:.8rem}
+.panel input[type=range]{width:100%}
+.rezimy{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.rezimy .tl{text-align:center}
+.rezimy .tl:last-child:nth-child(odd){grid-column:1/-1}
+.panel .zaskrt{display:flex;align-items:center;gap:8px;margin:6px 0}
+.panel select,.panel input[type=color],.panel input[type=number]{background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 6px;font-family:inherit}
+.panel input[type=number]{width:100%;min-width:0}
+.panel input[type=color]{width:46px;height:30px;padding:2px}
+.panel .tip{font-size:.76rem;color:var(--text-faint);margin:6px 0 0;line-height:1.4}
+.panel .tlacitka{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.panel .mrizka2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.panel .mrizka2 label{display:flex;flex-direction:column;gap:2px;font-size:.78rem;color:var(--text-muted)}
+.barvy{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.barvy button[data-barva]{width:26px;height:26px;border-radius:50%;border:2px solid var(--border-strong);cursor:pointer;padding:0}
+.segment{display:flex;gap:4px}
+.segment .tl{flex:1;text-align:center}
+
+.zprava{position:absolute;left:12px;right:12px;margin-inline:auto;width:fit-content;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:10;background:var(--bg-elevated);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:.86rem;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .2s;text-align:center}
+.zprava.zobraz{opacity:1}
+.upozorneni{position:absolute;left:10px;right:10px;margin-inline:auto;width:fit-content;top:10px;z-index:10;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--bg-elevated);border:2px solid var(--warn);border-radius:10px;padding:7px 10px;box-shadow:var(--shadow);font-size:.86rem}
+.stitek-papir{position:absolute;left:10px;top:10px;z-index:7;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bg-panel) 85%,transparent);border:1px solid #19e36b;color:var(--text);border-radius:14px;padding:3px 6px 3px 10px;font-size:.8rem;cursor:default}
+.stitek-papir.varovani{border-color:var(--warn);color:var(--warn)}
+.stitek-papir button{background:none;border:0;color:var(--text-muted);cursor:pointer;font-size:.9rem;padding:0 4px}
+.stitek-papir button:hover{color:var(--danger)}
+body.cisty .stitek-papir{display:none !important}
+#vratitUI{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:11;opacity:.4}
+#vratitUI:hover,#vratitUI:focus-visible{opacity:1}
+body.cisty .lista,body.cisty .spodni,body.cisty .panel{display:none !important}
+
+dialog.dlg{max-width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:16px 20px;line-height:1.55;font-size:.9rem}
+dialog.dlg::backdrop{background:rgba(0,0,0,.5)}
+dialog.dlg h2{margin:0 0 8px;font-size:1.15rem}
+dialog.dlg h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin:14px 0 4px}
+dialog.dlg table{border-collapse:collapse;width:100%}
+dialog.dlg td{padding:3px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+dialog.dlg td:first-child{white-space:nowrap;width:1%}
+dialog.dlg kbd{font-size:.75rem;border:1px solid var(--border);border-radius:4px;padding:0 5px;background:var(--bg-elevated)}
+dialog.dlg .pata{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+dialog.dlg .tip{font-size:.8rem;color:var(--text-faint)}
+.nahled-snimku{display:flex;justify-content:center;background:var(--bg-deep);border-radius:8px;padding:6px}
+.nahled-snimku canvas{max-width:100%;max-height:58vh;object-fit:contain}
+.radek-dlg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.86rem}
+.radek-dlg input[type=range]{flex:1;min-width:120px}
+.projekty{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.projekty .pk{border:1px solid var(--border);border-radius:8px;background:var(--bg-elevated);padding:6px;display:flex;flex-direction:column;gap:4px}
+.projekty .pk.aktivni{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.projekty img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--bg-deep);border-radius:6px;cursor:pointer}
+.projekty .nazev{font-weight:600;font-size:.84rem;word-break:break-word}
+.projekty .datum{font-size:.72rem;color:var(--text-faint)}
+.projekty .akce{display:flex;gap:4px}
+.projekty .akce .tl{flex:1;padding:3px 4px;font-size:.78rem}
+.prazdne{color:var(--text-faint);text-align:center;padding:20px}
+progress{width:100%}
+</style>
+</head>
+<body>
+
+<header class="lista" id="lista">
+  <div class="skup skup-projekt"><h1>🖍️ Obkreslování<span class="dlouhy"> kamerou</span></h1></div>
+  <div class="skup" role="group" aria-label="Projekt"><span class="skup-nazev" aria-hidden="true">Projekt</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabProjekt" title="Nový, otevřít, uložit, export a import projektu">💾<span class="txt"> Projekt</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Předloha"><span class="skup-nazev" aria-hidden="true">Předloha</span><div class="skup-tl">
+    <button class="tl hlavni-tl" data-prikaz="otevrit" title="Nahrát obrázek k obkreslení (O)">📂<span class="txt"> Obrázek</span></button>
+    <button class="tl" data-prikaz="uprava" id="btnUprava" aria-pressed="false" title="Obrys, čáry, zóny, ořez, mřížka (U)">🎨<span class="txt"> Úprava</span></button>
+    <button class="tl" data-nabidka="nabPredloha" title="Další možnosti předlohy">▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Kamera"><span class="skup-nazev" aria-hidden="true">Kamera</span><div class="skup-tl">
+    <button class="tl" data-prikaz="kamera" id="btnKamera" aria-pressed="false" title="Zapnout / vypnout kameru (K)">📷<span class="txt"> Kamera</span></button>
+    <button class="tl" data-nabidka="nabKamera" title="Výběr kamery, rozlišení, ostření, svítilna, zoom, pozadí">▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Papír"><span class="skup-nazev" aria-hidden="true">Papír</span><div class="skup-tl">
+    <button class="tl" data-prikaz="kalibrace" id="btnKalibrace" aria-pressed="false" title="Kalibrace papíru – rozměry v milimetrech (C)">📐<span class="txt"> Papír</span></button>
+    <button class="tl" data-nabidka="nabPapir" title="Najít papír, pravítko, hlídání posunu">▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Poloha"><span class="skup-nazev" aria-hidden="true">Poloha</span><div class="skup-tl">
+    <button class="tl" data-prikaz="zamek" id="btnZamek" aria-pressed="false" title="Zamknout polohu předlohy, aby se při kreslení neposunula (L)">🔓<span class="txt"> Zamknout</span></button>
+    <button class="tl" data-prikaz="rozmer" id="btnRozmer" aria-pressed="false" title="Velikost, poloha a otočení v číslech (R)">📏<span class="txt"> Rozměr</span></button>
+    <button class="tl" data-nabidka="nabPoloha" title="Zpět, přizpůsobit, otočit, rohy předlohy">▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Kreslení"><span class="skup-nazev" aria-hidden="true">Kreslení</span><div class="skup-tl">
+    <button class="tl" data-prikaz="polePoPoli" id="btnPole" aria-pressed="false" title="Pole po poli – zvýrazní jedno pole mřížky (G)">🔦<span class="txt"> Pole</span></button>
+    <button class="tl" data-prikaz="snimek" title="Snímek kresby – po kalibraci srovnaný sken papíru (S)">📸<span class="txt"> Snímek</span></button>
+    <button class="tl" data-prikaz="casosber" id="btnCasosber" aria-pressed="false" title="Časosběr kreslení (T)">⏺<span class="txt"> Časosběr</span></button>
+    <button class="tl" data-nabidka="nabZaznam" title="Porovnání, video z časosběru, interval">▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Zobrazit"><span class="skup-nazev" aria-hidden="true">Zobrazit</span><div class="skup-tl">
+    <button class="tl ik" data-prikaz="celaObrazovka" id="btnCela" title="Celá obrazovka (F)" aria-label="Celá obrazovka">⛶</button>
+    <button class="tl" data-nabidka="nabZobrazit" title="Jen obraz, projektor, displej">▾</button>
+  </div></div>
+  <span class="vpravo">
+    <button class="tl ik" data-prikaz="napoveda" title="Jak na to a klávesové zkratky (F1)" aria-label="Nápověda">❓</button>
+  </span>
+</header>
+
+<div id="nabProjekt" class="nabidka" hidden>
+  <button class="tl" data-prikaz="novyProjekt">✚ Nový projekt</button>
+  <button class="tl" data-prikaz="projekty">📂 Otevřít projekt…</button>
+  <button class="tl" data-prikaz="ulozProjekt">💾 Uložit projekt <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="ulozProjektJako">💾 Uložit jako…</button>
+  <hr>
+  <button class="tl" data-prikaz="exportProjektu">⤓ Exportovat do souboru…</button>
+  <button class="tl" data-prikaz="importProjektu">⤒ Importovat ze souboru…</button>
+  <hr>
+  <button class="tl" data-prikaz="vychozi" title="Smaže kalibraci, ořez, polohu i rozpracovanou předlohu; uložené projekty zůstanou">↺ Výchozí nastavení stránky…</button>
+</div>
+
+<div id="nabPredloha" class="nabidka" hidden>
+  <button class="tl" data-prikaz="otevrit">📂 Nahrát obrázek… <kbd>O</kbd></button>
+  <button class="tl" data-prikaz="vyfotit">📸 Vyfotit předlohu…</button>
+  <button class="tl" data-prikaz="schranka">📋 Vložit ze schránky <kbd>Ctrl+V</kbd></button>
+  <button class="tl" data-prikaz="ukazka">🌼 Ukázková předloha</button>
+  <hr>
+  <button class="tl" data-prikaz="uprava">🎨 Úprava předlohy… <kbd>U</kbd></button>
+  <button class="tl" data-prikaz="odebrat" id="btnOdebrat" disabled>🗑 Odebrat předlohu</button>
+</div>
+
+<div id="nabKamera" class="nabidka" hidden>
+  <button class="tl" data-prikaz="kamera">📷 Zapnout / vypnout kameru <kbd>K</kbd></button>
+  <button class="tl" data-prikaz="prepnoutKameru">🔄 Přepnout kameru</button>
+  <button class="tl prep" data-prikaz="zmrazit" id="prepZmrazit" aria-pressed="false">Zmrazit obraz <kbd>Z</kbd></button>
+  <button class="tl prep" data-prikaz="zrcKamera" id="prepZrcKamera" aria-pressed="false">Zrcadlit obraz kamery</button>
+  <button class="tl prep" data-prikaz="svitilna" id="prepSvitilna" aria-pressed="false" disabled>Svítilna</button>
+  <div class="radek"><span>Rozlišení</span><select id="rozliseni" aria-label="Rozlišení kamery">
+    <option value="720">HD 1280 × 720</option><option value="1080">Full HD 1920 × 1080</option><option value="2160">4K 3840 × 2160</option>
+  </select></div>
+  <div class="radek" id="radekZoom" hidden><span>🔍 Zoom</span><input type="range" id="zoomKamery" aria-label="Zoom kamery"><span id="zoomHodn" class="hodn"></span></div>
+  <button class="tl prep" data-prikaz="zamekOstreni" id="prepOstreni" aria-pressed="false" hidden>Zamknout ostření</button>
+  <div class="radek" id="radekOstreni" hidden><span>🎯 Ostření</span><input type="range" id="ostreni" aria-label="Vzdálenost ostření"></div>
+  <div class="radek" id="radekExpozice" hidden><span>☀ Expozice</span><input type="range" id="expozice" aria-label="Korekce expozice"><span id="expoziceHodn" class="hodn"></span></div>
+  <hr>
+  <div class="titulek">Pozadí bez kamery</div>
+  <button class="tl prep" data-prikaz="pozadi:seda" data-pozadi="seda" aria-pressed="true">Tmavě šedé</button>
+  <button class="tl prep" data-prikaz="pozadi:bila" data-pozadi="bila" aria-pressed="false">Bílé – prosvětlovací deska</button>
+  <button class="tl prep" data-prikaz="pozadi:cerna" data-pozadi="cerna" aria-pressed="false">Černé</button>
+  <button class="tl prep" data-prikaz="pozadi:sachovnice" data-pozadi="sachovnice" aria-pressed="false">Šachovnice</button>
+</div>
+
+<div id="nabPapir" class="nabidka" hidden>
+  <button class="tl" data-prikaz="kalibrace">📐 Kalibrovat papír… <kbd>C</kbd></button>
+  <button class="tl" data-prikaz="najdiPapir">🎯 Najít papír automaticky</button>
+  <hr>
+  <button class="tl prep" data-prikaz="papirOkraj" id="prepPapirOkraj" aria-pressed="true">Okraj papíru</button>
+  <button class="tl prep" data-prikaz="pravitko" id="prepPravitko" aria-pressed="false">Pravítko na okrajích</button>
+  <button class="tl prep" data-prikaz="cmMrizka" id="prepCmMrizka" aria-pressed="false">Centimetrová mřížka</button>
+  <hr>
+  <button class="tl prep" data-prikaz="hlidat" id="prepHlidat" aria-pressed="true">Hlídat posun telefonu</button>
+  <button class="tl prep" data-prikaz="dorovnavat" id="prepDorovnavat" aria-pressed="false">Posun dorovnávat sám</button>
+  <hr>
+  <button class="tl" data-prikaz="zrusKalibraci" id="btnZrusKalibraci" disabled>✕ Zrušit kalibraci</button>
+</div>
+
+<div id="nabPoloha" class="nabidka" hidden>
+  <button class="tl" data-prikaz="zpet" id="btnZpet" disabled>↶ Zpět <kbd>Ctrl+Z</kbd></button>
+  <button class="tl" data-prikaz="znovu" id="btnZnovu" disabled>↷ Znovu <kbd>Ctrl+Y</kbd></button>
+  <hr>
+  <button class="tl" data-prikaz="prizpusobit">⤢ Přizpůsobit (papíru / obrazovce) <kbd>Home</kbd></button>
+  <button class="tl" data-prikaz="vyplnit">⛶ Vyplnit</button>
+  <button class="tl" data-prikaz="naStred">⌖ Na střed</button>
+  <button class="tl" data-prikaz="otocVpravo">↻ Otočit o 90° doprava</button>
+  <button class="tl" data-prikaz="otocVlevo">↺ Otočit o 90° doleva</button>
+  <button class="tl" data-prikaz="zvetsit">＋ Zvětšit <kbd>+</kbd></button>
+  <button class="tl" data-prikaz="zmensit">－ Zmenšit <kbd>−</kbd></button>
+  <hr>
+  <button class="tl prep" data-prikaz="uchyty" id="prepUchyty" aria-pressed="true">Úchyty velikosti a otočení</button>
+  <button class="tl" data-prikaz="perspektiva" id="btnPersp">⬚ Rohy předlohy (perspektiva) <kbd>P</kbd></button>
+  <button class="tl" data-prikaz="zrusPerspektivu">▭ Zrušit perspektivu předlohy</button>
+  <hr>
+  <button class="tl" data-prikaz="zamek">🔒 Zamknout / odemknout <kbd>L</kbd></button>
+</div>
+
+<div id="nabZaznam" class="nabidka" hidden>
+  <button class="tl" data-prikaz="snimek">📸 Snímek / sken papíru <kbd>S</kbd></button>
+  <hr>
+  <button class="tl" data-prikaz="casosber">⏺ Spustit / zastavit časosběr <kbd>T</kbd></button>
+  <div class="radek"><span>Snímek každých</span><select id="interval" aria-label="Interval časosběru">
+    <option value="1">1 s</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option>
+  </select></div>
+  <button class="tl" data-prikaz="video" id="btnVideo" disabled>🎬 Vytvořit video z časosběru</button>
+  <button class="tl" data-prikaz="zahoditCasosber" id="btnZahodit" disabled>🗑 Zahodit snímky časosběru</button>
+  <hr>
+  <button class="tl" data-prikaz="polePoPoli">🔦 Pole po poli <kbd>G</kbd></button>
+  <button class="tl prep" data-prikaz="ztmavit" id="prepZtmavit" aria-pressed="true">Ztmavit ostatní pole</button>
+  <button class="tl prep" data-prikaz="popisky" id="prepPopisky" aria-pressed="true">Popisky polí (A1, B2…)</button>
+</div>
+
+<div id="nabZobrazit" class="nabidka" hidden>
+  <button class="tl" data-prikaz="celaObrazovka">⛶ Celá obrazovka <kbd>F</kbd></button>
+  <button class="tl" data-prikaz="cisty">🧘 Jen obraz (bez ovládání) <kbd>J</kbd></button>
+  <button class="tl" data-prikaz="projektor">📽 Režim projektoru</button>
+  <hr>
+  <button class="tl prep" data-prikaz="drzet" id="prepDrzet" aria-pressed="true">Nezhasínat displej</button>
+  <button class="tl prep" data-prikaz="ovladac" id="prepOvladac" aria-pressed="true">Spodní ovladač</button>
+  <button class="tl prep" data-prikaz="skryt" id="prepSkryt" aria-pressed="false">Skrýt předlohu <kbd>V</kbd></button>
+  <hr>
+  <button class="tl" data-prikaz="napoveda">❓ Jak na to <kbd>F1</kbd></button>
+</div>
+
+<main class="scena" id="scena" data-pozadi="seda">
+  <video id="video" playsinline muted autoplay hidden></video>
+  <canvas id="predloha" width="1" height="1" hidden></canvas>
+  <svg id="vektory" aria-hidden="true">
+    <g id="papirVrstva">
+      <path id="papirSlabe" class="slabe"/><path id="papirSilne" class="silne"/>
+      <path id="pravitkoCesta" class="pravitko"/><g id="pravitkoText"></g>
+      <polygon id="papirObrys" class="papir-obrys"/>
+    </g>
+    <path id="mrizkaCesta"/>
+    <path id="osyCesta"/>
+    <path id="otoceniCara"/>
+    <path id="reflektor"/>
+    <polygon id="poleObrys"/>
+    <g id="popiskyPoli"></g>
+    <polygon id="polyRohu"/>
+  </svg>
+  <div class="roh obr" data-roh="0" hidden></div>
+  <div class="roh obr" data-roh="1" hidden></div>
+  <div class="roh obr" data-roh="2" hidden></div>
+  <div class="roh obr" data-roh="3" hidden></div>
+  <div class="roh zmena" data-roh="0" hidden title="Táhni = změna velikosti (Alt = kolem středu)"></div>
+  <div class="roh zmena" data-roh="1" hidden title="Táhni = změna velikosti (Alt = kolem středu)"></div>
+  <div class="roh zmena" data-roh="2" hidden title="Táhni = změna velikosti (Alt = kolem středu)"></div>
+  <div class="roh zmena" data-roh="3" hidden title="Táhni = změna velikosti (Alt = kolem středu)"></div>
+  <div class="roh otoceni" hidden title="Táhni = otočení (Shift = po 15°)"></div>
+  <div class="roh papir" data-roh="0" hidden><span>1</span></div>
+  <div class="roh papir" data-roh="1" hidden><span>2</span></div>
+  <div class="roh papir" data-roh="2" hidden><span>3</span></div>
+  <div class="roh papir" data-roh="3" hidden><span>4</span></div>
+
+  <div class="uvod" id="uvod">
+    <div class="karta">
+      <h2>Obkresli obrázek na papír</h2>
+      <ol>
+        <li>Nahraj obrázek – bude se zobrazovat poloprůhledně.</li>
+        <li>Zapni kameru a telefon (tablet) postav nad papír kamerou dolů, asi 20–35 cm vysoko.</li>
+        <li>Volitelně 📐 zkalibruj papír – pak zadáváš velikost v milimetrech a aplikace hlídá, jestli se telefon nepohnul.</li>
+        <li>Prsty posuň a zvětši předlohu, kam ji na papíře chceš, a zamkni ji 🔒.</li>
+        <li>Kresli a dívej se do displeje – vidíš předlohu i hrot tužky zároveň.</li>
+      </ol>
+      <div class="akce">
+        <button class="tl hlavni-tl" data-prikaz="otevrit">📂 Vybrat obrázek</button>
+        <button class="tl" data-prikaz="kamera">📷 Zapnout kameru</button>
+        <button class="tl" data-prikaz="projekty">💾 Projekty</button>
+        <button class="tl" data-prikaz="ukazka">🌼 Ukázka</button>
+        <button class="tl" data-prikaz="napoveda">❓ Jak na to</button>
+      </div>
+      <p class="poznamka">Obrázek můžeš i přetáhnout sem nebo vložit Ctrl+V. Nikam se neodesílá – zůstává jen v tomto prohlížeči.</p>
+    </div>
+  </div>
+
+  <aside class="panel" id="panelUprava" hidden aria-label="Úprava předlohy">
+    <h3>🎨 Úprava předlohy <button class="zav" data-prikaz="uprava" aria-label="Zavřít" title="Zavřít">✕</button></h3>
+    <div class="rezimy" role="group" aria-label="Režim předlohy">
+      <button class="tl" data-rezim="original" aria-pressed="true" title="Obrázek tak, jak je">🖼 Originál</button>
+      <button class="tl" data-rezim="seda" aria-pressed="false" title="Černobíle – lépe vidět stíny">◐ Šedá</button>
+      <button class="tl" data-rezim="obrys" aria-pressed="false" title="Jen hrany – papír pod nimi zůstane vidět">✎ Obrys</button>
+      <button class="tl" data-rezim="cary" aria-pressed="false" title="Tmavé části jednou barvou – pro kresby a omalovánky">〰 Čáry</button>
+      <button class="tl" data-rezim="zony" aria-pressed="false" title="Tónové zóny – pro malbu a stínování po plochách">▤ Tónové zóny</button>
+    </div>
+    <div class="pole" id="poleKontrast"><span><span>Kontrast</span><b id="kontrastHodn">0</b></span><input type="range" id="kontrast" min="-100" max="100" step="1" value="0" aria-label="Kontrast"></div>
+    <div class="pole" id="poleJas"><span><span>Jas</span><b id="jasHodn">0</b></span><input type="range" id="jas" min="-100" max="100" step="1" value="0" aria-label="Jas"></div>
+    <label class="zaskrt" id="poleNegativ"><input type="checkbox" id="negativ"> Negativ</label>
+    <div class="pole" id="polePrah" hidden><span><span id="prahPopis">Citlivost obrysu</span><b id="prahHodn"></b></span><input type="range" id="prah" min="0" max="255" step="1" aria-label="Práh"></div>
+    <div class="pole" id="poleVyhlazeni" hidden><span><span>Vyhlazení (méně detailů)</span><b id="vyhlazeniHodn"></b></span><input type="range" id="vyhlazeni" min="0" max="4" step="0.2" aria-label="Vyhlazení"></div>
+    <div class="pole" id="poleDrobnosti" hidden><span><span>Potlačit drobné útržky</span><b id="drobnostiHodn"></b></span><input type="range" id="drobnosti" min="0" max="100" step="1" aria-label="Potlačit drobné útržky"></div>
+    <div class="pole" id="poleUrovne" hidden><span><span>Počet zón</span><b id="urovneHodn">4</b></span><input type="range" id="urovne" min="2" max="8" step="1" value="4" aria-label="Počet zón"></div>
+    <label class="zaskrt" id="poleObrysyZon" hidden><input type="checkbox" id="obrysyZon"> Obrysy hranic zón</label>
+    <div class="pole" id="poleTloustka" hidden><span><span>Tloušťka čar</span><b id="tloustkaHodn">1</b></span><input type="range" id="tloustka" min="0" max="3" step="1" value="1" aria-label="Tloušťka čar"></div>
+    <label class="zaskrt" id="poleInvert" hidden><input type="checkbox" id="invert"> Obtahovat světlé (tmavá předloha)</label>
+    <div class="pole" id="poleBarva"><span><span>Barva čar a mřížky</span></span>
+      <div class="barvy" id="barvy">
+        <input type="color" id="barva" value="#ff2a2a" aria-label="Vlastní barva">
+      </div>
+    </div>
+    <h4>Barva do průhlednosti</h4>
+    <label class="zaskrt"><input type="checkbox" id="pruhZap"> Zprůhlednit barvu předlohy</label>
+    <div class="barvy">
+      <input type="color" id="pruhBarva" value="#ffffff" aria-label="Barva, která zprůhlední">
+      <button class="tl" id="btnPipeta" aria-pressed="false" title="Klepni do předlohy na barvu, která má zmizet">🎯 Pipeta</button>
+      <button class="tl" id="btnPruhBila" title="Bílé pozadí pryč">Bílá</button>
+    </div>
+    <div class="pole"><span><span>Práh (zmizí i podobné odstíny)</span><b id="pruhPrahHodn"></b></span><input type="range" id="pruhPrah" min="0" max="60" step="1" aria-label="Práh průhlednosti"></div>
+    <h4>Ořez a zrcadlení</h4>
+    <div class="mrizka2">
+      <label>Vlevo <input type="range" id="orezL" min="0" max="45" step="1" value="0" aria-label="Ořez vlevo"></label>
+      <label>Vpravo <input type="range" id="orezR" min="0" max="45" step="1" value="0" aria-label="Ořez vpravo"></label>
+      <label>Nahoře <input type="range" id="orezT" min="0" max="45" step="1" value="0" aria-label="Ořez nahoře"></label>
+      <label>Dole <input type="range" id="orezB" min="0" max="45" step="1" value="0" aria-label="Ořez dole"></label>
+    </div>
+    <div class="tlacitka"><button class="tl" id="btnBezOrezu">Bez ořezu</button></div>
+    <label class="zaskrt"><input type="checkbox" id="zrcH"> Zrcadlit vodorovně</label>
+    <label class="zaskrt"><input type="checkbox" id="zrcV"> Zrcadlit svisle</label>
+    <h4>Mřížka, osy a okraje</h4>
+    <div class="pole"><span><span>Dělení předlohy (stejné díly)</span></span>
+      <select id="mrizka" aria-label="Dělení předlohy">
+        <option value="0">bez mřížky</option>
+        <option value="2">2 × 2</option><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option>
+        <option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="12">12 × 12</option><option value="16">16 × 16</option>
+        <option value="vlastni">vlastní (sloupce × řádky)…</option>
+      </select>
+    </div>
+    <div class="mrizka2" id="mrizkaVlastni" hidden>
+      <label>Sloupců <input type="number" id="mrizkaS" min="1" max="50" step="1"></label>
+      <label>Řádků <input type="number" id="mrizkaR" min="1" max="50" step="1"></label>
+    </div>
+    <label class="zaskrt"><input type="checkbox" id="osy"> Osy předlohy (svislá a vodorovná středem)</label>
+    <label class="zaskrt"><input type="checkbox" id="okraje"> Čáry na okrajích předlohy</label>
+    <div class="tlacitka"><button class="tl" data-prikaz="polePoPoli">🔦 Pole po poli</button></div>
+    <p class="tip">Obrys, Čáry a Tónové zóny jsou udělané pro kreslení: kolem čar je průhledno, takže papír i tužka zůstanou vidět. Mřížku si nakresli lehce tužkou i na papír a kresli pole po poli.</p>
+  </aside>
+
+  <aside class="panel" id="panelPapir" hidden aria-label="Kalibrace papíru">
+    <h3>📐 Kalibrace papíru <button class="zav" data-prikaz="kalibrace" aria-label="Zavřít" title="Hotovo">✕</button></h3>
+    <div class="pole"><span><span>Formát</span></span>
+      <select id="format" aria-label="Formát papíru">
+        <option value="A6">A6 – 105 × 148 mm</option><option value="A5">A5 – 148 × 210 mm</option><option value="A4">A4 – 210 × 297 mm</option>
+        <option value="A3">A3 – 297 × 420 mm</option><option value="A2">A2 – 420 × 594 mm</option><option value="A1">A1 – 594 × 841 mm</option>
+        <option value="B5">B5 – 176 × 250 mm</option><option value="B4">B4 – 250 × 353 mm</option>
+        <option value="Letter">Letter – 216 × 279 mm</option><option value="Legal">Legal – 216 × 356 mm</option>
+        <option value="vlastni">Vlastní rozměr…</option>
+      </select>
+    </div>
+    <div class="mrizka2" id="vlastniRozmer" hidden>
+      <label>Šířka (mm) <input type="number" id="vlastniW" min="20" max="5000" step="1"></label>
+      <label>Výška (mm) <input type="number" id="vlastniH" min="20" max="5000" step="1"></label>
+    </div>
+    <div class="segment" role="group" aria-label="Orientace papíru" style="margin-top:6px">
+      <button class="tl" data-orientace="vyska" aria-pressed="true">▯ Na výšku</button>
+      <button class="tl" data-orientace="sirka" aria-pressed="false">▭ Na šířku</button>
+    </div>
+    <p class="tip">Přetáhni zelené body <b>1–4</b> na rohy papíru tak, jak ho vidíš na displeji: 1 = levý horní, dál po směru hodinových ručiček. Místo celého papíru můžeš použít i obdélník známého rozměru nakreslený na papíře (zvol vlastní rozměr).</p>
+    <div class="tlacitka">
+      <button class="tl" data-prikaz="najdiPapir">🎯 Najít papír</button>
+      <button class="tl hlavni-tl" data-prikaz="kalibrace">✓ Hotovo</button>
+    </div>
+    <h4>Zobrazení na papíře</h4>
+    <label class="zaskrt"><input type="checkbox" id="chkOkraj"> Okraj papíru</label>
+    <label class="zaskrt"><input type="checkbox" id="chkPravitko"> Pravítko na okrajích</label>
+    <label class="zaskrt"><input type="checkbox" id="chkCmMrizka"> Centimetrová mřížka</label>
+    <h4>Hlídání posunu</h4>
+    <label class="zaskrt"><input type="checkbox" id="chkHlidat"> Upozornit, když se telefon pohne</label>
+    <label class="zaskrt"><input type="checkbox" id="chkDorovnavat"> Posun dorovnat automaticky</label>
+    <p class="tip">Hlídání porovnává obraz kamery s chvílí, kdy byla poloha nastavená. Pozná posun telefonu nebo papíru zhruba na milimetry; otočení a naklonění ne – pak znovu srovnej rohy.</p>
+  </aside>
+
+  <aside class="panel" id="panelRozmer" hidden aria-label="Rozměr a poloha předlohy">
+    <h3>📏 Rozměr a poloha <button class="zav" data-prikaz="rozmer" aria-label="Zavřít" title="Zavřít">✕</button></h3>
+    <p class="tip" id="rozmerTip"></p>
+    <p class="tip" id="rozmerInfo"></p>
+    <div class="mrizka2">
+      <label>Šířka (<span class="jednotka">mm</span>) <input type="number" id="rozSirka" step="1" min="1"></label>
+      <label>Výška (<span class="jednotka">mm</span>) <input type="number" id="rozVyska" step="1" min="1"></label>
+      <label>Střed X (<span class="jednotka">mm</span>) <input type="number" id="rozX" step="1"></label>
+      <label>Střed Y (<span class="jednotka">mm</span>) <input type="number" id="rozY" step="1"></label>
+      <label>Otočení (°) <input type="number" id="rozUhel" step="1"></label>
+      <label>Okraj papíru (mm) <input type="number" id="rozOkraj" step="1" min="0"></label>
+    </div>
+    <div class="tlacitka">
+      <button class="tl" data-prikaz="naStred">⌖ Na střed</button>
+      <button class="tl" data-prikaz="prizpusobit">⤢ Přes papír s okrajem</button>
+      <button class="tl" data-prikaz="narovnat">⟂ Narovnat (0°)</button>
+      <button class="tl" data-prikaz="otocVpravo">↻ 90°</button>
+    </div>
+    <p class="tip">Poměr stran se drží podle předlohy (a ořezu). Velikosti v milimetrech platí po kalibraci papíru.</p>
+  </aside>
+
+  <div class="stitek-papir" id="stitekPapir" hidden title="Předloha se promítá přes kalibraci papíru – rozměry jsou v mm. Když body nesedí na skutečný papír, předloha se zkreslí.">
+    📐 <span id="stitekPapirText">Papír</span>
+    <button data-prikaz="zrusKalibraci" title="Zrušit kalibraci papíru" aria-label="Zrušit kalibraci papíru">✕</button>
+  </div>
+  <div class="upozorneni" id="upozPosun" hidden role="alert">
+    <span id="upozText">📱 Telefon se pohnul</span>
+    <button class="tl hlavni-tl" id="btnDorovnat">↺ Dorovnat</button>
+    <button class="tl" id="btnPonechat">Ponechat</button>
+  </div>
+
+  <div class="spodni" id="spodni">
+    <label title="Viditelnost předlohy (klávesy 1–9)">👁 <input type="range" id="pruhlednost" min="0" max="100" step="1" value="50" aria-label="Viditelnost předlohy"><span class="hodn" id="pruhlHodn">50 %</span></label>
+    <button class="tl" id="btnBlik" title="Podrž – předloha zmizí a uvidíš jen svou kresbu (H)" aria-label="Podržením skrýt předlohu">👀</button>
+    <button class="tl" data-prikaz="zamek" id="btnZamek2" aria-pressed="false" title="Zamknout polohu (L)" aria-label="Zamknout polohu">🔓</button>
+    <button class="tl" data-prikaz="kamera" id="btnKamera2" aria-pressed="false" title="Kamera (K)" aria-label="Kamera">📷</button>
+    <span class="skupinka" id="poleNav" hidden>
+      <button class="tl" data-prikaz="polePredchozi" title="Předchozí pole (B, PageUp)" aria-label="Předchozí pole">◀</button>
+      <span class="pole-nazev" id="poleNazev">A1</span>
+      <button class="tl" data-prikaz="poleDalsi" title="Další pole (N, PageDown)" aria-label="Další pole">▶</button>
+    </span>
+    <span class="skupinka" id="zaznamInfo" hidden><span class="zaznam-info" id="zaznamText">⏺ 0</span></span>
+  </div>
+  <div class="zprava" id="zprava" role="status" aria-live="polite"></div>
+  <button class="tl" id="vratitUI" data-prikaz="cisty" hidden title="Vrátit ovládání (Esc)" aria-label="Vrátit ovládání">☰</button>
+</main>
+
+<input type="file" id="soubor" accept="image/*" hidden>
+<input type="file" id="fotak" accept="image/*" capture="environment" hidden>
+<input type="file" id="souborProjektu" accept=".json,application/json" hidden>
+
+<dialog class="dlg" id="dlgProjekty">
+  <h2>💾 Projekty</h2>
+  <p class="tip">Projekt uloží předlohu, úpravy, polohu na papíře i kalibraci. Vše zůstává v tomto prohlížeči; pro přenos jinam použij export do souboru.</p>
+  <div class="projekty" id="seznamProjektu"></div>
+  <div class="pata">
+    <button class="tl" data-prikaz="importProjektu">⤒ Importovat…</button>
+    <button class="tl hlavni-tl" id="projektyZavrit">Zavřít</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgSnimek">
+  <h2 id="snimekTitulek">📸 Snímek</h2>
+  <div class="nahled-snimku"><canvas id="snimekPlatno" width="1" height="1"></canvas></div>
+  <div class="radek-dlg" id="porovnaniRadek">
+    <label><input type="checkbox" id="porovnat"> Porovnat s předlohou</label>
+    <input type="range" id="porovnaniPruhl" min="0" max="100" value="50" aria-label="Viditelnost předlohy v porovnání">
+  </div>
+  <p class="tip" id="snimekInfo"></p>
+  <div class="pata">
+    <button class="tl" id="snimekSdilet" hidden>📤 Sdílet</button>
+    <button class="tl" id="snimekUlozit">⤓ Uložit</button>
+    <button class="tl hlavni-tl" id="snimekZavrit">Zavřít</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgVideo">
+  <h2>🎬 Video z časosběru</h2>
+  <div class="radek-dlg"><span>Snímků za sekundu</span><select id="videoFps" aria-label="Snímků za sekundu"><option>6</option><option selected>12</option><option>24</option><option>30</option></select>
+    <button class="tl hlavni-tl" id="videoStart">▶ Vytvořit</button></div>
+  <progress id="videoPostup" max="1" value="0"></progress>
+  <p class="tip" id="videoInfo"></p>
+  <div class="pata">
+    <button class="tl" id="videoUlozit" disabled>⤓ Uložit video</button>
+    <button class="tl" id="videoZavrit">Zavřít</button>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="napoveda">
+  <h2>🖍️ Jak obkreslovat kamerou</h2>
+  <p>Telefon nebo tablet funguje jako „camera lucida“: kamera snímá papír, na displeji je přes něj poloprůhledně předloha. Díváš se do displeje a vedeš tužku tak, aby hrot jel po čarách předlohy.</p>
+  <h3>Postup</h3>
+  <ol>
+    <li><b>Předloha</b> – 📂 nahraj obrázek, vyfoť ho, přetáhni nebo vlož Ctrl+V.</li>
+    <li><b>Upevni telefon</b> nad papír kamerou dolů: mezi dva štosy knih, na sklenici, na stojan nebo krabici. Čím výš, tím větší plocha papíru se vejde; 20–35 cm bývá ideál. Telefon se během kreslení nesmí hnout.</li>
+    <li><b>Zapni kameru</b> 📷 (na telefonu se vybere zadní). Při slabém světle pomůže svítilna nebo lampa ze strany, aby ruka nevrhala stín. Když kamera přeostřuje na ruku, zamkni ostření (nabídka kamery).</li>
+    <li><b>📐 Zkalibruj papír</b>: zvol formát a dotáhni zelené body na rohy papíru (nebo 🎯 Najít papír). Tím aplikace zná skutečné rozměry a sama srovná perspektivu.</li>
+    <li><b>Umísti předlohu</b>: jedním prstem posun, dvěma prsty zvětšení a otočení. Myší: tažení, čtverečky v rozích = velikost (s Alt kolem středu), kroužek ↻ nad předlohou = otočení (se Shiftem po 15°), kolečko = zoom. Přesně v milimetrech v panelu 📏 Rozměr.</li>
+    <li><b>🔒 Zamkni</b> polohu, ať ji ruka při kreslení nechtěně neposune, a kresli. Tlačítkem <b>👀</b> (podržet) předlohu na chvíli schováš a uvidíš, co už máš nakreslené.</li>
+  </ol>
+  <h3>Profi funkce</h3>
+  <ul>
+    <li><b>Hlídání posunu</b> – po kalibraci nebo zamčení aplikace sleduje obraz kamery. Když se telefon či papír posune, nabídne dorovnání (nebo ho udělá sama).</li>
+    <li><b>🔦 Pole po poli</b> – zvýrazní jedno pole mřížky a ostatní ztmaví. Klepnutím vybereš pole, ◀ ▶ přecházíš dál. Hodí se pro velké kresby a nástěnné malby.</li>
+    <li><b>Tónové zóny</b> rozdělí obrázek do 2–8 stupňů jasu – pro malování a stínování po plochách.</li>
+    <li><b>Obrys</b> hledá hrany jako Cannyho detektor: vyhlazení ubere drobné detaily, citlivost určí, které hrany zůstanou, a drobné útržky se zahodí – zbudou čisté souvislé linky.</li>
+    <li><b>Barva do průhlednosti</b> – třeba bílé pozadí naskenované kresby zmizí a papír pod ní je vidět; pipetou klepneš na barvu přímo v předloze.</li>
+    <li><b>Mřížka</b> rozdělí předlohu na stejné díly (3 × 3 = devět obdélníků, i vlastní sloupce × řádky); k ní osy středem a čáry na okrajích.</li>
+    <li><b>📸 Snímek</b> – po kalibraci vznikne sken papíru srovnaný do roviny; jde porovnat s předlohou a uložit.</li>
+    <li><b>⏺ Časosběr</b> – po celou dobu kreslení ukládá snímky papíru a nakonec z nich udělá video.</li>
+    <li><b>💾 Projekty</b> – uložení předlohy, úprav, polohy i kalibrace; export do souboru a import jinde.</li>
+    <li><b>📽 Režim projektoru</b> – černé pozadí, bílé čáry a nic dalšího; obraz z projektoru na zeď srovnáš přes ⬚ Rohy předlohy.</li>
+    <li><b>Prosvětlovací deska</b> – bez kamery s bílým pozadím (nabídka kamery → Pozadí): jas na maximum, papír na displej, obkresli, co prosvítá.</li>
+  </ul>
+  <h3>Klávesy</h3>
+  <table>
+    <tr><td><kbd>O</kbd> <kbd>K</kbd></td><td>nahrát obrázek, kamera zapnout / vypnout</td></tr>
+    <tr><td><kbd>C</kbd> <kbd>R</kbd></td><td>kalibrace papíru, panel rozměrů</td></tr>
+    <tr><td><kbd>L</kbd> <kbd>P</kbd></td><td>zamknout polohu, rohy předlohy</td></tr>
+    <tr><td><kbd>U</kbd></td><td>úprava předlohy</td></tr>
+    <tr><td><kbd>G</kbd> <kbd>N</kbd> <kbd>B</kbd></td><td>pole po poli, další, předchozí pole</td></tr>
+    <tr><td><kbd>S</kbd> <kbd>T</kbd></td><td>snímek, časosběr</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>zmrazit obraz kamery</td></tr>
+    <tr><td><kbd>H</kbd> (držet), <kbd>V</kbd></td><td>schovat předlohu na chvíli, přepnout</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>viditelnost 10–90 %, <kbd>0</kbd> = 100 % (na české klávesnici s Shiftem)</td></tr>
+    <tr><td>šipky, <kbd>+</kbd> <kbd>−</kbd>, <kbd>Q</kbd> <kbd>E</kbd></td><td>posun (se Shiftem víc), zvětšit / zmenšit, otočit o 1° (se Shiftem 15°)</td></tr>
+    <tr><td><kbd>Home</kbd></td><td>přizpůsobit papíru / obrazovce</td></tr>
+    <tr><td><kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd></td><td>zpět / znovu (poloha a kalibrace)</td></tr>
+    <tr><td><kbd>Ctrl+S</kbd></td><td>uložit projekt</td></tr>
+    <tr><td><kbd>F</kbd> <kbd>J</kbd> <kbd>Esc</kbd></td><td>celá obrazovka, jen obraz, zpět ovládání</td></tr>
+  </table>
+  <p class="tip">Kamera funguje jen na zabezpečené adrese (https) a po povolení v prohlížeči. Obrázky ani obraz kamery se nikam neposílají.</p>
+  <div class="pata"><button class="tl hlavni-tl" id="napovedaZavrit">Rozumím</button></div>
+</dialog>
+</body>
+</html>

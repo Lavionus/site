@@ -26,4 +26,7 @@ I18N.pridej('en', {
   'Díry jako kapka': 'Teardrop holes',
   'K · vypnuto = kruh': 'K · off = round',
   'Vodorovné díry ve tvaru kapky (špička nahoru) se tisknou bez podpor; kruhové jsou přesnější, ale jejich strop převisá.': 'Horizontal teardrop holes (point up) print without supports; round holes are more accurate but their top overhangs.',
+  'Dosochat v Sochařské dílně': 'Continue sculpting in Sculpting Studio',
+  'volné tvarování': 'free-form shaping',
+  'Model se nepodařilo předat Sochařské dílně': 'The model could not be passed to Sculpting Studio',
 });

@@ -454,4 +454,6 @@ I18N.pridej('en', {
   'dílů · m': 'parts · m',
   'STL – Kolečko {n}': 'STL – Wheel {n}',
   '⬇ 3MF – Kolečko {n}': '⬇ 3MF – Wheel {n}',
+  'Harmonograf a elipsograf': 'Harmonograph and Ellipsograph',
+  'kyvadla a elipsy': 'pendulums and ellipses',
 });

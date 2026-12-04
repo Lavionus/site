@@ -298,6 +298,18 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       otevritSoubor: () => vstup.click(),
       ulozitSoubor: () => M.ulozDoSouboru(),
       exportovat: () => M.otevriExport(),
+      // předání do Sochařské dílny (gen3d/predavka.js): vybraná (nebo všechna viditelná) tělesa sloučená do STL
+      dosochat: async () => {
+        const uzly = M.telesaKExportu(M.potvrzenyDok(), M.app.vyber && M.app.vyber.length ? M.app.vyber : null);
+        if (!uzly.length) return Dialog.info('Není co předat – v projektu není žádné viditelné těleso.');
+        if (!window.G3D || !G3D.predej) return Dialog.chyba('Předávka mezi stránkami tu není k dispozici – exportujte STL a otevřete ho v Sochařské dílně.');
+        try {
+          const r = await M.exportuj(uzly, M.sitSkupiny, { format: 'stl', sloucit: true, nazev: M.app.projekt.nazev });
+          if (U.dostupne) await U.ulozTed();
+          await G3D.predej('sochar', new Blob([r.data]), M.jmenoSouboru(M.app.projekt.nazev, '.stl'));
+          location.href = 'sochar.html#predavka';
+        } catch (e) { Dialog.chyba('Předání do Sochařské dílny selhalo: ' + (e && e.message || e)); }
+      },
       ulozitTed: async () => { if (U.dostupne && await U.ulozTed()) Dialog.info('Uloženo v prohlížeči'); else if (!U.dostupne) M.ulozDoSouboru(); },
     };
     // i do palety příkazů (Ctrl+K): „export“, „nový“… najde (klávesy Ctrl+S/O/E má nápověda zvlášť)

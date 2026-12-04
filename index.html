@@ -1245,8 +1245,8 @@
        nulová a setItem vyhodí výjimku — nesmí shodit zbytek skriptu, web pak
        funguje dál, jen si nic nezapamatuje. */
     function uloz(uloziste, klic, hodnota) {
-      try { uloziste.setItem(klic, hodnota); }
-      catch { /* bez trvalé paměti */ }
+      try { uloziste.setItem(klic, hodnota); return true; }
+      catch { return false; /* bez trvalé paměti (nebo plná kvóta) */ }
     }
 
     function precti(uloziste, klic) {
@@ -1255,8 +1255,11 @@
     }
 
     if (location.protocol === 'file:') {
-      console.warn('Web je otevřený přes file:// — nastavení se neuloží a část '
-        + 'aplikací nenačte data. Spusť ./test_local.sh a otevři http://localhost:8000/');
+      // Firefox (i odnože jako Floorp) dává každému souboru přes file:// vlastní původ → rozcestník a stránky
+      // v iframu nesdílejí localStorage (★ v menu se uloží, úvodní stránka je nevidí).
+      console.warn('Web je otevřený přes file:// — rozcestník a stránky nesdílejí úložiště '
+        + '(oblíbené, historie, téma) a část aplikací nenačte data. '
+        + 'Spusť ./test_local.sh a otevři http://localhost:8000/');
     }
 
     const DOMOVSKA = 'obsah/aplikace.html';
@@ -1520,7 +1523,13 @@
       const i = oblibene.indexOf(soubor);
       if (i >= 0) oblibene.splice(i, 1);
       else oblibene.push(soubor);
-      uloz(localStorage, KEY_OBLIBENE, JSON.stringify(oblibene));
+      if (!uloz(localStorage, KEY_OBLIBENE, JSON.stringify(oblibene))) {
+        // Zápis selhal (nejčastěji plná 5MB kvóta localStorage) – nenechat hvězdičku
+        // svítit, když se nic neuložilo a úvodní stránka by oblíbenou neukázala.
+        oblibene = nactiJson(KEY_OBLIBENE, []);
+        Dialog.chyba('Oblíbené se nepodařilo uložit – úložiště prohlížeče je nejspíš plné. '
+          + 'Místo uvolníte v ⚙️ Nastavení.');
+      }
       obnovHvezdy();   // sekce v menu už není, stačí přebarvit hvězdičky
     }
     function obnovHvezdy() {
