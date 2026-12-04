@@ -312,6 +312,23 @@
         location.href = 'modelar.html#predavka';
       } catch (e) { Dialog.chyba('Model se nepodařilo předat Modeláři: ' + (e && e.message || e) + ' – stáhněte ho a otevřete v Modeláři ručně.'); }
     });
+    // „Dosochat“ v Sochařské dílně: stejná data jako pro Modelář, tlačítko se vloží za „Otevřít v Modeláři“
+    {
+      const bm = $('btnModelar');
+      if (bm && !$('btnSochar') && cfg.doModelare) {
+        const b = bm.cloneNode(false); b.id = 'btnSochar';
+        b.innerHTML = '🗿 Dosochat v Sochařské dílně <span class="pozn">volné tvarování</span>';
+        bm.after(b);
+        b.addEventListener('click', async () => {
+          const v = await cfg.doModelare();
+          if (!v) return;
+          try {
+            await G3D.predej('sochar', v.data instanceof Blob ? v.data : new Blob([v.data]), jmeno(v.pripona || '.3mf'));
+            location.href = 'sochar.html#predavka';
+          } catch (e) { Dialog.chyba('Model se nepodařilo předat Sochařské dílně: ' + (e && e.message || e)); }
+        });
+      }
+    }
     klik('btnSdilet', async () => {
       try {
         const odkaz = location.href.split('#')[0] + '#p=' + await G3D.zakoduj(p);

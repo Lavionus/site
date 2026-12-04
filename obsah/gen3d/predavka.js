@@ -18,6 +18,7 @@
     return new Promise((ok, chyba) => {
       const t = db.transaction(STORE, rezim), s = t.objectStore(STORE), r = f(s);
       t.oncomplete = () => ok(r && r.result); t.onerror = () => chyba(t.error);
+      t.onabort = () => chyba(t.error || new Error('zápis přerušen'));     // plné úložiště končí abortem
     });
   }
   async function predej(kam, blob, jmeno) {

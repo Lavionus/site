@@ -55,4 +55,5 @@ I18N.pridej('en', {
   'zatím neotevřeno {n} z {n2}': '{n} of {n2} not opened yet',
   'Aplikací: {pocet} · kategorie': 'Apps: {pocet} · category',
   'Aplikací: {pocet} v {n} podkategoriích': 'Apps: {pocet} in {n} subcategories',
+  'Nepodařilo se uložit – úložiště prohlížeče je nejspíš plné. Místo uvolníte v ⚙️ Nastavení.': 'Could not save – the browser storage is probably full. Free up space in ⚙️ Settings.',
 });

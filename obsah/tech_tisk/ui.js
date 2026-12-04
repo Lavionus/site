@@ -277,7 +277,7 @@
   /* skupiny záložek */
   const SKUPINY = [['meridla', 'Měřidla'], ['sablony', 'Šablony'], ['papiry', 'Papíry a podložky']];
   const SKUPINA_REZIMU = {
-    pravitko: 'meridla', uhlomer: 'meridla', kruhova: 'meridla', logpravitko: 'meridla', merky: 'meridla',
+    pravitko: 'meridla', uhlomer: 'meridla', kruhova: 'meridla', logpravitko: 'meridla', merky: 'meridla', valec: 'meridla',
     sablona: 'sablony', roztece: 'sablony', tvary: 'sablony', rozvinuti: 'sablony',
     mrizka: 'papiry', logpapir: 'papiry', podlozka: 'papiry', kalibrace: 'papiry',
   };

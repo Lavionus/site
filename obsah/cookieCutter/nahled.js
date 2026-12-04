@@ -2,7 +2,8 @@
    nastav(dily, volby) – dily [{poz, idx, barva, kryti}] v osách tiskárny (Z nahoru);
      volby {tisk (převisy jen v tiskové poloze), uhel, pozadi (barva | null = podle motivu), navic (Object3D, např. obrys podložky), novyPohled}
    vytvorNahled(kontejner, {pohledy}) – vlastní úhly pohledů pro G3D.scena (např. iso pro text čelem ke kameře).
-   prepni('hrany'|'rez'|'previsy'|'pravitka'|'mrizka', h) – mřížka po 10 mm pod modelem, bez ní měkký stín. */
+   prepni('hrany'|'rez'|'previsy'|'pravitka'|'mrizka', h) – mřížka po 10 mm pod modelem, bez ní měkký stín.
+   animuj(f) – f(i) → [dx, dy, dz] (posun i-tého dílu) nebo null (díl schovat); pro animaci složení sestavy. */
 /* global THREE, G3D */
 (function () {
   'use strict';
@@ -30,7 +31,7 @@
       s.scena.background = volby.pozadi ? new THREE.Color(volby.pozadi) : null;
       if (!dily || !dily.length) { s.stin(null); s.prekresli(); return; }
       const box = new THREE.Box3();
-      for (const d of dily) {
+      dily.forEach((d, iDil) => {
         const tridy = volby.tisk && stav.previsy ? G3D.tridyPrevisu(d.poz, d.idx, volby.uhel || 45) : null;
         const g = s.geometrie(d.poz, d.idx, { uhel: 30, barvaTroj: tridy && (t => (tridy[t] === 1 || tridy[t] === 2 ? G3D.BARVY_TRID[tridy[t]] : null)) });
         const kryti = d.kryti == null ? 1 : d.kryti;
@@ -41,15 +42,16 @@
           for (let t = 0; t < tridy.length; t++) if (tridy[t] !== 1 && tridy[t] !== 2) for (let k = 0; k < 3; k++) { C[9 * t + 3 * k] = c.r; C[9 * t + 3 * k + 1] = c.g; C[9 * t + 3 * k + 2] = c.b; }
           mat.color.set(0xffffff); mat.vertexColors = true;
         }
-        const mesh = new THREE.Mesh(g, mat); mesh.userData.vlastniMat = true; mesh.userData.zakl = true;
+        const mesh = new THREE.Mesh(g, mat); mesh.userData.vlastniMat = true; mesh.userData.zakl = true; mesh.userData.dil = iDil;
         s.skupina.add(mesh);
-        const vn = new THREE.Mesh(g, s.matVnitrek); vn.visible = stav.rez; vn.userData.vnitrek = true; vn.userData.model = false;
+        const vn = new THREE.Mesh(g, s.matVnitrek); vn.visible = stav.rez; vn.userData.vnitrek = true; vn.userData.model = false; vn.userData.dil = iDil;
         s.skupina.add(vn);
         const mh = new THREE.LineBasicMaterial({ color: s.matHrany.color, transparent: true, opacity: s.matHrany.opacity, clippingPlanes: rez() });
-        const hr = s.hrany(d.poz, d.idx, 28, mh); hr.visible = stav.hrany; hr.userData.hrany = true; hr.userData.vlastniMat = true; hr.userData.model = false;
+        const hr = s.hrany(d.poz, d.idx, 28, mh); hr.visible = stav.hrany; hr.userData.hrany = true; hr.userData.vlastniMat = true; hr.userData.model = false; hr.userData.dil = iDil;
         s.skupina.add(hr);
         g.computeBoundingBox(); box.union(g.boundingBox);
-      }
+      });
+      if (animace) animuj(animace, true);
       if (volby.navic) { volby.navic.userData.model = false; volby.navic.traverse(o => { o.userData.vlastniMat = true; }); s.skupina.add(volby.navic); }
       const vel = new THREE.Vector3(); box.getSize(vel);
       const novy = Math.max(vel.x, vel.y, vel.z, 10);
@@ -59,14 +61,27 @@
       if (prvni || Math.abs(novy - rozmer) / rozmer > 0.3 || novyPohled) { rozmer = novy; s.pohled(prvni ? 'iso' : 'ponech', box); prvni = false; }
       else { box.getCenter(s.ovl.cil); s.prekresli(); }
     }
-    function nastav(d, v = {}) { dily = d; volby = v; sestav(v.novyPohled); }
+    let animace = null;
+    function nastav(d, v = {}) { dily = d; volby = v; animace = v.animace || null; sestav(v.novyPohled); }
+    /** Posune / schová díly (animace složení): f(i) → [dx, dy, dz] | null. Bez přestavby sítě. */
+    function animuj(fce, bezKresleni) {
+      animace = fce;
+      for (const o of s.skupina.children) {
+        if (o.userData.dil == null) continue;
+        const v = fce ? fce(o.userData.dil) : [0, 0, 0];
+        if (v) o.position.set(v[0], v[1], v[2]);
+        o.visible = !!v && (o.userData.hrany ? stav.hrany : o.userData.vnitrek ? stav.rez : true);
+      }
+      if (!bezKresleni) s.prekresli();
+    }
     function prepni(co, h) {
       stav[co] = h;
       if (co === 'previsy' || co === 'pravitka' || co === 'mrizka') { sestav(false); return; }
       for (const o of s.skupina.children) {
-        if (o.userData.hrany) { o.visible = stav.hrany; o.material.clippingPlanes = rez(); }
+        const skryty = animace && o.userData.dil != null && !animace(o.userData.dil);
+        if (o.userData.hrany) { o.visible = stav.hrany && !skryty; o.material.clippingPlanes = rez(); }
         if (o.userData.zakl) o.material.clippingPlanes = rez();
-        if (o.userData.vnitrek) o.visible = stav.rez;
+        if (o.userData.vnitrek) o.visible = stav.rez && !skryty;
         if (o.material) o.material.needsUpdate = true;
       }
       s.prekresli();
@@ -81,7 +96,7 @@
     }
     // dvojklik = vycentrovat (natočení zůstane)
     s.platno.addEventListener('dblclick', () => s.pohled('ponech'));
-    return { nastav, prepni, vzhled, pohled: jak => s.pohled(jak), png: s.png, prekresli: s.prekresli, barvy: s.barvy, stav, ovl: s.ovl, scena: s.scena, s };
+    return { nastav, prepni, vzhled, animuj, pohled: jak => s.pohled(jak), png: s.png, prekresli: s.prekresli, barvy: s.barvy, stav, ovl: s.ovl, scena: s.scena, s };
   }
   window.CC_NAHLED = { vytvorNahled };
 })();

@@ -1300,16 +1300,46 @@
       collarOn: true, collarHeight: 1, collarWidth: 1, collarFillet: false, collarFilletRadius: 1,
       bladeThickness: 0.6, bladeHeight: 2, bladeInside: false, resolution: 160,
       opacity: 100, objectColor: '#6aa6fd', bgColor: '#1a1a1a', bgAuto: true,
-      showGrid: true, showEdges: false
+      showGrid: true, showEdges: false,
+      /* režim „Skládané tvary“ (2. 12. 2026): sada vykrajovátek, z jejichž výřezů se složí květ, stromeček, 3D tvar.
+         Starší projekty a odkazy tyto klíče nemají → doplní se výchozí, režim zůstane „jeden“ a model je beze změny. */
+      rezim: 'jeden',
+      sklad: {
+        druh: 'kvet', sad: 6,
+        testo: 'linecke', tloustka: 5, vule: 0.4, nakynuti: 5, rozteceni: 0.3,
+        kvetListku: 5, kvetVrstev: 3, kvetPrumer: 70, kvetKrok: 30, kvetTvar: 'kulate', kvetHloubka: 40, kvetStred: 'kolecko', kvetListy: true, kvetListu: 3,
+        listekDruh: 'ruze', listekDelka: 40, listekVelikosti: 3, listkuNaKvet: 15, forma: true, formaJamek: 4, formaHloubka: 7,
+        zilky: false,
+        hvezdaCipu: 5, hvezdaHloubka: 42, hvezdaZaobleni: 1.5, hvezdaVelikosti: 9, hvezdaMax: 110, hvezdaMin: 30, stromVyska: 70, spicka: true,
+        zasMotiv: 'stromek', zasDilu: 2, zasVyska: 90,
+        kalibOd: 3, kalibDo: 8, kalibKrok: 1,
+      },
+    };
+    const SKLAD_DRUHY = ['kvet', 'listky', 'hvezda', 'zasouvaci', 'kalibrace'];
+    /* Chování těsta při pečení – orientační hodnoty (typické – ověřit 12/2026, každé těsto se chová jinak):
+       nakynutí = změna tloušťky v %, roztečení = o kolik mm se okraj posune ven (záporné = smrštění). */
+    const TESTA = {
+      linecke: { nazev: 'Linecké (máslové, bez kypřidla)', nakynuti: 5, rozteceni: 0.3 },
+      pernik: { nazev: 'Perník s kypřidlem', nakynuti: 30, rozteceni: 1 },
+      stavebni: { nazev: 'Stavební perník (na chaloupky)', nakynuti: 5, rozteceni: 0.2 },
+      cukrove: { nazev: 'Cukrové / sušenkové s práškem do pečiva', nakynuti: 15, rozteceni: 0.8 },
+      vlastni: { nazev: 'Vlastní hodnoty', nakynuti: 0, rozteceni: 0 },
     };
     // meze podle dřívějších polí formuláře (min/max)
     const MEZE = {
       starPoints: [3, 12, 1], starDepth: [15, 75], polySides: [3, 12, 1], flowerPetals: [4, 12, 1], snowArms: [5, 8, 1], treeTiers: [2, 6, 1],
       textFat: [0, 40], imgThreshold: [5, 95], shapeRotate: [-180, 180], cornerRadius: [0, 10], smoothIter: [0, 4, 1],
       width: [10, 250], length: [10, 250], height: [5, 60], wallThickness: [0.4, 5], scalePercent: [50, 200],
-      collarHeight: [0.4, 6], collarWidth: [0.4, 8], collarFilletRadius: [0.3, 8], bladeThickness: [0.2, 3], bladeHeight: [0.5, 10], resolution: [48, 360, 1], opacity: [20, 100, 1]
+      collarHeight: [0.4, 6], collarWidth: [0.4, 8], collarFilletRadius: [0.3, 8], bladeThickness: [0.2, 3], bladeHeight: [0.5, 10], resolution: [48, 360, 1], opacity: [20, 100, 1],
+      'sklad.sad': [1, 50, 1], 'sklad.tloustka': [2, 12], 'sklad.vule': [0, 2], 'sklad.nakynuti': [-20, 80], 'sklad.rozteceni': [-2, 4],
+      'sklad.kvetListku': [5, 8, 1], 'sklad.kvetVrstev': [2, 6, 1], 'sklad.kvetPrumer': [30, 160], 'sklad.kvetKrok': [8, 40], 'sklad.kvetHloubka': [15, 70], 'sklad.kvetListu': [1, 6, 1],
+      'sklad.listekDelka': [15, 90], 'sklad.listekVelikosti': [1, 3, 1], 'sklad.listkuNaKvet': [3, 40, 1], 'sklad.formaJamek': [1, 6, 1], 'sklad.formaHloubka': [3, 20],
+      'sklad.hvezdaCipu': [5, 8, 1], 'sklad.hvezdaHloubka': [20, 60], 'sklad.hvezdaZaobleni': [0, 5], 'sklad.hvezdaVelikosti': [3, 12, 1], 'sklad.hvezdaMax': [30, 180], 'sklad.hvezdaMin': [12, 100],
+      'sklad.stromVyska': [20, 300], 'sklad.zasDilu': [2, 3, 1], 'sklad.zasVyska': [40, 180], 'sklad.kalibOd': [2, 10], 'sklad.kalibDo': [3, 12], 'sklad.kalibKrok': [0.5, 2],
     };
-    const VYCTY = { shapeType: KATALOG.map(t => t.id), textFont: PISMA };
+    const VYCTY = { shapeType: KATALOG.map(t => t.id), textFont: PISMA, rezim: ['jeden', 'sklad'], 'sklad.druh': SKLAD_DRUHY, 'sklad.testo': Object.keys(TESTA),
+      'sklad.kvetTvar': ['kulate', 'spicate', 'srdcite'], 'sklad.kvetStred': ['kolecko', 'tycinky', 'zadny'], 'sklad.listekDruh': ['ruze', 'sedmikraska', 'tulipan', 'pivonka'],
+      'sklad.zasMotiv': ['stromek', 'hvezda', 'sobik'] };
 
     const zaokrouhli = body => body.map(q => [+(+q[0]).toFixed(4), +(+q[1]).toFixed(4)]);
     function normalizuj(q) {
@@ -1390,10 +1420,9 @@
 
     /* --- celý výpočet: kontroly + obrysy + síť ---------------------------
        H = hlášení gen3d {uroven, text, pole}; chyba = model nevznikl.     */
-    function vypocet(p) {
+    /** Konstrukce stěny srovnaná do smysluplného pořadí vrstev (ostří ≤ stěna, výška ostří, náběh límce); hlášení přes hl. */
+    function upravKonstrukci(p, hl) {
       const v = Object.assign({}, p);
-      const H = [];
-      const hl = (uroven, text, pole) => H.push({ uroven, text, pole: pole || [] });
 
       // pořadí vrstev musí dávat smysl, jinak by se síť překryla sama sebou
       if (v.bladeThickness > v.wallThickness) {
@@ -1420,6 +1449,13 @@
         }
       }
 
+      return v;
+    }
+
+    function vypocet(p) {
+      const H = [];
+      const hl = (uroven, text, pole) => H.push({ uroven, text, pole: pole || [] });
+      const v = upravKonstrukci(p, hl);
       const s = sestavObrys(v);
       if (!s) {
         const chyba = v.shapeType === 'image' ? 'Nejdřív vyberte obrázek, ze kterého se má obrys vzít.'
@@ -1427,7 +1463,15 @@
           : 'Obrys se nepodařilo sestavit.';
         return { v, H, chyba, o: null };
       }
-      const o = pripravObrysy(v, s.body);
+      const r = zObrysu(v, s.body, H, hl);
+      if (r.poz) r.aspekt = s.aspekt;
+      return r;
+    }
+
+    /** Vykrajovátko z hotového obrysu v mm (proti směru hodinových ručiček): obrysy stěny, kontroly, síť.
+        Používá ho i režim skládaných tvarů (cookieCutter/sklad.js) pro každý díl sady. */
+    function zObrysu(v, body, H, hl) {
+      const o = pripravObrysy(v, body);
 
       /* Kolik dutiny má po odsazení zbýt: plocha zmenšená o pásek stěny
          kolem celého obvodu. Vyjde-li jí výrazně méně, potkaly se stěny
@@ -1463,7 +1507,7 @@
       if (Math.max(r.sirka, r.vyska) > 210) hl('varovani', 'Delší strana přes 210 mm — zkontrolujte, že se vejde na podložku.', ['width']);
       if (v.height < 10) hl('varovani', 'Výška pod 10 mm se špatně drží v prstech.', ['height']);
 
-      return { v, H, o, poz: g.poz, idx: g.idx, objem: g.objem, troj: g.troj, rozsah: r, rozsahRezu: rozsah(o.zaklad), aspekt: s.aspekt, gramu: g.objem * HUSTOTA_PLA };
+      return { v, H, o, poz: g.poz, idx: g.idx, objem: g.objem, troj: g.troj, rozsah: r, rozsahRezu: rozsah(o.zaklad), aspekt: 1, gramu: g.objem * HUSTOTA_PLA };
     }
 
     /** Sváří vrcholy se stejnou polohou (pásy stěny mají vlastní vrcholy) – pro 3MF a kontrolu sítě. */
@@ -1484,6 +1528,7 @@
     }
 
     const popis = q => {
+      if (q.rezim === 'sklad' && typeof CC_SKLAD !== 'undefined') return CC_SKLAD.popis(q);
       const w = Math.round((q.width || 0) * (q.scalePercent || 100) / 100);
       const l = Math.round((q.length || 0) * (q.scalePercent || 100) / 100);
       return `${NAZVY[q.shapeType] || 'Tvar'} ${w} × ${l} mm`;
@@ -1491,8 +1536,9 @@
 
     const API = {
       TAU, KATALOG, PREDLOHY, NAZVY, PISMA, VYCHOZI, MEZE, VYCTY, HUSTOTA_PLA, MIN_STENA_NAHORE,
-      normalizuj, vlastniZBodu, sestavObrys, delkaPodlePomeru, sirkaPodlePomeru, vypocet, popis,
+      normalizuj, vlastniZBodu, sestavObrys, delkaPodlePomeru, sirkaPodlePomeru, vypocet, popis, upravKonstrukci, zObrysu,
       plocha, delka, rozsah, normalizujObrys: normalizuj1, sjednotSmer, prevzorkuj, posunObrys, protinaSeSam, bodUvnitr,
+      vzdalenostOdObrysu, zaoblitRohy, chaikin, otoc, zrcadli, zarovnej, SKLAD_DRUHY, TESTA,
       obrysZMasky, pripravObrysy, postavGeometrii, stl, obj, svg, svar,
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = API;

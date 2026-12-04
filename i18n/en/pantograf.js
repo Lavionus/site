@@ -691,4 +691,7 @@ I18N.pridej('en', {
   '{n} pruhy {w} × {L} mm z {d} desky {L2} × {s} × {t} mm': '{n} strips {w} × {L} mm from {d} board {L2} × {s} × {t} mm',
   '{n} kus polotovaru {w} × {t} × {L} mm, prořez {p} mm': '{n} piece of stock {w} × {t} × {L} mm, kerf {p} mm',
   '{n} kusy polotovaru {w} × {t} × {L} mm, prořez {p} mm': '{n} pieces of stock {w} × {t} × {L} mm, kerf {p} mm',
+  'Další kreslicí mechanismy': 'More drawing mechanisms',
+  'Harmonograf a elipsograf': 'Harmonograph and Ellipsograph',
+  'Spirograf – ozubená kolečka': 'Spirograph – Gear Wheels',
 });

@@ -140,6 +140,8 @@
     }
     /** Uklidí skupinu modelu (geometrie; materiály jen s userData.vlastniMat). Mřížku i pravítka zahodí také. */
     function vycisti() {
+      // pravítka mají vlastní materiály a textury popisků (koty.postav je tvoří pokaždé nové) – bez uvolnění by unikaly v GPU
+      if (objPravitka) objPravitka.traverse(c => { if (c.material) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } });
       for (const o of [...skupina.children]) {
         skupina.remove(o);
         o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.userData.vlastniMat && c.material) c.material.dispose(); });

@@ -1975,6 +1975,13 @@ const KATALOG_SEKCE = [
         "popis": "Kresli animaci po snímcích s cibulovou slupkou a export",
         "stav": "vyvoj",
         "tagy": ["animace", "kreslená animace", "frame by frame", "cibulová slupka", "onion skin", "rotoskopie", "časová osa", "tlak pera", "stylus", "gif", "mp4", "webm", "sprite sheet", "flipbook"]
+      },
+      {
+        "soubor": "obsah/obkreslovani.html",
+        "nazev": "🖍️ Obkreslování kamerou",
+        "popis": "Poloprůhledná předloha přes kameru – obkresli ji na papír, i v mm",
+        "stav": "vyvoj",
+        "tagy": ["obkreslování", "překreslení", "kopírování obrázku", "camera lucida", "AR kreslení", "kreslení podle předlohy", "kamera", "telefon", "tablet", "průhlednost", "předloha", "papír", "obrys", "čáry", "mřížka", "perspektiva", "prosvětlovací deska", "světelný stůl", "skicování", "nástěnná malba", "kalibrace papíru", "milimetry", "A4", "pole po poli", "tónové zóny", "posterizace", "sken papíru", "časosběr", "timelapse", "projektor", "projekty", "hlídání posunu", "ořez", "průhledné pozadí", "odstranit pozadí", "barva do průhlednosti", "detekce hran", "osy", "dělení na díly"]
       }
     ]
   },
@@ -2144,7 +2151,7 @@ const KATALOG_SEKCE = [
         "nazev": "📏 Technický generátor pro tisk",
         "popis": "Pravítka, úhloměry, stupnice a vrtací šablony v měřítku 1:1",
         "stav": "vyvoj",
-        "tagy": ["pravítko", "úhloměr", "stupnice", "číselník", "dělicí kotouč", "vrtací šablona", "rozteč otvorů", "PCD", "VESA", "NEMA", "mřížka", "milimetrový papír", "π-páska", "měřítko", "řezací podložka", "kalibrace tiskárny", "rádiusové měrky", "závitové měrky", "logaritmické pravítko", "semilogaritmický papír", "ternární diagram", "rozvinutí kužele", "sedlo trubky", "segmentové koleno", "šablona kružnic", "elipsa", "tisk 1:1", "PDF", "SVG", "DXF", "PNG", "laser"]
+        "tagy": ["pravítko", "úhloměr", "stupnice", "číselník", "dělicí kotouč", "vrtací šablona", "rozteč otvorů", "PCD", "VESA", "NEMA", "mřížka", "milimetrový papír", "π-páska", "měrka na válec", "průměr sloupu", "obvodová páska", "průměr z obvodu", "nonius", "měřítko", "řezací podložka", "kalibrace tiskárny", "rádiusové měrky", "závitové měrky", "logaritmické pravítko", "semilogaritmický papír", "ternární diagram", "rozvinutí kužele", "sedlo trubky", "segmentové koleno", "šablona kružnic", "elipsa", "tisk 1:1", "PDF", "SVG", "DXF", "PNG", "laser"]
       },
       {
         "soubor": "obsah/stitky_panely.html",
@@ -2815,6 +2822,13 @@ const KATALOG_SEKCE = [
         "stav": "vyvoj",
         "jen_cs": true,
         "tagy": ["dešťová voda", "srážky", "žlab", "svod", "odvodnění střechy", "akumulační nádrž", "vsakování", "retenční nádrž", "ČSN 75 9010", "ČSN 75 6760", "zalévání", "úspora vody"]
+      },
+      {
+        "soubor": "obsah/stukove_sablony.html",
+        "nazev": "🏛️ Štukové šablony a římsy",
+        "popis": "Navrhne šablony na tažení štukových říms a lišt, pokosnice a měrky",
+        "stav": "vyvoj",
+        "tagy": ["štuk", "římsa", "šablona", "tažení", "lišta", "profil", "sádra", "omítka", "kordon", "šambrána", "rozeta", "fabion", "ogee", "pokos", "restaurování", "šablona 1:1", "DXF", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -3065,6 +3079,13 @@ const KATALOG_SEKCE = [
         ]
       },
       {
+        "soubor": "obsah/sochar.html",
+        "nazev": "🗿 Sochařská dílna",
+        "popis": "Sochejte štětci jako z hlíny – obličeje se zrcadlením, generátor hlav",
+        "stav": "vyvoj",
+        "tagy": ["sochání", "sculpt", "sculptgl", "zbrush", "modelování", "hlína", "modelína", "socha", "busta", "hlava", "obličej", "postava", "figurka", "tvor", "drak", "štětec", "zrcadlení", "symetrie", "dynamická topologie", "remesh", "generátor", "3d tisk", "stl", "3mf", "obj", "dutá socha"]
+      },
+      {
         "soubor": "obsah/nacrt3d.html",
         "nazev": "✏️ Z náčrtu do 3D",
         "popis": "Převede ruční náčrt na papíře nebo obrazovce na 3D model",
@@ -3147,6 +3168,13 @@ const KATALOG_SEKCE = [
         "popis": "Rozřeže 3D model na zasouvací pláty s drážkami pro laser, plotr i nůž",
         "stav": "vyvoj",
         "tagy": ["sliceform", "pláty", "řezy", "drážky", "zasouvání", "mřížka", "radiální", "žebra", "páteř", "vrstvy", "kolíky", "laser", "plotr", "překližka", "lepenka", "karton", "kerf", "řezný plán", "STL", "OBJ", "SVG", "DXF", "PDF", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/organicke_lampy.html",
+        "nazev": "🪔 Organické lampy",
+        "popis": "Stolní lampa z organického tvaru, který nese LED pásek či vlákno",
+        "stav": "vyvoj",
+        "tagy": ["lampa", "stolní lampa", "LED pásek", "LED filament", "Neon Flex", "světelný řetěz", "organický tvar", "spirála", "DNA", "torusový uzel", "Lissajous", "svítidlo", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -3248,9 +3276,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/cookieCutter.html",
         "nazev": "🍪 Vykrajovátka",
-        "popis": "Navrhněte vykrajovátka na cukroví z předloh, písmen nebo obrázku",
+        "popis": "Navrhněte vykrajovátka z předloh, písmen, obrázku i skládané sady",
         "stav": "beta",
-        "tagy": ["vykrajovátka", "cukroví", "3d tisk", "pečení", "stl", "obj", "svg", "vánoce", "velikonoce", "perníčky", "monogram", "z obrázku", "šablona", "50 tvarů", "zvířátka", "srdíčko", "hvězda", "stromek"]
+        "tagy": ["vykrajovátka", "cukroví", "3d tisk", "pečení", "stl", "obj", "svg", "vánoce", "velikonoce", "perníčky", "monogram", "z obrázku", "šablona", "50 tvarů", "zvířátka", "srdíčko", "hvězda", "stromek", "skládané", "3d cukroví", "květ z vrstev", "stromeček z hvězd", "zasouvací", "sobík", "růže", "3mf", "pdf návod"]
       },
       {
         "soubor": "obsah/soukoli_skladacka.html",
@@ -3595,6 +3623,48 @@ const KATALOG_SEKCE = [
         "popis": "Pomůcky pro ruční vazbu: kolébka a šablona stanic, lis, vodítko, kost",
         "stav": "vyvoj",
         "tagy": ["knihařství", "knižní vazba", "kolébka", "kettle stitch", "koptská vazba", "japonská vazba", "knižní lis", "bigování", "falcovací kost", "šablona", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/ohyb_dratu.html",
+        "nazev": "➰ Ohýbání drátu – přípravky",
+        "popis": "Navrhne přípravek na ohýbání drátu, šablonu 1:1 a tabulku ohybů",
+        "stav": "vyvoj",
+        "tagy": ["drát", "ohýbání", "ohýbačka", "přípravek", "jig", "kolíky", "šablona", "pružina", "navíjení", "S háček", "odpružení", "rozvinutá délka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/nuzkovy_zvedak.html",
+        "nazev": "🛗 Nůžkové zvedáky",
+        "popis": "Navrhne nůžkový zvedací stolek, výsuvné rameno nebo pár nůžek k tisku",
+        "stav": "vyvoj",
+        "tagy": ["nůžkový zvedák", "zvedací stolek", "lab jack", "nůžky", "scissor lift", "lazy tongs", "výsuvné rameno", "plošina", "závitová tyč", "mechanismus", "šablona", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/texturovaci_valecky.html",
+        "nazev": "🏺 Texturovací válečky",
+        "popis": "Navrhne váleček s reliéfním vzorem na otiskování textury do hlíny",
+        "stav": "vyvoj",
+        "tagy": ["texturovací váleček", "keramika", "hlína", "textura", "reliéf", "vzor", "otisk", "fondán", "modelína", "váleček na těsto", "návlek", "razítko", "kolečko", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/harmonograf.html",
+        "nazev": "♾️ Harmonograf a elipsograf",
+        "popis": "Navrhne kyvadlový harmonograf a elipsograf k tisku, simuluje obrazec",
+        "stav": "vyvoj",
+        "tagy": ["harmonograf", "elipsograf", "kyvadlo", "elipsa", "trammel", "Lissajous", "kreslicí stroj", "ložisko 608", "kardan", "obrazec", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/teselace.html",
+        "nazev": "💠 Teselace – dílky vyplňující rovinu",
+        "popis": "Navrhne dílky, které do sebe zapadnou a beze zbytku vyplní rovinu",
+        "stav": "vyvoj",
+        "tagy": ["teselace", "dláždění", "Escher", "skládačka", "puzzle", "Penrose", "einstein", "hat", "monotile", "archimedovské dláždění", "Cairo", "pentomina", "hexiamonda", "Voronoi", "podtácky", "magnety", "laser", "SVG", "DXF", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/sloup_krabice.html",
+        "nazev": "🚏 Sloup → krabice",
+        "popis": "Podložka, objímka či klip pro krabici, kameru nebo lištu na sloup",
+        "stav": "vyvoj",
+        "tagy": ["sloup", "krabice", "elektroinstalace", "podložka", "objímka", "klip", "konzola", "redukce", "držák", "plot", "stožár", "jekl", "dřevěný sloup", "zábradlí", "hadicová spona", "stahovací páska", "U-třmen", "magnety", "VHB", "nýtovací matice", "DIN lišta", "VESA", "rychloupínání", "stříška", "kamera", "solární panel", "3D tisk", "STL", "3MF", "DXF", "generátor"]
       }
     ]
   },
