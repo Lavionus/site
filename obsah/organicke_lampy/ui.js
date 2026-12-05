@@ -41,7 +41,7 @@
   moznosti($('f_vy'), jmena(ORL.VYPINACE)); moznosti($('f_st'), jmena(ORL.STMIVACE));
   moznosti($('f_vetr'), N.vetraniRozlozeni); moznosti($('f_vett'), N.vetraniTvar); moznosti($('f_veto'), N.vetraniOdvod); moznosti($('f_vetp'), N.vetraniPrivod);
   moznosti($('f_nap'), N.napajeni); moznosti($('f_zt'), N.zarezTah);
-  moznosti($('f_vu'), N.upevneni); moznosti($('f_vn'), N.nozicky); moznosti($('f_ozn'), N.oznaceni);
+  moznosti($('f_vu'), N.upevneni); moznosti($('f_vn'), N.nozicky); moznosti($('f_ozn'), N.oznaceni); moznosti($('f_stab'), N.stabilizace);
   moznosti($('f_mat'), jmena(ORL.MATERIALY)); moznosti($('f_bar'), jmena(ORL.BARVY));
   moznosti($('f_del'), N.deleni); moznosti($('f_spoj'), N.spoj);
   $('datumDb').textContent = `typické hodnoty ${ORL.DATUM_DB} – ověřit`;
@@ -121,7 +121,7 @@
       k.querySelectorAll('[data-ot-tvar]').forEach(e => { e.hidden = e.dataset.otTvar !== o.tvar; });
       k.querySelectorAll('[data-ot-nekruh]').forEach(e => { e.hidden = o.tvar === 'kruh'; });
     });
-    document.querySelectorAll('[data-zdroj],[data-nezdroj],[data-zamek],[data-tunel],[data-tamzpet],[data-drat],[data-tvar]:not(button),[data-plochy],[data-rgb],[data-podstava],[data-zavazi],[data-lite],[data-difuzor],[data-usb],[data-vyp],[data-stm],[data-srouby],[data-nozicky],[data-netunel],[data-nepodstava],[data-zarez],[data-jedenkus],[data-vetrani],[data-vetvl],[data-vetbok],[data-vetviko],[data-vetsitka],[data-oznaceni]').forEach(e => {
+    document.querySelectorAll('[data-zdroj],[data-nezdroj],[data-zamek],[data-tunel],[data-tamzpet],[data-drat],[data-tvar]:not(button),[data-plochy],[data-rgb],[data-podstava],[data-zavazi],[data-lite],[data-difuzor],[data-usb],[data-vyp],[data-stm],[data-srouby],[data-nozicky],[data-netunel],[data-nepodstava],[data-zarez],[data-jedenkus],[data-vetrani],[data-vetvl],[data-vetbok],[data-vetviko],[data-vetsitka],[data-oznaceni],[data-stab]').forEach(e => {
       const d = e.dataset;
       let vid = true;
       if (d.zdroj && !seznam(d.zdroj).includes(z.druh)) vid = false;
@@ -152,6 +152,7 @@
       if (d.srouby && (p.viko.upevneni !== 'srouby' || liteDno)) vid = false;   // výplň jako dno: malé víčko bez šroubů
       if (d.nozicky && p.viko.nozicky === 'zadne') vid = false;
       if (d.oznaceni && p.oznaceni.styl === 'vypnute') vid = false;
+      if (d.stab && p.tisk.stabilizace === 'zadna') vid = false;
       e.hidden = !vid;
     });
     if (z.druh === 'filament' && z.tunel) { const d = $('f_zamek').closest('.zaskrt'); if (d) d.hidden = true; }
@@ -607,6 +608,16 @@
     h += box('Dílů těla', String(d.dilu), d.podpory ? 's podporami' : 'bez podpor', d.podpory ? 'mez-t' : 'ok-t');
     h += box('Materiál', mat.nazev, mat.pozn);
     h += box('Převisy vcelku', `${fmt(d.previsVcelku.plocha, 0)} mm²`, `${fmt(d.previsVcelku.podil * 100, 1)} % povrchu nastojato`);
+    // stabilizace: štíhlost nejštíhlejšího jazyka a kostra (můstky, stožáry, materiál navíc)
+    const sb = model.o.stabilizace;
+    if (sb && sb.metriky && sb.metriky.length) {
+      const m = sb.metriky.reduce((a, b) => (b.pomer > a.pomer ? b : a));
+      h += box('Štíhlost jazyka', `${fmt(m.pomer, 1)} : 1`, `výška ${fmt(m.vyska, 0)} mm na čepu ${fmt(m.zakladna, 1)} mm (mez ${ORL_STAB.MEZ_STIHLOSTI})`, m.pomer > ORL_STAB.MEZ_STIHLOSTI ? 'mez-t' : 'ok-t');
+      if (sb.objemKostry) {
+        const g = sb.objemKostry / 1000 * mat.hustota;
+        h += box('Stabilizace', N.stabilizace[sb.druh], `stožárů ${sb.stozaru}, ramen ${sb.ramen}, vzpěr od podložky ${sb.vzper}, +${fmt(g, 0)} g`);
+      } else h += box('Stabilizace', N.stabilizace[sb.druh] || N.stabilizace.zadna, sb.mimo ? 'díly z řezů jsou krátké' : sb.podpory ? 'tvar se tiskne s podporami sliceru' : sb.zadano === 'auto' ? 'jazyky nejsou štíhlé' : 'vypnuto');
+    }
     $('vTisk').innerHTML = h;
     $('tabDily').innerHTML = '<thead><tr><th>Díl</th><th class="c">Rozměr v tisku</th><th class="c">Objem</th><th class="c">Převisy</th></tr></thead><tbody>' + model.dily.map(x => {
       let poz = x.poz;
@@ -616,6 +627,7 @@
     }).join('') + '</tbody>';
     $('napTisk').innerHTML = `<span>Tělo ${d.strategie === 'useky' ? 'stojí každým úsekem na řezu' : d.strategie === 'rovina' ? 'leží půlkami řezem na podložce' : 'stojí na čepu paty'}, podstava vzhůru nohama (strop na podložce), víčko naplocho.</span> `
       + '<span>Převisy do ~150 mm² jsou spodky oblouků a úchytek – tisknou se bez podpor. Doporučeno 3 perimetry, výplň 10–20 %, PETG nebo ASA (pásek hřeje).</span> '
+      + (model.o.stabilizace && model.o.stabilizace.objemKostry ? '<span><b>Kostra stabilizace</b> (v náhledu modře; všechny výztuhy stoupají šikmo, tisknou se bez podpor) se po tisku odlomí: kleštěmi u krčku, místa začistěte nožem. Ve sliceru límec 5–8 mm, vnější perimetry 25–30 mm/s, zrychlení 500–800 mm/s².</span> ' : '')
       + '<span><b>Lícování:</b> nejdřív vytiskněte kalibrační vzorky (záložka 🎯 Kalibrace) – lišty s vůlí a přesahem drážky, oblouk, patu s hrdlem a kolík; nejlepší čísla tam nastavíte tlačítkem Použít.</span>';
   }
   function vypisKusovnik() {
@@ -807,6 +819,17 @@
       b.addEventListener('click', () => exportDilu1(i));
       e.appendChild(b);
     }
+    // se stabilizací i jazyky bez kostry (jako dosud – např. pro tisk se slicerovými podporami)
+    if (model.dilyBezStabilizace) {
+      const b = document.createElement('button'); b.className = 'pol'; b.setAttribute('role', 'menuitem'); b.id = 'btnBezStab';
+      b.innerHTML = `⬇ STL – tělo bez stabilizace<span class="pozn">jazyky zvlášť, bez výztuh</span>`;
+      b.addEventListener('click', exportBezStab);
+      e.appendChild(b);
+    }
+  }
+  function exportBezStab() {
+    if (!lzeExport(exportBezStab) || !model.dilyBezStabilizace) return;
+    app.stahni(KRAB.stlBinarni(G3D.tiskoveRozlozeni(model.dilyBezStabilizace, app.p.tisk.kusu, 8, app.p.tisk.podlozkaX), 'organicke lampy - telo bez stabilizace'), app.jmeno('_telo_bez_stabilizace.stl'), 'model/stl');
   }
   function exportKalibrace() {
     if (!lzeExport(exportKalibrace) || !zajistiKalibraci()) return;

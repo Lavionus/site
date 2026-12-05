@@ -214,13 +214,13 @@ Gabriela se rozesmála. Nahlas, krátce, a lidi u brány se otočili. Pak jí z 
 
 Z Líšně jela s otevřenými okny, ručně, a horký vzduch jí foukal do obličeje. Na semaforu u Juliánova zastavila a seděla s rukama na volantu.
 
-„Oto. Napiš panu Mansúrovi. Paní Ryšánková by ráda poděkovala jeho dceři. Jestli budou chtít oni. Nic víc.“
+„Oto. Napiš panu Marangonovi. Paní Ryšánková by ráda poděkovala jeho dceři. Jestli budou chtít oni. Nic víc.“
 
 „Odesláno.“
 
 Na další křižovatce už měl odpověď.
 
-„Pan Mansúr odpovídá,“ řekl Ota. „Cituji: Nur chce. Až bude chtít paní Ryšánková. Nur se ptá, jestli smí přinést chleba. Peče ho s paní Kroupovou.“
+„Pan Marangon odpovídá,“ řekl Ota. „Cituji: Chiara chce. Až bude chtít paní Ryšánková. Chiara se ptá, jestli smí přinést chleba. Peče ho s paní Kroupovou.“
 
 Brožová se zasmála. Poprvé ten den.
 

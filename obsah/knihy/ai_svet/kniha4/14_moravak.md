@@ -6,7 +6,7 @@ Hájek seděl na schodech kláštera tam, kde ho nechala, a deku od kapucínů m
 
 Našla ho tu kolem půl třetí, když přijela. Seděl pod stříškou s hrnkem v obou dlaních, bez bundy, protože bundu nechal na Pavlovi, a kapucíni mu dali čaj a deku a nechali ho být. Řekl jí, že přišel kvůli dětem. Že chtěl vědět, kdo to byl, ty holky, co mu dělaly masáž. Že nahoře na dispečinku sedět nechtěl. Rádio mu ve dvě chcíplo, baterka, a nosič měl od půl druhé zase v uchu, jen mu k ničemu nebyl. Brožová mu tehdy řekla, ať počká. Počkal.
 
-Byl to taky Jiří a Vaněk by ho nejradši zavřel. Jenže zpráva říkala, že útočník odešel ve 23:17 k Benešově, a Hájek přišel ve 23:50 z opačné strany, od Kapucínského, a už z chodby volal *Pavle, kde seš*. Nur ho slyšela.
+Byl to taky Jiří a Vaněk by ho nejradši zavřel. Jenže zpráva říkala, že útočník odešel ve 23:17 k Benešově, a Hájek přišel ve 23:50 z opačné strany, od Kapucínského, a už z chodby volal *Pavle, kde seš*. Chiara ho slyšela.
 
 „Pane Hájku,“ řekla teď. „Půjčím si vás. Na hodinu.“
 
@@ -356,7 +356,7 @@ Na tohle by se zeptala Oty. *Jaká je pravděpodobnost, že.* Ota by řekl čís
 
 Voda jí stoupla ke kolenům. Nevěděla kdy. Byla studenější než u Moraváku a tlačila jí do lýtek, jemně, vytrvale, jako ruka, která chce, aby šla dál z kopce.
 
-*Někdo ho praštil*, řekla Nur v klášteře. A Brožová jí neřekla ne. Neřekla ani ano. Dvanáctiletá holka seděla v obrovských ponožkách a ptala se na pravdu a ona jí dala slovo *pravděpodobně*, protože nic lepšího neměla. Teď by měla. Dvacet tři.
+*Někdo ho praštil*, řekla Chiara v klášteře. A Brožová jí neřekla ne. Neřekla ani ano. Dvanáctiletá holka seděla v obrovských ponožkách a ptala se na pravdu a ona jí dala slovo *pravděpodobně*, protože nic lepšího neměla. Teď by měla. Dvacet tři.
 
 Ve 3:23 to přestalo.
 

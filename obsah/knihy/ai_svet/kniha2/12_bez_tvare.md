@@ -32,7 +32,7 @@ Lucie čekala.
 
 *
 
-„Leo,“ řekla Lucie, když Kroupová odešla krmit kvásek, protože Nur měla v pátek dřív školu. „Kamion s lidským řidičem. Smí mě vézt?“
+„Leo,“ řekla Lucie, když Kroupová odešla krmit kvásek, protože Chiara měla v pátek dřív školu. „Kamion s lidským řidičem. Smí mě vézt?“
 
 Náramek se rozsvítil zeleně. Síť měl vypnutou od čtrnáctého, přímé spojení taky, a mluvil s ní tiše, jen do ucha.
 
@@ -72,7 +72,7 @@ Lucie poznala tu knížku dřív, než ji Kroupová položila na stůl.
 
 Večer Kroupová zašila kabát.
 
-Seděla s ním u okna, kde bylo nejvíc světla, a Lucie seděla naproti a dívala se. Kroupová vytáhla z krabice od sušenek klubíčko šedé vlny, skoro stejné jako kabát, a jehlu s tak malým ouškem, že do ní nit sama nenavlékla. Navlékla ji Lucie. Kroupová šila malými stehy, rovnými, stejně dlouhými, a nedívala se přitom na ruce. Dívala se z okna.
+Seděla s ním u okna, kde bylo nejvíc světla, a Lucie seděla naproti a dívala se. Kroupová vytáhla z krabice od sušenek klubíčko šedé vlny, skoro stejné jako kabát, a jehlu s tak malým ouškem, že do ní nit sama nenavlékla. Navlékla ji Lucie. Kroupová šila pečlivými stehy, rovnými, stejně dlouhými, a nedívala se přitom na ruce. Dívala se z okna.
 
 „Takhle se šijou rány,“ řekla. „Na příjmu. Když nebyl doktor.“
 

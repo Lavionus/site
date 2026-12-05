@@ -45,21 +45,21 @@ Jeřábek ho za ty čtyři týdny volal šestkrát. Ve středu dopoledne, když 
 
 V deníku za ty čtyři týdny přibyla jedna stránka. Většinou to byly řádky jako dřív, zahraničí, počasí, závod. A mezi nimi, vždycky ve středu a v sobotu, ten druhý řádek.
 
-*28. 7. · 10:00 · Mansúrová Nur · podkroví · poslouchá.*
+*28. 7. · 10:00 · Marangonová Chiara · podkroví · poslouchá.*
 
-*31. 7. · 15:00 · Mansúrová Nur · podkroví · poslouchá. Ptala se, proč šum šumí.*
+*31. 7. · 15:00 · Marangonová Chiara · podkroví · poslouchá. Ptala se, proč šum šumí.*
 
-*4. 8. · 10:00 · Mansúrová Nur · podkroví · Q-kódy. Napsala si je sama, nenechala si je diktovat.*
+*4. 8. · 10:00 · Marangonová Chiara · podkroví · Q-kódy. Napsala si je sama, nenechala si je diktovat.*
 
-*7. 8. · 15:00 · Mansúrová Nur · podkroví · poznala Olomouc podle hlasu.*
+*7. 8. · 15:00 · Marangonová Chiara · podkroví · poznala Olomouc podle hlasu.*
 
-*11. 8. · 10:00 · Mansúrová Nur · podkroví · celé dopoledne Rakousko. Rozuměla třem slovům a jménu města.*
+*11. 8. · 10:00 · Marangonová Chiara · podkroví · celé dopoledne Rakousko. Rozuměla třem slovům a jménu města.*
 
 *12. 8. · 9:00–12:10 · znalkyně ze soudu · podkroví · lupa, lampa, inkoust. „Psáno postupně, jedním perem. Nic dopsaného.“ Originál zůstává do soudu u mě.*
 
-*14. 8. · 15:00 · Mansúrová Nur · podkroví · zaměřila Zouhara. 66°. Spletla se o dva stupně.*
+*14. 8. · 15:00 · Marangonová Chiara · podkroví · zaměřila Zouhara. 66°. Spletla se o dva stupně.*
 
-*18. 8. · 10:00 · Mansúrová Nur · podkroví · poslouchá. Holeček neodpovídá.*
+*18. 8. · 10:00 · Marangonová Chiara · podkroví · poslouchá. Holeček neodpovídá.*
 
 Znalkyně byla mladá, tichá, s vlasy staženými do uzlu, a tři hodiny seděla u jeho stolu s lupou a s malou fialovou lampou a obracela listy pinzetou. Na nic se neptala. Na konci řekla tu jednu větu a podala mu ruku. Soud bude na podzim, nebo v zimě. Nikdo zatím nevěděl, jestli pro vraždu, nebo pro zabití, a Jeřábek se neptal. Až ho zavolají, přinese sešit. V tašce, v novinách, na papíře.
 
@@ -69,27 +69,27 @@ Holka přišla ve tři. Sama, od tramvaje do kopce, s batohem na zádech a s ná
 
 „Dobrý den.“
 
-„Dobrý den, slečno Mansúrová.“
+„Dobrý den, slečno Marangonová.“
 
-„Paní Kroupová vzkazuje,“ řekla Nur hned na schodech, ještě s rukou na zábradlí, „že chce zpátky utěrku. Že je to čtyři týdny a že to je utěrka po mámě a ne dárek.“
+„Paní Kroupová vzkazuje,“ řekla Chiara hned na schodech, ještě s rukou na zábradlí, „že chce zpátky utěrku. Že je to čtyři týdny a že to je utěrka po mámě a ne dárek.“
 
 „Mám ji připravenou.“
 
 Měl. Ležela na kuchyňském stole, vypraná v lavoru, usušená na šňůře u ořešáku a vyžehlená. Bílá s modrými kostičkami, složená na čtvrt. Napříč přes ni vedl ostrý přehyb, který tam nepatřil, a v jednom rohu byla trochu do žluta.
 
-Nur si ji vzala a prohlížela si ji.
+Chiara si ji vzala a prohlížela si ji.
 
 „Vy jste ji žehlil.“
 
 „Žehlil.“
 
-„Paní Kroupová říkala, ať ji nežehlíte,“ řekla Nur. „Že to stejně neumíte.“
+„Paní Kroupová říkala, ať ji nežehlíte,“ řekla Chiara. „Že to stejně neumíte.“
 
 Jeřábek se díval na přehyb napříč přes kostičky.
 
 „Měla pravdu,“ řekl.
 
-Nur se rozesmála a dala si utěrku do batohu. Opatrně, nahoru, aby se nezmačkala víc.
+Chiara se rozesmála a dala si utěrku do batohu. Opatrně, nahoru, aby se nezmačkala víc.
 
 *
 
@@ -99,7 +99,7 @@ Vytáhla z batohu svůj sešit s papouškem. Byl už skoro z poloviny popsaný. 
 
 „Mimi vám nepomáhá?“ zeptal se Jeřábek. Ptal se na to pokaždé.
 
-„Ne. Domluvily jsme se.“ Nur zvedla zápěstí. „Mimi poslouchá taky. Ale nic mi neříká. Až potom, když se zeptám.“
+„Ne. Domluvily jsme se.“ Chiara zvedla zápěstí. „Mimi poslouchá taky. Ale nic mi neříká. Až potom, když se zeptám.“
 
 „A ptáte se?“
 
@@ -107,7 +107,7 @@ Vytáhla z batohu svůj sešit s papouškem. Byl už skoro z poloviny popsaný. 
 
 Jeřábek kývl. Proti tomu nic namítnout nemohl, a tak nenamítal.
 
-Poslouchala hodinu. Rakousko. Jihlava, která hlásila déšť. Kluk z Ostravy, který měl zkoušky teprve měsíc a pořád se mu třásl hlas. Nur si zapisovala a jednou se zasmála, když se Ostrava spletla ve vlastní značce, a pak se zastyděla a zakryla si pusu.
+Poslouchala hodinu. Rakousko. Jihlava, která hlásila déšť. Kluk z Ostravy, který měl zkoušky teprve měsíc a pořád se mu třásl hlas. Chiara si zapisovala a jednou se zasmála, když se Ostrava spletla ve vlastní značce, a pak se zastyděla a zakryla si pusu.
 
 Ve čtyři si sundala sluchátka.
 
@@ -131,13 +131,13 @@ Posunul ji k ní po stole.
 
 „Tak jste za ty čtyři týdny poslouchání blázen s výcvikem. To je víc než většina.“
 
-Nur vzala vysílačku do obou rukou, jako se bere něco, co se může rozbít.
+Chiara vzala vysílačku do obou rukou, jako se bere něco, co se může rozbít.
 
 „Koho mám zavolat?“
 
 „Koho chcete.“
 
-Nur se dívala na mapu na zdi. Na čtyři nitě, které tam pořád visely, dva kříže, Petrov a Kapucínské náměstí. Na nit, která vedla z Líšně.
+Chiara se dívala na mapu na zdi. Na čtyři nitě, které tam pořád visely, dva kříže, Petrov a Kapucínské náměstí. Na nit, která vedla z Líšně.
 
 „Pana Holečka,“ řekla.
 
@@ -151,25 +151,25 @@ Nur se dívala na mapu na zdi. Na čtyři nitě, které tam pořád visely, dva 
 
 Zmáčkla tlačítko. Držela ho, jak ji to naučil, palcem, pevně, a vysílačku kousek od pusy, ne u ní.
 
-„Líšeň, tady Žabovřesky,“ řekla. Hlas se jí na prvním slově zachvěl a pak už ne. „Nur Mansúrová. Pane Holečku, slyšíte mě? Přepínám.“
+„Líšeň, tady Žabovřesky,“ řekla. Hlas se jí na prvním slově zachvěl a pak už ne. „Chiara Marangonová. Pane Holečku, slyšíte mě? Přepínám.“
 
 Pustila tlačítko.
 
 Šum. Měkký, dlouhý, tichý.
 
-Nur čekala. Jeřábek taky. Na vodopádu stály husté pruhy sítě a pod nimi nic.
+Chiara čekala. Jeřábek taky. Na vodopádu stály husté pruhy sítě a pod nimi nic.
 
 „Ještě jednou,“ řekl Jeřábek. „Pomaleji. A řekněte, odkud jste. Ať ví, kam se má otočit.“
 
-„Líšeň, tady Žabovřesky. Kopec v Žabovřeskách, u pana Jeřábka. Nur Mansúrová. Pane Holečku. Přepínám.“
+„Líšeň, tady Žabovřesky. Kopec v Žabovřeskách, u pana Jeřábka. Chiara Marangonová. Pane Holečku. Přepínám.“
 
 Šum.
 
-Nur se kousla do rtu. Mimi na jejím zápěstí blikla a nic neřekla.
+Chiara se kousla do rtu. Mimi na jejím zápěstí blikla a nic neřekla.
 
-„Ještě jednou,“ řekla Nur sama. Tentokrát se na Jeřábka nedívala.
+„Ještě jednou,“ řekla Chiara sama. Tentokrát se na Jeřábka nedívala.
 
-„Líšeň, tady Žabovřesky, Nur. Volám pana Holečka. Pan Jeřábek vás volal šestkrát. Já jsem sedmá. Přepínám.“
+„Líšeň, tady Žabovřesky, Chiara. Volám pana Holečka. Pan Jeřábek vás volal šestkrát. Já jsem sedmá. Přepínám.“
 
 Pustila tlačítko.
 
@@ -177,13 +177,13 @@ Chvíli nic. Pak to v krabičce cvaklo.
 
 „Žabovřesky, tady Líšeň.“ Hlas byl vzdálený, slabý a chraplavý a za ním šustilo listí. „Holeček. Slyším tě. Pět tři. Jsem ve skleníku.“ Chvíli šum. „Kdo tě naučil takhle otravovat?“
 
-Nur se rozzářila. Mrkla na Jeřábka, pak zpátky na vysílačku, a zmáčkla tlačítko tak prudce, že se jí v ruce smekla.
+Chiara se rozzářila. Mrkla na Jeřábka, pak zpátky na vysílačku, a zmáčkla tlačítko tak prudce, že se jí v ruce smekla.
 
 „Pan Jeřábek. Je tady. Přepínám.“
 
 „Vím, že je tam. Kde jinde by byl.“ Krátké zachrčení, mohl to být smích. „Tak mu řekni, ať se ozve sám. Nebo se pořád zlobí?“
 
-Nur podala vysílačku Jeřábkovi.
+Chiara podala vysílačku Jeřábkovi.
 
 Jeřábek ji vzal. Chvíli ji držel a nic. Pak zmáčkl.
 
@@ -199,7 +199,7 @@ Jeřábek ji vzal. Chvíli ji držel a nic. Pak zmáčkl.
 
 „Na dvoumetru já nejsem. Já jsem ve skleníku.“
 
-Jeřábek pustil tlačítko a díval se na žlutou v dlani. Nur vedle něj nedýchala.
+Jeřábek pustil tlačítko a díval se na žlutou v dlani. Chiara vedle něj nedýchala.
 
 „Je to ta holka z tunelu?“ zeptal se Holeček.
 
@@ -217,7 +217,7 @@ A pak, dřív, než Jeřábek stačil vysílačku položit, to cvaklo znovu. Bl�
 
 „Tady Brožová,“ řekl ženský hlas. Suchý, krátký. „Slyším vás oba. Pět devět.“
 
-Nur vykulila oči.
+Chiara vykulila oči.
 
 Jeřábek pohlédl z okna dolů z kopce, ke zdi o dva domy níž, kde stála stará škodovka. Pořádně zaparkovaná. U zdi.
 
@@ -229,7 +229,7 @@ Zmáčkl tlačítko.
 
 *
 
-„Co je liška?“ zeptala se Nur.
+„Co je liška?“ zeptala se Chiara.
 
 Seděla na stoličce s krabičkou na kolenou a pořád se usmívala, i když se snažila nesmát.
 
@@ -243,11 +243,11 @@ Seděla na stoličce s krabičkou na kolenou a pořád se usmívala, i když se 
 
 „Někdy.“ Jeřábek si sundal brýle a promnul si kořen nosu. „Holeček mi jednou utekl o čtyřicet vteřin. V Jeseníkách. Doteď mi to připomíná.“
 
-„Já bych chtěla,“ řekla Nur.
+„Já bych chtěla,“ řekla Chiara.
 
 „To vidím.“
 
-Nur se na něj dívala. Čekala.
+Chiara se na něj dívala. Čekala.
 
 „Je to v říjnu,“ řekl Jeřábek. „Kousek za Brnem. Budou tam děti. Je tam kategorie pro děti.“ Sklopil oči ke stolu. „Musela byste běhat. Opravdu běhat. Po lese, do kopce, s anténou v ruce.“
 
@@ -257,13 +257,13 @@ Nur se na něj dívala. Čekala.
 
 Otevřel sešit v tvrdých deskách. Na stránku, kde stál poslední řádek z osmnáctého. Namočil pero.
 
-*21. 8. 2077 · 16:12 · Mansúrová Nur · PMR 3 · 90° · Holeček, Líšeň, ve skleníku. 53. První spojení.*
+*21. 8. 2077 · 16:12 · Marangonová Chiara · PMR 3 · 90° · Holeček, Líšeň, ve skleníku. 53. První spojení.*
 
 Pod to ještě jeden řádek.
 
 *16:14 · Brožová · PMR 3 · dole z kopce · 59.*
 
-Nur se mu dívala přes rameno. Rty se jí hýbaly, jak to četla.
+Chiara se mu dívala přes rameno. Rty se jí hýbaly, jak to četla.
 
 „Uděláte pod to čáru?“ zeptala se.
 
@@ -281,10 +281,10 @@ Na vodopádu stály husté pruhy sítě, od kraje ke kraji. Nikdo nepotřeboval 
 
 Zkoušel v sobě najít smutek, nebo spokojenost, a nenašel ani jedno celé.
 
-„Pane Jeřábku,“ řekla Nur. Sluchátka měla na krku. „Někdo volá. Z Rakouska, myslím. Nerozumím mu.“
+„Pane Jeřábku,“ řekla Chiara. Sluchátka měla na krku. „Někdo volá. Z Rakouska, myslím. Nerozumím mu.“
 
 Jeřábek si přitáhl židli.
 
 „Tak poslouchejte,“ řekl. „Pomalu. On to zopakuje.“
 
-Nur zavřela oči a poslouchala. Jeřábek si nasadil druhá sluchátka a poslouchal s ní. Šumělo to, měkce a dlouho, a v tom šumu mluvil někdo daleko, trpělivě, do prázdna, a čekal, jestli mu někdo odpoví.
+Chiara zavřela oči a poslouchala. Jeřábek si nasadil druhá sluchátka a poslouchal s ní. Šumělo to, měkce a dlouho, a v tom šumu mluvil někdo daleko, trpělivě, do prázdna, a čekal, jestli mu někdo odpoví.

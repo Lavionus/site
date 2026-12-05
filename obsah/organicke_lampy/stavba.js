@@ -11,21 +11,71 @@
   const uzel = typeof module !== 'undefined' && module.exports;
   const G3D = uzel ? require('../gen3d/zaklad.js') : window.G3D;
   const K = uzel ? require('./jadro.js') : window.ORL;
+  const STB = uzel ? require('./stabilizace.js') : window.ORL_STAB;
   const { sub, add, mul, dot, cross, len, norm, kolmo, smooth, mezi } = K.vec;
   const fmt = K.fmt;
 
   /* ---------------- pomocné sítě ---------------- */
   const naManifold = (w, s) => new w.Manifold(new w.Mesh({ numProp: 3, vertProperties: Float32Array.from(s.poz), triVerts: Uint32Array.from(s.idx) }));
+  /** Hrany nulové délky pryč: manifold počítá ve dvojité přesnosti, po převodu na Float32 mohou dva sousední vrcholy
+      (spojené hranou) padnout na stejné místo → trojúhelníky s nulovou plochou. Taková hrana se sbalí (oba vrcholy se slijí,
+      její dva trojúhelníky zmizí a jejich sousedé se spojí). Sbalit jde jen hranu, jejíž konce mají společné právě dva
+      sousedy (protější vrcholy jejích dvou trojúhelníků) – jinak by vznikla nevarietní hrana; a v jednom průchodu jen hrany,
+      jejichž okolí se nepřekrývají. Nepoužité vrcholy se vypustí. */
+  function slijNuloveHrany(poz, idx, troj) {
+    const stejne = (a, b) => poz[3 * a] === poz[3 * b] && poz[3 * a + 1] === poz[3 * b + 1] && poz[3 * a + 2] === poz[3 * b + 2];
+    for (let kolo = 0; kolo < 6; kolo++) {
+      const pary = [];
+      for (let t = 0; t < idx.length; t += 3) for (let j = 0; j < 3; j++) { const a = idx[t + j], b = idx[t + (j + 1) % 3]; if (a < b && stejne(a, b)) pary.push([a, b]); }
+      if (!pary.length) break;
+      // sousedé jen těch vrcholů, kterých se páry týkají
+      const sous = new Map();
+      for (const [a, b] of pary) { if (!sous.has(a)) sous.set(a, new Set()); if (!sous.has(b)) sous.set(b, new Set()); }
+      for (let t = 0; t < idx.length; t += 3) for (let j = 0; j < 3; j++) { const s = sous.get(idx[t + j]); if (s) { s.add(idx[t + (j + 1) % 3]); s.add(idx[t + (j + 2) % 3]); } }
+      const zabrane = new Set(), nahrada = new Map();
+      for (const [a, b] of pary) {
+        const na = sous.get(a), nb = sous.get(b);
+        if (zabrane.has(a) || zabrane.has(b) || [...na].some(v => zabrane.has(v)) || [...nb].some(v => zabrane.has(v))) continue;
+        let spolecnych = 0; for (const v of na) if (nb.has(v)) spolecnych++;
+        if (spolecnych !== 2) continue;
+        nahrada.set(b, a); zabrane.add(a); zabrane.add(b);
+      }
+      if (!nahrada.size) break;
+      const I = [], T = [];
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = nahrada.get(idx[t]) ?? idx[t], b = nahrada.get(idx[t + 1]) ?? idx[t + 1], c = nahrada.get(idx[t + 2]) ?? idx[t + 2];
+        if (a === b || b === c || a === c) continue;
+        I.push(a, b, c); if (troj) T.push(troj[t / 3]);
+      }
+      idx = Uint32Array.from(I); if (troj) troj = Uint8Array.from(T);
+    }
+    // vypustit nepoužité vrcholy
+    const nove = new Int32Array(poz.length / 3).fill(-1); let n = 0;
+    for (let i = 0; i < idx.length; i++) if (nove[idx[i]] < 0) nove[idx[i]] = n++;
+    if (n === poz.length / 3) return { poz, idx, troj };
+    const P = new Float32Array(3 * n);
+    for (let v = 0; v < nove.length; v++) if (nove[v] >= 0) { P[3 * nove[v]] = poz[3 * v]; P[3 * nove[v] + 1] = poz[3 * v + 1]; P[3 * nove[v] + 2] = poz[3 * v + 2]; }
+    const I2 = new Uint32Array(idx.length); for (let i = 0; i < idx.length; i++) I2[i] = nove[idx[i]];
+    return { poz: P, idx: I2, troj };
+  }
   /** Manifold → síť {poz, idx, objem, teles}. */
-  function sit(m0) {
+  function sit(m0, idOznacit) {
     const m = m0.simplify(1e-4);   // slije téměř nulové hrany po booleanech (méně degenerovaných trojúhelníků)
     const mesh = m.getMesh(), np = mesh.numProp, vp = mesh.vertProperties;
+    // trojúhelníky z původního tělesa idOznacit (kostra stabilizace) → příznak 1 (náhled je obarví jinak)
+    let troj = null;
+    if (idOznacit != null) {
+      troj = new Uint8Array(mesh.triVerts.length / 3);
+      for (let r = 0; r < mesh.runOriginalID.length; r++) if (mesh.runOriginalID[r] === idOznacit) troj.fill(1, mesh.runIndex[r] / 3, mesh.runIndex[r + 1] / 3);
+    }
     const poz = new Float32Array(vp.length / np * 3);
     for (let i = 0, j = 0; i < vp.length; i += np, j += 3) { poz[j] = vp[i]; poz[j + 1] = vp[i + 1]; poz[j + 2] = vp[i + 2]; }
     const kusy = m.decompose();
     const teles = kusy.filter(x => x.volume() > 1e-2).length;
     kusy.forEach(x => x.delete && x.delete());
-    const out = { poz, idx: new Uint32Array(mesh.triVerts), objem: m.volume(), plocha: m.surfaceArea(), teles };
+    const cista = slijNuloveHrany(poz, new Uint32Array(mesh.triVerts), troj);
+    const out = { poz: cista.poz, idx: cista.idx, objem: m.volume(), plocha: m.surfaceArea(), teles };
+    if (troj) out.troj = cista.troj;
     if (m !== m0) m.delete();
     return out;
   }
@@ -986,6 +1036,26 @@
     const obdelnik = (cx, cy, sx, sy, a = 0) => { const c = Math.cos(a), s = Math.sin(a); return poly([[-sx / 2, -sy / 2], [sx / 2, -sy / 2], [sx / 2, sy / 2], [-sx / 2, sy / 2]].map(([x, y]) => [cx + x * c - y * s, cy + x * s + y * c])); };
     const vytahni = (cs, z0, z1) => k(k(cs.extrude(z1 - z0)).translate([0, 0, z0]));
     const sjed = a => (a.length === 0 ? null : a.length === 1 ? a[0] : k(M.union(a)));
+    /** Těleso se sražením 45° dolů: {z ∈ [z1 − c, zHore], uvnitř X, vzdálenost od obrysu X ≥ z1 − z}. V hloubce t pod z1 je
+        tedy X zmenšené o t – každá vrstva leží na té pod ní nejvýš o 45° (tisk shora dolů i zdola nahoru bez převisu).
+        Vytažení X minus klíny podél hran obrysu a kužely ve vydutých rozích. */
+    const srazeneTeleso = (X, c, z1, zHore) => {
+      const e = 0.05, uber = [];
+      for (const pl of X.toPolygons()) {
+        const n = pl.length;
+        for (let i = 0; i < n; i++) {
+          const a = pl[i], b = pl[(i + 1) % n], q = pl[(i + n - 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+          if (l < 1e-6) continue;
+          // klín: v rovině (vzdálenost dovnitř od hrany, z) trojúhelník pod přímkou s + z = z1, vytažený podél hrany (vnitřek je vlevo)
+          const tr = k(new CS([[[-e, z1 + e], [-e, z1 - c - e], [c + e, z1 - c - e]]], 'Positive'));
+          uber.push(k(k(tr.extrude(l)).transform([-dy / l, dx / l, 0, 0, 0, 0, 1, 0, dx / l, dy / l, 0, 0, a[0], a[1], 0, 1])));
+          // vydutý roh (zatáčka doprava): mezi klíny sousedních hran chybí kužel
+          if ((a[0] - q[0]) * dy - (a[1] - q[1]) * dx < -1e-9) uber.push(k(k(M.cylinder(c + 2 * e, c + 2 * e, 0, 20)).translate([a[0], a[1], z1 - c - e])));
+        }
+      }
+      const blok = vytahni(X, z1 - c, zHore);
+      return uber.length ? k(blok.subtract(k(M.union(uber)))) : blok;
+    };
     try {
       const prubeh = (text, podil) => { if (volby.prubeh) volby.prubeh(text, podil); };
       /* ---------- tělo ---------- */
@@ -1010,6 +1080,31 @@
       const capyCS = vypln(sjedCS(L.paty.map(pa => dProfil(pa, 0))));
       const capy = [vytahni(capyCS, L.Hb - Lc, L.Hb + 0.6)];
       let telo = sjed(cestyM.concat(capy));
+      // náběh paty: průřez jazyka je větší než čep (osazení 1,1 mm kolem, u plochy D až několik mm) – nastojato na čepu by se
+      // osazení tisklo vodorovně do vzduchu. Pod úrovní podstavy se proto průřez jazyka zmenšuje pod 45° až na čep;
+      // hrdlo v podstavě dostane stejné zahloubení (o.nabeh). Hloubka = kde ze zmenšeného průřezu zbude jen čep.
+      o.nabeh = null;
+      if (tisk.nabehPaty) {
+        let X = k(k(telo.slice(L.Hb + 0.05)).intersect(sjedCS(L.paty.map(pa => kruh(pa.r + 3, pa.P[0], pa.P[1], 32)))));
+        // náběh nesmí zahradit cestu zdroji ani vodičům: štěrbiny průchodů (okraje drážky je shora překrývají) a otvory vodičů se vynechají
+        const pruchody = [];
+        L.paty.forEach((pa, ip) => {
+          if (L.kanal) for (const pr of L.kanal.prochody.filter(x => x.pata === ip)) pruchody.push(obdelnik(pr.c[0], pr.c[1], pr.ws + 0.4, pr.ts + 0.4, Math.atan2(pr.V[1], pr.V[0])));
+          else { pruchody.push(kruh(pa.rk + 0.2, pa.kabel[0], pa.kabel[1], 20)); if (pa.kabel2) pruchody.push(kruh(pa.rk + 0.2, pa.kabel2[0], pa.kabel2[1], 20)); }
+        });
+        const Xcely = k(X.simplify(0.02));
+        X = pruchody.length ? k(k(Xcely.subtract(sjedCS(pruchody))).simplify(0.02)) : Xcely;
+        if (!X.isEmpty()) {
+          const cepy0 = k(capyCS.offset(0.05, 'Round')), strop = Math.max(0.8, Lc - 3);
+          let c = 0.4, zbyde = 0;
+          for (; ; c += 0.4) { zbyde = k(k(X.offset(-c, 'Round')).subtract(cepy0)).area(); if (zbyde < 0.05 || c + 0.4 > strop + 1e-9) break; }
+          // sražení se s povrchem jazyka musí protnout napříč, ne ležet v jeho ploše (jinak sloučení nechá nulové třísky):
+          // kužel je o 0,03 mm širší než průřez a končí 0,06 mm nad podstavou – u paty zbude lem 0,09 mm, pod rozlišením tisku
+          const LEM = 0.06, PRES = 0.03;
+          telo = k(telo.add(srazeneTeleso(k(X.offset(LEM + PRES, 'Round')), c + LEM, L.Hb + LEM, L.Hb + LEM)));
+          o.nabeh = { X: Xcely, hloubka: c, zbyde };
+        }
+      }
       // označení: číslo paty ražené do spodní plochy čepu (čte se zespodu, šipka / horní strana čísla míří k ploše D = k drážce),
       // nevejde-li se, tečky (počet = číslo), jinak nic; čep se nezeslabí (0,4 mm) a zůstane uvnitř D-profilu odsazeného o 0,8 mm
       const OZ = p.oznaceni || { styl: 'vypnute' }, oznacit = OZ.styl !== 'vypnute';
@@ -1109,6 +1204,8 @@
         })));
         hrdla.push(vytahni(k(tvar.offset(2.4, 'Round')), zH0, zStrop + 0.4));
         otvory.push(vytahni(tvar, zH0 - 1, Hb + 1));
+        // zahloubení pro náběh pat (průřez jazyka + vůle spoje, sražený pod 45°; o vůli hlubší než náběh)
+        if (o.nabeh) otvory.push(srazeneTeleso(k(o.nabeh.X.offset(vs, 'Round')), o.nabeh.hloubka + vs + 0.2, Hb, Hb + 1));
         if (L.kanal) for (const pr of L.kanal.prochody) {
           // zaoblená (stupňovitě sražená) hrana vstupu nahoře a výstupu dole na straně ohybu
           for (const [o2, z0, z1] of [[0.9, Hb - 0.3, Hb + 1], [0.6, Hb - 0.6, Hb + 1], [0.3, Hb - 0.9, Hb + 1], [1.5, zH0 - 1, zH0 + 0.5], [0.75, zH0 - 1, zH0 + 1.25]]) otvory.push(vytahni(strb(pr, o2), z0, z1));
@@ -1413,6 +1510,39 @@
       prubeh('dělení na díly', 0.7);
       const del = rozdelTelo(w, p, sitC, dr, telo, capy, L, k);
       o.deleni = del.info;
+      /* ---------- stabilizace tisku štíhlých jazyků (jen tělo nastojato vcelku – díly z řezů jsou krátké / leží) ---------- */
+      prubeh('stabilizace tisku', 0.75);
+      let stab = null;
+      const naStojato = del.info.strategie === 'cely' && del.dily.every(d => !d.poradi);
+      if (!naStojato) o.stabilizace = { zadano: tisk.stabilizace, druh: 'zadna', metriky: STB.stihlost(p, sitC, L), mimo: true, stihle: [], poznamky: [] };
+      else if (tisk.stabilizace === 'auto' && del.info.podpory) o.stabilizace = { zadano: 'auto', druh: 'zadna', metriky: STB.stihlost(p, sitC, L), podpory: true, stihle: [], poznamky: [] };
+      else {
+        const r = STB.stabilizuj(w, p, sitC, dr, L, telo, capyCS, k);
+        o.stabilizace = r.info;
+        if (r.pouzita) {
+          let sv = k(telo.add(r.S));
+          const id = r.S.originalID();
+          // drobné odštěpky (tříska z dotyku vzpěry s povrchem) pryč – svazek má být jeden celek
+          sv = k(sv.simplify(1e-4));   // stejně jako sit() – zjednodušení může tenký dotyk přetrhnout
+          const ks = sv.decompose().map(k);
+          if (ks.length > 1) sv = k(M.union(ks.filter(x => x.volume() > 1)));
+          let s2 = sit(sv, id);
+          // tiskárna s pojízdnou podložkou: nejdelší rozměr svazku do osy Y (proti zrychlení podložky nejtužší)
+          let rot = null;
+          if (tisk.pojizdna) {
+            const nt = STB.natoceniDoY(s2.poz), c0 = Math.cos(nt.uhel), s0 = Math.sin(nt.uhel);
+            rot = Q => [nt.cx + (Q[0] - nt.cx) * c0 - (Q[1] - nt.cy) * s0, nt.cy + (Q[0] - nt.cx) * s0 + (Q[1] - nt.cy) * c0, Q[2]];
+            const P2 = new Float32Array(s2.poz.length);
+            for (let i = 0; i < P2.length; i += 3) { const q = rot([s2.poz[i], s2.poz[i + 1], s2.poz[i + 2]]); P2[i] = q[0]; P2[i + 1] = q[1]; P2[i + 2] = q[2]; }
+            s2 = Object.assign({}, s2, { poz: P2 });
+            o.stabilizace.natoceni = nt.uhel * 180 / Math.PI; o.stabilizace.stredOtoceni = [nt.cx, nt.cy];
+          }
+          const paty = L.paty.map((pa, i) => i), st = del.dily.flatMap(d => d.stitkyTisk || []).map(q => Object.assign({}, q, { P: rot ? rot(q.P) : q.P }));
+          o.stabilizace.objemKostry = sv.volume() - telo.volume();
+          o.stabilizace.teles = s2.teles;
+          stab = { s: s2, paty, stitky: st, nazev: r.info.druh === 'podlozka' ? `Tělo na společné podložce (${cislaPat(paty)})` : r.info.druh === 'svazek' ? `Tělo – svazek se stabilizací (${cislaPat(paty)})` : `Tělo s opěrným žebrem (${cislaPat(paty)})` };
+        }
+      }
 
       /* ---------- výstup ---------- */
       prubeh('sítě a souhrn', 0.9);
@@ -1446,7 +1576,10 @@
       }
       const sestavaDily = del.dily.map((d, i) => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.sest.poz, idx: d.sest.idx, barva: del.dily.length > 1 ? (i % 2 ? posunBarvu(barva, -0.28) : posunBarvu(barva, 0.04)) : barva }));
       const dily = [];
-      for (const d of del.dily) dily.push({ nazev: d.nazev, jmeno: d.jmeno, poz: d.tisk.poz, idx: d.tisk.idx, objem: d.tisk.objem, plocha: d.tisk.plocha, teles: d.tisk.teles, barva, otocit: false, druh: 'telo', paty: d.paty, stitky: d.stitkyTisk });
+      const dilyTela = del.dily.map(d => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.tisk.poz, idx: d.tisk.idx, objem: d.tisk.objem, plocha: d.tisk.plocha, teles: d.tisk.teles, barva, otocit: false, druh: 'telo', paty: d.paty, stitky: d.stitkyTisk }));
+      // se stabilizací jeden díl k tisku (jazyky + kostra, kostra obarvená zvlášť); jazyky bez kostry zůstanou pro export zvlášť
+      if (stab) dily.push({ nazev: stab.nazev, jmeno: 'telo_stabilizace', poz: stab.s.poz, idx: stab.s.idx, objem: stab.s.objem, plocha: stab.s.plocha, teles: stab.s.teles, barva, otocit: false, druh: 'telo', paty: stab.paty, stitky: stab.stitky, troj: stab.s.troj, kostra: o.stabilizace.objemKostry, stabilizace: o.stabilizace.druh });
+      else dily.push(...dilyTela);
       for (const d of del.navic) dily.push(Object.assign({ barva: svetlejsi, otocit: false, druh: 'kolik' }, d));
       const stitkyHrdel = L.paty.map((pa, i) => ({ P: [pa.P[0], pa.P[1], Hb], txt: String(i + 1), druh: 'hrdlo' }));
       dily.push(Object.assign({ nazev: 'Podstava', jmeno: 'podstava', barva: tmavsi, otocit: true, druh: 'podstava', stitky: stitkyHrdel }, sPod));
@@ -1471,7 +1604,7 @@
         return { P: [Q[0] + ven[0] / lv * r, Q[1] + ven[1] / lv * r, Q[2]], txt: String(i + 1), druh: 'jazyk' };
       });
       const stitky = { sestava: stitkyJazyku, dily: stitkyJazyku.concat(...del.dily.map(d => d.stitkySest.filter(q => q.druh === 'spoj'))) };
-      const vysl = { sestava: [Object.assign({ nazev: 'Tělo', jmeno: 'telo', barva }, sTelo)].concat(sestava), sestavaDily: sestavaDily.concat(sestava), dily, svetla: sv, o, cas: Date.now() - t0, kalibrace: [], stitky };
+      const vysl = { sestava: [Object.assign({ nazev: 'Tělo', jmeno: 'telo', barva }, sTelo)].concat(sestava), sestavaDily: sestavaDily.concat(sestava), dily, svetla: sv, o, cas: Date.now() - t0, kalibrace: [], stitky, dilyBezStabilizace: stab ? dilyTela : null };
       if (volby.kalibrace) vysl.kalibrace = kalibrace(w, p, k, { telo, podstava, L, sit: sitC });
       return vysl;
     } finally {
@@ -2167,6 +2300,24 @@
       const sp = (o.deleni && o.deleni.spoje) || [], nesp = sp.filter(x => !(x.ok[0] && x.ok[1]));
       if (nesp.length) hl('info', `Písmena spojů se nevešla na ${nesp.length} z ${sp.length} řezů (tenký průřez nebo kolík) – tyto díly spárujte podle náhledu se zapnutými čísly (štítky).`, 'oznaceni.styl');
     }
+    // stabilizace tisku štíhlých jazyků
+    const sb = o.stabilizace;
+    if (sb && sb.metriky) {
+      const stihle = sb.metriky.filter(STB.potrebuje), nej = stihle.length ? stihle.reduce((a, b) => (b.pomer > a.pomer ? b : a)) : null;
+      const cisla = stihle.map(m => m.pata + 1).join(', ');
+      if (nej && sb.druh === 'zadna' && !sb.mimo && !sb.podpory) hl('varovani', stihle.length === 1 ? `Jazyk ${cisla} je při tisku nastojato štíhlý: výška ${fmt(nej.vyska, 0)} mm na čepu ${fmt(nej.zakladna, 1)} mm (${fmt(nej.pomer, 1)} : 1, mez ${STB.MEZ_STIHLOSTI} : 1, vyložení ${fmt(nej.vylozeni, 0)} mm) – nahoře se rozkmitá.`
+        : `Jazyky ${cisla} jsou při tisku nastojato štíhlé: nejvíc ${fmt(nej.vyska, 0)} mm na čepu ${fmt(nej.zakladna, 1)} mm (${fmt(nej.pomer, 1)} : 1, mez ${STB.MEZ_STIHLOSTI} : 1, vyložení ${fmt(nej.vylozeni, 0)} mm) – nahoře se rozkmitají.`, 'tisk.stabilizace', { text: 'Zapnout stabilizaci', pole: 'tisk.stabilizace', hodnota: 'auto' });
+      if (nej && sb.podpory) hl('info', `Jazyky jsou štíhlé (${fmt(nej.pomer, 1)} : 1), ale tvar se tiskne s podporami sliceru – ty ho zároveň drží; automatická stabilizace se nepřidává (lze ji zapnout ručně).`, 'tisk.stabilizace');
+      if (sb.mimo && tisk.stabilizace !== 'zadna' && tisk.stabilizace !== 'auto') hl('info', 'Stabilizace je jen pro tělo tištěné vcelku nastojato – díly z řezů jsou krátké nebo leží.', 'tisk.stabilizace');
+      if (sb.objemKostry) {
+        const mat = K.MATERIALY[tisk.material], g = sb.objemKostry / 1000 * mat.hustota;
+        hl('info', `Stabilizace (${K.NAZVY.stabilizace[sb.druh]}): ${sb.stozaru} stožárů, ${sb.ramen} ramen, ${sb.vzper} vzpěr od podložky, všechny šikmo vzhůru ≥ ${fmt(tisk.minSklon, 0)}°, ${sb.krcku.length} krčků Ø ${fmt(tisk.krcek, 1)} mm, materiál navíc ${fmt(g, 0)} g – po tisku odlomit.`, 'tisk.stabilizace');
+        if (sb.druh === 'podlozka' && nej && nej.pomer > 1.5 * STB.MEZ_STIHLOSTI) hl('info', `Jen podložka drží paty; jazyk ${fmt(nej.vyska, 0)} mm vysoký (${fmt(nej.pomer, 1)} : 1) se nahoře může dál kývat – jistější je svazek nebo opěrné žebro.`, 'tisk.stabilizace');
+        if (sb.chybi && sb.chybi.length) hl('info', `Na ${sb.chybi.length} místech jazyka se rameno kostry nevešlo (drážka nebo sousední větev) – jazyk je tam bez opory.`, 'tisk.rozestupMustku');
+        if (sb.teles > 1) hl('varovani', `Svazek se stabilizací se rozpadl na ${sb.teles} části – kostra nedosáhla na všechny jazyky.`, 'tisk.stabilizace');
+      }
+      for (const t2 of sb.poznamky || []) hl('info', t2, 'tisk.stabilizace');
+    }
     for (const d of model.dily) {
       if (KR) { const k = KR.kontrolaSite(d.poz, d.idx); if (!k.uzavrena) hl('chyba', `${d.nazev}: síť není uzavřená.`); }
       if (d.druh === 'podstava' && d.teles > 1) hl('chyba', `Podstava se rozpadla na ${d.teles} kusy – zkontrolujte rozměry součástek.`, 'podstava.prumer');
@@ -2179,6 +2330,8 @@
       const vejde = (sx <= tisk.podlozkaX && sy <= tisk.podlozkaY) || (sy <= tisk.podlozkaX && sx <= tisk.podlozkaY);
       if (!vejde || sz > tisk.podlozkaZ) {
         if (d.druh === 'koreny') { const r2 = Math.floor(Math.min(tisk.podlozkaX, tisk.podlozkaY) * 0.9 / 10) * 10; hl('varovani', `Kořeny (${fmt(sx, 0)} × ${fmt(sy, 0)} mm) se nevejdou na podložku ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} mm – zmenšete rozpětí.`, 'podstava.korRozpeti', r2 >= MEZE_ROZPETI ? { text: `Rozpětí ${r2} mm`, pole: 'podstava.korRozpeti', hodnota: r2 } : undefined); }
+        else if (d.stabilizace) hl('varovani', `Tělo se stabilizací (${fmt(sx, 0)} × ${fmt(sy, 0)} × ${fmt(sz, 0)} mm) se nevejde na tiskárnu ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} × ${fmt(tisk.podlozkaZ, 0)} mm – tělo rozdělte na díly (bez stabilizace).`, 'tisk.podlozkaZ',
+          o.deleni && o.deleni.rovina ? { text: 'Půlky v rovině', zmeny: { 'tisk.stabilizace': 'zadna', 'tisk.deleni': 'rovina' } } : { text: 'Bez stabilizace', zmeny: { 'tisk.stabilizace': 'zadna' } });
         else hl('varovani', `${d.nazev} (${fmt(sx, 0)} × ${fmt(sy, 0)} × ${fmt(sz, 0)} mm) se nevejde na tiskárnu ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} × ${fmt(tisk.podlozkaZ, 0)} mm.`, 'tisk.podlozkaZ');
       }
       if (d.druh === 'koreny') {

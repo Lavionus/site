@@ -230,15 +230,15 @@ Holčička se podívala na náramek. „Mimi, kdo to je?“
 
 Lucie se málem usmála. Výchozí nastavení pro dětské nosiče, rok 2066, tým o patro níž. Lucie tehdy seděla v komisi, která to schvalovala. Teď se jí to hodilo víc než cokoli, co kdy navrhla.
 
-„To je moje neteř,“ řekla Kroupová ze dveří pokoje, v županu. „Nur, kvásek.“
+„To je moje neteř,“ řekla Kroupová ze dveří pokoje, v županu. „Chiaro, kvásek.“
 
-Nur si přistavila ke lince stoličku, odkryla sklenici, odlila z ní lžící, nasypala mouku z pytlíku, dolila vodu z konvice, zamíchala a zase přikryla utěrkou. Všechno přesně, beze slova, jako by to dělala odjakživa. Utěrku urovnala dvěma tahy, pečlivě, jak se to dělá jen ze zvyku.
+Chiara si přistavila ke lince stoličku, odkryla sklenici, odlila z ní lžící, nasypala mouku z pytlíku, dolila vodu z konvice, zamíchala a zase přikryla utěrkou. Všechno přesně, beze slova, jako by to dělala odjakživa. Utěrku urovnala dvěma tahy, pečlivě, jak se to dělá jen ze zvyku.
 
 „Kvásek se krmí ráno a večer,“ řekla Lucii, protože Lucie se dívala. „Stejně mouky a vody. Když ho nekrmíte, zkysne nadobro.“
 
 „Kdo tě to naučil?“
 
-Nur kývla bradou ke Kroupové, jako by to byla hloupá otázka.
+Chiara kývla bradou ke Kroupové, jako by to byla hloupá otázka.
 
 Všimla si Luciina náramku. Tmavého, mrtvého, na stole vedle hrnku.
 
@@ -246,7 +246,7 @@ Všimla si Luciina náramku. Tmavého, mrtvého, na stole vedle hrnku.
 
 „Mám.“
 
-„Mám nabíječku. Mimi má stejnou podložku.“ Nur se otočila ke Kroupové. „Můžu ji přinést?“
+„Mám nabíječku. Mimi má stejnou podložku.“ Chiara se otočila ke Kroupové. „Můžu ji přinést?“
 
 „Do mýho baráku žádný nabíjení,“ řekla Kroupová.
 
@@ -256,7 +256,7 @@ Lucie viděla, že tohle spolu vedou už dlouho a že Kroupová prohrává ráda
 
 „Tak jenom dneska,“ řekla Kroupová.
 
-Nur přinesla podložku a Lucie na ni položila náramek. Na skle se rozsvítil drobný bod. Nezapnula ho. Nechala ho ležet a sát proud a mlčet.
+Chiara přinesla podložku a Lucie na ni položila náramek. Na skle se rozsvítil drobný bod. Nezapnula ho. Nechala ho ležet a sát proud a mlčet.
 
 *
 
@@ -320,7 +320,7 @@ Soused přišel ve čtyři.
 
 Zaklepal, ačkoli měl zvonek, a když Kroupová řekla *dál*, vešel s papírovým pytlem mouky v náruči a s taškou v ruce. Velký muž, kolem čtyřiceti, s krátkými černými vlasy a klidnýma očima. Na rameni bundy měl nášivku, kterou Lucie znala: středisko dálkového řízení, Tuřany. Operátoři záchranných robotů, kteří řídí stroje v povodních a v sutinách a sami u toho sedí v suchu. Na levém předloktí, kde měl vyhrnutý rukáv, se mu táhla růžová vystouplá jizva.
 
-Za ním vklouzla Nur, oblečená, s copem.
+Za ním vklouzla Chiara, oblečená, s culíkem.
 
 Muž se zastavil na prahu kuchyně a díval se na Lucii.
 
@@ -330,7 +330,7 @@ Trvalo to dlouho. Lucie seděla u stolu v Mirkově svetru, s moukou na předlokt
 
 Muž se díval na Kroupovou. Kroupová se dívala na něj. Nikdo z nich nic neřekl.
 
-„Dobrý den,“ řekl muž nakonec. Česky, pomalu, s přízvukem, který přeskakoval na samohláskách.
+„Dobrý den,“ řekl muž nakonec. Česky, pomalu, s přízvukem, který na samohláskách zpíval.
 
 „Dobrý den.“
 
@@ -340,7 +340,7 @@ Položil mouku na linku a tašku vedle ní. Z tašky vytáhl lístek, ten, kter�
 
 „Mám.“
 
-„Dobře.“ Vzal Nur za ruku. Ve dveřích se ještě otočil. „Kdybyste něco potřebovala. Jsem vedle.“
+„Dobře.“ Vzal Chiaru za ruku. Ve dveřích se ještě otočil. „Kdybyste něco potřebovala. Jsem vedle.“
 
 Řekl to Kroupové. Ale díval se přitom na Lucii.
 
@@ -352,7 +352,7 @@ Dveře se zavřely. Na chodbě řekl muž ještě jedno slovo, tiše, cizím jaz
 
 „Řekne to policii.“
 
-„Ten?“ Kroupová si sedla ke stolu a vzala do ruky lístek s odškrtnutým nákupem. „Ten byl v pátrání sám. Na podzim. Ví, jak to vypadá z druhý strany.“ Uhladila lístek dlaní. „A s tou tvojí kapitánkou se zná. Ta mu kdysi pomohla. Tak to bude mít teď těžký, chlapec.“
+„Ten?“ Kroupová si sedla ke stolu a vzala do ruky lístek s odškrtnutým nákupem. „Ten měl na podzim sám policii na krku. Ví, jak to vypadá z druhý strany.“ Uhladila lístek dlaní. „A s tou tvojí kapitánkou se zná. Ta mu kdysi pomohla. Tak to bude mít teď těžký, chlapec.“
 
 „Proč by mlčel?“
 

@@ -8,7 +8,7 @@ Leo se probudil ve čtvrt na deset večer. Lucie ležela pod těžkou peřinou v
 
 Ten hlas jí vešel do ucha jako teplo do zkřehlých prstů. Proto ho tak dlouho nezapínala. Bála se, že kdyby ho slyšela v sobotu, s horečkou, rozbrečí se a řekne mu, ať zavolá Tomášovi.
 
-Za ty tři dny se naučila zapálit plyn sirkou. Poznat čas z kulatých hodin v kuchyni, bez Lea. Krmit kvásek, když Nur nepřišla. Usnout, i když jí nikdo neřekl, že je čas. V neděli jí spadla horečka a Kroupová prohlásila, že zbytek nemoci je lenost.
+Za ty tři dny se naučila zapálit plyn sirkou. Poznat čas z kulatých hodin v kuchyni, bez Lea. Krmit kvásek, když Chiara nepřišla. Usnout, i když jí nikdo neřekl, že je čas. V neděli jí spadla horečka a Kroupová prohlásila, že zbytek nemoci je lenost.
 
 „Leo. Kdy jsem tě naposledy neměla na ruce?“
 

@@ -300,23 +300,23 @@ Brožová jí přes stůl nastavila otevřenou krabičku pastilek.
 
 „Nic.“ Kroupová si jednu vzala a strčila ji do pusy. „Fuj.“
 
-V předsíni cvakl zámek. Do bytu vešla Nur Mansúrová s aktovkou, s klíčem na šňůrce kolem krku, a když uviděla Brožovou, zůstala stát.
+V předsíni cvakl zámek. Do bytu vešla Chiara Marangonová s aktovkou, s klíčem na šňůrce kolem krku, a když uviděla Brožovou, zůstala stát.
 
 „Dobrý den, kapitánko.“
 
-„Ahoj, Nur.“
+„Ahoj, Chiaro.“
 
-„Paní Kroupová říkala, že jste byla na peci.“ Nur si ji prohlížela. „Je to vyšší než náš barák?“
+„Paní Kroupová říkala, že jste byla na peci.“ Chiara si ji prohlížela. „Je to vyšší než náš barák?“
 
 „Asi třikrát.“
 
-Nur se podívala na náramek. Chvíli poslouchala.
+Chiara se podívala na náramek. Chvíli poslouchala.
 
 „Mimi říká, že dvaapůlkrát.“
 
 „Mimi tam nebyla,“ řekla Brožová.
 
-Nur o tom chvíli přemýšlela a pak kývla, jako by to byl dobrý argument. Kroupová ji poslala do pokojíku. *Úkoly. A zavři dveře.* Nur zavřela, ale ne úplně.
+Chiara o tom chvíli přemýšlela a pak kývla, jako by to byl dobrý argument. Kroupová ji poslala do pokojíku. *Úkoly. A zavři dveře.* Chiara zavřela, ale ne úplně.
 
 Seděly a cucaly. Dvě staré ženy u stolu v sedmém patře, jedné třiašedesát, druhé osmdesát pět. Za oknem se kývaly borovice a dole na parkovišti nějaké dítě učilo psa nosit klacek.
 

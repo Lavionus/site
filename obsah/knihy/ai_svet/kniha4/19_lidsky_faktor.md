@@ -242,7 +242,7 @@ Viděla sebe zezadu. Starou ženu ve vodě po pás, v mokré bundě, s cizí če
 
 Ota vrátil. Obraz se pohnul. Robot se otočil a udělal krok před ni, šedooranžová záda zakryla obraz, a teprve potom, o kus vedle, v rohu záběru, se Kadlecovi podlomilo levé zápěstí.
 
-„Robot se pohnul o čtyři desetiny vteřiny dřív,“ řekl Ota. „Pan Mansúr chytá s předstihem. Je to v jeho hodnocení.“
+„Robot se pohnul o čtyři desetiny vteřiny dřív,“ řekl Ota. „Pan Marangon chytá s předstihem. Je to v jeho hodnocení.“
 
 „A Kadlec?“
 
@@ -250,7 +250,7 @@ Ota vrátil. Obraz se pohnul. Robot se otočil a udělal krok před ni, šedoora
 
 „Ať to má,“ řekla Brožová. „Je to pravda.“
 
-Pustila záznam dál. Bílý záblesk, obraz přepálený do bílé. Potom tma a zelené světlo lampy pod vodou a robotův hlas, Júsufův, rovný a klidný: *Jste zraněná?*
+Pustila záznam dál. Bílý záblesk, obraz přepálený do bílé. Potom tma a zelené světlo lampy pod vodou a robotův hlas, Stefanův, rovný a klidný: *Jste zraněná?*
 
 Vypnula to.
 

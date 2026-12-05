@@ -178,7 +178,7 @@ Holeček zavolal na kanálu jedna, z ruční PMR, kterou držel u okna. Jeřábe
 
 „…bratr Kosma… kapucíni… máme dvě vysílačky na prohlídky krypty… zkouším z okna na chóru… Slyším vás. Slyším vás!“
 
-„Bratře,“ řekl Holeček, pomalu, jako se mluví s cizincem. „Máte tam Nur Mansúrovou? Dvanáct let. Holka. Hledá ji babička.“
+„Bratře,“ řekl Holeček, pomalu, jako se mluví s cizincem. „Máte tam Chiaru Marangonovou? Dvanáct let. Holka. Hledá ji babička.“
 
 Babička. Holeček to neřekl schválně. Jeřábek to nechal být.
 
@@ -190,11 +190,11 @@ Jeřábek čekal. Ruka mu ležela na deníku a pero v ní stálo nad papírem. V
 
 Bylo 0:38.
 
-„…Holečku… slyšíte?… Mansúrová Nur… Je tady. Je živá. Je mokrá a je jí zima, ale je živá. Je tu s kamarádkou… Pernicová… a s jejím tátou…“
+„…Holečku… slyšíte?… Marangonová Chiara… Je tady. Je živá. Je mokrá a je jí zima, ale je živá. Je tu s kamarádkou… Pernicová… a s jejím tátou…“
 
 Jeřábek si uvědomil, že nedýchá. Nadechl se. Psal.
 
-*0:38 · Kapucínský klášter, bratr Kosma · PMR 1 · 132° · Nur Mansúrová (12) je v klášteře. Živá, mokrá, prochladlá. S ní Sofie Pernicová a Dušan Pernica.*
+*0:38 · Kapucínský klášter, bratr Kosma · PMR 1 · 132° · Chiara Marangonová (12) je v klášteře. Živá, mokrá, prochladlá. S ní Sofie Pernicová a Dušan Pernica.*
 
 „Mám to,“ řekl Holeček. Hlas měl jiný. „Vítku. Máme ji.“
 
@@ -206,7 +206,7 @@ Zouhar mikrofon nedal. Kroupová si ho vzala sama, Jeřábek slyšel, jak se o n
 
 „Tak co.“
 
-„Paní Kroupová.“ Jeřábek se nadechl. „Nur je v kapucínském klášteře na Kapucínském náměstí. Je živá. Je mokrá a je jí zima. Je tam se Sofií a s panem Pernicou. Kapucíni je vzali dovnitř.“
+„Paní Kroupová.“ Jeřábek se nadechl. „Chiara je v kapucínském klášteře na Kapucínském náměstí. Je živá. Je mokrá a je jí zima. Je tam se Sofií a s panem Pernicou. Kapucíni je vzali dovnitř.“
 
 Ticho. Dlouhé. Šum, ve kterém nebylo nic. Pak nějaký zvuk, kterému Jeřábek nerozuměl. Nebyl to pláč. Spíš jako když se starý člověk posadí a židle pod ním zavrže.
 
@@ -242,9 +242,9 @@ Nechal to tak. Kdyby se zeptala, řekne jí to. Nezeptá se.
 
 Chvíli ticho. Šimek opatrně: „Mám.“
 
-„Sedni na něj. Jeď k tomu středisku u letiště. Tam, co svítí. Ptej se po Júsufu Mansúrovi, je tam na noční. Řekni mu, že jeho holka Nur je živá, v kapucínském klášteře na Kapucínském náměstí. Že ji našli radioamatéři. Napiš si to.“
+„Sedni na něj. Jeď k tomu středisku u letiště. Tam, co svítí. Ptej se po Stefanu Marangonovi, je tam na noční. Řekni mu, že jeho holka Chiara je živá, v kapucínském klášteře na Kapucínském náměstí. Že ji našli radioamatéři. Napiš si to.“
 
-„Mám to,“ řekl Šimek. „Nur Mansúrová, živá, kapucínský klášter. Jedu.“
+„Mám to,“ řekl Šimek. „Chiara Marangonová, živá, kapucínský klášter. Jedu.“
 
 „Vem si ruční stanici. Až tam budeš, ozvi se.“
 
@@ -274,7 +274,7 @@ Na ten řádek se Jeřábek díval déle než na ostatní. Holka už nebyla ztra
 
 *0:58 · Šimek, Holásky · Ruční stanice, slabě: „Jsem u brány střediska. Hasič mě nechce pustit.“*
 
-„Řekni mu, ať to nese dovnitř on,“ řekl Jeřábek. „Ať to dá tomu Mansúrovi do ruky. Nebo jeho vedoucí. Na papíře.“
+„Řekni mu, ať to nese dovnitř on,“ řekl Jeřábek. „Ať to dá tomu Marangonovi do ruky. Nebo jeho vedoucí. Na papíře.“
 
 „Mám papír,“ řekl Šimek. „Psal jsem to na kole.“
 
@@ -284,7 +284,7 @@ Kontrarozvědka. Jeřábek se na to slovo díval. Takže sabotáž. Takže to p�
 
 Psal dál.
 
-*1:10 · Šimek · Mluvil s Mansúrem osobně, venku před budovou. Vzkaz zpátky pro Nur: „Táta ví. Táta přijde ráno.“*
+*1:10 · Šimek · Mluvil s Marangonem osobně, venku před budovou. Vzkaz zpátky pro Chiaru: „Táta ví. Táta přijde ráno.“*
 
 „Řekl ještě něco?“
 

@@ -4,7 +4,7 @@
    tam a zpět) se přes postMessage přenést nedají – síť cest si hlavní vlákno spočítá samo (ORL.cesty je deterministická). */
 'use strict';
 self.window = self;
-importScripts('../gen3d/zaklad.js', 'jadro.js', 'stavba.js');
+importScripts('../gen3d/zaklad.js', 'jadro.js', 'stabilizace.js', 'stavba.js');
 let slibW = null;
 function manifold() {
   if (slibW) return slibW;

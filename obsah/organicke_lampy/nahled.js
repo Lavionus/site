@@ -80,11 +80,13 @@
       const box = new THREE.Box3();
       for (const d of dily) {
         const tridy = volby.tisk && stav.previsy ? G3D.tridyPrevisu(d.poz, d.idx, volby.uhel || 45) : null;
-        const g = s.geometrie(d.poz, d.idx, { uhel: 32, barvaTroj: tridy && (t => (tridy[t] === 1 || tridy[t] === 2 ? G3D.BARVY_TRID[tridy[t]] : null)) });
+        // kostra stabilizace (d.troj = 1) modře – jiná barva než převisy (žlutá/červená) i díl
+        const kostra = d.troj || null, barvaKostry = [0.29, 0.56, 0.85];
+        const g = s.geometrie(d.poz, d.idx, { uhel: 32, barvaTroj: (tridy || kostra) && (t => (tridy && (tridy[t] === 1 || tridy[t] === 2) ? G3D.BARVY_TRID[tridy[t]] : kostra && kostra[t] ? barvaKostry : null)) });
         const mat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(d.barva || '#e9e8e3'), roughness: svit ? 0.62 : 0.5, metalness: 0.02, clearcoat: svit ? 0.05 : 0.25, clearcoatRoughness: 0.6, clippingPlanes: rez() });
-        if (tridy) {
-          const c = new THREE.Color(d.barva || '#e9e8e3'), C = g.getAttribute('color').array;
-          for (let t = 0; t < tridy.length; t++) if (tridy[t] !== 1 && tridy[t] !== 2) for (let k = 0; k < 3; k++) { C[9 * t + 3 * k] = c.r; C[9 * t + 3 * k + 1] = c.g; C[9 * t + 3 * k + 2] = c.b; }
+        if (tridy || kostra) {
+          const c = new THREE.Color(d.barva || '#e9e8e3'), C = g.getAttribute('color').array, nT = d.idx.length / 3;
+          for (let t = 0; t < nT; t++) if (!(tridy && (tridy[t] === 1 || tridy[t] === 2)) && !(kostra && kostra[t])) for (let k = 0; k < 3; k++) { C[9 * t + 3 * k] = c.r; C[9 * t + 3 * k + 1] = c.g; C[9 * t + 3 * k + 2] = c.b; }
           mat.color.set(0xffffff); mat.vertexColors = true;
         }
         const mesh = new THREE.Mesh(g, mat); mesh.userData.vlastniMat = true; mesh.userData.zakl = true;

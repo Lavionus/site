@@ -212,7 +212,7 @@ Holčička na kole. Holčička se zmrzlinou. Holčička na stoličce u cizího o
 
 Brožová se opřela do židle.
 
-Kroupová. Stará zdravotní sestra bez nosiče, sedmé patro naproti výtahu, sešit s modrými deskami, do kterého zapisuje, kdo jezdí kolem. Ta, které Brožová v listopadu vracela v pytli bundu po mrtvém manželovi. V její předsíni se Brožová tehdy dotkla záplaty na Mansúrově kabátě a pochválila stehy, a Kroupová řekla jen: *Moje.*
+Kroupová. Stará zdravotní sestra bez nosiče, sedmé patro naproti výtahu, sešit s modrými deskami, do kterého zapisuje, kdo jezdí kolem. Ta, které Brožová v listopadu nesla v pytli sousedovu bundu z policejního skladu. V její předsíni tehdy visela jiná, bunda po jejím mrtvém manželovi, kterou soused nosil místo té zabavené. Brožová se dotkla záplaty na lokti a pochválila stehy, a Kroupová řekla jen: *Moje.*
 
 A chleba. Papírový sáček ve dvoře na Cejlu, s drobky domácího žitného chleba s kmínem. Brožová ho tehdy držela proti světlu a myslela na to, že takový chleba dneska nikdo nepeče. Spletla se. Peče ho jedna stará žena na Lesné. V listopadu ji Brožová viděla, jak ho krájí tupým nožem, na který celou dobu nadávala, a celá kuchyň voněla kmínem.
 
@@ -224,19 +224,19 @@ A recepční robot na Kounicově, který v pátek ráno viděl Lucii odcházet n
 
 Na Lesné bylo pod borovicemi ještě mokro po ranním dešti. U pátého vchodu svítilo třicet jmen a jedno propiskou na papírku. Než stačila zazvonit, otevřely se dveře zevnitř.
 
-Mansúr. S taškou přes rameno, s mokrými vlasy, za ním Nur s ručníkem kolem krku, a oba voněli chlórem z bazénu. Zastavil se tak prudce, že do něj Nur narazila.
+Marangon. S taškou přes rameno, s mokrými vlasy, za ním Chiara s ručníkem kolem krku, a oba voněli chlórem z bazénu. Zastavil se tak prudce, že do něj Chiara narazila.
 
 „Kapitánko.“
 
-„Dobrý den, pane Mansúre. Ahoj, Nur.“
+„Dobrý den, pane Marangone. Ahoj, Chiaro.“
 
-Nur pozdravila a podívala se na otce. Pak proklouzla kolem Brožové ven, k borovicím, a zůstala tam stát zády k nim, u kmene.
+Chiara pozdravila a podívala se na otce. Pak proklouzla kolem Brožové ven, k borovicím, a zůstala tam stát zády k nim, u kmene.
 
-Mansúr držel dveře. Díval se na ni a Brožová viděla, jak to v něm pracuje. Ten muž na konci října v hale B7 strhl stranou robota, který ji přimáčkl ke stolu, protože se rozhodl nezůstat za regálem. Něco si navzájem dlužili. A něco dlužil i té ženě v sedmém patře, která mu pekla chleba a jednou se mu svalila pod oknem, a on jí zlomil žebro, aby žila.
+Marangon držel dveře. Díval se na ni a Brožová viděla, jak to v něm pracuje. Ten muž na konci října v Komárově skočil do zatopeného sklepa pro člověka, kterého ona pak zatkla, protože se rozhodl nezůstat na schodech. Něco si navzájem dlužili. A něco dlužil i té ženě v sedmém patře, která mu pekla chleba a hlídala dceru. A ona jim, protože když se jednou v noci svalila, zavolala jí záchranku devítiletá Chiara.
 
 „Na nic se vás neptám,“ řekla Brožová.
 
-Mansúr se nadechl a trochu povolil ramena.
+Marangon se nadechl a trochu povolil ramena.
 
 „Je sama,“ řekl. A po vteřině, tišeji, jako by to slovo musel nejdřív zvážit: „Od včerejška.“
 
@@ -296,7 +296,7 @@ Brožová vytáhla vizitku a na zadní stranu napsala tužkou své soukromé č�
 
 „Tak ji tu nechte ležet.“
 
-Kroupová se vizitky nedotkla. Nasadila si brýle a dívala se z okna, na borovice, pod kterými Mansúr pořád stál s dcerou a čekal, až kapitánka odjede.
+Kroupová se vizitky nedotkla. Nasadila si brýle a dívala se z okna, na borovice, pod kterými Marangon pořád stál s dcerou a čekal, až kapitánka odjede.
 
 Ve dveřích se Brožová otočila.
 

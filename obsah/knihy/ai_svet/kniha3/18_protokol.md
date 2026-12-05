@@ -258,7 +258,7 @@ V zatáčce na sjezdu se jí pravá ruka sama zvedla z kolena k volantu. Třicet
 
 Město uhýbalo. Auta před nimi sjížděla ke krajnici sama, celé řady, a za nimi se zase řadila zpátky. Nikdo netroubil. Nikdo se nedivil. Kdesi v síti si stroje podávaly zprávu o policejním autě s majákem, které jede přes Brno ve tři ráno, a dělaly mu místo, jako se v davu dělá místo nosítkům.
 
-Brožová seděla s rukama na kolenou. Před dvěma lety v říjnu mu poprvé dala volant ve vodě mezi halami. Loni v březnu mu v Ostravě dala nohy. Teď mu dala všechno, celé auto, celou rychlost, a nevšimla si, že by to bylo těžké. Všimla si jen, že ji to nezaskočilo. Možná proto, že byla tak unavená. Možná proto, že už to nebylo poprvé.
+Brožová seděla s rukama na kolenou. Před dvěma lety v říjnu mu poprvé dala volant ve vodě v Komárově. Loni v březnu mu v Ostravě dala nohy. Teď mu dala všechno, celé auto, celou rychlost, a nevšimla si, že by to bylo těžké. Všimla si jen, že ji to nezaskočilo. Možná proto, že byla tak unavená. Možná proto, že už to nebylo poprvé.
 
 Projeli tunelem. Pak Žabovřeskami, kolem jejího domu. Okno jejího bytu bylo tmavé. Za ním stálo otcovo křeslo s polštářem za zády a na podlaze vedle něj ležel nedojedený chleba.
 

@@ -44,7 +44,7 @@ Brožová šla za nimi.
 
 Schody byly z plechových roštů. Mokré, ostré na hranách, a mezi oky se dívala dolů hloubka. Zábradlí studené jako zábradlí na hřbitově v listopadu.
 
-Prvních dvacet metrů šla rychle. Na třiceti stál první robot, přimáčknutý ke kraji podesty, aby ji pustil, a ona kolem něj prošla. Tam se jí ozvala kolena. Levé dřív. Na pětatřiceti žebra. Ta stará, z říjnové haly, která se zahojila do Vánoc a od té doby bolela na schodech a při smíchu. Teď bolela na každém nádechu, a nádechů bylo hodně. Do levé boty jí teklo. Celý týden jí teklo do levé boty a ona si to teď, na pětatřiceti metrech nad Ostravou, slibovala jako odměnu. Až slezu, dám si ji spravit.
+Prvních dvacet metrů šla rychle. Na třiceti stál první robot, přimáčknutý ke kraji podesty, aby ji pustil, a ona kolem něj prošla. Tam se jí ozvala kolena. Levé dřív. Na pětatřiceti žebra. Ta stará, z říjnového sklepa v Komárově, která se zahojila do Vánoc a od té doby bolela na schodech a při smíchu. Teď bolela na každém nádechu, a nádechů bylo hodně. Do levé boty jí teklo. Celý týden jí teklo do levé boty a ona si to teď, na pětatřiceti metrech nad Ostravou, slibovala jako odměnu. Až slezu, dám si ji spravit.
 
 Vítr se do pece opíral ze strany a v trubkách hvízdal. Déšť jí šlehal do obličeje. Zastavila se a dýchala s otevřenou pusou, s rukama na zábradlí, a viděla svůj stín na trubkách před sebou. Malý, shrbený. Ženská, co funí.
 
@@ -76,7 +76,7 @@ Sáhla po svítilně.
 
 Brožová stála ve tmě s rukama na mokrém zábradlí.
 
-V říjnu mu dala volant. V té vodě na silnici mezi halami, kde neviděla nic než lesk, sundala ruce z volantu a položila je na kolena, a on ji provezl kolem vírů. Volant byl stroj. Dát stroji stroj nebylo nic.
+V říjnu mu dala volant. V té vodě na zaplavené ulici v Komárově, kde neviděla nic než lesk, sundala ruce z volantu a položila je na kolena, a on ji provezl kolem vírů. Volant byl stroj. Dát stroji stroj nebylo nic.
 
 Tohle byly její nohy.
 

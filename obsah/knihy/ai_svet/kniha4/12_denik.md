@@ -246,13 +246,13 @@ Připsala: *Hájek je taky Jiří.* A otazník. Nebyl to důkaz ničeho. Nevěd�
 
 Řekl to jinak než všechno předtím. Natáhl ruku přes stůl a otočil list zpátky, k desáté večer. Prstem neukázal na řádek. Ukázal na okraj vedle něj.
 
-*22:04 · Kroupová přes Zouhara, Lesná · Hledá Nur Mansúrovou, 12 let. Jela 20:07 diametrem z Králova Pole na Výstaviště…*
+*22:04 · Kroupová přes Zouhara, Lesná · Hledá Chiaru Marangonovou, 12 let. Jela 20:07 diametrem z Králova Pole na Výstaviště…*
 
 A na okraji, drobně, perem: *Brožová?* Otazník. Vedle něj, ještě drobněji: *ne.* A pod tím: *nalezena 0:38, kapucíni.*
 
 Brožová se na to dívala.
 
-Nur Mansúrová. Fialový náramek s displejem, cop, kresba koně na dveřích dětského pokoje na Lesné. *Máte pistoli?* Bylo jí devět. Loni u Kroupové jedenáct, s rukama od mouky. Teď jí bylo dvanáct a seděla ve vlaku 20:07, který stál v tunelu pod náměstím Svobody, zatímco Brožová stála na tom náměstí nad ní a říkala *Aspoň tam to drží*.
+Chiara Marangonová. Fialový náramek s displejem, kudrnatý culík, kresba koně na dveřích dětského pokoje na Lesné. *Máte pistoli?* Bylo jí devět. Loni u Kroupové jedenáct, s rukama od mouky. Teď jí bylo dvanáct a seděla ve vlaku 20:07, který stál v tunelu pod náměstím Svobody, zatímco Brožová stála na tom náměstí nad ní a říkala *Aspoň tam to drží*.
 
 „Vy jste to věděl,“ řekla. „Od deseti večer.“
 
@@ -276,7 +276,7 @@ Otevřela vlastní zápisník na té stránce. Položila ho vedle deníku. Dvan�
 
 „Kdo?“
 
-„Ta holka. Nur. Dělala mu masáž.“ Brožová se nadechla. „Mansúr ji to naučil. Celý život tahal lidi z vody.“
+„Ta holka. Chiara. Dělala mu masáž.“ Brožová se nadechla. „Marangon ji to naučil. Celý život tahal lidi z vody.“
 
 Jeřábek mlčel. Na tohle odpověď neměl a nepředstíral, že ji má. Přelistoval o pár stránek dál a položil prst na okraj.
 
@@ -348,7 +348,7 @@ Jeřábek chvíli mlčel.
 
 Brožová nastoupila. Jeřábek se sklonil k oknu.
 
-„Ta holka,“ řekl. „Mansúrová. Kroupová vzkazovala, ať jí daj suchý ponožky a nenechaj ji sedět na kameni. Kapucíni to dostali. Kdybyste tam jela.“
+„Ta holka,“ řekl. „Marangonová. Kroupová vzkazovala, ať jí daj suchý ponožky a nenechaj ji sedět na kameni. Kapucíni to dostali. Kdybyste tam jela.“
 
 „Jedu tam.“
 
@@ -358,7 +358,7 @@ Nastartovala. Ve zpětném zrcátku viděla, jak plamen petrolejky jde přes zah
 
 Na Štefánikově si v duchu zopakovala stránku, kterou měla v zápisníku. *Hájku. Jirko. Pod novejma štítkama. Pak k tobě. Dvacet šest minut.*
 
-Myslela i na Tuřany. Júsuf Mansúr dělal operátora záchranných robotů. Doporučení na výcvik mu v prosinci sedmdesát čtyři psala ona. Sama, ručně, u kuchyňského stolu, a Otovi to dala jen přepsat. Teď seděl někde u letiště a jeho dcera čekala v klášteře na policistu.
+Myslela i na Tuřany. Stefano Marangon dělal operátora záchranných robotů. Doporučení na výcvik mu psala ona, den po Komárově, se dvěma zlomenými žebry. Sama, ručně, u kuchyňského stolu, a Otovi to dala jen přepsat. Teď seděl někde u letiště a jeho dcera čekala v klášteře na policistu.
 
 Na jednotce bylo 2:12. Do centra to bylo deset minut, když člověk jel středem ulic.
 

@@ -42,7 +42,7 @@ Ke hlášení byl přiložený snímek z robota. Robot si na ženu u sušárny p
 
 Šedý kabát. Brožová na vteřinu viděla věšák v předsíni v Porubě a na něm jiný šedý kabát. Dvě ženy, jeden kabát.
 
-Zvětšila snímek. U ramene měl kabát šev. Rovný, z malých stehů, stejně dlouhých, šitých vlnou o odstín světlejší, než byl kabát. Takové stehy už dnes nikdo nedělá. Brožová je jednou viděla, na záplatě na cizím kabátě v předsíni na Lesné, a palcem se jich dotkla. *Hezké stehy. – Moje.*
+Zvětšila snímek. U ramene měl kabát šev. Rovný, z malých stehů, stejně dlouhých, šitých vlnou o odstín světlejší, než byl kabát. Takové stehy už dnes nikdo nedělá. Brožová je jednou viděla, na záplatě na cizí bundě v předsíni na Lesné, a palcem se jich dotkla. *Hezké stehy. – Moje.*
 
 „Ta stará čarodějnice,“ řekla potichu. Podruhé za dva dny. Podruhé to neznělo jako nadávka.
 

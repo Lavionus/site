@@ -246,7 +246,7 @@ Lucie ještě dlouho držela sluchátko. Tón se vrátil, dlouhý, rovný, trpě
 
 *
 
-Ve čtyři přišla Nur nakrmit kvásek.
+Ve čtyři přišla Chiara nakrmit kvásek.
 
 Odemkla si klíčem s dřevěnou kuličkou, přistavila stoličku, odlila, nasypala, dolila, zamíchala. Utěrku urovnala dvěma tahy. Teprve pak se otočila a uviděla Luciinu ruku.
 
@@ -254,19 +254,19 @@ Odemkla si klíčem s dřevěnou kuličkou, přistavila stoličku, odlila, nasyp
 
 „Zeď.“
 
-Nur o tom chvíli přemýšlela s vážností, s jakou děti přemýšlejí o odpovědích dospělých, které nejsou celé.
+Chiara o tom chvíli přemýšlela s vážností, s jakou děti přemýšlejí o odpovědích dospělých, které nejsou celé.
 
 „Táta má taky jizvu,“ řekla. „Tady.“ Ukázala si na levé předloktí. „Od auta ve vodě. Taky nechtěl, abych se ptala.“
 
 „A ptala ses?“
 
-„Jednou.“ Nur zavřela sklenici. Na zápěstí jí blikl fialový náramek a ona ho přikryla dlaní, jako by ho chtěla umlčet dřív, než promluví. „Táta říkal, že o vás nesmím mluvit. S nikým. Ani s Mimi.“ Zvedla oči. „Tak nemluvím.“
+„Jednou.“ Chiara zavřela sklenici. Na zápěstí jí blikl fialový náramek a ona ho přikryla dlaní, jako by ho chtěla umlčet dřív, než promluví. „Táta říkal, že o vás nesmím mluvit. S nikým. Ani s Mimi.“ Zvedla oči. „Tak nemluvím.“
 
 „Děkuju.“
 
-„To není kvůli vám,“ řekla Nur, a znělo to tak přesně jako Kroupová, že se Lucie málem zasmála. „To je kvůli paní Kroupové.“
+„To není kvůli vám,“ řekla Chiara, a znělo to tak přesně jako Kroupová, že se Lucie málem zasmála. „To je kvůli paní Kroupové.“
 
-Odešla stejně potichu, jako přišla. Za dveřmi na chodbě se ozval mužský hlas, hluboký, a něco se zeptal. Nur odpověděla jedním slovem, které Lucie neznala. Cvakly dveře naproti.
+Odešla stejně potichu, jako přišla. Za dveřmi na chodbě se ozval mužský hlas, hluboký, a něco se zeptal. Chiara odpověděla jedním slovem, které Lucie neznala. Cvakly dveře naproti.
 
 Lucie zůstala v předsíni u telefonu.
 

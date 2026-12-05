@@ -10,7 +10,7 @@ Seděla v kuchyni u stolu, u okna do zahrady, a před sebou měla čtvrtý seši
 
 Psala pravou. Prsteníček a malíček se ohýbaly, ne však úplně, a malíček se podle doktora v Brně už nikdy docela nenarovná. Pero se proto drželo jinak než dřív, víc mezi palcem a ukazováčkem, a písmo z toho vyšlo šikmé a nejisté, jako by ho psala jiná ruka. Céčko mělo ocásek a velké E kličku nahoře. Ty tam byly vždycky.
 
-Na lince za ní kynul chleba. V ošatce od Kroupové, pod utěrkou, z kvásku, který pocházel z toho Nuřina. Brumla stál v rohu u nabíječky, s hlavou sklopenou, a díval se na utěrku a čekal, kdy ji bude smět zvednout. Nesměl. Ve čtvrtek se těsta nedotýkal, tak jako v úterý plotny. To pravidlo vymyslela Lucie, sama, a Filip ho schválil se slovy, že konečně.
+Na lince za ní kynul chleba. V ošatce od Kroupové, pod utěrkou, z kvásku, který pocházel z toho Chiařina. Brumla stál v rohu u nabíječky, s hlavou sklopenou, a díval se na utěrku a čekal, kdy ji bude smět zvednout. Nesměl. Ve čtvrtek se těsta nedotýkal, tak jako v úterý plotny. To pravidlo vymyslela Lucie, sama, a Filip ho schválil se slovy, že konečně.
 
 *
 

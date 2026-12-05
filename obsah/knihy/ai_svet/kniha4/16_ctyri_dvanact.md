@@ -8,7 +8,7 @@ Brožová stála v kruhu robotova světla a nehýbala se. Šest metrů. Mezi ní
 
 Kadlec stál u otevřeného rozvaděče. Za jeho ramenem svítila měď. Tři tlusté pásy, holé, přišroubované k bílým izolátorům, a pod nimi voda. Na dlaň. Možná méně. V pravé ruce držel páčidlo, červené, špičkou opřené o dno. Levou měl volnou a černou od mazu. Třásla se. On si toho nevšímal.
 
-„Vodík jedna celá sedm,“ řekl robot za ní Júsufovým hlasem. „Hladina osm centimetrů pod přípojnicemi. Stoupá.“
+„Vodík jedna celá sedm,“ řekl robot za ní Stefanovým hlasem. „Hladina osm centimetrů pod přípojnicemi. Stoupá.“
 
 Brožová si ta čísla položila v hlavě vedle sebe, jako položila v Jeřábkově podkroví vedle sebe dva papíry. Tady nic nevybuchne. Nebezpečná je ta měď a voda pod ní.
 
@@ -112,7 +112,7 @@ Potom v nich nezbylo nic.
 
 Ticho. V uších jí pískalo. Pod víčky měla bílý pruh a nemohla ho vymrkat. Vzduch smrděl spáleným plastem a ještě něčím ostrým, kovovým, jako vzduch po bouřce, jenže horší. Zvedla ruku k obličeji. Byla celá.
 
-„Jste zraněná?“ Júsufův hlas, z robota, odněkud zblízka.
+„Jste zraněná?“ Stefanův hlas, z robota, odněkud zblízka.
 
 „Ne.“ Neslyšela se. Řekla to znovu, nahlas. „Ne.“
 
@@ -124,11 +124,11 @@ Páčidlo viselo na přípojnicích. Přivařené na obou koncích k mědi, šik
 
 Kadlec u rozvaděče nestál.
 
-„Tamhle,“ řekl Júsuf.
+„Tamhle,“ řekl Stefano.
 
 Robot už šel. Dva metry od rozvaděče, u první police, plavalo ve vodě něco oranžového, obličejem dolů, a voda to pomalu otáčela. Sedmička k tomu došla dřív, než se Brožová stačila rozejít. Robot se sehnul, jednou rukou chytil Kadlece zezadu pod paží a zvedl mu hlavu a hrudník nad hladinu, druhou mu podepřel záda. Hlava se mu svezla na robotovo předloktí.
 
-„Je v bezvědomí,“ řekl Júsuf. „Držím mu hlavu nad vodou. Smím, dokud nedýchá sám.“
+„Je v bezvědomí,“ řekl Stefano. „Držím mu hlavu nad vodou. Smím, dokud nedýchá sám.“
 
 Brožová se k nim brodila. Voda jí tlačila do boků, nohy klouzaly, a ona šla a v uších jí pořád pískalo.
 
@@ -136,7 +136,7 @@ Kadlec měl obočí ohořelé na krátké zkroucené chlupy a levou tvář rudou
 
 Kadlec zakašlal. Celé tělo se mu zkroutilo v robotově náručí a z pusy mu vytekla voda. Zakašlal znovu, zachroptěl a nadechl se. Dlouze, se zvukem, jako když se trhá látka.
 
-„Dýchá,“ řekl Júsuf. „Je při vědomí. Musím ho pustit.“
+„Dýchá,“ řekl Stefano. „Je při vědomí. Musím ho pustit.“
 
 „Pusťte,“ řekla Brožová a chytila Kadlece za límec bundy. „Teď je můj.“
 
@@ -162,17 +162,17 @@ Brožová neodpověděla. Na tohle se odpovídá jinde.
 
 „Všechno?“
 
-„Jak házel baterie. Co říkal. Páčidlo.“ Júsuf se odmlčel. „Na zádech mám kapky mědi a zadní kamera nevidí. Jinak je robot celý.“
+„Jak házel baterie. Co říkal. Páčidlo.“ Stefano se odmlčel. „Na zádech mám kapky mědi a zadní kamera nevidí. Jinak je robot celý.“
 
 „Děkuju.“
 
-„Stál jsem,“ řekl Júsuf. „Víc jsem neudělal.“
+„Stál jsem,“ řekl Stefano. „Víc jsem neudělal.“
 
 Brožová se ohlédla k rozvaděči. Ke schodu pod žebříkem v rohu, kde ve 23:40 ležel na jediném suchém místě klíč a vedle něj stála Sofiina svítilna. Schod byl pod vodou. Nikdo by už nepoznal, že tam kdy bylo něco suchého.
 
 *
 
-„Třicet jedna procent,“ řekl Júsuf. „Vedoucí směny mě stahuje pod třiceti. Mám dvě minuty.“
+„Třicet jedna procent,“ řekl Stefano. „Vedoucí směny mě stahuje pod třiceti. Mám dvě minuty.“
 
 „Vyveďte nás z uzlu.“
 
@@ -182,23 +182,23 @@ Brožová vedla Kadlece za límec a za pouta. Šel. Neklopýtal, jen šel a ona 
 
 V ústí chodby se robot zastavil a otočil k nim světlo.
 
-„Dál nesmím,“ řekl Júsuf. „Musím zpátky k lidem u zelených dveří, než mi dojde baterie. Kdyby se mi to stalo tady, zůstanu v chodbě a budu vám překážet.“
+„Dál nesmím,“ řekl Stefano. „Musím zpátky k lidem u zelených dveří, než mi dojde baterie. Kdyby se mi to stalo tady, zůstanu v chodbě a budu vám překážet.“
 
 „Rozumím.“
 
 „Relé tu nechám. Na trubce u ohybu je další. Až se vrátí síť, středisko přes ně pustí ven každého, kdo má nosič.“ Chvíli ticho. „Hladina v chodbě k Moraváku klesá. Za ohybem v dolíku je vám voda po prsa. Proud jde proti vám. Držte se zdi.“
 
-„Mansúre.“
+„Marangone.“
 
 „Ano.“
 
 „Jeďte za ní. Až vás pustí.“
 
-„V šest,“ řekl Júsuf. „Pouštějí nás v šest.“
+„V šest,“ řekl Stefano. „Pouštějí nás v šest.“
 
 „Tak v šest.“
 
-Robot stál ještě chvíli, světlo na ní a na Kadlecovi. Potom se otočil a šel přes uzel zpátky, kolem rozvaděče, kde na mědi visel zčernalý kus červeného páčidla, kolem lampy, která svítila zeleně pod vodou. Jeho světlo se zmenšovalo, až se z něj stala tečka v chodbě, kterou tu noc šla Nur. Pak zmizela i ta.
+Robot stál ještě chvíli, světlo na ní a na Kadlecovi. Potom se otočil a šel přes uzel zpátky, kolem rozvaděče, kde na mědi visel zčernalý kus červeného páčidla, kolem lampy, která svítila zeleně pod vodou. Jeho světlo se zmenšovalo, až se z něj stala tečka v chodbě, kterou tu noc šla Chiara. Pak zmizela i ta.
 
 Zůstalo Hájkovo světlo na jejím čele. Bílý kruh, malý, a v něm Kadlecova záda.
 

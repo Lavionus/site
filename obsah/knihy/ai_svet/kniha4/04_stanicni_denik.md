@@ -214,7 +214,7 @@ Chvíli šum a šoupání, jak se mikrofon podával z ruky do ruky. Pak hlas. St
 
 „Normálně je dobře,“ řekl Jeřábek. „Povídejte.“
 
-„Hledám holku. Nur Mansúrová, dvanáct let. Jela v osm diametrem z Králova Pole, na Výstaviště, na ty Rorýse. Má spát u Pernicovéch, jenže tam nic nevědí. Pernicová je doma a brečí. S holkou je jejich Sofie a pan Pernica. Táta je na noční v Tuřanech, u těch robotů, a já se mu nedovolám. Mně se nedovolá nikdo, já nemám ty krabičky.“
+„Hledám holku. Chiara Marangonová, dvanáct let. Jela v osm diametrem z Králova Pole, na Výstaviště, na ty Rorýse. Má spát u Pernicovéch, jenže tam nic nevědí. Pernicová je doma a brečí. S holkou je jejich Sofie a pan Pernica. Táta je na noční v Tuřanech, u těch robotů, a já se mu nedovolám. Mně se nedovolá nikdo, já nemám ty krabičky.“
 
 „Já taky ne,“ řekl Jeřábek.
 
@@ -234,7 +234,7 @@ Jeřábek se podíval na petrolejku. Plamen se třásl, protože střechou fouka
 
 „Já tu budu sedět,“ řekla Kroupová. „Pan Zouhar mi dal čaj.“
 
-*22:04 · Kroupová přes Zouhara · Hledá Nur Mansúrovou (12), vlak 20:07. Otec Júsuf, středisko robotů Tuřany, nedovolá se.*
+*22:04 · Kroupová přes Zouhara · Hledá Chiaru Marangonovou (12), vlak 20:07. Otec Stefano, středisko robotů Tuřany, nedovolá se.*
 
 *22:06 · všem · 145,375 + 145,500 · Vysláno hledání. Kdo uslyší o soupravě 20:07, hlásit sem.*
 

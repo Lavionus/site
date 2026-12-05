@@ -144,7 +144,7 @@ Psal jen podnik. Řádek po řádku, od 20:18 do 4:19, se všemi časy, přesně
 
 Na zvláštní list dal kluky z osmičky. *Rado, roleta jde.* Taky policii.
 
-Šebestovou, Kroupovou, Novotné a hledání Nur do opisu nedal. Ani řádek o Brožové s otazníkem na okraji. To zůstalo v sešitu v tvrdých deskách, v šuplíku stolu, pod mapou s nitěmi.
+Šebestovou, Kroupovou, Novotné a hledání Chiary do opisu nedal. Ani řádek o Brožové s otazníkem na okraji. To zůstalo v sešitu v tvrdých deskách, v šuplíku stolu, pod mapou s nitěmi.
 
 Pod každý list napsal: *Opis souhlasí s originálem. Ing. V. Jeřábek, 23. 7. 2077.* A podpis. Pomalý, celý, s háčkem jako kotva.
 
@@ -152,7 +152,7 @@ Pod každý list napsal: *Opis souhlasí s originálem. Ing. V. Jeřábek, 23. 7
 
 V sobotu ráno se na pracovním kmitočtu ozval Zouhar. Jeřábek seděl u stolu s hrnkem v ruce a psal.
 
-*24. 7. · 9:05 · Zouhar, Lesná · Vzkaz od Nur Mansúrové: děkuje, že jsem ji v noci našel.*
+*24. 7. · 9:05 · Zouhar, Lesná · Vzkaz od Chiary Marangonové: děkuje, že jsem ji v noci našel.*
 
 Holka z tunelu. Dvanáct let, z vlaku 20:07, ta, kvůli které Kroupová lezla o holi do čtvrtého patra. Nikdy ji neviděl. Znal ji jen jako řádek.
 
@@ -282,7 +282,7 @@ Zaklepaly ve čtvrt na čtyři.
 
 Neslyšel auto. Slyšel hůl na schodech před domem a pak klepání, ne zvonek, ale klouby na dřevo, třikrát. Sešel dolů a otevřel.
 
-Na schodech stála stará žena o holi, malá, v šedé sukni a v halence, s drdolem a s taškou přes rameno. A vedle ní holka. Hubená, tmavá, s copem, v sandálech a v tričku s ptákem, a na zápěstí náramek s jedním kulatým světýlkem.
+Na schodech stála stará žena o holi, malá, v šedé sukni a v halence, s drdolem a s taškou přes rameno. A vedle ní holka. Hubená, s tmavými kudrnatými vlasy v culíku, v sandálech a v tričku s ptákem, a na zápěstí náramek s jedním kulatým světýlkem.
 
 „Vy jste Jeřábek,“ řekla stará žena.
 
@@ -292,7 +292,7 @@ Na schodech stála stará žena o holi, malá, v šedé sukni a v halence, s drd
 
 „Tohle je ten hlas,“ řekl Jeřábek.
 
-„A tohle je Nur.“
+„A tohle je Chiara.“
 
 Holka se na něj dívala zespodu. Velkýma tmavýma očima, bez strachu a bez ostychu.
 
@@ -300,7 +300,7 @@ Holka se na něj dívala zespodu. Velkýma tmavýma očima, bez strachu a bez os
 
 „Vyřídil jsem, komu máte děkovat.“
 
-„Vím. Holečkovi a bratru Kosmovi. Těm jsem poděkovala přes pana Zouhara.“ Nur se nadechla. „Ale vám taky. Paní Kroupová říkala, že jste to celé rozhlásil.“
+„Vím. Holečkovi a bratru Kosmovi. Těm jsem poděkovala přes pana Zouhara.“ Chiara se nadechla. „Ale vám taky. Paní Kroupová říkala, že jste to celé rozhlásil.“
 
 Jeřábek stál ve dveřích s rukama u těla.
 
@@ -326,7 +326,7 @@ Kroupová si ho změřila. Dlouze, jako se dívá zdravotní sestra na pacienta,
 
 *
 
-Nur stála uprostřed podkroví a otáčela se dokola.
+Chiara stála uprostřed podkroví a otáčela se dokola.
 
 Dívala se na všechno. Na dvě stanice na stole, na vodopád s hustými svislými pruhy, na ciferník rotátoru u stolu, na mapu Brna se čtyřmi nitěmi, které tam pořád visely, protože je nikdo nesundal. Na lavor pod stolem. Na autobaterie.
 
@@ -338,7 +338,7 @@ Dívala se na všechno. Na dvě stanice na stole, na vodopád s hustými svislý
 
 „Kapucínské náměstí. Tam jsme vás našli. Holeček a já, dvě nitě.“ Zarazil se. Zouharovi v sobotu vzkázal opak.
 
-Nur se na ten kříž dlouho dívala, než se k němu otočila.
+Chiara se na ten kříž dlouho dívala, než se k němu otočila.
 
 „Proč nemáte nosič?“
 
@@ -346,7 +346,7 @@ Jeřábek si sedl na židli. Vrzla pod ním.
 
 „Protože poslouchají jen toho, koho mají,“ řekl. „A já chci poslouchat sám.“
 
-Nur o tom chvíli přemýšlela. Na zápěstí jí blikalo světýlko a ona si ho nevšímala.
+Chiara o tom chvíli přemýšlela. Na zápěstí jí blikalo světýlko a ona si ho nevšímala.
 
 „Mimi poslouchá mě,“ řekla.
 
@@ -354,9 +354,9 @@ Nur o tom chvíli přemýšlela. Na zápěstí jí blikalo světýlko a ona si h
 
 Vytáhl ze šuplíku sešit v tvrdých deskách a otevřel ho na stránce za půlnocí. Ukázal prstem, ne na řádek, nad řádek.
 
-*0:38 · Kapucínský klášter, bratr Kosma · PMR 1 · 132° · Nur Mansúrová (12) je v klášteře. Živá, mokrá, prochladlá. S ní Sofie Pernicová a Dušan Pernica.*
+*0:38 · Kapucínský klášter, bratr Kosma · PMR 1 · 132° · Chiara Marangonová (12) je v klášteře. Živá, mokrá, prochladlá. S ní Sofie Pernicová a Dušan Pernica.*
 
-Nur se sklonila nad stůl a četla. Rty se jí hýbaly. Četla to dvakrát. Narovnala se.
+Chiara se sklonila nad stůl a četla. Rty se jí hýbaly. Četla to dvakrát. Narovnala se.
 
 „To jsem já,“ řekla.
 
@@ -366,7 +366,7 @@ Nur se sklonila nad stůl a četla. Rty se jí hýbaly. Četla to dvakrát. Naro
 
 „Celou noc jsem psal, co jsem slyšel.“
 
-Nur se dívala na sešit, na drobné rovné písmo, na stovky řádků, a pak na něj.
+Chiara se dívala na sešit, na drobné rovné písmo, na stovky řádků, a pak na něj.
 
 „Chci to umět,“ řekla. „Vysílat. Paní Kroupová říká, že je na to zkouška.“
 
@@ -380,7 +380,7 @@ Celé roky se ho na to nikdo nezeptal. Jindřiška ne, protože ji to nezajímal
 
 „Proč?“ zeptal se.
 
-Nur pokrčila rameny.
+Chiara pokrčila rameny.
 
 „V noci to šlo jen takhle,“ řekla. „A vy jste mluvili sami.“
 
@@ -390,8 +390,8 @@ Sáhl po sluchátkách na stole a podal jí je.
 
 „Nejdřív se naučíte poslouchat,“ řekl. „Vysílat umí každý blázen. Poslouchat skoro nikdo.“
 
-Nur si je nasadila. Byla jí velká a sjela jí na krk a ona si je přidržela oběma rukama. Jeřábek otočil knoflíkem na pracovní kmitočet a otevřel deník na čisté stránce. Nahoru napsal datum, *25. 7. 2077*, a pod něj řádek.
+Chiara si je nasadila. Byla jí velká a sjela jí na krk a ona si je přidržela oběma rukama. Jeřábek otočil knoflíkem na pracovní kmitočet a otevřel deník na čisté stránce. Nahoru napsal datum, *25. 7. 2077*, a pod něj řádek.
 
-*15:42 · Mansúrová Nur · podkroví · poslouchá.*
+*15:42 · Marangonová Chiara · podkroví · poslouchá.*
 
 Pod ten řádek čáru nedělal.

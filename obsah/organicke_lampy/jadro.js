@@ -126,6 +126,7 @@
     orientace: { ven: 'ven od osy', dovnitr: 'dovnitř k ose', nahoru: 'nahoru', normala: 'podle ohybu (pásek naplocho)', bok: 'do boku (binormála, Neon Flex)' },
     podstava: { kruh: 'kruh', elipsa: 'elipsa', oblazek: 'oblázek', koreny: 'laloky (kořenové)', korenovy: 'kořeny stromu (díl navíc)', kamen: 'plát kamene', polstar: 'mech / polštář', parez: 'pařez s letokruhy', list: 'list se žilkami', lastura: 'lastura', hexagon: 'šestiúhelník se zkosením', terasy: 'terasy / vrstevnice', oblazky: 'shluk oblázků' },
     deleni: { auto: 'automaticky', cely: 'vcelku (nastojato)', rovina: 'půlky v rovině tvaru', useky: 'úseky podél trasy' },
+    stabilizace: { auto: 'automaticky podle štíhlosti', zadna: 'žádná', podlozka: 'jen společná podložka', svazek: 'svazek (podložka + stožáry s rameny)', zebro: 'opěrné žebro' },
     spoj: { kolik: 'tištěné kolíky', filament: 'díry pro kolíky z filamentu 1,75', lepidlo: 'jen lepidlo' },
     upevneni: { srouby: 'šrouby do sloupků', zaklap: 'zaklapnutí' },
     nozicky: { kapsy: 'kapsy pro samolepicí nožky', diry: 'díry pro nasouvací nožky', zadne: 'bez nožiček' },
@@ -183,6 +184,12 @@
       material: 'PETG', barva: 'bila', vrstva: 0.2, uhel: 45, deleni: 'auto', maxUhelDilu: 40, maxDilu: 12,
       spoj: 'kolik', kolikD: 4, vuleSpoje: 0.2, podlozkaX: 256, podlozkaY: 256, podlozkaZ: 256,
       vypln: 15, kusu: 1, krokKalibrace: 0.1, cenaKg: 450, prutok: 10,
+      // stabilizace tisku štíhlých jazyků (vysoký díl na malé patě se při tisku rozkmitá): podlozka = jen společná deska pod patami
+      // se šikmými vzpěrami, svazek / zebro = navíc stožáry s nohami a rameny k jazykům; žádná výztuha není vodorovná (minSklon);
+      // auto = podle štíhlosti (výška / nejmenší rozměr čepu). mustek = Ø výztuh, maxMost = nejdelší výztuha (názvy klíčů z první verze)
+      stabilizace: 'auto', rozestupMustku: 45, krcek: 1, mustek: 3, maxMost: 70, minSklon: 50, podlozkaTl: 0.6, podlozkaPresah: 6, pojizdna: true,
+      // náběh paty: jazyk se nad čepem rozšiřuje pod 45° (místo vodorovného osazení, které se nastojato tisklo do vzduchu), hrdlo má stejné zahloubení
+      nabehPaty: true,
     },
     difuzor: { pouzit: false, tloustka: 0.8, vule: 0.15, propustnost: 0.8 },
     // větrání podstavy (komín): přívod dole (víčko / spodek boku), odvod nahoře (horní plocha kolem pat / horní část boku)
@@ -216,6 +223,7 @@
     'viko.sroubu': [2, 8, 1], 'viko.pilot': [1.5, 5], 'viko.dira': [1.5, 6], 'viko.tloustka': [1.2, 6], 'viko.nozickyD': [4, 25], 'viko.nozicku': [3, 8, 1], 'viko.vule': [0, 1],
     'tisk.vrstva': [0.05, 0.4], 'tisk.uhel': [30, 70], 'tisk.maxUhelDilu': [20, 60], 'tisk.maxDilu': [2, 40, 1], 'tisk.kolikD': [1.5, 10], 'tisk.vuleSpoje': [-0.2, 1],
     'tisk.podlozkaX': [80, 1000], 'tisk.podlozkaY': [80, 1000], 'tisk.podlozkaZ': [60, 1000], 'tisk.vypln': [5, 100], 'tisk.kusu': [1, 10, 1], 'tisk.krokKalibrace': [0.02, 0.5], 'tisk.cenaKg': [0, 10000], 'difuzor.tloustka': [0.4, 2], 'difuzor.vule': [-0.2, 0.6], 'difuzor.propustnost': [0.3, 1], 'tisk.prutok': [1, 60],
+    'tisk.rozestupMustku': [15, 120], 'tisk.krcek': [0.6, 2], 'tisk.mustek': [1.6, 5], 'tisk.maxMost': [20, 110], 'tisk.minSklon': [45, 70], 'tisk.podlozkaTl': [0.3, 1.2], 'tisk.podlozkaPresah': [2, 20],
   };
   const VYCTY = {
     'zdroj.druh': DRUHY_SVETLA, 'zdroj.typ': [...new Set(DRUHY_SVETLA.flatMap(d => Object.keys(SVETLA[d])))],
@@ -225,7 +233,7 @@
     'elektro.vypinac': Object.keys(VYPINACE), 'elektro.stmivac': Object.keys(STMIVACE), 'elektro.pruchod': ['drat', 'pasek'], diry: ['kapka', 'kruh'], 'elektro.zdroj': ['auto', 'usb5', 'usbpd9', 'usbpd12', 'adapter5', 'adapter12', 'adapter24'],
     'elektro.napajeni': Object.keys(NAZVY.napajeni), 'vetrani.tvar': Object.keys(NAZVY.vetraniTvar), 'oznaceni.styl': Object.keys(NAZVY.oznaceni), 'vetrani.rozlozeni': Object.keys(NAZVY.vetraniRozlozeni), 'vetrani.privod': Object.keys(NAZVY.vetraniPrivod), 'vetrani.odvod': Object.keys(NAZVY.vetraniOdvod), 'elektro.zarezTah': Object.keys(NAZVY.zarezTah),
     'viko.upevneni': Object.keys(NAZVY.upevneni), 'viko.nozicky': Object.keys(NAZVY.nozicky),
-    'tisk.material': Object.keys(MATERIALY), 'tisk.barva': Object.keys(BARVY), 'tisk.deleni': Object.keys(NAZVY.deleni), 'tisk.spoj': Object.keys(NAZVY.spoj),
+    'tisk.material': Object.keys(MATERIALY), 'tisk.barva': Object.keys(BARVY), 'tisk.deleni': Object.keys(NAZVY.deleni), 'tisk.stabilizace': Object.keys(NAZVY.stabilizace), 'tisk.spoj': Object.keys(NAZVY.spoj),
   };
 
   /** Předvolby: jen odchylky od výchozího projektu (přes G3D.slij). */

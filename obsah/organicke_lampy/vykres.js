@@ -387,6 +387,8 @@
       const par = del.spoje.filter(x => x.ok[0] && x.ok[1]).map(x => `${x.text} ↔ ${x.text}`), pary = par.slice(0, 4).join(', ') + (par.length > 4 ? ', …' : '');
       K2.push(`Na plochách řezů jsou vyražená písmena spojů – k sobě patří plochy se stejným písmenem (${pary}).`);
     }
+    if (o && o.stabilizace && o.stabilizace.objemKostry) K2.push(o.stabilizace.druh === 'podlozka' ? 'Tělo se tiskne na společné podložce se šikmými vzpěrami k jazykům: vzpěry odlomte kleštěmi u krčků, podložka se čepů nedotýká – sama odpadne; místa po krčcích začistěte nožem nebo pilníkem.'
+      : 'Tělo se tiskne s odlamovací kostrou (podložka, stožáry s nohami, ramena šikmo vzhůru k jazykům): ramena a vzpěry odlomte kleštěmi u krčků, stožáry s podložkou odložte, místa po krčcích začistěte nožem nebo pilníkem – v drážce ani na okrajích nejsou.');
     const sterbiny = p.elektro.pruchod === 'pasek';   // průchod „zdroj v jednom kuse“: u pat štěrbiny, ne kulaté otvory
     if (e && e.jedenKus && o && o.rozvrzeni.kanal && o.rozvrzeni.paty.length > 1) K2.push(`Pořadí obejití hrdel zdrojem v jednom kuse: napájení → ${poradiPat(o.rozvrzeni.kanal).join(' → ')} → napájení (stejná čísla jako na čepech a ve stropu podstavy).`);
     if (e && e.jedenKus) K2.push(`Zdroj v jednom kuse (${f(e.jedenKus.L, 0)} mm, rozvin na posledním listu) mezi jazyky nestříhejte: od napájení ho veďte volně dutinou podstavy (podle doporučené trasy na výkresu) ke štěrbině u paty (pod hrdlem ho ohněte naplocho), štěrbinou nahoru do drážky, ${e.useky.some(u => u.otocka) ? 'přes otočku na špičce a druhou drážkou zpět' : 'drážkou až ke druhé patě'}, štěrbinou dolů a dutinou k dalšímu úseku, nakonec zpět k napájení; na oba konce připájejte + a −.`);

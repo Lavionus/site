@@ -160,7 +160,7 @@ Odložila tablet.
 
 „Děkuju.“
 
-„Za Tuřany jsem vám to dlužila,“ řekla Mrázová. „Můj model tehdy taky mlčel a vy jste to za mě odnesla. Tak teď už ne.“
+„Za Tuřany jsem vám to dlužila,“ řekla Mrázová. „Můj model tehdy taky říkal nehoda. Osmdesát osm procent. A vy jste to za mě odnesla. Tak teď už ne.“
 
 Obraz zhasl.
 

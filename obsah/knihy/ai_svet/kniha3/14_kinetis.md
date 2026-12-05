@@ -194,7 +194,7 @@ Brožová si zapsala *Bartáček – čt* a jméno podtrhla. Byl to jediný člo
 
 „Vždycky je tlak.“
 
-„Tenhle je větší.“ Podíval se na ni. Ne jako šéf. Spíš jako člověk, který jí před dvěma lety nosil kafe, když po hale B7 spala vsedě. „Jak je ti?“
+„Tenhle je větší.“ Podíval se na ni. Ne jako šéf. Spíš jako člověk, který jí před dvěma lety nosil kafe, když po Komárově spala vsedě. „Jak je ti?“
 
 „Žebro. Spím v křesle.“
 
@@ -220,19 +220,19 @@ Otevřela dřív, než Brožová zazvonila.
 
 „Já zase.“
 
-V kuchyni vonělo chlebem. Rádio hrálo potichu dechovku a na parapetu ležel sešit s modrými deskami. U stolu seděla Nur Mansúrová nad úlohami z matematiky a kousala tužku. Bylo jí jedenáct a vyrostla o hlavu.
+V kuchyni vonělo chlebem. Rádio hrálo potichu dechovku a na parapetu ležel sešit s modrými deskami. U stolu seděla Chiara Marangonová nad úlohami z matematiky a kousala tužku. Bylo jí jedenáct a vyrostla o hlavu.
 
 „Dobrý večer, kapitánko.“
 
-„Ahoj, Nur.“
+„Ahoj, Chiaro.“
 
 „Paní Kroupová říkala, že jste v rádiu kvůli robotům.“
 
 „Nejsem v rádiu.“
 
-„Mluvili o vás,“ řekla Kroupová od linky. „To se počítá. Nur, úlohy si vezmi k sobě. A zavři dveře.“
+„Mluvili o vás,“ řekla Kroupová od linky. „To se počítá. Chiaro, úlohy si vezmi k sobě. A zavři dveře.“
 
-Nur odešla. Zavřela dveře, ale ne úplně.
+Chiara odešla. Zavřela dveře, ale ne úplně.
 
 Brožová si sedla na svou židli. Pod solničkou pořád ležela vizitka, okraje měla zažloutlé. Nastavila přes stůl otevřenou krabičku pastilek a Kroupová si jednu vzala, i když měla svoje.
 
@@ -320,11 +320,11 @@ Kroupová vstala, došla k lince a nadzvedla utěrku z bochníku. Sáhla na kůr
 
 „Až nebudete moct…“
 
-„Až nebudu moct, tak mi Nur přinese polívku. Domluvily jsme se.“
+„Až nebudu moct, tak mi Chiara přinese polívku. Domluvily jsme se.“
 
 Za pootevřenými dveřmi pokojíku cosi cvaklo, jako když spadne tužka.
 
-„A až nebude moct ani Nur?“ řekla Brožová.
+„A až nebude moct ani Chiara?“ řekla Brožová.
 
 Kroupová si ji dlouze prohlédla, jako kdysi Brožové nohy, když jí kontrolovala ponožky.
 
@@ -336,7 +336,7 @@ Brožová otevřela pusu a zase ji zavřela.
 
 „No vidíte,“ řekla Kroupová podruhé za večer.
 
-Dveře pokojíku se pootevřely o kus víc. Nur stála ve škvíře s tužkou v ruce a dělala, že jde pro vodu.
+Dveře pokojíku se pootevřely o kus víc. Chiara stála ve škvíře s tužkou v ruce a dělala, že jde pro vodu.
 
 „Já jí tu polívku přinesu,“ řekla. „I když budu velká. Mimi si to zapsala.“
 
@@ -346,9 +346,9 @@ Dveře pokojíku se pootevřely o kus víc. Nur stála ve škvíře s tužkou v 
 
 Kroupová se na ni podívala a pak na Brožovou, a Brožová viděla, že stará žena neví, co odpovědět, a že ji to štve.
 
-„Úlohy,“ řekla Kroupová. Nur zmizela.
+„Úlohy,“ řekla Kroupová. Chiara zmizela.
 
-U dveří jí dala půlku bochníku, zabalenou do utěrky, protože už vychladl dost. Brožová si ho vzala. Na chodbě slyšela, jak se za ní zamyká zámek, dvakrát, a pak, tlumeně, jak Kroupová volá do pokojíku, ať Nur nekouká škvírou a dodělá ty úlohy.
+U dveří jí dala půlku bochníku, zabalenou do utěrky, protože už vychladl dost. Brožová si ho vzala. Na chodbě slyšela, jak se za ní zamyká zámek, dvakrát, a pak, tlumeně, jak Kroupová volá do pokojíku, ať Chiara nekouká škvírou a dodělá ty úlohy.
 
 *
 

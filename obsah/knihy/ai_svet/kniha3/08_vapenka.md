@@ -116,7 +116,7 @@ Kluka s tabletem měl na zemi Pazdera. Skočil na něj sám, tak jak se skáče 
 
 Pustil.
 
-Brožová se pokusila nadechnout a nešlo to. Šlo to jen do půlky. Něco pod pravou paží se vzepřelo a bolest řekla dost. Znala ji. Znala ji přesně, i s tím, kde začíná a kam vystřelí. Říjen sedmdesát čtyři, hala B7, robot, který ji přimáčkl ke stolu, a pak dva měsíce spaní vsedě. Stejné místo. Tělo si to pamatovalo líp než ona.
+Brožová se pokusila nadechnout a nešlo to. Šlo to jen do půlky. Něco pod pravou paží se vzepřelo a bolest řekla dost. Znala ji. Znala ji přesně, i s tím, kde začíná a kam vystřelí. Říjen sedmdesát čtyři, sklep v Komárově, proud, který ji přirazil na zábradlí schodů, a pak dva měsíce spaní vsedě. Stejné místo. Tělo si to pamatovalo líp než ona.
 
 „Žebro,“ řekla.
 
