@@ -126,7 +126,7 @@
     orientace: { ven: 'ven od osy', dovnitr: 'dovnitř k ose', nahoru: 'nahoru', normala: 'podle ohybu (pásek naplocho)', bok: 'do boku (binormála, Neon Flex)' },
     podstava: { kruh: 'kruh', elipsa: 'elipsa', oblazek: 'oblázek', koreny: 'laloky (kořenové)', korenovy: 'kořeny stromu (díl navíc)', kamen: 'plát kamene', polstar: 'mech / polštář', parez: 'pařez s letokruhy', list: 'list se žilkami', lastura: 'lastura', hexagon: 'šestiúhelník se zkosením', terasy: 'terasy / vrstevnice', oblazky: 'shluk oblázků' },
     deleni: { auto: 'automaticky', cely: 'vcelku (nastojato)', rovina: 'půlky v rovině tvaru', useky: 'úseky podél trasy' },
-    stabilizace: { auto: 'automaticky podle štíhlosti', zadna: 'žádná', podlozka: 'jen společná podložka', svazek: 'svazek (podložka + stožáry s rameny)', zebro: 'opěrné žebro' },
+    stabilizace: { auto: 'automaticky podle štíhlosti', zadna: 'žádná', podlozka: 'jen společná podložka', provazani: 'provázané jazyky (vzpěry z jazyka na jazyk)', svazek: 'svazek (podložka + stožáry s rameny)', zebro: 'opěrné žebro' },
     spoj: { kolik: 'tištěné kolíky', filament: 'díry pro kolíky z filamentu 1,75', lepidlo: 'jen lepidlo' },
     upevneni: { srouby: 'šrouby do sloupků', zaklap: 'zaklapnutí' },
     nozicky: { kapsy: 'kapsy pro samolepicí nožky', diry: 'díry pro nasouvací nožky', zadne: 'bez nožiček' },
@@ -187,7 +187,7 @@
       // stabilizace tisku štíhlých jazyků (vysoký díl na malé patě se při tisku rozkmitá): podlozka = jen společná deska pod patami
       // se šikmými vzpěrami, svazek / zebro = navíc stožáry s nohami a rameny k jazykům; žádná výztuha není vodorovná (minSklon);
       // auto = podle štíhlosti (výška / nejmenší rozměr čepu). mustek = Ø výztuh, maxMost = nejdelší výztuha (názvy klíčů z první verze)
-      stabilizace: 'auto', rozestupMustku: 45, krcek: 1, mustek: 3, maxMost: 70, minSklon: 50, podlozkaTl: 0.6, podlozkaPresah: 6, pojizdna: true,
+      stabilizace: 'auto', rozestupMustku: 45, krcek: 1, krcekDole: 1.6, mustek: 3, maxMost: 70, minSklon: 50, podlozkaTl: 0.6, podlozkaPresah: 6, pojizdna: true,
       // náběh paty: jazyk se nad čepem rozšiřuje pod 45° (místo vodorovného osazení, které se nastojato tisklo do vzduchu), hrdlo má stejné zahloubení
       nabehPaty: true,
     },
@@ -223,7 +223,7 @@
     'viko.sroubu': [2, 8, 1], 'viko.pilot': [1.5, 5], 'viko.dira': [1.5, 6], 'viko.tloustka': [1.2, 6], 'viko.nozickyD': [4, 25], 'viko.nozicku': [3, 8, 1], 'viko.vule': [0, 1],
     'tisk.vrstva': [0.05, 0.4], 'tisk.uhel': [30, 70], 'tisk.maxUhelDilu': [20, 60], 'tisk.maxDilu': [2, 40, 1], 'tisk.kolikD': [1.5, 10], 'tisk.vuleSpoje': [-0.2, 1],
     'tisk.podlozkaX': [80, 1000], 'tisk.podlozkaY': [80, 1000], 'tisk.podlozkaZ': [60, 1000], 'tisk.vypln': [5, 100], 'tisk.kusu': [1, 10, 1], 'tisk.krokKalibrace': [0.02, 0.5], 'tisk.cenaKg': [0, 10000], 'difuzor.tloustka': [0.4, 2], 'difuzor.vule': [-0.2, 0.6], 'difuzor.propustnost': [0.3, 1], 'tisk.prutok': [1, 60],
-    'tisk.rozestupMustku': [15, 120], 'tisk.krcek': [0.6, 2], 'tisk.mustek': [1.6, 5], 'tisk.maxMost': [20, 110], 'tisk.minSklon': [45, 70], 'tisk.podlozkaTl': [0.3, 1.2], 'tisk.podlozkaPresah': [2, 20],
+    'tisk.rozestupMustku': [15, 120], 'tisk.krcek': [0.6, 2], 'tisk.krcekDole': [0.8, 3], 'tisk.mustek': [1.6, 5], 'tisk.maxMost': [20, 110], 'tisk.minSklon': [45, 70], 'tisk.podlozkaTl': [0.3, 1.2], 'tisk.podlozkaPresah': [2, 20],
   };
   const VYCTY = {
     'zdroj.druh': DRUHY_SVETLA, 'zdroj.typ': [...new Set(DRUHY_SVETLA.flatMap(d => Object.keys(SVETLA[d])))],

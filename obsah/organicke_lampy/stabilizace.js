@@ -2,13 +2,14 @@
    organicke_lampy/stabilizace.js – stabilizace tisku štíhlých jazyků (bez DOM, běží i v node).
    Vysoký jazyk na malém čepu se při tisku rozkmitá (pojízdná podložka, tryska o něj zavadí) – tělo se proto tiskne
    s odlamovací kostrou. Zásady (5. 12. 2026, po prvním skutečném tisku a připomínkách uživatele):
-     • ŽÁDNÁ vodorovná výztuha. Každá výztuha roste z masivu (stožár, podložka) šikmo vzhůru k jazyku, osa aspoň
-       tisk.minSklon od vodorovné – tiskne se bez podpor. Výztuhy z jazyka na jazyk nejsou: začínaly by na odlamovacím
-       krčku a tryska by je ulomila dřív, než dorostou k druhému jazyku.
+     • ŽÁDNÁ vodorovná výztuha. Každá výztuha roste šikmo vzhůru, osa aspoň tisk.minSklon od vodorovné – tiskne se bez
+       podpor. Kořen má v masivu (stožár, podložka), nebo – u provázání – na jazyku silnějším krčkem.
      • Konec výztuhy: krček (Ø tisk.krcek, kapkový průřez špičkou dolů) kolmo k povrchu jazyka, za ním kužel SOUOSÝ
        s výztuhou (obal čela krčku a koncové koule tyče) – výztuha je s krčkem spojená celým průřezem.
      • Dotyk jen na zadní straně / boku jazyka – nikdy v drážce, na zacvakávacích okrajích, na otočce ani na kopuli.
-   Druhy: podlozka = jen společná podložka pod patami + krátké šikmé vzpěry od podložky k jazykům nad čepem,
+   Druhy: provazani = podložka + vzpěry z jazyka na jazyk (dole silnější krček tisk.krcekDole, z něj vzpěra vyrůstá; směr se
+                     po úrovních střídá → cik-cak příhradovina; přání uživatele 6. 12. – štíhlé stožáry „nic moc nevydrží“),
+          podlozka = jen společná podložka pod patami + krátké šikmé vzpěry od podložky k jazykům nad čepem,
           svazek   = podložka + společné stožáry (tři nohy, límec) s rameny ke všem jazykům v několika výškách,
           zebro    = totéž pro jediný jazyk (stožár vedle jazyka).
    Podložka (tisk.podlozkaTl) se čepů NEdotýká: kolem čepu je mezera 0,5 mm, k jazyku vedou šikmé vzpěry nad čepem –
@@ -65,20 +66,21 @@
     const tisk = p.tisk, CS = w.CrossSection, M = w.Manifold;
     const zb = p.podstava.vyska - (p.podstava.zakotveni - 0.6), Hb = p.podstava.vyska;
     const metriky = stihlost(p, sitC, L), stihle = metriky.filter(potrebuje);
-    const info = { zadano: tisk.stabilizace, druh: 'zadna', metriky, stihle: stihle.map(m => m.pata), mustku: 0, ramen: 0, stozaru: 0, vzper: 0, krcku: [], vyztuhy: [], chybi: [], poznamky: [], minSklon: tisk.minSklon };
+    const info = { zadano: tisk.stabilizace, druh: 'zadna', metriky, stihle: stihle.map(m => m.pata), mustku: 0, pricek: 0, ramen: 0, stozaru: 0, vzper: 0, krcku: [], vyztuhy: [], chybi: [], poznamky: [], minSklon: tisk.minSklon };
     let druh = tisk.stabilizace;
     const hlavniSPatou = [...new Set(L.paty.map(pa => pa.cesta))];
     // trasy kostry: hlavní s patou + jejich odbočky (větve stromu, úponky) dost silné na krček; kořen = hlavní trasa
     const korenCesty = new Map(hlavniSPatou.map(ci => [ci, ci]));
     for (let zm = true; zm;) { zm = false; sitC.cesty.forEach((c2, j) => { if (!korenCesty.has(j) && c2.rodic && korenCesty.has(c2.rodic.cesta) && c2.druh !== 'pricka' && Math.min(c2.r0, c2.r1) >= 2.5) { korenCesty.set(j, korenCesty.get(c2.rodic.cesta)); zm = true; } }); }
     const cestyKostry = [...korenCesty.keys()];
-    if (druh === 'auto') druh = !stihle.length ? 'zadna' : hlavniSPatou.length > 1 ? 'svazek' : 'zebro';
-    if (druh === 'svazek' && hlavniSPatou.length < 2) druh = 'zebro';
+    // víc jazyků → provázat je mezi sebou šikmými vzpěrami (tuhá příhradovina bez štíhlých stožárů), jeden jazyk → opěrné žebro
+    if (druh === 'auto') druh = !stihle.length ? 'zadna' : hlavniSPatou.length > 1 ? 'provazani' : 'zebro';
+    if ((druh === 'svazek' || druh === 'provazani') && hlavniSPatou.length < 2) { if (druh === 'provazani') info.poznamky.push('Provázat jde aspoň dva jazyky – u jediného jazyka je použito opěrné žebro.'); druh = 'zebro'; }
     info.druh = druh;
     if (druh === 'zadna') return { pouzita: false, info };
 
     const sirkaDr = (dr && (dr.sirkaNa || dr.sirka)) || 8;
-    const rb = tisk.mustek / 2, rk = tisk.krcek / 2;
+    const rb = tisk.mustek / 2, rk = tisk.krcek / 2, rkD = Math.max(tisk.krcek, tisk.krcekDole) / 2;
     const sklon = Math.max(45, tisk.minSklon) * Math.PI / 180, tanS = Math.tan(sklon);
     const casti = [];   // manifoldy kostry
     // --- tvary: kapkový průřez (špička dolů) krčku jako tenký disk, koule, tyč = obal dvou koulí, kužel stožáru ---
@@ -263,6 +265,107 @@
     const cile = [];   // průřezy jazyků v úrovních – každý má dostat rameno
     urovne.forEach((z, li) => { for (const ci of cestyKostry) { const c = sitC.cesty[ci]; for (const x of pruseciky(c, z)) if (!vSpicce(c, x.s)) cile.push(Object.assign(x, { ci, z, li, strom: korenCesty.get(ci) })); } });
 
+    // --- provázání: vzpěry z jazyka na jazyk. Dolní konec sedí na jazyku silnějším krčkem (z něj vzpěra při tisku vyrůstá),
+    //     vzpěra stoupá pod min. sklonem k sousednímu jazyku a končí tenkým krčkem. V každé úrovni kostra nejbližších jazyků
+    //     (Kruskal), směr se po úrovních střídá → mezi dvojicí jazyků vznikne cik-cak příhradovina, která se nemá jak rozkmitat ---
+    const mimoDotyk = (Q, r) => postavene.every(o => len(sub(o.Q, Q)) >= 6 && vzdUsecky(o.R, o.C, Q) >= o.r + 1.5 + r);
+    /** Vzpěra z průřezu A (dole, úroveň z) šikmo vzhůru k trase jazyka B → návrh | null */
+    const navrhPricky = (A, B0) => {
+      const cA = sitC.cesty[A.ci], cB = sitC.cesty[B0.ci];
+      const hAB = norm([B0.P[0] - A.P[0], B0.P[1] - A.P[1], 0]);
+      if (!Number.isFinite(hAB[0])) return null;
+      for (const thA of povoleneOd(cA, A.r, Math.atan2(dot(hAB, A.V), dot(hAB, A.U))).slice(0, 5)) {
+        const dA = dotyk(A, thA);
+        if (dA.t == null || !mimoDotyk(dA.Q, 0)) continue;
+        const NA = add(dA.Q, mul(dA.n, VEN));
+        let e2 = sub([0, 0, 1], mul(dA.n, dA.n[2])); if (len(e2) < 1e-3) continue; e2 = norm(e2);
+        const dno = sub(NA, mul(e2, 1.5 * rkD));   // špička kapky dolního krčku – odtud vede spodní hrana vzpěry
+        // první odhad dotyku na B: o tolik výš, kolik vzpěra nastoupá přes mezeru mezi jazyky
+        const naB = z2 => { const X = pruseciky(cB, z2).sort((p1, p2) => Math.abs(p1.s - B0.s) - Math.abs(p2.s - B0.s)); return X.length && Math.abs(X[0].s - B0.s) < 120 ? Object.assign(X[0], { ci: B0.ci, z: z2, strom: B0.strom }) : null; };
+        const mez0 = Math.max(4, Math.hypot(B0.P[0] - NA[0], B0.P[1] - NA[1]) - B0.r - VEN);
+        let xB = naB(NA[2] + mez0 * tanS + 1), nejl = null;
+        for (let it = 0; it < 6 && xB && !nejl; it++) {
+          const hBA = norm([A.P[0] - xB.P[0], A.P[1] - xB.P[1], 0]);
+          for (const thB of povoleneOd(cB, xB.r, Math.atan2(dot(hBA, xB.V), dot(hBA, xB.U))).slice(0, 5)) {
+            const dB = dotyk(xB, thB);
+            if (dB.t == null) continue;
+            const NB = add(dB.Q, mul(dB.n, VEN)), a0 = norm(sub(NB, NA));
+            if (a0[2] < 0.3) { nejl = { malo: 3 }; break; }
+            if (dot(a0, dA.n) < 0.25) continue;
+            const delka = len(sub(NB, NA)), r = rTyce(delka);
+            if (delka > tisk.maxMost || delka < 8) continue;
+            // dolní náběh: koule tyče leží nad spodní hranou (spodek náběhu stoupá stejně jako tyč) a ≥ 0,9 mm nad povrchem jazyka A
+            let nu = sub([0, 0, 1], mul(a0, a0[2])); nu = norm(nu);
+            const zaklad = add(dno, mul(nu, r)), odstup = dot(sub(zaklad, dA.Q), dA.n);
+            const lA = Math.max(LK, (r + 0.9 - odstup) / dot(a0, dA.n));
+            if (lA > 0.45 * delka) continue;
+            const CA = add(zaklad, mul(a0, lA));
+            const b = norm(sub(CA, NB));
+            if (dot(b, dB.n) < 0.3) continue;
+            const lB = delkaKuzele(b, dB.n, r);
+            if (lB > 0.45 * delka) continue;
+            const CB = add(NB, mul(b, lB)), osa = sub(NB, CA), s = Math.atan2(osa[2], Math.hypot(osa[0], osa[1]));
+            if (s < sklon - 1e-3) { nejl = { malo: (Math.hypot(osa[0], osa[1]) * tanS - osa[2]) + 1 }; break; }   // moc plochá → dotyk na B výš
+            if (vSpicce(cB, xB.s)) continue;
+            if (!volna(CA, CB, r, [vyjimka(A, A.ci), vyjimka(xB, xB.ci)]) || !volna(NA, CA, rkD, [vyjimka(A, A.ci)]) || !volna(CB, dB.Q, rk, [vyjimka(xB, xB.ci)])) continue;
+            if (!mimoOstatni(CA, CB, dB.Q, r) || !mimoDotyk(dB.Q, 0)) continue;
+            return { dA, dB, NA, NB, CA, CB, r, delka, sklon: s * 180 / Math.PI, A, B: xB };
+          }
+          if (nejl && nejl.malo) {
+            // posunout dotyk na B výš po jeho trase (nejbližší průsečík k dosavadnímu místu)
+            xB = naB(xB.P[2] + nejl.malo); nejl = null;
+          } else break;
+        }
+      }
+      return null;
+    };
+    const postavPricku = q => {
+      const celoA = disk(q.NA, q.dA.n, kapka(rkD)), celoB = disk(q.NB, q.dB.n, kapka(rk));
+      casti.push(k(M.hull([disk(sub(q.dA.Q, mul(q.dA.n, 0.5)), q.dA.n, kapka(rkD)), celoA])));   // dolní krček (silnější)
+      casti.push(k(M.hull([celoA, koule(q.CA, q.r)])));                                          // náběh z krčku na tyč
+      casti.push(tyc(q.CA, q.CB, q.r));
+      casti.push(k(M.hull([celoB, koule(q.CB, q.r)])));                                          // kužel souosý s tyčí
+      casti.push(k(M.hull([disk(sub(q.dB.Q, mul(q.dB.n, 0.5)), q.dB.n, kapka(rk)), celoB])));    // horní krček
+      postavene.push({ R: q.CA, C: q.CB, Q: q.dB.Q, r: q.r }, { R: q.CA, C: q.CB, Q: q.dA.Q, r: q.r });
+      info.krcku.push({ Q: q.dA.Q, n: q.dA.n, d: 2 * rkD, dole: true }, { Q: q.dB.Q, n: q.dB.n, d: tisk.krcek });
+      info.vyztuhy.push({ druh: 'pricka', R: q.CA, C: q.CB, N: q.NB, Q: q.dB.Q, n: q.dB.n, sklon: q.sklon, delka: q.delka, r: q.r, ci: q.B.ci, zCi: q.A.ci,
+        dole: { Q: q.dA.Q, n: q.dA.n, N: q.NA, d: 2 * rkD } });
+      info.pricek++;
+    };
+    const propojeni = new Map(hlavniSPatou.map(ci => [ci, ci]));   // které jazyky jsou (přes všechny úrovně) provázané
+    const korenP = ci => (propojeni.get(ci) === ci ? ci : korenP(propojeni.get(ci)));
+    if (druh === 'provazani') {
+      const smery = new Map();   // dvojice jazyků → kolikrát už spojena (střídání směru)
+      urovne.forEach((z, li) => {
+        const X = cile.filter(x => x.li === li);
+        const rod = new Map(hlavniSPatou.map(ci => [ci, ci])), kor = ci => (rod.get(ci) === ci ? ci : kor(rod.get(ci)));
+        const hrany = [];
+        for (let a = 0; a < X.length; a++) for (let b = a + 1; b < X.length; b++) if (X[a].strom !== X[b].strom) hrany.push([Math.hypot(X[a].P[0] - X[b].P[0], X[a].P[1] - X[b].P[1]) - X[a].r - X[b].r, a, b]);
+        hrany.sort((x, y) => x[0] - y[0]);
+        for (const [mezera, a, b] of hrany) {
+          if (kor(X[a].strom) === kor(X[b].strom) || mezera / Math.cos(sklon) > tisk.maxMost) continue;
+          const klic = [X[a].strom, X[b].strom].sort().join('-'), n = smery.get(klic) || 0;
+          // směr střídat (cik-cak); když v jednom směru nejde, zkusit opačný
+          const poradi = (n + (X[a].strom < X[b].strom ? 0 : 1)) % 2 ? [[X[b], X[a]], [X[a], X[b]]] : [[X[a], X[b]], [X[b], X[a]]];
+          for (const [dole, nahore] of poradi) {
+            const q = navrhPricky(dole, nahore);
+            if (!q) continue;
+            postavPricku(q); smery.set(klic, n + 1);
+            rod.set(kor(X[a].strom), kor(X[b].strom)); propojeni.set(korenP(X[a].strom), korenP(X[b].strom));
+            break;
+          }
+        }
+      });
+      const skupiny = new Set(hlavniSPatou.map(korenP));
+      info.provazano = hlavniSPatou.length - skupiny.size + 1;
+      if (!info.pricek) { info.poznamky.push('Jazyky nešlo provázat (jsou od sebe dál než nejdelší výztuha nebo mezi nimi vedou drážky) – použity opěrné stožáry.'); druh = 'svazek'; info.druh = 'svazek'; }
+      else if (skupiny.size > 1) {
+        const hlavni = [...skupiny].map(s => hlavniSPatou.filter(ci => korenP(ci) === s)).sort((x, y) => y.length - x.length)[0];
+        const sami = hlavniSPatou.filter(ci => !hlavni.includes(ci)).map(ci => L.paty.findIndex(pa => pa.cesta === ci) + 1).filter(i => i > 0);
+        info.poznamky.push(`Jazyky ${sami.join(', ')} se nepodařilo provázat s ostatními (daleko nebo drážka v cestě) – drží je jen vzpěry od podložky; zvětšete nejdelší výztuhu nebo zvolte svazek se stožáry.`);
+      }
+    }
+
     // --- stožáry: hladově – místo, odkud jde šikmým ramenem obsloužit nejvíc zbylých průřezů ---
     const R0S = 3.0, R1S = 2.0;   // poloměr stožáru dole / nahoře (kužel) – tuhost dává spojení s jazyky a nohy, ne průměr
     const stozary = [];
@@ -332,7 +435,7 @@
       st.patky = patky; stozary.push(st); info.stozaru++;
       return obslouzene;
     };
-    if (druh !== 'podlozka') {
+    if (druh === 'svazek' || druh === 'zebro') {
       let zbyva = cile.slice();
       const celkem = cile.reduce((s, x) => s + vaha(x), 0);
       // nejvýš tři stožáry; další se přidá, jen když obslouží aspoň 12 % váhy všech průřezů (víc kostry by vážilo víc než lampa)
@@ -345,7 +448,7 @@
       if (!info.stozaru) info.poznamky.push('Opěrný stožár nebylo kam postavit (jazyky blízko u sebe nebo samé drážky) – zůstala jen společná podložka se vzpěrami.');
     }
 
-    if (!info.stozaru && !info.vzper) { info.poznamky.push('Kostru nebylo kam připojit – tiskne se bez stabilizace.'); info.druh = 'zadna'; return { pouzita: false, info }; }
+    if (!info.stozaru && !info.vzper && !info.pricek) { info.poznamky.push('Kostru nebylo kam připojit – tiskne se bez stabilizace.'); info.druh = 'zadna'; return { pouzita: false, info }; }
     const poly = B => k(new CS([B], 'Positive'));
     const kandidati = [];
     for (const pa of L.paty) for (const q of kruh(pa.rp + tisk.podlozkaPresah, 24)) kandidati.push([pa.P[0] + q[0], pa.P[1] + q[1]]);
@@ -360,7 +463,7 @@
     const kolemCepu = k(k(k(capyCS.offset(0.5, 'Round')).extrude(Hb - zb + 1)).translate([0, 0, zb - 1]));
     const S = k(k(k(k(M.union(casti)).trimByPlane([0, 0, 1], zb)).subtract(kolemCepu)).asOriginal());
     info.stozary = stozary.map(s => ({ M: s.M, zHore: s.zHore, ci: s.ci }));
-    info.urovne = druh === 'podlozka' ? [] : urovne.map((z, li) => ({ z, prurezu: cile.filter(x => x.li === li).length, spojeno: cile.filter(x => x.li === li && !info.chybi.some(q => q.ci === x.ci && q.z === x.z)).length }));
+    info.urovne = druh === 'podlozka' || druh === 'provazani' ? [] : urovne.map((z, li) => ({ z, prurezu: cile.filter(x => x.li === li).length, spojeno: cile.filter(x => x.li === li && !info.chybi.some(q => q.ci === x.ci && q.z === x.z)).length }));
     info.vzpery = vzpery;
     return { pouzita: true, info, S };
   }

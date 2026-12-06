@@ -615,7 +615,7 @@
       h += box('Štíhlost jazyka', `${fmt(m.pomer, 1)} : 1`, `výška ${fmt(m.vyska, 0)} mm na čepu ${fmt(m.zakladna, 1)} mm (mez ${ORL_STAB.MEZ_STIHLOSTI})`, m.pomer > ORL_STAB.MEZ_STIHLOSTI ? 'mez-t' : 'ok-t');
       if (sb.objemKostry) {
         const g = sb.objemKostry / 1000 * mat.hustota;
-        h += box('Stabilizace', N.stabilizace[sb.druh], `stožárů ${sb.stozaru}, ramen ${sb.ramen}, vzpěr od podložky ${sb.vzper}, +${fmt(g, 0)} g`);
+        h += box('Stabilizace', N.stabilizace[sb.druh], `vzpěr mezi jazyky ${sb.pricek || 0}, stožárů ${sb.stozaru}, ramen ${sb.ramen}, vzpěr od podložky ${sb.vzper}, +${fmt(g, 0)} g`);
       } else h += box('Stabilizace', N.stabilizace[sb.druh] || N.stabilizace.zadna, sb.mimo ? 'díly z řezů jsou krátké' : sb.podpory ? 'tvar se tiskne s podporami sliceru' : sb.zadano === 'auto' ? 'jazyky nejsou štíhlé' : 'vypnuto');
     }
     $('vTisk').innerHTML = h;

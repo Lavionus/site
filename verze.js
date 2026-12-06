@@ -1,5 +1,5 @@
 /* Vygenerováno: node tools/verze.mjs – neupravovat ručně. Stránka: [verze, datum poslední změny] */
-var VERZE_WEBU = 'v1085';
+var VERZE_WEBU = 'v1086';
 var VERZE_STRANEK = {"obsah/AI_prednaska.html":[9,"2026-11-23"],
 "obsah/AI_prednaska2.html":[2,"2026-11-23"],
 "obsah/AI_prednaska3.html":[2,"2026-11-23"],
@@ -338,7 +338,7 @@ var VERZE_STRANEK = {"obsah/AI_prednaska.html":[9,"2026-11-23"],
 "obsah/ohyb_dratu.html":[1,"2026-12-04"],
 "obsah/ohyb_dreva.html":[2,"2026-11-19"],
 "obsah/omalovanky.html":[2,"2026-11-11"],
-"obsah/organicke_lampy.html":[2,"2026-12-05"],
+"obsah/organicke_lampy.html":[3,"2026-12-06"],
 "obsah/organizer_vrtaku.html":[1,"2026-11-23"],
 "obsah/origami.html":[2,"2026-11-18"],
 "obsah/osmismerka.html":[8,"2026-10-13"],

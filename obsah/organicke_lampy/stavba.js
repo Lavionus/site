@@ -1540,7 +1540,7 @@
           const paty = L.paty.map((pa, i) => i), st = del.dily.flatMap(d => d.stitkyTisk || []).map(q => Object.assign({}, q, { P: rot ? rot(q.P) : q.P }));
           o.stabilizace.objemKostry = sv.volume() - telo.volume();
           o.stabilizace.teles = s2.teles;
-          stab = { s: s2, paty, stitky: st, nazev: r.info.druh === 'podlozka' ? `Tělo na společné podložce (${cislaPat(paty)})` : r.info.druh === 'svazek' ? `Tělo – svazek se stabilizací (${cislaPat(paty)})` : `Tělo s opěrným žebrem (${cislaPat(paty)})` };
+          stab = { s: s2, paty, stitky: st, nazev: r.info.druh === 'provazani' ? `Tělo – provázané jazyky (${cislaPat(paty)})` : r.info.druh === 'podlozka' ? `Tělo na společné podložce (${cislaPat(paty)})` : r.info.druh === 'svazek' ? `Tělo – svazek se stabilizací (${cislaPat(paty)})` : `Tělo s opěrným žebrem (${cislaPat(paty)})` };
         }
       }
 
@@ -2311,7 +2311,9 @@
       if (sb.mimo && tisk.stabilizace !== 'zadna' && tisk.stabilizace !== 'auto') hl('info', 'Stabilizace je jen pro tělo tištěné vcelku nastojato – díly z řezů jsou krátké nebo leží.', 'tisk.stabilizace');
       if (sb.objemKostry) {
         const mat = K.MATERIALY[tisk.material], g = sb.objemKostry / 1000 * mat.hustota;
-        hl('info', `Stabilizace (${K.NAZVY.stabilizace[sb.druh]}): ${sb.stozaru} stožárů, ${sb.ramen} ramen, ${sb.vzper} vzpěr od podložky, všechny šikmo vzhůru ≥ ${fmt(tisk.minSklon, 0)}°, ${sb.krcku.length} krčků Ø ${fmt(tisk.krcek, 1)} mm, materiál navíc ${fmt(g, 0)} g – po tisku odlomit.`, 'tisk.stabilizace');
+        const pricek = sb.pricek || 0;
+        hl('info', `Stabilizace (${K.NAZVY.stabilizace[sb.druh]}): ${pricek} vzpěr mezi jazyky, ${sb.stozaru} stožárů, ${sb.ramen} ramen, ${sb.vzper} vzpěr od podložky – všechny šikmo vzhůru ≥ ${fmt(tisk.minSklon, 0)}°.`, 'tisk.stabilizace');
+        hl('info', `Kostra stabilizace: ${sb.krcku.length} krčků Ø ${fmt(tisk.krcek, 1)} mm, materiál navíc ${fmt(g, 0)} g – po tisku odlomit.`, 'tisk.stabilizace');
         if (sb.druh === 'podlozka' && nej && nej.pomer > 1.5 * STB.MEZ_STIHLOSTI) hl('info', `Jen podložka drží paty; jazyk ${fmt(nej.vyska, 0)} mm vysoký (${fmt(nej.pomer, 1)} : 1) se nahoře může dál kývat – jistější je svazek nebo opěrné žebro.`, 'tisk.stabilizace');
         if (sb.chybi && sb.chybi.length) hl('info', `Na ${sb.chybi.length} místech jazyka se rameno kostry nevešlo (drážka nebo sousední větev) – jazyk je tam bez opory.`, 'tisk.rozestupMustku');
         if (sb.teles > 1) hl('varovani', `Svazek se stabilizací se rozpadl na ${sb.teles} části – kostra nedosáhla na všechny jazyky.`, 'tisk.stabilizace');
