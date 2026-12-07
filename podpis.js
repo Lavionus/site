@@ -107,6 +107,7 @@
       try { sekce = KATALOG_SEKCE; stavy = KATALOG_STAVY; } catch { return; }   // eslint-disable-line no-undef
       let polozka = null;
       for (const s of sekce) for (const p of s.polozky) if (p.soubor === cesta) polozka = p;
+      try { for (const p of KATALOG_SKRYTE) if (p.soubor === cesta) polozka = p; } catch { /* starší apps.js */ }   // eslint-disable-line no-undef
       const stav = polozka && stavy.find(s => s.id === polozka.stav);
       if (!stav || document.getElementById(ID + '-stav')) return;
       const barvy = { vyvoj: 'var(--warn, #e0a63f)', beta: 'var(--accent, #4a9eff)', stable: 'var(--ok, #4caf7d)' };

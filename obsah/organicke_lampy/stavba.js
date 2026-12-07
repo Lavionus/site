@@ -79,6 +79,11 @@
     if (m !== m0) m.delete();
     return out;
   }
+  /** Tištěný kolík (ne z filamentu, ne jen lepidlo)? */
+  const tistenyKolik = tisk => tisk.spoj === 'kolik' || tisk.spoj === 'ctverec';
+  /** Kolík nebo díra pro něj: kruh o poloměru r, u čtvercového kolíku čtverec stejné plochy (půlstrana r·√π/2 ≈ 0,886 r) –
+      čtverec jde zasunout jen ve čtyřech polohách, díly se proti sobě nepootočí. pridavek = na stranu (vůle / 2, nebo −0,02). */
+  const kolikSit = (tisk, P, T, r, l, pridavek) => (tisk.spoj === 'ctverec' ? valecSit(P, T, r * 0.8862 + pridavek, l, 4) : valecSit(P, T, r + pridavek, l));
   /** Válec (nebo hranol s n stěnami) z bodu P ve směru T délky l, poloměr r – vlastní síť (pro kolíky a díry v libovolném směru). */
   function valecSit(P, T, r, l, n = 24) {
     const U = norm(Math.abs(T[2]) < 0.9 ? kolmo([0, 0, 1], T) : kolmo([1, 0, 0], T)), V = cross(U, T);
@@ -1510,37 +1515,25 @@
       prubeh('dělení na díly', 0.7);
       const del = rozdelTelo(w, p, sitC, dr, telo, capy, L, k);
       o.deleni = del.info;
-      /* ---------- stabilizace tisku štíhlých jazyků (jen tělo nastojato vcelku – díly z řezů jsou krátké / leží) ---------- */
-      prubeh('stabilizace tisku', 0.75);
+      /* ---------- základna pro tisk nastojato: plotna v první vrstvě spojená s patami ----------
+         jen díl, který stojí na čepech všech pat: tělo vcelku, nebo spodní díl vodorovného dělení (ostatní díly stojí na řezu / leží) */
+      prubeh('základna', 0.75);
       let stab = null;
-      const naStojato = del.info.strategie === 'cely' && del.dily.every(d => !d.poradi);
-      if (!naStojato) o.stabilizace = { zadano: tisk.stabilizace, druh: 'zadna', metriky: STB.stihlost(p, sitC, L), mimo: true, stihle: [], poznamky: [] };
-      else if (tisk.stabilizace === 'auto' && del.info.podpory) o.stabilizace = { zadano: 'auto', druh: 'zadna', metriky: STB.stihlost(p, sitC, L), podpory: true, stihle: [], poznamky: [] };
+      const zbT = Hb - (ps.zakotveni - 0.6);
+      // tělo vcelku (i z několika samostatných kusů – plotna je spojí) → jeden díl; vodorovně dělené → spodní díl se všemi patami
+      const vcelku = del.info.strategie === 'cely' && del.dily.every(d => !d.poradi);
+      const iSpodni = vcelku ? 0 : del.info.strategie === 'cely' ? del.dily.findIndex(d => d.poradi === 1 && d.paty && d.paty.length === L.paty.length && Math.abs(G3D.obal(d.tisk.poz)[2] - zbT) < 0.05) : -1;
+      if (iSpodni < 0) o.stabilizace = { zadano: tisk.stabilizace, druh: 'zadna', metriky: STB.stihlost(p, sitC, L), mimo: true, stihle: [], poznamky: [] };
       else {
         const r = STB.stabilizuj(w, p, sitC, dr, L, telo, capyCS, k);
         o.stabilizace = r.info;
         if (r.pouzita) {
-          let sv = k(telo.add(r.S));
-          const id = r.S.originalID();
-          // drobné odštěpky (tříska z dotyku vzpěry s povrchem) pryč – svazek má být jeden celek
-          sv = k(sv.simplify(1e-4));   // stejně jako sit() – zjednodušení může tenký dotyk přetrhnout
-          const ks = sv.decompose().map(k);
-          if (ks.length > 1) sv = k(M.union(ks.filter(x => x.volume() > 1)));
-          let s2 = sit(sv, id);
-          // tiskárna s pojízdnou podložkou: nejdelší rozměr svazku do osy Y (proti zrychlení podložky nejtužší)
-          let rot = null;
-          if (tisk.pojizdna) {
-            const nt = STB.natoceniDoY(s2.poz), c0 = Math.cos(nt.uhel), s0 = Math.sin(nt.uhel);
-            rot = Q => [nt.cx + (Q[0] - nt.cx) * c0 - (Q[1] - nt.cy) * s0, nt.cy + (Q[0] - nt.cx) * s0 + (Q[1] - nt.cy) * c0, Q[2]];
-            const P2 = new Float32Array(s2.poz.length);
-            for (let i = 0; i < P2.length; i += 3) { const q = rot([s2.poz[i], s2.poz[i + 1], s2.poz[i + 2]]); P2[i] = q[0]; P2[i + 1] = q[1]; P2[i + 2] = q[2]; }
-            s2 = Object.assign({}, s2, { poz: P2 });
-            o.stabilizace.natoceni = nt.uhel * 180 / Math.PI; o.stabilizace.stredOtoceni = [nt.cx, nt.cy];
-          }
-          const paty = L.paty.map((pa, i) => i), st = del.dily.flatMap(d => d.stitkyTisk || []).map(q => Object.assign({}, q, { P: rot ? rot(q.P) : q.P }));
-          o.stabilizace.objemKostry = sv.volume() - telo.volume();
+          const d0 = del.dily[iSpodni];
+          const m0 = vcelku ? telo : k(naManifold(w, d0.tisk)), sv = k(m0.add(r.S)), s2 = sit(sv, r.S.originalID());
+          const paty = vcelku ? L.paty.map((pa, i) => i) : d0.paty;
+          o.stabilizace.objemKostry = sv.volume() - m0.volume();
           o.stabilizace.teles = s2.teles;
-          stab = { s: s2, paty, stitky: st, nazev: r.info.druh === 'provazani' ? `Tělo – provázané jazyky (${cislaPat(paty)})` : r.info.druh === 'podlozka' ? `Tělo na společné podložce (${cislaPat(paty)})` : r.info.druh === 'svazek' ? `Tělo – svazek se stabilizací (${cislaPat(paty)})` : `Tělo s opěrným žebrem (${cislaPat(paty)})` };
+          stab = { i: iSpodni, vcelku, s: s2, paty, stitky: vcelku ? del.dily.flatMap(d => d.stitkyTisk || []) : d0.stitkyTisk || [], nazev: vcelku ? `Tělo se základnou (${cislaPat(paty)})` : d0.nazev };
         }
       }
 
@@ -1577,9 +1570,10 @@
       const sestavaDily = del.dily.map((d, i) => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.sest.poz, idx: d.sest.idx, barva: del.dily.length > 1 ? (i % 2 ? posunBarvu(barva, -0.28) : posunBarvu(barva, 0.04)) : barva }));
       const dily = [];
       const dilyTela = del.dily.map(d => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.tisk.poz, idx: d.tisk.idx, objem: d.tisk.objem, plocha: d.tisk.plocha, teles: d.tisk.teles, barva, otocit: false, druh: 'telo', paty: d.paty, stitky: d.stitkyTisk }));
-      // se stabilizací jeden díl k tisku (jazyky + kostra, kostra obarvená zvlášť); jazyky bez kostry zůstanou pro export zvlášť
-      if (stab) dily.push({ nazev: stab.nazev, jmeno: 'telo_stabilizace', poz: stab.s.poz, idx: stab.s.idx, objem: stab.s.objem, plocha: stab.s.plocha, teles: stab.s.teles, barva, otocit: false, druh: 'telo', paty: stab.paty, stitky: stab.stitky, troj: stab.s.troj, kostra: o.stabilizace.objemKostry, stabilizace: o.stabilizace.druh });
-      else dily.push(...dilyTela);
+      // díl se základnou nahradí svůj čistý díl (plotna obarvená zvlášť); čisté díly zůstanou pro export „tělo bez základny“
+      const dilSeZakladnou = stab && { nazev: stab.nazev, jmeno: stab.vcelku ? 'telo_stabilizace' : dilyTela[stab.i].jmeno, poz: stab.s.poz, idx: stab.s.idx, objem: stab.s.objem, plocha: stab.s.plocha, teles: stab.s.teles, barva, otocit: false, druh: 'telo', paty: stab.paty, stitky: stab.stitky, troj: stab.s.troj, kostra: o.stabilizace.objemKostry, stabilizace: o.stabilizace.druh };
+      if (stab && stab.vcelku) dily.push(dilSeZakladnou);
+      else dily.push(...dilyTela.map((d, i) => (stab && i === stab.i ? dilSeZakladnou : d)));
       for (const d of del.navic) dily.push(Object.assign({ barva: svetlejsi, otocit: false, druh: 'kolik' }, d));
       const stitkyHrdel = L.paty.map((pa, i) => ({ P: [pa.P[0], pa.P[1], Hb], txt: String(i + 1), druh: 'hrdlo' }));
       dily.push(Object.assign({ nazev: 'Podstava', jmeno: 'podstava', barva: tmavsi, otocit: true, druh: 'podstava', stitky: stitkyHrdel }, sPod));
@@ -1757,12 +1751,12 @@
       const prid = [], ub = [];
       if (nad) for (const q of nad.body) {
         const l = Math.min(6, 2.5 * q.r + 2);
-        if (tisk.spoj === 'kolik') prid.push(k(naManifold(w, valecSit([q.P[0], q.P[1], nad.z - 0.4], [0, 0, 1], q.r - 0.02, l + 0.4))));
+        if (tistenyKolik(tisk)) prid.push(k(naManifold(w, kolikSit(tisk, [q.P[0], q.P[1], nad.z - 0.4], [0, 0, 1], q.r, l + 0.4, -0.02))));
         else if (tisk.spoj === 'filament') ub.push(k(naManifold(w, valecSit([q.P[0], q.P[1], nad.z - l], [0, 0, 1], 0.875 + tisk.vuleSpoje / 2, l + 1))));
       }
       if (pod) for (const q of pod.body) {
         const l = Math.min(6, 2.5 * q.r + 2);
-        if (tisk.spoj === 'kolik') ub.push(k(naManifold(w, valecSit([q.P[0], q.P[1], pod.z - 1], [0, 0, 1], q.r + tisk.vuleSpoje / 2, l + 1.4))));
+        if (tistenyKolik(tisk)) ub.push(k(naManifold(w, kolikSit(tisk, [q.P[0], q.P[1], pod.z - 1], [0, 0, 1], q.r, l + 1.4, tisk.vuleSpoje / 2))));
         else if (tisk.spoj === 'filament') ub.push(k(naManifold(w, valecSit([q.P[0], q.P[1], pod.z - 1], [0, 0, 1], 0.875 + tisk.vuleSpoje / 2, l + 1))));
       }
       if (prid.length) m = k(m.add(k(M(w).union(prid))));
@@ -1821,7 +1815,7 @@
       }
     }
     const vrt = (m, smer, i) => {
-      const ub = mista.map(q => k(naManifold(w, valecSit(sub(q.P, mul(smer, 0.5)), smer, q.rk + tisk.vuleSpoje / 2, q.hl[i] + 0.5))));
+      const ub = mista.map(q => k(naManifold(w, kolikSit(tisk, sub(q.P, mul(smer, 0.5)), smer, q.rk, q.hl[i] + 0.5, tisk.vuleSpoje / 2))));
       return ub.length ? k(m.subtract(k(w.Manifold.union(ub)))) : m;
     };
     const Ad = vrt(A, n, 0), Bd = vrt(B, mul(n, -1), 1);
@@ -1843,15 +1837,15 @@
       else casti.forEach((x, j) => dily.push({ nazev: `Tělo – půlka ${pis}${j + 1}`, jmeno: `telo_${pis}${j + 1}`, sest: sit(x), tisk: doPolohy(x, nn), prevod: prevodPulky(nn), pul: pis, kus: j + 1 }));
     }
     const navic = [];
-    if (mista.length && tisk.spoj === 'kolik') {
+    if (mista.length && tistenyKolik(tisk)) {
       const kol = mista.map((q, i) => {
         const l = q.hl[0] + q.hl[1] - 0.6, x = (i % 8) * (2 * q.rk + 4), y = Math.floor(i / 8) * (2 * q.rk + 4);
-        return k(naManifold(w, valecSit([x, y, 0], [0, 0, 1], q.rk - 0.02, l)));
+        return k(naManifold(w, kolikSit(tisk, [x, y, 0], [0, 0, 1], q.rk, l, -0.02)));
       });
       const s = sit(k(w.Manifold.union(kol)));
       navic.push(Object.assign({ nazev: `Kolíky (${mista.length} ks)`, jmeno: 'koliky' }, s));
     }
-    return { dily, navic, mista, poznamky: [`Tělo leží v rovině (odchylka ${fmt(rov.odchylka, 1)} mm) – tiskne se jako dvě půlky řezem na podložce, ${mista.length} ${tisk.spoj === 'filament' ? 'kolíků z filamentu 1,75' : tisk.spoj === 'kolik' ? 'tištěných kolíků' : 'míst pro lepení'}.`] };
+    return { dily, navic, mista, poznamky: [`Tělo leží v rovině (odchylka ${fmt(rov.odchylka, 1)} mm) – tiskne se jako dvě půlky řezem na podložce, ${mista.length} ${tisk.spoj === 'filament' ? 'kolíků z filamentu 1,75' : tisk.spoj === 'ctverec' ? 'tištěných čtvercových kolíků' : tisk.spoj === 'kolik' ? 'tištěných kolíků' : 'míst pro lepení'}.`] };
   }
 
   /** Úseky podél hlavní trasy: tečna v dílu se odchýlí od tečny na řezu nejvýš o max. úhel; díl stojí na řezu. */
@@ -1912,12 +1906,12 @@
       const delkaKol = idx => Math.min(6, (c.S[Math.min(n - 1, idx + 1)] - c.S[idx]) * 0 + 6, K.polomer(c, c.S[idx]) * 1.2);
       if (i1 < n - 1 && tisk.spoj !== 'lepidlo') for (const q of kolikyNa(i1)) {
         const l = delkaKol(i1);
-        if (tisk.spoj === 'kolik') pridat.push(k(naManifold(w, valecSit(sub(q.P, mul(q.T, 0.4)), q.T, q.rk - 0.02, l + 0.4))));
+        if (tistenyKolik(tisk)) pridat.push(k(naManifold(w, kolikSit(tisk, sub(q.P, mul(q.T, 0.4)), q.T, q.rk, l + 0.4, -0.02))));
         else ubrat.push(k(naManifold(w, valecSit(sub(q.P, mul(q.T, l)), q.T, q.rk + tisk.vuleSpoje / 2, l + 1))));
       }
       if (i0 > 0 && tisk.spoj !== 'lepidlo') for (const q of kolikyNa(i0)) {
         const l = delkaKol(i0);
-        ubrat.push(k(naManifold(w, valecSit(sub(q.P, mul(q.T, 1)), q.T, q.rk + tisk.vuleSpoje / 2, l + 1.4))));
+        ubrat.push(k(naManifold(w, kolikSit(tisk, sub(q.P, mul(q.T, 1)), q.T, q.rk, l + 1.4, tisk.vuleSpoje / 2))));
       }
       if (pridat.length) m = k(m.add(k(w.Manifold.union(pridat))));
       if (ubrat.length) m = k(m.subtract(k(w.Manifold.union(ubrat))));
@@ -2161,13 +2155,13 @@
       rk0.hodnoty.forEach((v, i) => {
         const ri = rk + v / 2;
         plne.push(k(naManifold(w, valecSit([x0 + i * roz, 0, 0.4], [0, 0, 1], ri + 1.2, 4.6))));
-        ub.push(k(naManifold(w, valecSit([x0 + i * roz, 0, -1], [0, 0, 1], ri, 8))));
+        ub.push(k(naManifold(w, kolikSit(tisk, [x0 + i * roz, 0, -1], [0, 0, 1], rk, 8, v / 2))));
         const c2 = znaky(w, k, String(i + 1), x0 + i * roz - 1.5, rk + 2, 0.8, 0.6, 3, 4.5); if (c2) plne.push(c2);
       });
       const d = k(k(w.Manifold.union(plne)).subtract(k(w.Manifold.union(ub))));
       out.push(meta(d, 'Kalibrace – destička pro kolík (1–5)', 'kalibrace_kolik_desticka', { rada: 'kolik' }));
-      if (tisk.spoj === 'kolik') {
-        const kol = k(k(naManifold(w, valecSit([0, 0, 0], [0, 0, 1], rk + 3, 2))).add(k(naManifold(w, valecSit([0, 0, 1.6], [0, 0, 1], rk - 0.02, 6.4)))));
+      if (tistenyKolik(tisk)) {
+        const kol = k(k(naManifold(w, valecSit([0, 0, 0], [0, 0, 1], rk + 3, 2))).add(k(naManifold(w, kolikSit(tisk, [0, 0, 1.6], [0, 0, 1], rk, 6.4, -0.02)))));
         out.push(meta(kol, 'Zkušební kolík', 'kalibrace_kolik'));
       }
     }
@@ -2300,23 +2294,22 @@
       const sp = (o.deleni && o.deleni.spoje) || [], nesp = sp.filter(x => !(x.ok[0] && x.ok[1]));
       if (nesp.length) hl('info', `Písmena spojů se nevešla na ${nesp.length} z ${sp.length} řezů (tenký průřez nebo kolík) – tyto díly spárujte podle náhledu se zapnutými čísly (štítky).`, 'oznaceni.styl');
     }
-    // stabilizace tisku štíhlých jazyků
+    // tisk nastojato: štíhlost jazyků a základna (plotna)
     const sb = o.stabilizace;
     if (sb && sb.metriky) {
       const stihle = sb.metriky.filter(STB.potrebuje), nej = stihle.length ? stihle.reduce((a, b) => (b.pomer > a.pomer ? b : a)) : null;
       const cisla = stihle.map(m => m.pata + 1).join(', ');
-      if (nej && sb.druh === 'zadna' && !sb.mimo && !sb.podpory) hl('varovani', stihle.length === 1 ? `Jazyk ${cisla} je při tisku nastojato štíhlý: výška ${fmt(nej.vyska, 0)} mm na čepu ${fmt(nej.zakladna, 1)} mm (${fmt(nej.pomer, 1)} : 1, mez ${STB.MEZ_STIHLOSTI} : 1, vyložení ${fmt(nej.vylozeni, 0)} mm) – nahoře se rozkmitá.`
-        : `Jazyky ${cisla} jsou při tisku nastojato štíhlé: nejvíc ${fmt(nej.vyska, 0)} mm na čepu ${fmt(nej.zakladna, 1)} mm (${fmt(nej.pomer, 1)} : 1, mez ${STB.MEZ_STIHLOSTI} : 1, vyložení ${fmt(nej.vylozeni, 0)} mm) – nahoře se rozkmitají.`, 'tisk.stabilizace', { text: 'Zapnout stabilizaci', pole: 'tisk.stabilizace', hodnota: 'auto' });
-      if (nej && sb.podpory) hl('info', `Jazyky jsou štíhlé (${fmt(nej.pomer, 1)} : 1), ale tvar se tiskne s podporami sliceru – ty ho zároveň drží; automatická stabilizace se nepřidává (lze ji zapnout ručně).`, 'tisk.stabilizace');
-      if (sb.mimo && tisk.stabilizace !== 'zadna' && tisk.stabilizace !== 'auto') hl('info', 'Stabilizace je jen pro tělo tištěné vcelku nastojato – díly z řezů jsou krátké nebo leží.', 'tisk.stabilizace');
-      if (sb.objemKostry) {
+      if (nej && !sb.mimo && !(o.deleni && o.deleni.dilu > 1)) {   // rozdělené tělo: díly jsou krátké, štíhlost celku neplatí
+        const text = stihle.length === 1 ? `Jazyk ${cisla} je při tisku nastojato štíhlý: výška ${fmt(nej.vyska, 0)} mm na čepu ${fmt(nej.zakladna, 1)} mm (${fmt(nej.pomer, 1)} : 1, mez ${STB.MEZ_STIHLOSTI} : 1, vyložení ${fmt(nej.vylozeni, 0)} mm) – nahoře se může rozkmitat.`
+          : `Jazyky ${cisla} jsou při tisku nastojato štíhlé: nejvíc ${fmt(nej.vyska, 0)} mm na čepu ${fmt(nej.zakladna, 1)} mm (${fmt(nej.pomer, 1)} : 1, mez ${STB.MEZ_STIHLOSTI} : 1, vyložení ${fmt(nej.vylozeni, 0)} mm) – nahoře se mohou rozkmitat.`;
+        if (sb.druh === 'zadna') hl('varovani', text, 'tisk.stabilizace', { text: 'Přidat základnu', pole: 'tisk.stabilizace', hodnota: 'plotna' });
+        else hl('info', text, 'tisk.stabilizace');
+      }
+      if (sb.mimo && tisk.stabilizace !== 'zadna') hl('info', 'Základna (plotna) je jen pro díl, který stojí na čepech všech pat (tělo vcelku nebo spodní díl vodorovného dělení) – tyto díly stojí na řezu nebo leží.', 'tisk.stabilizace');
+      if (sb.plotna) {
         const mat = K.MATERIALY[tisk.material], g = sb.objemKostry / 1000 * mat.hustota;
-        const pricek = sb.pricek || 0;
-        hl('info', `Stabilizace (${K.NAZVY.stabilizace[sb.druh]}): ${pricek} vzpěr mezi jazyky, ${sb.stozaru} stožárů, ${sb.ramen} ramen, ${sb.vzper} vzpěr od podložky – všechny šikmo vzhůru ≥ ${fmt(tisk.minSklon, 0)}°.`, 'tisk.stabilizace');
-        hl('info', `Kostra stabilizace: ${sb.krcku.length} krčků Ø ${fmt(tisk.krcek, 1)} mm, materiál navíc ${fmt(g, 0)} g – po tisku odlomit.`, 'tisk.stabilizace');
-        if (sb.druh === 'podlozka' && nej && nej.pomer > 1.5 * STB.MEZ_STIHLOSTI) hl('info', `Jen podložka drží paty; jazyk ${fmt(nej.vyska, 0)} mm vysoký (${fmt(nej.pomer, 1)} : 1) se nahoře může dál kývat – jistější je svazek nebo opěrné žebro.`, 'tisk.stabilizace');
-        if (sb.chybi && sb.chybi.length) hl('info', `Na ${sb.chybi.length} místech jazyka se rameno kostry nevešlo (drážka nebo sousední větev) – jazyk je tam bez opory.`, 'tisk.rozestupMustku');
-        if (sb.teles > 1) hl('varovani', `Svazek se stabilizací se rozpadl na ${sb.teles} části – kostra nedosáhla na všechny jazyky.`, 'tisk.stabilizace');
+        hl('info', `Základna: plotna ${fmt(sb.plotna.sx, 0)} × ${fmt(sb.plotna.sy, 0)} mm, tloušťka ${fmt(sb.plotna.tl, 2)} mm, spojená s patami jazyků (${fmt(g, 1)} g) – po tisku odloupnout a hranu čepů začistit.`, 'tisk.plotnaPresah');
+        if (sb.plotna.tl > 2 * tisk.vrstva + 1e-9) hl('info', `Plotna ${fmt(sb.plotna.tl, 2)} mm je vyšší než dvě vrstvy tisku (${fmt(tisk.vrstva, 2)} mm) – od čepů půjde hůř odloupnout.`, 'tisk.plotnaTl', { text: `Tloušťka ${fmt(tisk.vrstva, 2)} mm`, pole: 'tisk.plotnaTl', hodnota: tisk.vrstva });
       }
       for (const t2 of sb.poznamky || []) hl('info', t2, 'tisk.stabilizace');
     }
@@ -2332,8 +2325,8 @@
       const vejde = (sx <= tisk.podlozkaX && sy <= tisk.podlozkaY) || (sy <= tisk.podlozkaX && sx <= tisk.podlozkaY);
       if (!vejde || sz > tisk.podlozkaZ) {
         if (d.druh === 'koreny') { const r2 = Math.floor(Math.min(tisk.podlozkaX, tisk.podlozkaY) * 0.9 / 10) * 10; hl('varovani', `Kořeny (${fmt(sx, 0)} × ${fmt(sy, 0)} mm) se nevejdou na podložku ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} mm – zmenšete rozpětí.`, 'podstava.korRozpeti', r2 >= MEZE_ROZPETI ? { text: `Rozpětí ${r2} mm`, pole: 'podstava.korRozpeti', hodnota: r2 } : undefined); }
-        else if (d.stabilizace) hl('varovani', `Tělo se stabilizací (${fmt(sx, 0)} × ${fmt(sy, 0)} × ${fmt(sz, 0)} mm) se nevejde na tiskárnu ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} × ${fmt(tisk.podlozkaZ, 0)} mm – tělo rozdělte na díly (bez stabilizace).`, 'tisk.podlozkaZ',
-          o.deleni && o.deleni.rovina ? { text: 'Půlky v rovině', zmeny: { 'tisk.stabilizace': 'zadna', 'tisk.deleni': 'rovina' } } : { text: 'Bez stabilizace', zmeny: { 'tisk.stabilizace': 'zadna' } });
+        else if (d.stabilizace) hl('varovani', `Tělo se základnou (${fmt(sx, 0)} × ${fmt(sy, 0)} × ${fmt(sz, 0)} mm) se nevejde na tiskárnu ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} × ${fmt(tisk.podlozkaZ, 0)} mm – zmenšete přesah plotny nebo tělo rozdělte na díly.`, 'tisk.podlozkaZ',
+          { text: 'Bez základny', zmeny: { 'tisk.stabilizace': 'zadna' } });
         else hl('varovani', `${d.nazev} (${fmt(sx, 0)} × ${fmt(sy, 0)} × ${fmt(sz, 0)} mm) se nevejde na tiskárnu ${fmt(tisk.podlozkaX, 0)} × ${fmt(tisk.podlozkaY, 0)} × ${fmt(tisk.podlozkaZ, 0)} mm.`, 'tisk.podlozkaZ');
       }
       if (d.druh === 'koreny') {

@@ -608,15 +608,13 @@
     h += box('Dílů těla', String(d.dilu), d.podpory ? 's podporami' : 'bez podpor', d.podpory ? 'mez-t' : 'ok-t');
     h += box('Materiál', mat.nazev, mat.pozn);
     h += box('Převisy vcelku', `${fmt(d.previsVcelku.plocha, 0)} mm²`, `${fmt(d.previsVcelku.podil * 100, 1)} % povrchu nastojato`);
-    // stabilizace: štíhlost nejštíhlejšího jazyka a kostra (můstky, stožáry, materiál navíc)
+    // tisk nastojato: štíhlost nejštíhlejšího jazyka a základna (plotna)
     const sb = model.o.stabilizace;
     if (sb && sb.metriky && sb.metriky.length) {
       const m = sb.metriky.reduce((a, b) => (b.pomer > a.pomer ? b : a));
       h += box('Štíhlost jazyka', `${fmt(m.pomer, 1)} : 1`, `výška ${fmt(m.vyska, 0)} mm na čepu ${fmt(m.zakladna, 1)} mm (mez ${ORL_STAB.MEZ_STIHLOSTI})`, m.pomer > ORL_STAB.MEZ_STIHLOSTI ? 'mez-t' : 'ok-t');
-      if (sb.objemKostry) {
-        const g = sb.objemKostry / 1000 * mat.hustota;
-        h += box('Stabilizace', N.stabilizace[sb.druh], `vzpěr mezi jazyky ${sb.pricek || 0}, stožárů ${sb.stozaru}, ramen ${sb.ramen}, vzpěr od podložky ${sb.vzper}, +${fmt(g, 0)} g`);
-      } else h += box('Stabilizace', N.stabilizace[sb.druh] || N.stabilizace.zadna, sb.mimo ? 'díly z řezů jsou krátké' : sb.podpory ? 'tvar se tiskne s podporami sliceru' : sb.zadano === 'auto' ? 'jazyky nejsou štíhlé' : 'vypnuto');
+      if (sb.plotna) h += box('Základna', `${fmt(sb.plotna.sx, 0)} × ${fmt(sb.plotna.sy, 0)} mm`, `plotna ${fmt(sb.plotna.tl, 2)} mm spojená s patami, +${fmt(sb.objemKostry / 1000 * mat.hustota, 1)} g`);
+      else h += box('Základna', 'čisté jazyky', sb.mimo ? 'díly z řezů jsou krátké' : 'bez plotny');
     }
     $('vTisk').innerHTML = h;
     $('tabDily').innerHTML = '<thead><tr><th>Díl</th><th class="c">Rozměr v tisku</th><th class="c">Objem</th><th class="c">Převisy</th></tr></thead><tbody>' + model.dily.map(x => {
@@ -627,7 +625,7 @@
     }).join('') + '</tbody>';
     $('napTisk').innerHTML = `<span>Tělo ${d.strategie === 'useky' ? 'stojí každým úsekem na řezu' : d.strategie === 'rovina' ? 'leží půlkami řezem na podložce' : 'stojí na čepu paty'}, podstava vzhůru nohama (strop na podložce), víčko naplocho.</span> `
       + '<span>Převisy do ~150 mm² jsou spodky oblouků a úchytek – tisknou se bez podpor. Doporučeno 3 perimetry, výplň 10–20 %, PETG nebo ASA (pásek hřeje).</span> '
-      + (model.o.stabilizace && model.o.stabilizace.objemKostry ? '<span><b>Kostra stabilizace</b> (v náhledu modře; všechny výztuhy stoupají šikmo, tisknou se bez podpor) se po tisku odlomí: kleštěmi u krčku, místa začistěte nožem. Ve sliceru límec 5–8 mm, vnější perimetry 25–30 mm/s, zrychlení 500–800 mm/s².</span> ' : '')
+      + (model.o.stabilizace && model.o.stabilizace.plotna ? '<span><b>Základna</b> (v náhledu modře) je tenká plotna kolem pat, spojená s čepy v první vrstvě – po tisku ji odloupněte a hranu čepů začistěte. Vysokým jazykům pomůže i pomalejší tisk: vnější perimetry 25–30 mm/s, zrychlení 500–800 mm/s².</span> ' : '')
       + '<span><b>Lícování:</b> nejdřív vytiskněte kalibrační vzorky (záložka 🎯 Kalibrace) – lišty s vůlí a přesahem drážky, oblouk, patu s hrdlem a kolík; nejlepší čísla tam nastavíte tlačítkem Použít.</span>';
   }
   function vypisKusovnik() {
@@ -822,14 +820,14 @@
     // se stabilizací i jazyky bez kostry (jako dosud – např. pro tisk se slicerovými podporami)
     if (model.dilyBezStabilizace) {
       const b = document.createElement('button'); b.className = 'pol'; b.setAttribute('role', 'menuitem'); b.id = 'btnBezStab';
-      b.innerHTML = `⬇ STL – tělo bez stabilizace<span class="pozn">jazyky zvlášť, bez výztuh</span>`;
+      b.innerHTML = `⬇ STL – tělo bez základny<span class="pozn">čisté jazyky, bez plotny</span>`;
       b.addEventListener('click', exportBezStab);
       e.appendChild(b);
     }
   }
   function exportBezStab() {
     if (!lzeExport(exportBezStab) || !model.dilyBezStabilizace) return;
-    app.stahni(KRAB.stlBinarni(G3D.tiskoveRozlozeni(model.dilyBezStabilizace, app.p.tisk.kusu, 8, app.p.tisk.podlozkaX), 'organicke lampy - telo bez stabilizace'), app.jmeno('_telo_bez_stabilizace.stl'), 'model/stl');
+    app.stahni(KRAB.stlBinarni(G3D.tiskoveRozlozeni(model.dilyBezStabilizace, app.p.tisk.kusu, 8, app.p.tisk.podlozkaX), 'organicke lampy - telo bez zakladny'), app.jmeno('_telo_bez_zakladny.stl'), 'model/stl');
   }
   function exportKalibrace() {
     if (!lzeExport(exportKalibrace) || !zajistiKalibraci()) return;

@@ -1078,6 +1078,22 @@ const KATALOG_SEKCE = [
     ]
   },
   {
+    "nazev": "🧬 Lidské tělo",
+    "skupina": "zdravi",
+    "polozky": [
+      {
+        "soubor": "obsah/oko.html",
+        "nazev": "👁️ Oko – interaktivní model",
+        "popis": "3D model oka s řezem, výklad částí, nemoci a simulátor vidění",
+        "stav": "vyvoj",
+        "tagy": ["oko", "oči", "zrak", "anatomie", "3D model", "řez okem", "rohovka", "čočka", "sítnice", "duhovka", "zornice", "sklivec", "zrakový nerv", "okohybné svaly",
+                 "oční pozadí", "dioptrie", "brýle", "krátkozrakost", "dalekozrakost", "astigmatismus", "vetchozrakost", "šedý zákal", "katarakta", "zelený zákal", "glaukom",
+                 "makulární degenerace", "diabetická retinopatie", "odchlípení sítnice", "suché oko", "zánět spojivek", "nitrooční tlak", "barvoslepost", "simulátor vidění",
+                 "Amslerova mřížka", "slepá skvrna", "oční lékař", "nemoci očí"]
+      }
+    ]
+  },
+  {
     "nazev": "🧘 Cvičení, relax & testy",
     "skupina": "zdravi",
     "polozky": [
@@ -2045,6 +2061,14 @@ const KATALOG_SEKCE = [
         "tagy": ["svatba", "oznámení", "pozvánka", "tisk", "šablona"]
       },
       {
+        "soubor": "obsah/smutecni_oznameni.html",
+        "nazev": "🕯️ Generátor smutečních oznámení",
+        "popis": "Parte, poděkování i vzpomínka – obrázky, rámečky, symboly, tisk a PDF",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["parte", "smuteční oznámení", "úmrtí", "pohřeb", "poslední rozloučení", "kondolence", "poděkování", "vzpomínka", "výročí", "verše", "fotka", "obrázek na pozadí", "ořez", "rámeček", "symbol", "kříž", "spadávka", "tisk", "PDF", "šablona"]
+      },
+      {
         "soubor": "obsah/certificate_gen.html",
         "nazev": "🏆 Generátor diplomů",
         "popis": "Vytvoří diplom nebo certifikát v několika stylech k tisku",
@@ -2390,13 +2414,6 @@ const KATALOG_SEKCE = [
         "popis": "Retro hudební přehrávač se skiny, playlisty a rádiem",
         "stav": "vyvoj",
         "tagy": ["hudba", "přehrávač", "mp3", "lamamp", "retro", "playlist", "ekvalizér", "skin"]
-      },
-      {
-        "soubor": "obsah/nahnoji.html",
-        "nazev": "📼 Videotéka",
-        "popis": "Přehrává seriály a videa a pamatuje si, kde jste skončili",
-        "stav": "beta",
-        "tagy": ["video", "videa", "nahnoji", "přehrávač", "galerie", "videotéka", "seriály", "sdílení"]
       },
       {
         "soubor": "obsah/mp3cutter.html",
@@ -5674,3 +5691,14 @@ const KATALOG_SEKCE = [
   }
 ];
 
+// Skryté stránky: fungují (i v rozcestníku přes #obsah/…), ale nejsou v menu,
+// hledání, dlaždicích ani počtech – kdo je chce, musí znát přesný odkaz.
+const KATALOG_SKRYTE = [
+  {
+    "soubor": "obsah/videoteka.html",
+    "nazev": "📼 Videotéka",
+    "popis": "Přehrává seriály a videa a pamatuje si, kde jste skončili",
+    "stav": "beta",
+    "tagy": ["video", "videa", "nahnoji", "přehrávač", "galerie", "videotéka", "seriály", "sdílení"]
+  }
+];

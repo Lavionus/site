@@ -1,4 +1,4 @@
-/* Seznam videí pro obsah/nahnoji.html (videotéka Nahnoji.cz).
+/* Seznam videí pro obsah/videoteka.html (videotéka Nahnoji.cz).
 
    Každá položka:
      id      – číslo videa z odkazu http://nahnoji.cz/video?id=21400&s=wide (povinné)

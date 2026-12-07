@@ -126,8 +126,8 @@
     orientace: { ven: 'ven od osy', dovnitr: 'dovnitř k ose', nahoru: 'nahoru', normala: 'podle ohybu (pásek naplocho)', bok: 'do boku (binormála, Neon Flex)' },
     podstava: { kruh: 'kruh', elipsa: 'elipsa', oblazek: 'oblázek', koreny: 'laloky (kořenové)', korenovy: 'kořeny stromu (díl navíc)', kamen: 'plát kamene', polstar: 'mech / polštář', parez: 'pařez s letokruhy', list: 'list se žilkami', lastura: 'lastura', hexagon: 'šestiúhelník se zkosením', terasy: 'terasy / vrstevnice', oblazky: 'shluk oblázků' },
     deleni: { auto: 'automaticky', cely: 'vcelku (nastojato)', rovina: 'půlky v rovině tvaru', useky: 'úseky podél trasy' },
-    stabilizace: { auto: 'automaticky podle štíhlosti', zadna: 'žádná', podlozka: 'jen společná podložka', provazani: 'provázané jazyky (vzpěry z jazyka na jazyk)', svazek: 'svazek (podložka + stožáry s rameny)', zebro: 'opěrné žebro' },
-    spoj: { kolik: 'tištěné kolíky', filament: 'díry pro kolíky z filamentu 1,75', lepidlo: 'jen lepidlo' },
+    stabilizace: { plotna: 'jazyky se základnou (plotna v první vrstvě)', zadna: 'čisté jazyky' },
+    spoj: { kolik: 'tištěné kolíky kulaté', ctverec: 'tištěné kolíky čtvercové (přesné natočení dílů)', filament: 'díry pro kolíky z filamentu 1,75', lepidlo: 'jen lepidlo' },
     upevneni: { srouby: 'šrouby do sloupků', zaklap: 'zaklapnutí' },
     nozicky: { kapsy: 'kapsy pro samolepicí nožky', diry: 'díry pro nasouvací nožky', zadne: 'bez nožiček' },
     oznaceni: { razene: 'ražené (0,4 mm)', vystouple: 'vystouplé u hrdel (čep ražený)', vypnute: 'bez označení' },
@@ -184,10 +184,9 @@
       material: 'PETG', barva: 'bila', vrstva: 0.2, uhel: 45, deleni: 'auto', maxUhelDilu: 40, maxDilu: 12,
       spoj: 'kolik', kolikD: 4, vuleSpoje: 0.2, podlozkaX: 256, podlozkaY: 256, podlozkaZ: 256,
       vypln: 15, kusu: 1, krokKalibrace: 0.1, cenaKg: 450, prutok: 10,
-      // stabilizace tisku štíhlých jazyků (vysoký díl na malé patě se při tisku rozkmitá): podlozka = jen společná deska pod patami
-      // se šikmými vzpěrami, svazek / zebro = navíc stožáry s nohami a rameny k jazykům; žádná výztuha není vodorovná (minSklon);
-      // auto = podle štíhlosti (výška / nejmenší rozměr čepu). mustek = Ø výztuh, maxMost = nejdelší výztuha (názvy klíčů z první verze)
-      stabilizace: 'auto', rozestupMustku: 45, krcek: 1, krcekDole: 1.6, mustek: 3, maxMost: 70, minSklon: 50, podlozkaTl: 0.6, podlozkaPresah: 6, pojizdna: true,
+// základna pro tisk nastojato: plotna = tenká deska kolem pat, vysoká jako první vrstva a spojená s čepy (odloupne se);
+      // zadna = čisté jazyky. Tyčkové výztuhy (stožáry, ramena, vzpěry) byly 7. 12. 2026 odebrány jako nefunkční.
+      stabilizace: 'plotna', plotnaTl: 0.2, plotnaPresah: 20,
       // náběh paty: jazyk se nad čepem rozšiřuje pod 45° (místo vodorovného osazení, které se nastojato tisklo do vzduchu), hrdlo má stejné zahloubení
       nabehPaty: true,
     },
@@ -223,7 +222,7 @@
     'viko.sroubu': [2, 8, 1], 'viko.pilot': [1.5, 5], 'viko.dira': [1.5, 6], 'viko.tloustka': [1.2, 6], 'viko.nozickyD': [4, 25], 'viko.nozicku': [3, 8, 1], 'viko.vule': [0, 1],
     'tisk.vrstva': [0.05, 0.4], 'tisk.uhel': [30, 70], 'tisk.maxUhelDilu': [20, 60], 'tisk.maxDilu': [2, 40, 1], 'tisk.kolikD': [1.5, 10], 'tisk.vuleSpoje': [-0.2, 1],
     'tisk.podlozkaX': [80, 1000], 'tisk.podlozkaY': [80, 1000], 'tisk.podlozkaZ': [60, 1000], 'tisk.vypln': [5, 100], 'tisk.kusu': [1, 10, 1], 'tisk.krokKalibrace': [0.02, 0.5], 'tisk.cenaKg': [0, 10000], 'difuzor.tloustka': [0.4, 2], 'difuzor.vule': [-0.2, 0.6], 'difuzor.propustnost': [0.3, 1], 'tisk.prutok': [1, 60],
-    'tisk.rozestupMustku': [15, 120], 'tisk.krcek': [0.6, 2], 'tisk.krcekDole': [0.8, 3], 'tisk.mustek': [1.6, 5], 'tisk.maxMost': [20, 110], 'tisk.minSklon': [45, 70], 'tisk.podlozkaTl': [0.3, 1.2], 'tisk.podlozkaPresah': [2, 20],
+    'tisk.plotnaTl': [0.1, 1.2], 'tisk.plotnaPresah': [2, 80],
   };
   const VYCTY = {
     'zdroj.druh': DRUHY_SVETLA, 'zdroj.typ': [...new Set(DRUHY_SVETLA.flatMap(d => Object.keys(SVETLA[d])))],
@@ -360,7 +359,7 @@
       ['Čep nejde zasunout → větší Vůle spoje (číslo z destičky kolíku), čep se viklá → menší.', ...(p.elektro.pruchod === 'pasek' ? ['Zdroj ve štěrbině drhne → Vůle drážky + 0,05 (štěrbina se rozšíří s ní).', 'Zdroj se pod hrdlem neohne → vyšší podstava nebo menší Zakotvení paty.'] : [])]);
     if (vz.otocka && z.vedeni === 'tamzpet') pol('otocka', 'Hlava otočky (tam a zpět)', `${nz} veďte jednou drážkou nahoru, přes hlavu a druhou drážkou zpět.`, 'Na hlavě drží, neláme se a nekroutí.',
       ['Praská nebo se na hlavě láme → větší Hlava otočky (R) nebo menší zúžení jazyka.', 'Na hlavě vyskakuje → větší přesah okrajů.']);
-    if (vz.kolik && p.tisk.spoj !== 'lepidlo') pol('kolik', 'Destička s dírami pro kolík (čísla 1–5)', p.tisk.spoj === 'filament' ? 'Do děr zasuňte kousek filamentu 1,75.' : 'Do děr zasuňte zkušební kolík.', 'Kolík jde zasunout rukou a drží bez vůle.',
+    if (vz.kolik && p.tisk.spoj !== 'lepidlo') pol('kolik', 'Destička s dírami pro kolík (čísla 1–5)', p.tisk.spoj === 'filament' ? 'Do děr zasuňte kousek filamentu 1,75.' : p.tisk.spoj === 'ctverec' ? 'Do čtvercových děr zasuňte zkušební čtvercový kolík (jde jen ve čtyřech polohách).' : 'Do děr zasuňte zkušební kolík.', 'Kolík jde zasunout rukou a drží bez vůle.',
       ['Nejde zasunout → vyšší číslo (Vůle spoje +), volný → nižší číslo.']);
     if (vz.difuzor && dr.difuzor && dr.typ === 'U') pol('difuzor', 'Krytky difuzoru (zářezy 1–3)', 'Krytky vtlačte do profilu lišty vůle s číslem, které jste zvolili.', 'Krytka zaklapne pod okraj a nevypadne, zdroj pod ní netlačí.',
       ['Nejde zaklapnout → krytka s více zářezy (větší vůle difuzoru), vypadává → s méně zářezy.']);

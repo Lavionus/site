@@ -1321,6 +1321,9 @@
     // index katalogu: soubor -> {nazev, tagy}
     const podleSouboru = new Map();
     KATALOG_SEKCE.forEach(s => s.polozky.forEach(p => podleSouboru.set(p.soubor, p)));
+    // skryté stránky (apps.js) se otevřou jen přesným odkazem – nejsou v menu, hledání ani paletě
+    const skryteStranky = new Map((typeof KATALOG_SKRYTE !== 'undefined' ? KATALOG_SKRYTE : []).map(p => [p.soubor, p]));
+    const polozkaStranky = f => podleSouboru.get(f) || skryteStranky.get(f);
 
     // hledání bez diakritiky
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -1579,7 +1582,7 @@
       // hash může nést i parametry pro aplikaci: #obsah/x.html?k=… (sdílené odkazy) –
       // katalog se kontroluje podle samotného souboru, parametry jdou do iframu
       const soubor = page.split("?")[0];
-      if (!podleSouboru.has(soubor) && soubor !== DOMOVSKA && soubor !== NASTAVENI) {
+      if (!polozkaStranky(soubor) && soubor !== DOMOVSKA && soubor !== NASTAVENI) {
         // neznámý hash (i starý odkaz na aplikaci, která je dnes ve výukovém
         // webu) – nechodit mimo katalog, otevřít domovskou stránku
         page = DOMOVSKA;
@@ -1604,7 +1607,7 @@
        Vrací { g: skupina, s: sekce, p: položka } – co chybí, je undefined. */
     function umisteni(page) {
       const [zaklad, dotaz = ''] = page.split('?');
-      const p = podleSouboru.get(zaklad);
+      const p = polozkaStranky(zaklad);
       let s = sekcePodleSouboru.get(zaklad);
       let g;
       if (zaklad === DOMOVSKA) {
@@ -1698,7 +1701,7 @@
     // štítek vpravo nahoře: v jaké fázi je otevřená aplikace
     const stavAplikace = document.getElementById('stavAplikace');
     function zobrazStav(soubor) {
-      const stav = stavPodleId.get(podleSouboru.get(soubor)?.stav);
+      const stav = stavPodleId.get(polozkaStranky(soubor)?.stav);
       stavAplikace.hidden = !stav;
       if (!stav) return;
       stavAplikace.className = 'stav-stitek stav-' + stav.id;
@@ -2245,7 +2248,7 @@
     /* ---- Záložky otevřených stránek (zalozky.js) ---- */
     // název a ikona záložky: stránka z katalogu, O projektu, Nastavení
     function popisStranky(soubor) {
-      const p = podleSouboru.get(soubor);
+      const p = polozkaStranky(soubor);
       const nazev = p ? p.nazev
         : soubor === 'obsah/about.html' ? 'ℹ️ O projektu'
         : soubor === NASTAVENI ? '⚙️ Nastavení' : null;
@@ -2277,7 +2280,7 @@
       ramy: document.getElementById('ramy'),
       domovska: DOMOVSKA,
       popis: popisStranky,
-      platna: soubor => podleSouboru.has(soubor) || soubor === NASTAVENI,
+      platna: soubor => !!polozkaStranky(soubor) || soubor === NASTAVENI,
       prejdi: prejdiNaStranku,
       klavesa: klavesaPalety,   // Ctrl+K z otevřené stránky
       // odkaz uvnitř stránky vedl na jinou stránku webu – adresa a menu se přizpůsobí
