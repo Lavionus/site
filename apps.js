@@ -3682,6 +3682,13 @@ const KATALOG_SEKCE = [
         "popis": "Podložka, objímka či klip pro krabici, kameru nebo lištu na sloup",
         "stav": "vyvoj",
         "tagy": ["sloup", "krabice", "elektroinstalace", "podložka", "objímka", "klip", "konzola", "redukce", "držák", "plot", "stožár", "jekl", "dřevěný sloup", "zábradlí", "hadicová spona", "stahovací páska", "U-třmen", "magnety", "VHB", "nýtovací matice", "DIN lišta", "VESA", "rychloupínání", "stříška", "kamera", "solární panel", "3D tisk", "STL", "3MF", "DXF", "generátor"]
+      },
+      {
+        "soubor": "obsah/klinek_mobil.html",
+        "nazev": "📲 Klínek pod mobil",
+        "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon ležící na stole",
+        "stav": "vyvoj",
+        "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -5126,6 +5133,22 @@ const KATALOG_SEKCE = [
         "stav": "vyvoj",
         "jen_cs": true,
         "tagy": ["soudní poplatek", "sazebník", "žaloba", "platební rozkaz", "odvolání", "dovolání", "rozvod", "katastr", "notář", "549/1991"]
+      },
+      {
+        "soubor": "obsah/autoskola.html",
+        "nazev": "🚗 Autoškola – testy z pravidel",
+        "popis": "Všech 1136 otázek věstníku MD, procvičování a zkouška nanečisto",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["autoškola", "řidičák", "řidičský průkaz", "testy", "eTesty", "zkouška", "pravidla silničního provozu", "dopravní značky", "dopravní situace", "křižovatka", "zdravověda", "věstník", "ministerstvo dopravy", "otázky", "řidič"]
+      },
+      {
+        "soubor": "obsah/zbrojak.html",
+        "nazev": "🔫 Zbrojní průkaz – testy a výuka",
+        "popis": "Všech 837 otázek MV ke zbrojnímu oprávnění, výuka a test nanečisto",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["zbrojní průkaz", "zbrojní oprávnění", "zbroják", "zkouška odborné způsobilosti", "testové otázky", "zákon o zbraních", "90/2024", "zbraně", "střelivo", "nutná obrana", "zdravotnické minimum", "ministerstvo vnitra", "test nanečisto", "otázky"]
       }
     ]
   },

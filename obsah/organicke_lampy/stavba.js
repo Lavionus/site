@@ -1569,9 +1569,9 @@
       }
       const sestavaDily = del.dily.map((d, i) => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.sest.poz, idx: d.sest.idx, barva: del.dily.length > 1 ? (i % 2 ? posunBarvu(barva, -0.28) : posunBarvu(barva, 0.04)) : barva }));
       const dily = [];
-      const dilyTela = del.dily.map(d => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.tisk.poz, idx: d.tisk.idx, objem: d.tisk.objem, plocha: d.tisk.plocha, teles: d.tisk.teles, barva, otocit: false, druh: 'telo', paty: d.paty, stitky: d.stitkyTisk }));
+      const dilyTela = del.dily.map(d => ({ nazev: d.nazev, jmeno: d.jmeno, poz: d.tisk.poz, idx: d.tisk.idx, objem: d.tisk.objem, plocha: d.tisk.plocha, teles: d.tisk.teles, barva, otocit: false, druh: 'telo', paty: d.paty, jazyky: d.jazyky, stitky: d.stitkyTisk }));
       // díl se základnou nahradí svůj čistý díl (plotna obarvená zvlášť); čisté díly zůstanou pro export „tělo bez základny“
-      const dilSeZakladnou = stab && { nazev: stab.nazev, jmeno: stab.vcelku ? 'telo_stabilizace' : dilyTela[stab.i].jmeno, poz: stab.s.poz, idx: stab.s.idx, objem: stab.s.objem, plocha: stab.s.plocha, teles: stab.s.teles, barva, otocit: false, druh: 'telo', paty: stab.paty, stitky: stab.stitky, troj: stab.s.troj, kostra: o.stabilizace.objemKostry, stabilizace: o.stabilizace.druh };
+      const dilSeZakladnou = stab && { nazev: stab.nazev, jmeno: stab.vcelku ? 'telo_stabilizace' : dilyTela[stab.i].jmeno, poz: stab.s.poz, idx: stab.s.idx, objem: stab.s.objem, plocha: stab.s.plocha, teles: stab.s.teles, barva, otocit: false, druh: 'telo', paty: stab.paty, jazyky: stab.vcelku ? L.paty.map((pa, i) => i) : dilyTela[stab.i].jazyky, stitky: stab.stitky, troj: stab.s.troj, kostra: o.stabilizace.objemKostry, stabilizace: o.stabilizace.druh };
       if (stab && stab.vcelku) dily.push(dilSeZakladnou);
       else dily.push(...dilyTela.map((d, i) => (stab && i === stab.i ? dilSeZakladnou : d)));
       for (const d of del.navic) dily.push(Object.assign({ barva: svetlejsi, otocit: false, druh: 'kolik' }, d));
@@ -1683,11 +1683,37 @@
     info.spoje = vysl.spoje || [];
     // které paty jsou v kterém dílu (bod uvnitř čepu) → jméno dílu s číslem paty, štítky náhledu (čep zespodu, spoje)
     const zb = p.podstava.vyska - (p.podstava.zakotveni - 0.6);
+    // kterému jazyku díl patří: trasa paty (i s odbočkami) dílem prochází. Číslo jazyka = číslo paty = číslo ražené na čepu
+    // a u hrdla v podstavě – stejné číslo nese název dílu i soubor STL (přání uživatele 8. 12.), i u dílů bez čepu.
+    const vic = vysl.dily.length > 1;
+    const stromyPat = L.paty.map(pa => { const st2 = [pa.cesta]; for (let zm = true; zm;) { zm = false; sitC.cesty.forEach((c2, j) => { if (!st2.includes(j) && c2.rodic && st2.includes(c2.rodic.cesta)) { st2.push(j); zm = true; } }); } return st2; });
+    const vzorkyCest = !vic ? [] : sitC.cesty.map(c => { const out = []; let sPosl = -Infinity; for (let i = 0; i < c.P.length; i++) { if (c.S[i] - sPosl < 10 && i < c.P.length - 1) continue; sPosl = c.S[i]; const r = K.polomer(c, c.S[i]); out.push([c.P[i], add(c.P[i], mul(c.U[i], -0.45 * r)), add(c.P[i], mul(c.V[i], 0.45 * r))]); } return out; });
     for (const d of vysl.dily) {
       d.paty = L.paty.map((pa, i) => i).filter(i => {
         const pa = L.paty[i], V = [-pa.U[1], pa.U[0]], q = 0.37 * pa.rp, z = zb + 1.53;
         return [[0, 0], [q, 0], [-q, 0], [0, -q]].some(([a, b]) => bodVSiti(d.sest, [pa.P[0] + V[0] * a + pa.U[0] * b + 0.0137, pa.P[1] + V[1] * a + pa.U[1] * b + 0.0071, z]));
       });
+      d.jazyky = L.paty.map((pa, i) => i); d.stitekJazyka = [];
+      if (vic) {
+        const b = G3D.obal(d.sest.poz);
+        d.jazyky = d.jazyky.filter(i => {
+          if (d.paty.includes(i)) return true;
+          for (const j of stromyPat[i]) for (const trojice of vzorkyCest[j]) for (const Q of trojice) {
+            if (Q[0] < b[0] || Q[0] > b[3] || Q[1] < b[1] || Q[1] > b[4] || Q[2] < b[2] || Q[2] > b[5]) continue;
+            if (bodVSiti(d.sest, [Q[0] + 0.0137, Q[1] + 0.0071, Q[2] + 0.0053])) { d.stitekJazyka.push({ P: trojice[0], txt: String(i + 1), druh: 'jazyk' }); return true; }
+          }
+          return false;
+        });
+      }
+      if (vic && !d.paty.length && d.jazyky.length) {
+        // díl bez čepu: jméno podle jazyka, ke kterému patří („Tělo (jazyk 3) – díl 2 (zdola)“ místo „díl 2c“)
+        const cj = cislaJazyku(d.jazyky);
+        if (s === 'useky') d.nazev = `Tělo (${cj}) – úsek ${d.poradi}`;
+        else if (s !== 'rovina' && d.poradi) d.nazev = `Tělo (${cj}) – díl ${d.poradi} (zdola)`;
+        else if (s !== 'rovina' && d.kus) d.nazev = `Tělo (${cj}) – kus ${d.kus}`;
+      }
+      // půlky v rovině z několika kusů (smyčky kapky): místo „půlka A1“ jazyky, ke kterým kus patří
+      if (vic && s === 'rovina' && d.kus && d.jazyky.length) { d.nazev = `Tělo (${cislaJazyku(d.jazyky)}) – půlka ${d.pul}`; if (d.jazyky.length > 1) d.jmeno = `jazyky${d.jazyky.map(i => i + 1).join('-')}_pulka${d.pul}`; }
       if (d.paty.length && vysl.dily.length > 1 && s !== 'rovina') {
         const cp = cislaPat(d.paty);
         // „Tělo (pata 2) – kus 2“: číslo paty hned za slovem Tělo (vzory překladu „Tělo – kus {j}“ by jinak spolkly i patu)
@@ -1695,10 +1721,21 @@
         else if (d.poradi) d.nazev = d.pis ? `Tělo (${cp}) – díl ${d.poradi}${d.pis} (zdola)` : `Tělo (${cp}) – díl ${d.poradi} (zdola)`;
         else if (d.kus) d.nazev = `Tělo (${cp}) – kus ${d.kus}`;
       }
-      const st = d.paty.map(i => ({ P: [L.paty[i].P[0], L.paty[i].P[1], zb], txt: String(i + 1), druh: 'pata' })).concat((d.znacky || []).map(q => ({ P: q.P, txt: q.txt, druh: 'spoj' })));
+      if (vic && d.jazyky.length === 1) {
+        // soubor STL nese číslo jazyka: jazyk3_dil2.stl, jazyk2_usek1.stl …
+        const kj = d.jazyky[0] + 1;
+        d.jmeno = `jazyk${kj}_` + (s === 'useky' ? `usek${d.poradi}` : s === 'rovina' ? `pulka${d.pul}${d.kus || ''}` : d.poradi ? `dil${d.poradi}` : `kus${d.kus || 1}`);
+      }
+      const st = d.paty.map(i => ({ P: [L.paty[i].P[0], L.paty[i].P[1], zb], txt: String(i + 1), druh: 'pata' })).concat((d.znacky || []).map(q => ({ P: q.P, txt: q.txt, druh: 'spoj' })), d.paty.length ? [] : d.stitekJazyka);
       d.stitkySest = st;
       d.stitkyTisk = st.length && d.prevod ? d.prevod(st.map(q => q.P)).map((P2, j) => Object.assign({}, st[j], { P: P2 })) : st;
       delete d.prevod;
+    }
+    // stejné jméno dvakrát (dva kusy téhož jazyka v jednom patře, obě půlky smyčky…) → rozlišit písmenem
+    for (const klic of ['nazev', 'jmeno']) {
+      const pocet = new Map(); for (const d of vysl.dily) pocet.set(d[klic], (pocet.get(d[klic]) || 0) + 1);
+      const por = new Map();
+      for (const d of vysl.dily) if (pocet.get(d[klic]) > 1) { const n2 = por.get(d[klic]) || 0; por.set(d[klic], n2 + 1); const pis2 = 'abcdefghijklmnopqrstuvwxyz'[n2 % 26]; d[klic] = klic === 'jmeno' ? `${d[klic]}${pis2}` : / \(zdola\)$/.test(d[klic]) ? d[klic].replace(/ \(zdola\)$/, `${pis2} (zdola)`) : `${d[klic]} ${pis2}`; }
     }
     if (s === 'cely' && !prijatelne) info.podpory = true;
     info.rovina = rovinny ? rov : null;
@@ -2040,6 +2077,13 @@
       if (x > Q[0]) n++;
     }
     return n % 2 === 1;
+  }
+  /** „jazyk 2“ / „jazyky 1, 3“ / „jazyky 1–4“ – čísla jazyků jsou čísla jejich pat (ražená na čepech a u hrdel). */
+  function cislaJazyku(seznam) {
+    const c = seznam.map(i => i + 1).sort((a, b) => a - b);
+    if (c.length === 1) return `jazyk ${c[0]}`;
+    const souvisle = c.length >= 3 && c.every((x, i) => i === 0 || x === c[i - 1] + 1);
+    return `jazyky ${souvisle ? `${c[0]}–${c[c.length - 1]}` : c.join(', ')}`;
   }
   /** „pata 2“ / „paty 1, 3“ / „paty 1–4“ (souvislá řada aspoň tří). */
   function cislaPat(seznam) {

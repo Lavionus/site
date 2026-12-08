@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Klínek pod mobil – 3D generátor</title>
+  <meta name="description" content="Generátor klínku pod mobil ležící na stole pro 3D tisk: klínek pod horní část, rampa se zarážkou, víceúhlový otočný hranol a stupňovitý klín. Úhel nebo výška, databáze telefonů a čteček, výřez pro USB-C a úhlový konektor, drážka a spona na kabel s kalibračním vzorkem, kapsa na bezdrátovou nabíječku, gumové nožičky, TPU vložka, odlehčení kruhy, šestiúhelníky, štěrbinami i voronoi, text na boku. Ergonomie podle polohy očí, stabilita a tření, výkres SVG/PDF, kontrola s opravami, STL a 3MF.">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="gen3d/gui.css">
+  <script src="../theme.js"></script>
+  <script src="../dialog.js"></script>
+  <script src="gen3d/gui.js"></script>
+  <script src="../podpis.js" defer></script>
+  <script src="lib/three.r128.min.js"></script>
+  <script src="lib/jspdf.umd.min.js" defer></script>
+  <script src="gen3d/zaklad.js"></script>
+  <script src="gen3d/scena.js"></script>
+  <script src="gen3d/koty.js"></script>
+  <script src="gen3d/aplikace.js"></script>
+  <script src="gen3d/predavka.js"></script>
+  <script src="krabicky/jadro.js"></script>
+  <script src="pantograf/pismo.js"></script>
+  <script src="klinek_mobil/jadro.js"></script>
+  <script src="klinek_mobil/vzory.js"></script>
+  <script src="klinek_mobil/stavba.js"></script>
+  <script src="klinek_mobil/fyzika.js"></script>
+  <script src="klinek_mobil/opravy.js"></script>
+  <script src="klinek_mobil/vykres.js"></script>
+  <script src="knofliky/nahled.js"></script>
+  <script src="../tvary.js"></script>
+  <style>
+  <script src="pantograf/pismo.js"></script>
+  <script src="knofliky/nahled.js"></script>
+  <script src="../tvary.js"></script>
+    :root { --sloupec: 330px; }
+    button, select, input { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    #platno { position: absolute; inset: 0; }
+    .stav3d { position: absolute; left: 10px; top: 56px; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; max-width: calc(100% - 20px); z-index: 2; }
+    .stav3d:empty { display: none; }
+    .stav3d.chyba { color: var(--danger); border-color: var(--danger); }
+    label, .popisek { display: block; font-size: 0.76rem; color: var(--text-muted); margin: 8px 0 3px; }
+    .aplikace input[type="text"], .aplikace select {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); padding: 6px 8px; font-size: 0.9rem; min-width: 0;
+    }
+    .aplikace input:focus, .aplikace select:focus { outline: none; border-color: var(--accent); }
+    input.spatne { border-color: var(--danger) !important; }
+    .mrizka { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 10px; align-items: end; }
+    .pole { min-width: 0; position: relative; }
+    .jedn { position: absolute; right: 9px; bottom: 7px; font-size: 0.72rem; color: var(--text-muted); pointer-events: none; }
+    .pole input.mm { padding-right: 30px; }
+    .zaskrt { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text); margin: 10px 0 2px; cursor: pointer; }
+    .zaskrt input { width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+    .napoveda { font-size: 0.74rem; color: var(--text-muted); margin: 6px 0 0; line-height: 1.45; }
+    .kamera-schema { display: block; max-width: 100%; height: auto; margin: 8px auto 0; }
+    .kamera-schema .tel { fill: var(--bg-elevated); stroke: var(--text-muted); stroke-width: 1.2; }
+    .kamera-schema .opora { fill: color-mix(in srgb, var(--accent) 28%, transparent); stroke: var(--accent); stroke-width: 0.8; }
+    .kamera-schema .kam { fill: color-mix(in srgb, var(--text) 35%, transparent); stroke: var(--text); stroke-width: 1; stroke-dasharray: 3 2; }
+    .kamera-schema .kapsa { fill: none; stroke: var(--ok, #2ead5b); stroke-width: 1.2; }
+    .kamera-schema .koliz { fill: color-mix(in srgb, var(--danger) 45%, transparent); stroke: var(--danger); stroke-width: 1.2; }
+    .kamera-schema text { fill: var(--text-muted); font-size: 9px; }
+    .vysledky { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+    .ok-t { color: var(--ok); } .mez-t { color: var(--warn); } .chyba-t { color: var(--danger); }
+    .tabulka { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+    .tabulka th, .tabulka td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tabulka th { color: var(--text-muted); font-weight: 600; font-size: 0.68rem; text-transform: uppercase; }
+    .tabulka td.c, .tabulka th.c { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .tabulka tr.nakup td:first-child::before { content: '🛒 '; }
+    .tabulka tr.tisk td:first-child::before { content: '🖨 '; }
+    .tabulka-obal { overflow-x: auto; }
+    kbd { font-family: inherit; font-size: 0.72rem; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--bg-elevated); color: var(--text); }
+    .skryty { display: none; }
+    dialog.napoveda-dlg { margin: auto; max-width: min(760px, 94vw); max-height: 86vh; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-panel); color: var(--text); padding: 0; }
+    dialog.napoveda-dlg::backdrop { background: color-mix(in srgb, var(--bg-deep) 70%, transparent); }
+    .napoveda-dlg .hlava { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-panel); }
+    .napoveda-dlg .hlava h2 { font-size: 1rem; margin: 0; }
+    .napoveda-dlg .telo { padding: 6px 18px 16px; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
+    .napoveda-dlg .telo b { color: var(--text); }
+    #canvas-container { position: relative; overflow: hidden; touch-action: none; cursor: grab; border-radius: 8px; border: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--bg-elevated) 92%, var(--accent) 8%) 0%, var(--bg-input) 72%); }
+    #canvas-container:active { cursor: grabbing; }
+    .rezimy { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: calc(100% - 20px);
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 4px; font-size: 0.78rem; }
+    .rezimy button { border: 1px solid transparent; background: none; color: var(--text-muted); border-radius: 6px; padding: 5px 10px; min-height: 30px; cursor: pointer; font-size: 0.78rem; }
+    .rezimy button:hover { background: var(--bg-hover); color: var(--text); }
+    .rezimy button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    @media (max-width: 600px) { .stav3d { top: 96px; } }
+    @media (min-width: 1001px) { .stred .box-obecne { flex: 0 0 40%; max-height: 40%; } }
+    .karta3d { position: absolute; right: 10px; top: 56px; z-index: 2; font-size: 0.74rem; line-height: 1.45; color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      max-width: min(250px, 55%); pointer-events: none; }
+    .karta3d:empty { display: none; }
+    .karta3d b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .karta3d .titul { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); }
+    .legenda-rezu { position: absolute; left: 10px; bottom: 10px; z-index: 2; font-size: 0.72rem; color: var(--text-muted); background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; }
+    .legenda-rezu i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #c0504d; vertical-align: -1px; margin-right: 4px; }
+    .box-obecne { max-height: 46%; }
+    .zalozky .souhrn-zal { font-weight: 400; color: var(--text-faint); font-size: 0.7rem; }
+    .zalozky .souhrn-zal:empty { display: none; }
+    .pol[aria-pressed="true"]::before { content: '✓ '; color: var(--accent); }
+    .pol[aria-pressed="false"]::before { content: '✓ '; visibility: hidden; }
+    .nab-pole input { width: 100%; box-sizing: border-box; }
+    .sloupec-nab { display: flex; flex-direction: column; }
+    .lista-stav .odznak { background: none; border: 0; padding: 2px 4px; font: inherit; cursor: pointer; color: var(--text-muted); border-radius: 4px; }
+    .lista-stav .odznak:hover { background: var(--bg-hover); }
+    .odznak.ok { color: var(--ok); } .odznak.mez { color: var(--warn); } .odznak.chyba { color: var(--danger); }
+    .box-telo .tl, .zalozka-telo .tl { background: var(--bg-control, var(--bg-elevated)); border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 9px; font: inherit; font-size: 0.82rem; color: var(--text); cursor: pointer; }
+    .box-telo .tl:hover, .zalozka-telo .tl:hover { background: var(--bg-hover); }
+    .tlacitka { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    @media (max-width: 600px) { .karta3d { display: none; } }
+    .vykres-nahled { margin-top: 8px; overflow: auto; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+    .vykres-nahled svg { display: block; width: 100%; height: auto; min-width: 520px; background: #fff; }
+    .nab-skupina { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); padding: 6px 10px 2px; }
+    .typy button span:first-child { font-size: 1.15rem; }
+    .tabulka td.chyba-t, .tabulka td.mez-t, .tabulka td.ok-t { font-weight: 600; }
+    .typy-nadpis { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); margin: 8px 0 3px; }
+    .typy.male button { padding: 5px 6px; font-size: 0.76rem; }
+    .kontrola-lista { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .kontrola-lista .stav { font-size: 0.8rem; color: var(--text-muted); }
+    .skupina-nalezu { margin: 10px 0 4px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); }
+    .nalezy { list-style: none; margin: 0; padding: 0; }
+    .nalezy li { border: 1px solid var(--border); border-left-width: 4px; border-radius: 6px; padding: 6px 9px; margin: 5px 0; font-size: 0.82rem; line-height: 1.4; background: var(--bg-elevated); cursor: pointer; }
+    .nalezy li.chyba { border-left-color: var(--danger); } .nalezy li.varovani { border-left-color: var(--warn); } .nalezy li.info { border-left-color: var(--border-strong); color: var(--text-muted); }
+    .nalezy li:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .nalezy .uroven { font-weight: 600; margin-right: 4px; }
+    .nalezy .varianty { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+    .nalezy .varianta { text-align: left; background: var(--bg-control, var(--bg-input)); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 0.78rem; color: var(--text); cursor: pointer; }
+    .nalezy .varianta:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .nalezy .varianta .zmena { color: var(--text-muted); font-size: 0.72rem; }
+    .nalezy .varianta .zmena + .zmena { display: block; margin-left: 1.4em; }
+    .nalezy .varianta .zmena b { color: var(--text); font-weight: 600; }
+    .nalezy .varianta .pozor { color: var(--warn); font-size: 0.7rem; }
+    .nalezy .bez-opravy { font-size: 0.72rem; color: var(--text-faint); margin-top: 3px; }
+    .souhrn-oprav { border: 1px solid var(--ok); border-radius: 6px; padding: 6px 9px; font-size: 0.78rem; margin-bottom: 8px; background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .souhrn-oprav ol { margin: 4px 0 0 18px; padding: 0; }
+    .zvyrazni { animation: zvyrazni 1.6s ease-out; }
+    @keyframes zvyrazni { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+    .poloha-tab td.c { text-align: right; }
+    .tabulka tr.vybrana td { background: var(--accent-soft); }
+    .ergo-svg { display: block; width: 100%; max-width: 520px; height: auto; margin-top: 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+    .ergo-svg .stul { stroke: var(--text-muted); stroke-width: 1.5; }
+    .ergo-svg .tel { fill: color-mix(in srgb, var(--text) 18%, transparent); stroke: var(--text); stroke-width: 1; }
+    .ergo-svg .dil { fill: color-mix(in srgb, var(--accent) 35%, transparent); stroke: var(--accent); stroke-width: 1; }
+    .ergo-svg .pohled { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+    .ergo-svg .normala { stroke: var(--ok); stroke-width: 1.4; fill: none; }
+    .ergo-svg .oko { fill: var(--accent); }
+    .ergo-svg text { fill: var(--text-muted); font-size: 11px; }
+    .napoveda a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="aplikace">
+    <header class="lista" role="menubar" aria-label="Hlavní nabídka">
+      <h1 title="Klínek pod mobil"><span aria-hidden="true">📲</span><span class="jmeno"> Klínek pod mobil</span></h1>
+      <div class="lista-menu">
+        <div class="menu">
+          <button class="tl" data-nabidka="nabSoubor" aria-haspopup="true" aria-expanded="false">📁 Soubor<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabSoubor" role="menu" hidden>
+            <div class="nab-pole"><label for="f_nazev">Název projektu <span class="pozn">i pro jména souborů</span></label>
+              <input id="f_nazev" type="text" data-p="nazev" data-typ="text" maxlength="120"></div>
+            <hr>
+            <button class="pol" id="btnVychozi" role="menuitem">✨ Výchozí hodnoty</button>
+            <button class="pol" id="btnUlozit" role="menuitem">💾 Uložit projekt <span class="pozn">JSON</span></button>
+            <button class="pol" id="btnNacist" role="menuitem">📂 Načíst projekt…</button>
+            <button class="pol" role="menuitem" onclick="TrubkyGui.otevriZalozku('tvary')">🗂 Moje klínky…</button>
+            <button class="pol" id="btnSdilet" role="menuitem">🔗 Sdílet odkazem <span class="pozn">celé nastavení v adrese</span></button>
+            <hr>
+            <div class="nab-nadpis">Export pro 3D tisk (tisková poloha)</div>
+            <button class="pol" id="btnStl" role="menuitem">⬇ STL – všechny díly <span class="pozn">Ctrl+S</span></button>
+            <button class="pol" id="btn3mf" role="menuitem">⬇ 3MF – všechny díly <span class="pozn">díly a barvy zvlášť (TPU)</span></button>
+            <div class="sloupec-nab" id="exportDilu"></div>
+            <button class="pol" id="btnKalibrace" role="menuitem">⬇ STL – kalibrační vzorek <span class="pozn">drážka kabelu s 5 přesahy zacvaknutí</span></button>
+            <hr>
+            <button class="pol" id="btnPng" role="menuitem">🖼 Obrázek náhledu <span class="pozn">PNG</span></button>
+            <button class="pol" id="btnModelar" role="menuitem">🧊 Otevřít v Modeláři <span class="pozn">další úpravy</span></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabPredvolby" aria-haspopup="true" aria-expanded="false">✨ Předvolby<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabPredvolby" role="menu" hidden>
+            <div class="nab-nadpis">Přepíše druh, tvar a výbavu (telefon, tření, ergonomie a tisk zůstanou)</div>
+            <div class="sloupec-nab" id="seznamPredvoleb"></div>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabZobrazeni" aria-haspopup="true" aria-expanded="false">👁 Zobrazení<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabZobrazeni" role="menu" hidden>
+            <button class="pol" id="tHrany" role="menuitemcheckbox" aria-pressed="true">✏️ Obrysové hrany <span class="pozn">H</span></button>
+            <button class="pol" id="tTisk" role="menuitemcheckbox" aria-pressed="false">🖨 Tisková poloha <span class="pozn">M</span></button>
+            <button class="pol" id="tPrevisy" role="menuitemcheckbox" aria-pressed="true">🟥 Převisy barevně <span class="pozn">P · v tiskové poloze</span></button>
+            <button class="pol" id="tRez" role="menuitemcheckbox" aria-pressed="false">✂ Řez <span class="pozn">R</span></button>
+            <button class="pol" id="tPravitka" role="menuitemcheckbox" aria-pressed="false">📏 Pravítka (mm) <span class="pozn">L</span></button>
+            <button class="pol" id="tKontext" role="menuitemcheckbox" aria-pressed="true">📱 Telefon a kabel v sestavě <span class="pozn">C</span></button>
+            <div class="nab-tip">Díl se tiskne na boku – profil leží na podložce, otvory jsou svislé a bez převisů. Řez ukáže drážky a kapsy uvnitř.</div>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabPohled" aria-haspopup="true" aria-expanded="false">🧭 Pohled<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabPohled" role="menu" hidden>
+            <button class="pol" data-pohled="iso" role="menuitem">◇ Izometrie <span class="pozn">1</span></button>
+            <button class="pol" data-pohled="shora" role="menuitem">▭ Shora <span class="pozn">2</span></button>
+            <button class="pol" data-pohled="zepredu" role="menuitem">▤ Zepředu <span class="pozn">3</span></button>
+            <button class="pol" data-pohled="zboku" role="menuitem">▥ Zboku – profil a úhel <span class="pozn">4</span></button>
+            <button class="pol" data-pohled="zespodu" role="menuitem">◌ Zespodu <span class="pozn">5</span></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabVykres" aria-haspopup="true" aria-expanded="false">📐 Výkres<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabVykres" role="menu" hidden>
+            <button class="pol" id="btnVykresZobraz" role="menuitem">📐 Zobrazit <span class="pozn">záložka Výkres</span></button>
+            <button class="pol" id="btnVykresSvg" role="menuitem">⬇ SVG</button>
+            <button class="pol" id="btnVykresPdf" role="menuitem">⬇ PDF <span class="pozn">A4 naležato, 100 %</span></button>
+          </div>
+        </div>
+        <button class="tl" id="btnZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět" disabled>↶</button>
+        <button class="tl" id="btnZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu" disabled>↷</button>
+        <button class="tl" id="btnNap" title="Nápověda (F1)">❓<span class="jmeno"> Nápověda</span></button>
+      </div>
+      <div class="lista-stav"><button class="odznak" id="stavOdznak" title="Výsledek kontrol – otevře záložku Kontrola">…</button></div>
+    </header>
+    <input type="file" id="soubor" accept=".json,application/json" class="skryty">
+
+    <nav class="prepinac-boxu" aria-label="Části nastavení">
+      <button data-ukaz="in" class="je-vstup">📐 Klínek</button>
+      <button data-ukaz="obecne" class="aktivni">📲 Náhled</button>
+      <button data-ukaz="out" class="je-vystup">Výbava 🔌</button>
+    </nav>
+
+    <main class="plocha" data-zobrazeno="obecne">
+      <aside class="box box-in" id="boxKlin" data-box="in" aria-label="Klínek a telefon">
+        <div class="box-hlava"><span class="box-znak" aria-hidden="true">📐</span><h2>Klínek a telefon</h2><span class="box-chyba" aria-hidden="true">!</span></div>
+        <div class="box-telo">
+          <div class="typy" id="paletaDruhu" role="group" aria-label="Druh dílu">
+            <button type="button" data-dlazdice="klinek" aria-pressed="true" title="Malý klín pod horní část – spodní hrana telefonu leží na stole"><span aria-hidden="true">📐</span><span>Klínek</span></button>
+            <button type="button" data-dlazdice="rampa" aria-pressed="false" title="Celý telefon leží na šikmé rampě, dole zarážka – i s kabelem a nabíječkou"><span aria-hidden="true">🛝</span><span>Rampa</span></button>
+            <button type="button" data-dlazdice="otocny" aria-pressed="false" title="Hranol s 2–4 úhly – podle čela, na které ho položíte"><span aria-hidden="true">🔄</span><span>Otočný</span></button>
+            <button type="button" data-dlazdice="stupne" aria-pressed="false" title="Stupně – horní hrana telefonu dosedne na stupeň zvoleného úhlu"><span aria-hidden="true">🪜</span><span>Stupně</span></button>
+          </div>
+          <details class="oddil" data-oddil="telefon" open>
+            <summary><span class="oddil-nazev">Telefon</span><span class="souhrn" id="sTelefon"></span></summary>
+            <div class="oddil-telo">
+              <label for="f_db">Telefon, tablet nebo čtečka <span class="pozn" id="dbDatum"></span></label>
+              <select id="f_db" aria-describedby="napTelefon"></select>
+              <div class="mrizka">
+                <div class="pole"><label for="f_td">Délka</label><input type="text" inputmode="decimal" class="mm" id="f_td" data-p="telefon.delka" title="Bez obalu – změřte posuvkou"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_ts">Šířka</label><input type="text" inputmode="decimal" class="mm" id="f_ts" data-p="telefon.sirka"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_tt">Tloušťka</label><input type="text" inputmode="decimal" class="mm" id="f_tt" data-p="telefon.tloustka" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_to">Obal (tloušťka)</label><input type="text" inputmode="decimal" class="mm" id="f_to" data-p="telefon.obal" data-krok="0.1" title="Přidá se na každou stranu délky, šířky i tloušťky"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_tm">Hmotnost s obalem</label><input type="text" inputmode="decimal" class="mm" id="f_tm" data-p="telefon.hmotnost" data-krok="5"><span class="jedn">g</span></div>
+                <div class="pole"><label for="f_tor">Telefon leží</label><select id="f_tor" data-p="telefon.orientace" data-typ="text"><option value="vyska">na výšku</option><option value="sirka">na šířku (video)</option></select></div>
+                <div class="pole" data-nasirku="1"><label for="f_tot">Horní hrana</label><select id="f_tot" data-p="telefon.otoceni" data-typ="text" title="Na které straně leží horní hrana telefonu (s fotoaparátem), když leží na šířku"><option value="vlevo">vlevo</option><option value="vpravo">vpravo</option></select></div>
+              </div>
+              <p class="napoveda" id="napTelefon"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="kamera" open>
+            <summary><span class="oddil-nazev">Fotoaparát</span><span class="souhrn" id="sKamera"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_kmr">Vyčnívající čočky</label><select id="f_kmr" data-p="kamera.reseni" data-typ="text"><option value="kapsa">kapsa v opoře</option><option value="zadne">neřešit</option></select></div>
+                <div class="pole"><label for="f_kmh">Vyčnívá nad záda</label><input type="text" inputmode="decimal" class="mm" id="f_kmh" data-p="kamera.h" data-krok="0.1" title="Změřte i s obalem – rozhoduje nejvyšší bod (čočka nebo okraj obalu kolem ní). 0 = bez fotoaparátu"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_kms">Strana</label><select id="f_kms" data-p="kamera.strana" data-typ="text" title="Při pohledu na displej, horní hrana nahoře"><option value="vlevo">vlevo</option><option value="stred">uprostřed</option><option value="vpravo">vpravo</option></select></div>
+                <div class="pole"><label for="f_kmu">Od horní hrany</label><input type="text" inputmode="decimal" class="mm" id="f_kmu" data-p="kamera.u" data-krok="0.5" title="Okraj fotomodulu od horní hrany telefonu (bez obalu)"><span class="jedn">mm</span></div>
+                <div class="pole" data-kamstrana="1"><label for="f_kmv">Od boku</label><input type="text" inputmode="decimal" class="mm" id="f_kmv" data-p="kamera.v" data-krok="0.5" title="Okraj fotomodulu od bližšího boku telefonu (bez obalu)"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_kma">Délka modulu</label><input type="text" inputmode="decimal" class="mm" id="f_kma" data-p="kamera.a" data-krok="0.5" title="Rozměr podél telefonu (shora dolů)"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_kmb">Šířka modulu</label><input type="text" inputmode="decimal" class="mm" id="f_kmb" data-p="kamera.b" data-krok="0.5" title="Rozměr napříč telefonem"><span class="jedn">mm</span></div>
+                <div class="pole" data-kapsa="1"><label for="f_kmvu">Vůle kolem</label><input type="text" inputmode="decimal" class="mm" id="f_kmvu" data-p="kamera.vule" data-krok="0.5" title="Kapsa je o tolik větší na každou stranu – i na nepřesné položení telefonu"><span class="jedn">mm</span></div>
+                <div class="pole" data-kapsa="1"><label for="f_kmvh">Vůle do hloubky</label><input type="text" inputmode="decimal" class="mm" id="f_kmvh" data-p="kamera.vuleH" data-krok="0.1"><span class="jedn">mm</span></div>
+              </div>
+              <svg id="kameraSchema" class="kamera-schema" role="img" aria-label="Schéma: telefon shora, fotoaparát a opora"></svg>
+              <p class="napoveda" id="napKamera"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="geom" open>
+            <summary><span class="oddil-nazev">Úhel a poloha</span><span class="souhrn" id="sGeom"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole" data-druh="klinek rampa"><label for="f_zad">Zadávám</label><select id="f_zad" data-p="geom.zadani" data-typ="text"><option value="uhel">úhel → výška</option><option value="vyska">výška → úhel</option></select></div>
+                <div class="pole" data-druh="klinek rampa" data-zadani="uhel"><label for="f_uh">Úhel displeje</label><input type="text" inputmode="decimal" class="mm" id="f_uh" data-p="geom.uhel" title="Sklon displeje od stolu – obvykle 8–25°"><span class="jedn">°</span></div>
+                <div class="pole" data-druh="klinek rampa" data-zadani="vyska"><label for="f_vy">Výška klínu</label><input type="text" inputmode="decimal" class="mm" id="f_vy" data-p="geom.vyska" title="Výška opory nad stolem – úhel se dopočítá"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek" data-nezarazka="1"><label for="f_pod">Podepřít do</label><input type="text" inputmode="decimal" class="mm" id="f_pod" data-p="geom.podepreni" title="Kde končí opora – % délky telefonu od spodní hrany. Nad 50 %, jinak se telefon překlopí"><span class="jedn">%</span></div>
+                <div class="pole" data-druh="otocny"><label for="f_pod2">Opora aspoň do</label><input type="text" inputmode="decimal" class="mm" id="f_pod2" data-p="geom.podepreni" title="Cíl pro výšku čel hranolu"><span class="jedn">%</span></div>
+                <div class="pole" data-druh="klinek"><label for="f_hl">Hloubka klínu</label><input type="text" inputmode="decimal" class="mm" id="f_hl" data-p="geom.hloubka" title="Délka klínu na stole (zepředu dozadu)"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek stupne"><label for="f_hmin">Nejmenší výška čela</label><input type="text" inputmode="decimal" class="mm" id="f_hmin" data-p="geom.hmin" data-krok="0.5" title="Ostrá špička klínu se zkrátí na tuto výšku"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa" data-rampacela="0"><label for="f_lr">Délka rampy</label><input type="text" inputmode="decimal" class="mm" id="f_lr" data-p="geom.delkaRampy" title="Délka šikmé plochy od zarážky – telefon může přečnívat"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa"><label for="f_pr">Podstava pod zarážkou</label><input type="text" inputmode="decimal" class="mm" id="f_pr" data-p="geom.podRampou" data-krok="0.5" title="Výška plochy u zarážky nad stolem"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa"><label for="f_sh">Výška zarážky</label><input type="text" inputmode="decimal" class="mm" id="f_sh" data-p="geom.stopH" data-krok="0.5" title="Kolmo na plochu – asi polovina tloušťky telefonu"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa"><label for="f_st">Tloušťka zarážky</label><input type="text" inputmode="decimal" class="mm" id="f_st" data-p="geom.stopT" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa"><label for="f_ztv">Zarážka</label><select id="f_ztv" data-p="geom.zarazkaTvar" data-typ="text" title="V rozích = uprostřed volno pro konektor, spodní reproduktor a mikrofon"><option value="cela">přes celou šířku</option><option value="rohy">jen v rozích (volný střed)</option></select></div>
+                <div class="pole" data-druh="rampa" data-rohy="1"><label for="f_zro">Šířka rohu</label><input type="text" inputmode="decimal" class="mm" id="f_zro" data-p="geom.zarazkaRoh" title="Šířka každé rohové zarážky od boku rampy"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="otocny"><label for="f_uhly">Úhly</label><input type="text" id="f_uhly" data-p="geom.uhly" data-typ="text" title="2–4 úhly oddělené středníkem, např. 10; 15; 20"></div>
+                <div class="pole" data-druh="otocny"><label for="f_vel">Výška opory</label><input type="text" inputmode="decimal" class="mm" id="f_vel" data-p="geom.velikost" title="0 = automaticky podle délky telefonu"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="stupne"><label for="f_stu">Úhly stupňů</label><input type="text" id="f_stu" data-p="geom.stupne" data-typ="text" title="2–5 úhlů od nejmenšího, např. 10; 15; 20"></div>
+                <div class="pole" data-druh="stupne"><label for="f_sd">Hloubka stupně</label><input type="text" inputmode="decimal" class="mm" id="f_sd" data-p="geom.stupenD"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="stupne"><label for="f_sr">Nejmenší stupeň</label><input type="text" inputmode="decimal" class="mm" id="f_sr" data-p="geom.stupenR" data-krok="0.5" title="O kolik musí být další stupeň výš – horní hrana telefonu se o něj opře"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek" data-zarazka="1"><label for="f_zh">Výška zadní hrany</label><input type="text" inputmode="decimal" class="mm" id="f_zh" data-p="geom.zarH" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek stupne" data-zarazka-st="1"><label for="f_zt">Tloušťka zadní hrany</label><input type="text" inputmode="decimal" class="mm" id="f_zt" data-p="geom.zarT" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="otocny stupne"><label for="f_pol">Telefon v náhledu</label><select id="f_pol" data-p="nahled.poloha"></select></div>
+              </div>
+              <label class="zaskrt" data-druh="rampa"><input type="checkbox" id="f_rcel" data-p="geom.rampaCela" data-typ="bool"> Rampa přes celou délku telefonu</label>
+              <label class="zaskrt" data-druh="klinek"><input type="checkbox" id="f_zar" data-p="geom.zarazka" data-typ="bool"> Zadní hrana proti sjetí dozadu <span class="pozn">(opora na konci telefonu)</span></label>
+              <p class="napoveda" id="napGeom"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="sirka" open>
+            <summary><span class="oddil-nazev">Šířka a tvar</span><span class="souhrn" id="sSirka"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_rez">Šířka</label><select id="f_rez" data-p="sirka.rezim" data-typ="text"><option value="cela">přes celou šířku telefonu</option><option value="zadana">zadaná</option><option value="dve">dvě podložky</option></select></div>
+                <div class="pole" data-sirka="zadana"><label for="f_w">Šířka dílu</label><input type="text" inputmode="decimal" class="mm" id="f_w" data-p="sirka.W"><span class="jedn">mm</span></div>
+                <div class="pole" data-sirka="dve"><label for="f_pw">Šířka podložky</label><input type="text" inputmode="decimal" class="mm" id="f_pw" data-p="sirka.podlozka"><span class="jedn">mm</span></div>
+                <div class="pole" data-sirka="dve" data-pricka="1"><label for="f_ph">Výška příčky</label><input type="text" inputmode="decimal" class="mm" id="f_ph" data-p="sirka.prickaH" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-sirka="dve" data-pricka="1"><label for="f_pd">Hloubka příčky</label><input type="text" inputmode="decimal" class="mm" id="f_pd" data-p="sirka.prickaD"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_zo">Zaoblení hran profilu</label><input type="text" inputmode="decimal" class="mm" id="f_zo" data-p="tvar.zaobleni" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_zk">Sražení boků</label><input type="text" inputmode="decimal" class="mm" id="f_zk" data-p="tvar.zkoseni" data-krok="0.1" title="45° na bočních hranách – i proti sloní noze první vrstvy"><span class="jedn">mm</span></div>
+              </div>
+              <label class="zaskrt" data-sirka="dve"><input type="checkbox" id="f_pri" data-p="sirka.pricka" data-typ="bool"> Spojit podložky příčkou <span class="pozn">(tiskne se spodkem dolů)</span></label>
+            </div>
+          </details>
+        </div>
+      </aside>
+      <section class="stred">
+        <div id="canvas-container" aria-label="3D náhled">
+          <div id="platno"></div>
+          <div class="rezimy" role="group" aria-label="Co náhled ukazuje">
+            <button type="button" data-rezim="sestava" aria-pressed="true" title="Díl s telefonem na stole">Sestava</button>
+            <button type="button" data-rezim="dily" aria-pressed="false" title="Jen tištěné díly">Díl</button>
+            <button type="button" data-rezim="tisk" aria-pressed="false" title="Díly na podložce, jak se tisknou (klávesa M)">Tisk</button>
+            <button type="button" data-rezim="kalibrace" aria-pressed="false" title="Kalibrační vzorek drážky kabelu">Kalibrace</button>
+          </div>
+          <div class="stav3d" id="stav3d">Načítám geometrické jádro…</div>
+          <div class="karta3d" id="karta3d" aria-live="polite"></div>
+          <div class="legenda-rezu" id="legRez" hidden><i></i>vnitřní plochy v řezu</div>
+          <div class="g3d-legenda" id="legPrevisy" hidden><span><i class="most"></i>strop / most</span><span><i class="previs"></i>převis – potřebuje podporu</span></div>
+          <div class="nahled-tip">tažení = otáčení · pravé tl. = posun · kolečko = zoom</div>
+        </div>
+        <div class="box box-obecne" aria-label="Výsledky, fyzika, tisk a kontrola">
+          <div class="zalozky" role="tablist">
+            <button role="tab" data-zalozka="vysledky" aria-selected="true">📊 Výsledky</button>
+            <button role="tab" data-zalozka="fyzika" aria-selected="false">⚖ Ergonomie a fyzika</button>
+            <button role="tab" data-zalozka="tisk" aria-selected="false">🖨 Tisk</button>
+            <button role="tab" data-zalozka="kusovnik" aria-selected="false">📋 Kusovník</button>
+            <button role="tab" data-zalozka="kontrola" aria-selected="false">✔ Kontrola <span class="souhrn-zal" id="sKontrola"></span></button>
+            <button role="tab" data-zalozka="vykres" aria-selected="false">📐 Výkres</button>
+            <button role="tab" data-zalozka="tvary" aria-selected="false">💾 Moje klínky</button>
+          </div>
+          <div class="zalozka-telo" data-telo="vysledky" role="tabpanel">
+            <div class="vysledky" id="vVysledky"></div>
+            <div class="tabulka-obal"><table class="tabulka poloha-tab" id="tabPolohy"></table></div>
+          </div>
+          <div class="zalozka-telo" data-telo="fyzika" role="tabpanel" hidden>
+            <div class="mrizka">
+              <div class="pole"><label for="f_oci">Oči nad stolem</label><input type="text" inputmode="decimal" class="mm" id="f_oci" data-p="ergo.oci" data-krok="10" title="Výška očí nad deskou stolu"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_vzd">Oči od telefonu</label><input type="text" inputmode="decimal" class="mm" id="f_vzd" data-p="ergo.vzdalenost" data-krok="10" title="Vodorovně od očí ke středu displeje"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_obal">Povrch telefonu</label><select id="f_obal" data-p="treni.obal" data-typ="text"><option value="bez">bez obalu (sklo, kov)</option><option value="silikon">silikonový obal</option><option value="plast">plastový / TPU obal</option></select></div>
+              <div class="pole"><label for="f_stul">Stůl</label><select id="f_stul" data-p="treni.stul" data-typ="text"><option value="drevo">dřevo, lamino</option><option value="sklo">sklo</option><option value="kamen">kámen, keramika</option><option value="latka">látková podložka</option></select></div>
+            </div>
+            <div class="tlacitka"><button type="button" class="tl" id="btnIdeal">🎯 Použít úhel kolmo k pohledu</button><button type="button" class="tl" id="btnIdealPul">Použít kompromis (polovinu)</button></div>
+            <div class="vysledky" id="vFyzika" style="margin-top:8px"></div>
+            <div class="tabulka-obal"><table class="tabulka" id="tabFyzika"></table></div>
+            <svg class="ergo-svg" id="ergoSvg" viewBox="0 0 520 200" role="img" aria-label="Pohled z boku: oči, směr pohledu a skloněný displej"></svg>
+            <p class="napoveda">Úhel kolmo k pohledu = displej nemá odlesky ani zkreslení; telefon ležící na stole se ale skoro vždy čte šikmo – kompromis je polovina.
+              Tření je orientační (12/2026, ověřit): <b>spodní hrana</b> telefonu se nesmí smeknout po stole, <b>díl</b> se nesmí posunout dozadu, <b>těžiště</b> musí být před koncem opory.
+              Klepnutí na horní okraj displeje nadzvedne spodní hranu, když opora končí daleko před koncem telefonu.</p>
+          </div>
+          <div class="zalozka-telo" data-telo="tisk" role="tabpanel" hidden>
+            <div class="mrizka">
+              <div class="pole"><label for="f_material">Materiál</label><select id="f_material" data-p="tisk.material" data-typ="text"></select></div>
+              <div class="pole"><label for="f_tpol">Tisková poloha</label><select id="f_tpol" data-p="tisk.poloha" data-typ="text"><option value="auto">automaticky</option><option value="bok">na boku (profil na podložce)</option><option value="zakladna">spodkem dolů</option></select></div>
+              <div class="pole"><label for="f_uhelt">Největší převis</label><input type="text" inputmode="decimal" class="mm" id="f_uhelt" data-p="tisk.uhel" title="Úhel od svislice, který tiskárna zvládne bez podpor"><span class="jedn">°</span></div>
+              <div class="pole"><label for="f_kusu">Kusů</label><input type="text" inputmode="numeric" class="mm" id="f_kusu" data-p="tisk.kusu"><span class="jedn">ks</span></div>
+              <div class="pole"><label for="f_px">Tisková plocha X</label><input type="text" inputmode="decimal" class="mm" id="f_px" data-p="tisk.plochaX"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_py">Tisková plocha Y</label><input type="text" inputmode="decimal" class="mm" id="f_py" data-p="tisk.plochaY"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_pz">Výška tisku</label><input type="text" inputmode="decimal" class="mm" id="f_pz" data-p="tisk.plochaZ"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_stopa">Šířka stopy</label><input type="text" inputmode="decimal" class="mm" id="f_stopa" data-p="tisk.stopa" data-krok="0.05" title="Šířka extruze – žebra a písmo aspoň 2 stopy"><span class="jedn">mm</span></div>
+              <div class="pole"><label for="f_krok">Krok kalibrace</label><input type="text" inputmode="decimal" class="mm" id="f_krok" data-p="tisk.krokKalibrace" data-krok="0.05" title="Drážky vzorku mají přesah −2 až +2 kroky"><span class="jedn">mm</span></div>
+            </div>
+            <div class="vysledky" id="vTisk" style="margin-top:8px"></div>
+            <div class="tlacitka"><button type="button" class="tl" id="btnKalibrace2">⬇ Kalibrační vzorek STL</button></div>
+            <p class="napoveda">Díl se tiskne <b>na boku</b> – profil leží na podložce, otvory odlehčení i drážky jsou svislé, <b>bez podpor</b> a s pevnými vrstvami po celém profilu.
+              Kapsy v plochách mají tvar kapky (špička nahoru). Dvě podložky spojené příčkou se tisknou spodkem dolů a otvory dostanou stříšku 45°.
+              PETG nebo PLA, 3 perimetry, výplň 15–25 %. TPU vložka se tiskne naplocho z TPU 95A.
+              <b>Lícování kabelu:</b> vytiskněte kalibrační vzorek, zacvakněte kabel do drážek 1–5 a přesah té, která drží a jde ještě vyndat, zapište do pole Přesah zacvaknutí.</p>
+          </div>
+          <div class="zalozka-telo" data-telo="kusovnik" role="tabpanel" hidden><div id="kusovnik"></div></div>
+          <div class="zalozka-telo" data-telo="kontrola" role="tabpanel" hidden>
+            <div class="kontrola-lista"><button type="button" class="tl" id="btnOpravitVse">🔧 Opravit vše</button><span class="stav" id="stavOprav"></span></div>
+            <div id="souhrnOprav"></div>
+            <div id="nalezy"></div>
+            <ul class="hlaseni" id="hlaseni" hidden></ul>
+            <div class="vysledky" id="vSit" style="margin-top:8px"></div>
+          </div>
+          <div class="zalozka-telo" data-telo="vykres" role="tabpanel" hidden>
+            <div class="tlacitka"><button type="button" class="tl" id="btnVykresSvg2">⬇ SVG</button><button type="button" class="tl" id="btnVykresPdf2">⬇ PDF</button></div>
+            <div class="vykres-nahled" id="vykresNahled" data-i18n="ne"></div>
+          </div>
+          <div class="zalozka-telo" data-telo="tvary" role="tabpanel" hidden><div id="tvary"></div></div>
+        </div>
+      </section>
+
+      <aside class="box box-out" id="boxVybava" data-box="out" aria-label="Výplň, kabel, nabíječka, protiskluz a text">
+        <div class="box-hlava"><span class="box-znak" aria-hidden="true">🔌</span><h2>Výbava</h2><span class="box-chyba" aria-hidden="true">!</span></div>
+        <div class="box-telo">
+          <details class="oddil" data-oddil="vypln" open>
+            <summary><span class="oddil-nazev">Výplň a odlehčení</span><span class="souhrn" id="sVypln"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_vzor">Vzor</label><select id="f_vzor" data-p="vypln.vzor" data-typ="text"></select></div>
+                <div class="pole" data-otvory="1"><label for="f_bun">Velikost buňky</label><input type="text" inputmode="decimal" class="mm" id="f_bun" data-p="vypln.bunka" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-otvory="1"><label for="f_zeb">Žebro</label><input type="text" inputmode="decimal" class="mm" id="f_zeb" data-p="vypln.zebro" data-krok="0.1" title="Nejtenčí stěna mezi otvory – aspoň 2 mm"><span class="jedn">mm</span></div>
+                <div class="pole" data-otvory="1"><label for="f_okr">Okrajový rám</label><input type="text" inputmode="decimal" class="mm" id="f_okr" data-p="vypln.okraj" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-otvory="1"><label for="f_kuze">Plocha pod telefonem</label><input type="text" inputmode="decimal" class="mm" id="f_kuze" data-p="vypln.kuze" data-krok="0.1" title="Plná vrstva pod opěrnou plochou a zarážkou"><span class="jedn">mm</span></div>
+                <div class="pole" data-otvory="1"><label for="f_zob">Zaoblení otvorů</label><input type="text" inputmode="decimal" class="mm" id="f_zob" data-p="vypln.zaobleni" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-vzor="voronoi"><label for="f_seed">Semínko</label><input type="text" inputmode="numeric" class="mm" id="f_seed" data-p="vypln.seed" title="Jiné číslo = jiné rozmístění buněk"></div>
+                <div class="pole" data-vzor="voronoi"><label for="f_rel">Uhlazení</label><input type="text" inputmode="numeric" class="mm" id="f_rel" data-p="vypln.relaxace" title="Kroky Lloydovy relaxace – víc = pravidelnější buňky"><span class="jedn">×</span></div>
+              </div>
+              <div class="tlacitka" data-vzor="voronoi"><button type="button" class="tl" id="btnSeed">🎲 Jiné buňky</button></div>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="kabel" open>
+            <summary><span class="oddil-nazev">Kabel</span><span class="souhrn" id="sKabel"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole" data-druh="rampa"><label for="f_kon">Konektor do telefonu</label><select id="f_kon" data-p="kabel.konektor" data-typ="text"><option value="zadny">žádný</option><option value="rovny">rovný – výřez v zarážce</option><option value="uhlovy">úhlový 90° – kanál do boku</option></select></div>
+                <div class="pole" data-druh="rampa" data-konektor="1"><label for="f_ktyp">Typ</label><select id="f_ktyp" data-p="kabel.typ" data-typ="text"><option value="usbc">USB-C</option><option value="lightning">Lightning</option><option value="microusb">micro-USB</option><option value="vlastni">vlastní rozměr</option></select></div>
+                <div class="pole" data-druh="rampa" data-konvlastni="1"><label for="f_kw">Šířka konektoru</label><input type="text" inputmode="decimal" class="mm" id="f_kw" data-p="kabel.konW" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa" data-konvlastni="1"><label for="f_kt">Tloušťka konektoru</label><input type="text" inputmode="decimal" class="mm" id="f_kt" data-p="kabel.konT" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa" data-konvlastni="1"><label for="f_kl">Délka i s ochranou</label><input type="text" inputmode="decimal" class="mm" id="f_kl" data-p="kabel.konL"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa" data-konvlastni="1"><label for="f_kul">Úhlový – délka k ohybu</label><input type="text" inputmode="decimal" class="mm" id="f_kul" data-p="kabel.uhlL"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="rampa" data-uhlovy="1"><label for="f_kstr">Kabel do boku</label><select id="f_kstr" data-p="kabel.strana" data-typ="text"><option value="vpravo">vpravo</option><option value="vlevo">vlevo</option></select></div>
+                <div class="pole" data-druh="klinek rampa stupne"><label for="f_kdr">Drážka ve spodku</label><select id="f_kdr" data-p="kabel.drazka" data-typ="text"><option value="zadna">žádná</option><option value="podelna">podélná (zepředu dozadu)</option><option value="pricna">příčná (zboku na bok)</option></select></div>
+                <div class="pole" data-druh="klinek rampa stupne" data-kabel="1"><label for="f_kd">Průměr kabelu</label><input type="text" inputmode="decimal" class="mm" id="f_kd" data-p="kabel.d" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek rampa stupne" data-kabel="1"><label for="f_kpos">Posun od středu</label><input type="text" inputmode="decimal" class="mm" id="f_kpos" data-p="kabel.posun" title="Poloha kabelu napříč – 0 = uprostřed, kladně doprava"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek rampa stupne" data-kabel="1"><label for="f_kv">Vůle drážky</label><input type="text" inputmode="decimal" class="mm" id="f_kv" data-p="kabel.vule" data-krok="0.05"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek rampa stupne" data-zacvak="1"><label for="f_kz">Přesah zacvaknutí</label><input type="text" inputmode="decimal" class="mm" id="f_kz" data-p="kabel.presahZacvaku" data-krok="0.05" title="O kolik je ústí drážky užší než kabel – vylaďte kalibračním vzorkem"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek rampa stupne" data-pricna="1"><label for="f_kpp">Poloha příčné drážky</label><input type="text" inputmode="decimal" class="mm" id="f_kpp" data-p="kabel.polohaPricne" title="% hloubky dílu zepředu"><span class="jedn">%</span></div>
+              </div>
+              <label class="zaskrt" data-druh="klinek rampa stupne" data-drazka="1"><input type="checkbox" id="f_kzac" data-p="kabel.zacvak" data-typ="bool"> Kabel do drážky zacvakne <span class="pozn">(užší ústí)</span></label>
+              <label class="zaskrt" data-druh="klinek rampa stupne"><input type="checkbox" id="f_kspo" data-p="kabel.spona" data-typ="bool"> Spona na kabel na zadní straně</label>
+              <p class="napoveda" id="napKabel"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="nabijecka" data-druh="rampa">
+            <summary><span class="oddil-nazev">Bezdrátová nabíječka</span><span class="souhrn" id="sNab"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_nt">Kapsa</label><select id="f_nt" data-p="nabijecka.typ" data-typ="text"><option value="zadna">žádná</option><option value="puk">kruhový puk nabíječky</option><option value="kruzek">magnetický kroužek</option></select></div>
+                <div class="pole" data-nab="1"><label for="f_ndb">Typický rozměr</label><select id="f_ndb"></select></div>
+                <div class="pole" data-nab="1"><label for="f_nD">Průměr</label><input type="text" inputmode="decimal" class="mm" id="f_nD" data-p="nabijecka.D" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-nab="1"><label for="f_ntl">Tloušťka</label><input type="text" inputmode="decimal" class="mm" id="f_ntl" data-p="nabijecka.tl" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-kruzek="1"><label for="f_nDv">Vnitřní průměr</label><input type="text" inputmode="decimal" class="mm" id="f_nDv" data-p="nabijecka.Dvnitr" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-nab="1"><label for="f_ns">Střed od zarážky</label><input type="text" inputmode="decimal" class="mm" id="f_ns" data-p="nabijecka.s" title="0 = polovina délky telefonu (cívka bývá uprostřed zad)"><span class="jedn">mm</span></div>
+                <div class="pole" data-nab="1"><label for="f_nv">Vyčnívá nad plochu</label><input type="text" inputmode="decimal" class="mm" id="f_nv" data-p="nabijecka.vycnivani" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-puk="1"><label for="f_nkd">Kabel nabíječky Ø</label><input type="text" inputmode="decimal" class="mm" id="f_nkd" data-p="nabijecka.kabelD" data-krok="0.1"><span class="jedn">mm</span></div>
+              </div>
+              <label class="zaskrt" data-puk="1"><input type="checkbox" id="f_nk" data-p="nabijecka.kabel" data-typ="bool"> Kanál pro kabel dozadu</label>
+              <p class="napoveda">Rozměry nabíječek jsou typické (12/2026) – změřte svůj kus posuvkou. Telefon musí ležet cívkou nad nabíječkou.</p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="protiskluz">
+            <summary><span class="oddil-nazev">Protiskluz</span><span class="souhrn" id="sProti"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole" data-druh="klinek rampa stupne"><label for="f_noz">Gumové nožičky</label><select id="f_noz" data-p="protiskluz.nozicky"><option value="0">žádné</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+                <div class="pole" data-noz="1"><label for="f_nzd">Průměr nožičky</label><input type="text" inputmode="decimal" class="mm" id="f_nzd" data-p="protiskluz.nD" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-noz="1"><label for="f_nzt">Výška nožičky</label><input type="text" inputmode="decimal" class="mm" id="f_nzt" data-p="protiskluz.nT" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-noz="1"><label for="f_nzh">Hloubka kapsy</label><input type="text" inputmode="decimal" class="mm" id="f_nzh" data-p="protiskluz.nH" data-krok="0.1" title="Nožička má vyčnívat asi 0,5–1 mm"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="klinek rampa stupne"><label for="f_pov">Plocha pod telefonem</label><select id="f_pov" data-p="protiskluz.povrch" data-typ="text"><option value="hladky">hladká</option><option value="drazky">drážkovaná</option><option value="tpu">TPU vložka (2. díl)</option></select></div>
+                <div class="pole" data-tpu="1"><label for="f_tptl">Tloušťka vložky</label><input type="text" inputmode="decimal" class="mm" id="f_tptl" data-p="protiskluz.tpuTl" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-tpu="1"><label for="f_tpv">Vůle vložky</label><input type="text" inputmode="decimal" class="mm" id="f_tpv" data-p="protiskluz.tpuVule" data-krok="0.05"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napProti"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="text">
+            <summary><span class="oddil-nazev">Text a čísla na boku</span><span class="souhrn" id="sText"></span></summary>
+            <div class="oddil-telo">
+              <label class="zaskrt"><input type="checkbox" id="f_txp" data-p="text.pouzit" data-typ="bool"> <span id="lTextPouzit">Text na boku</span></label>
+              <div class="mrizka">
+                <div class="pole" data-druh="klinek rampa" data-text="1"><label for="f_txo">Text</label><input type="text" id="f_txo" data-p="text.obsah" data-typ="text" maxlength="24" placeholder="prázdné = úhel" title="Velká písmena bez diakritiky, číslice, ° , . : -"></div>
+                <div class="pole" data-text="1"><label for="f_txv">Výška písma</label><input type="text" inputmode="decimal" class="mm" id="f_txv" data-p="text.vyska" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-text="1"><label for="f_txh">Hloubka</label><input type="text" inputmode="decimal" class="mm" id="f_txh" data-p="text.hloubka" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-text="1"><label for="f_txs">Styl</label><select id="f_txs" data-p="text.styl" data-typ="text"><option value="vyrazeny">vyražený</option><option value="vystouply">vystouplý</option></select></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<dialog class="napoveda-dlg" id="dlgNapoveda">
+  <div class="hlava"><h2>Klínek pod mobil – nápověda</h2><button class="tl" id="btnZavritNap" aria-label="Zavřít">✕</button></div>
+  <div class="telo">
+    <p><b>Co to je.</b> Telefon ležící na stole se líp čte i ovládá, když je displej trochu skloněný k vám. Generátor navrhne podložku přesně na zvolený úhel –
+      telefon leží zády na celé ploše, ne na hraně. Na stojánek nastojato použijte <a href="stojany.html">Stojany a držáky</a> (modul telefon).</p>
+    <p><b>Druhy.</b> <b>Klínek</b> podepře horní část, spodní hrana telefonu leží na stole – výsledky řeknou, kam ho položit (vzdálenost od spodní hrany).
+      Úhel lze zadat přímo, nebo zadat výšku a úhel se dopočítá. <b>Rampa</b> nese celý telefon a zarážka drží spodní hranu – jen ona má výřez pro konektor a kapsu na nabíječku.
+      <b>Otočný</b> hranol dává 2–4 úhly podle čela, na které ho položíte (číslo úhlu je na boku vzpřímeně, když je správné čelo dole); malé a velké úhly potřebují různou výšku opory, proto jde do jednoho hranolu jen omezený rozsah.
+      <b>Stupně</b>: posuňte telefon, až horní hrana dosedne na stupeň – úhel daný stupněm.</p>
+    <p><b>Fotoaparát.</b> Vyčnívající čočky by telefon zvedly a ten by se kolébal. Zadejte, kde fotomodul je (při pohledu na displej, od horní hrany a od boku telefonu bez obalu)
+      a kolik vyčnívá – <b>měřte i s obalem</b>, rozhoduje nejvyšší bod (čočka nebo okraj obalu). Kde modul leží na opoře, udělá se v ní kapsa s vůlí; schéma ukazuje telefon shora,
+      oporu a kapsu. Výběr telefonu z databáze vyplní typickou polohu modulu – je jen orientační, změřte ji. Kapsa má při tisku na boku strop zkosený 45°.</p>
+    <p><b>Rampa</b> vede ve výchozím stavu přes celou délku telefonu. Zarážku můžete nechat <b>jen v rozích</b> – uprostřed pak zůstane volno pro konektor, spodní reproduktor a mikrofon.</p>
+    <p><b>Stabilita.</b> Opora musí sahat za těžiště (nad polovinu délky), jinak se telefon překlopí dozadu. Záložka ⚖ spočítá potřebné tření spodní hrany o stůl
+      a dílu o stůl, sílu klepnutí, která telefon nadzvedne, a úhel kolmý k pohledu z výšky vašich očí (tlačítko <i>Použít</i>).</p>
+    <p><b>Tisk.</b> Díl se tiskne <b>na boku</b> – profil leží na podložce, takže otvory voronoi i drážky jsou svislé a nic nepřevisá. Sražení boků je ve schodech po 0,2 mm (to jsou vrstvy).
+      Kapsy nožiček a nabíječky mají tvar kapky (<kbd>K</kbd> přepne na kruh). Dvě podložky s příčkou se tisknou spodkem dolů. Žebra a stěny aspoň 2 mm.</p>
+    <p><b>Kabel.</b> Drážka ve spodku nechá kabel ležet na stole pod dílem, se zacvaknutím kabel v drážce drží. <b>Lícování:</b> vytiskněte kalibrační vzorek (5 drážek s různým přesahem),
+      zkuste kabel a přesah nejlepší drážky zapište. Rozměry konektorů, nabíječek a telefonů jsou typické (12/2026) – ověřte měřením.</p>
+    <p><b>Kontrola</b> ke každé chybě nabídne ověřené opravy, <b>Opravit vše</b> je provede jedním krokem zpět. <b>Výkres</b> (SVG/PDF) ukazuje bokorys s telefonem, profil s kótami a tabulku úhlů.</p>
+    <p><b>Klávesy:</b> <kbd>1</kbd>–<kbd>5</kbd> pohledy, <kbd>H</kbd> hrany, <kbd>M</kbd> tisková poloha, <kbd>P</kbd> převisy, <kbd>R</kbd> řez, <kbd>L</kbd> pravítka, <kbd>C</kbd> telefon v sestavě,
+      <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> zpět/znovu, <kbd>Ctrl+S</kbd> STL, <kbd>Ctrl+Shift+S</kbd> projekt, <kbd>F1</kbd> nápověda.</p>
+  </div>
+</dialog>
+<script src="klinek_mobil/ui.js"></script>
+</body>
+</html>

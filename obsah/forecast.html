@@ -1552,6 +1552,10 @@
     .chmi-red    { border-left-color: #ef4444; background: color-mix(in srgb, #ef4444 10%, var(--bg-elevated)); }
     .chmi-ok { font-size: 0.88rem; color: var(--text-muted); }
     .chmi-foot { font-size: 0.78rem; color: var(--text-faint); }
+    /* mapka oblasti platnosti výstrahy (v rozbalené výstraze) */
+    .loc-minimap.chmi-mapa { width: 100%; max-width: 340px; margin-top: 8px; }
+    .loc-minimap.chmi-mapa svg { max-height: 190px; }
+    .chmi-alert p.chmi-kde { margin-top: 4px; font-size: 0.82rem; white-space: normal; }
     .chmi-foot a { color: var(--accent); }
 
     /* === RADAR: přehrávač, výhled pohybu, klepnutí do mapy === */
@@ -2276,10 +2280,11 @@
           <div>
             <div class="radar-motion-text"></div>
             <div class="radar-motion-meta"></div>
-            <div class="radar-motion-legend" hidden><span class="radar-motion-legend-key">- - -</span>
-              Žlutá čárkovaná stopa na mapě ukazuje směr a rychlost posunu srážek: vede z místa, kde byly srážky
-              před hodinou, k vybranému místu (červený křížek <span style="color:#ff5b4f">✚</span>).
-              V náhledu na přehledu je stopa kvůli měřítku celého státu prodloužená na 3 hodiny.</div>
+            <div class="radar-motion-legend" hidden><span class="radar-motion-legend-key"><span style="color:#38bdf8">- -</span><span style="color:#fb923c">- -</span>- -</span>
+              Čárkovaná stopa na mapě ukazuje směr a rychlost posunu srážek: vede z místa, kde byly srážky
+              před 3 hodinami, k vybranému místu (červený křížek <span style="color:#ff5b4f">✚</span>);
+              každá barva je jedna hodina – <span style="color:#facc15">žlutá</span> poslední,
+              <span style="color:#fb923c">oranžová</span> před 2 h, <span style="color:#38bdf8">modrá</span> před 3 h.</div>
           </div>
         </div>
 
@@ -2299,6 +2304,7 @@
           <div class="legend-item"><div class="legend-color" style="background-color: #d91b00;"></div><span>Velmi silný (20–100 mm/h)</span></div>
           <div class="legend-item"><div class="legend-color" style="background-color: #ff77ff;"></div><span>Extrémní, kroupy</span></div>
           <div class="legend-item"><div class="legend-color" style="background: linear-gradient(90deg, #bfffff, #5292ff);"></div><span>Sníh</span></div>
+          <div class="legend-item"><div class="legend-color" style="background: linear-gradient(90deg, #d6b6ff, #ffb6cc, #ff5286);"></div><span>Déšť se sněhem</span></div>
           <div class="legend-item" id="nowcastLegendItem" style="display: none;">
             <div class="legend-color" style="background-color: rgba(139, 92, 246, 0.8);"></div>
             <span>Fialové časy na ose = předpověď (nowcast)</span>
@@ -3006,8 +3012,8 @@
 
         // forecast_days=4 (96 h): potřebujeme zobrazit 72 h OD AKTUÁLNÍ hodiny, ne od dnešní půlnoci
         // past_days=1: včerejšek pro kontext v 3denním grafu; daily=sunrise,sunset pro stínování nocí
-        // minutely_15=precipitation: 15min srážky pro nowcast „kdy začne pršet"
-        const hourlyUrl = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&hourly=${hourlyParams}&daily=sunrise,sunset&minutely_15=precipitation,snowfall&timezone=Europe%2FPrague&forecast_days=4&past_days=1`;
+        // minutely_15: 15min srážky pro nowcast „kdy začne pršet" (+ déšť, teplota a kód počasí kvůli typu srážek)
+        const hourlyUrl = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&hourly=${hourlyParams}&daily=sunrise,sunset&minutely_15=precipitation,snowfall,rain,temperature_2m,weather_code&timezone=Europe%2FPrague&forecast_days=4&past_days=1`;
         const aqParams = ['european_aqi', ...POLLEN_TYPES.map(p => p.key)].join(',');
         const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${coords.lat}&longitude=${coords.lon}&hourly=${aqParams}&timezone=Europe%2FPrague&forecast_days=4&past_days=1`;
 
@@ -3087,7 +3093,8 @@
 
         // 15minutové srážky pro nowcast „kdy začne pršet"
         const min15Data = hourly3DayData.minutely_15 && Array.isArray(hourly3DayData.minutely_15.time)
-          ? { time: hourly3DayData.minutely_15.time, precip: hourly3DayData.minutely_15.precipitation, snow: hourly3DayData.minutely_15.snowfall }
+          ? { time: hourly3DayData.minutely_15.time, precip: hourly3DayData.minutely_15.precipitation, snow: hourly3DayData.minutely_15.snowfall,
+              rain: hourly3DayData.minutely_15.rain, temp: hourly3DayData.minutely_15.temperature_2m, code: hourly3DayData.minutely_15.weather_code }
           : null;
 
         // Pylové koncentrace (jen Evropa; jinde API vrací null)
@@ -3214,7 +3221,7 @@
         applyChartSettings();
         addToRecentLocations(currentLocationData);
         updateCompareChart(); // lokace A se změnila → překresli porovnání
-        if (!silent) nastavLokacniPanel(false);
+        // panel lokace se po načtení NEsbaluje – otevírá a zavírá ho jen uživatel (ať jde hned uložit pozici)
         if (geomagForecastCache) checkAuroraAlert(geomagForecastCache);
 
       } catch (error) {
@@ -6207,6 +6214,26 @@
     // =========================================================
     // „KDY ZAČNE PRŠET" – nowcast z 15minutových srážek
     // =========================================================
+    /**
+     * Druh srážek v 15min kroku i: 'snih' | 'mrznouci' | 'dest'.
+     * Přednost má kód počasí (WMO) – složky rain/snowfall jsou zaokrouhlené na 0,1 mm / 0,07 cm, takže
+     * slabé srážky mívají obě nulové nebo si odporují (8. 12. 2026: „déšť“ při −2 °C a kódu 71 = sněžení).
+     * Bez kódu: podíl sněhu, jinak teplota (pod nulou kapalné = mrznoucí, nejasné = sníh).
+     */
+    function srazkyDruh15(m, i) {
+      const c = Array.isArray(m.code) ? m.code[i] : null;
+      if ([71, 73, 75, 77, 85, 86].includes(c)) return 'snih';
+      if ([56, 57, 66, 67].includes(c)) return 'mrznouci';
+      const t = Array.isArray(m.temp) ? m.temp[i] : null;
+      const snih = Array.isArray(m.snow) ? (m.snow[i] ?? 0) * 10 / 7 : 0;   // cm → mm vody
+      const dest = Array.isArray(m.rain) ? (m.rain[i] ?? 0) : null;
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(c))
+        return t != null && t < 0 ? 'mrznouci' : 'dest';
+      if (snih > 0 && snih >= 0.5 * (m.precip[i] ?? 0)) return 'snih';
+      if (dest > 0) return t != null && t < 0 ? 'mrznouci' : 'dest';
+      return t != null && t <= 0.5 ? 'snih' : 'dest';
+    }
+
     function updateRainNowcast() {
       const el = document.getElementById('rainNowcast');
       if (!el) return;
@@ -6227,8 +6254,8 @@
       const end = Math.min(start + HORIZON, m.time.length);
       const fmt = i => new Date(m.time[i]).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
 
-      // Sníh, když vodní hodnota sněžení (cm / 7 × 10 = mm) tvoří aspoň polovinu srážek
-      const snezi = i => Array.isArray(m.snow) && (m.snow[i] ?? 0) * 10 / 7 >= 0.5 * (m.precip[i] ?? 0);
+      const druh = i => srazkyDruh15(m, i);
+      const IKONA = { snih: 'snezeni', mrznouci: 'mrznouci-dest' };
 
       let icon, text, kratce;
       if ((m.precip[start] ?? 0) >= THRESH) {
@@ -6237,12 +6264,15 @@
         for (let i = start + 1; i < end - 1; i++) {
           if ((m.precip[i] ?? 0) < THRESH && (m.precip[i + 1] ?? 0) < THRESH) { stop = i; break; }
         }
-        const sneh = snezi(start);
-        icon = sneh ? 'snezeni' : 'dest';
-        kratce = sneh ? 'Právě sněží' : 'Právě prší';
-        if (sneh) text = stop >= 0
+        const d = druh(start);
+        icon = IKONA[d] || 'dest';
+        kratce = d === 'snih' ? 'Právě sněží' : d === 'mrznouci' ? 'Mrznoucí déšť' : 'Právě prší';
+        if (d === 'snih') text = stop >= 0
           ? `Právě sněží – přestane kolem ${fmt(stop)}.`
           : 'Právě sněží a v příštích 6 hodinách bez výraznější přestávky.';
+        else if (d === 'mrznouci') text = stop >= 0
+          ? `Právě padá mrznoucí déšť (náledí) – přestane kolem ${fmt(stop)}.`
+          : 'Právě padá mrznoucí déšť (náledí) a v příštích 6 hodinách bez výraznější přestávky.';
         else text = stop >= 0
           ? `Právě prší – přestane kolem ${fmt(stop)}.`
           : 'Právě prší a v příštích 6 hodinách bez výraznější přestávky.';
@@ -6258,10 +6288,12 @@
             if ((m.precip[i] ?? 0) < THRESH && (m.precip[i + 1] ?? 0) < THRESH) { stop = i; break; }
           }
           const durMin = stop > begin ? (stop - begin) * 15 : null;
-          const sneh = snezi(begin);
-          icon = sneh ? 'snezeni' : 'destnik';
-          kratce = sneh ? `Sněžení kolem ${fmt(begin)}` : `Déšť kolem ${fmt(begin)}`;
-          text = (sneh ? `Sněžení začne kolem ${fmt(begin)}` : `Déšť začne kolem ${fmt(begin)}`) + (durMin ? ` a potrvá asi ${durMin} min.` : '.');
+          const d = druh(begin);
+          icon = IKONA[d] || 'destnik';
+          const kdy = fmt(begin);
+          kratce = d === 'snih' ? `Sněžení kolem ${kdy}` : d === 'mrznouci' ? `Mrznoucí déšť kolem ${kdy}` : `Déšť kolem ${kdy}`;
+          text = (d === 'snih' ? `Sněžení začne kolem ${kdy}` : d === 'mrznouci' ? `Mrznoucí déšť (náledí) začne kolem ${kdy}`
+                                : `Déšť začne kolem ${kdy}`) + (durMin ? ` a potrvá asi ${durMin} min.` : '.');
         } else {
           icon = 'jasno';
           kratce = 'Bez srážek 6 h';
@@ -7817,7 +7849,7 @@
       // na mapě celého státu by hodinová stopa byla jen pár pixelů – kreslí se posun za 3 hodiny
       const sx = px - res.vx * 180 * m, sy = py - res.vy * 180 * m;
       // tři hodinové úseky v různých barvách; nejbližší hodina = barva stopy na záložce Radar
-      const USEKY = [{ h: 3, barva: '#38bdf8' }, { h: 2, barva: '#fb923c' }, { h: 1, barva: RADAR_STOPA_BARVA }];
+      const USEKY = RADAR_STOPA_USEKY;
       const bod = h => [px - res.vx * 60 * h * m, py - res.vy * 60 * h * m];
       // Čárky jako měřítko času: jedna čárka (dílek + mezera) = krokMin minut letu srážek.
       // Krok je nejkratší z nabídky, při kterém má čárka aspoň 8 px – hodina pak vyjde na celé dílky
@@ -8884,17 +8916,23 @@
     // (vynechány téměř průhledné odstíny, ty se berou jako „bez srážek").
     const RADAR_PALETTE_RAIN = '-10:63615914 -9:66635a19 -8:69665c1e -7:6c685d24 -6:6f6b5f29 -5:726e612e -4:75706234 -3:78736439 -2:7c75653e -1:7f786744 0:827b6949 1:857d6a4e 2:88806c54 3:8b826d59 4:8e856f5e 5:92887164 6:9e93756e 7:aa9e7978 8:b6a97e82 9:c2b4828c 10:cec08796 11:d2c48ba0 12:d6c88faa 13:dacc93b4 14:ded097be 15:88ddeeff 16:6cd1ebff 17:51c5e8ff 18:36bae5ff 19:1baee2ff 20:00a3e0ff 21:009ad5ff 22:0091caff 23:0088bfff 24:007fb4ff 25:0077aaff 26:0070a3ff 27:00699cff 28:006295ff 29:005b8eff 30:005588ff 31:005180ff 32:004e78ff 33:004a70ff 34:004768ff 35:ffee00ff 36:ffe000ff 37:ffd200ff 38:ffc500ff 39:ffb700ff 40:ffaa00ff 41:ff9f00ff 42:ff9500ff 43:ff8b00ff 44:ff8100ff 45:ff4400ff 46:f23600ff 47:e62800ff 48:d91b00ff 49:cd0d00ff 50:c10000ff 51:a80000ff 52:8f0000ff 53:760000ff 54:5d0000ff 55:ffaaffff 56:ff9fffff 57:ff95ffff 58:ff8bffff 59:ff81ffff 60:ff77ffff 61:ff6cffff 62:ff62ffff 63:ff58ffff 64:ff4effff 65:ffffffff 75:00ff00ff';
     const RADAR_PALETTE_SNOW = '-8:cdffff19 -7:ccffff26 -6:cbffff33 -5:cbffff3f -4:caffff4c -3:c9ffff59 -2:c8ffff66 -1:c7ffff72 0:c7ffff7f 1:c6ffff8c 2:c5ffff99 3:c4ffffa5 4:c3ffffb2 5:c3ffffbf 6:c2ffffcc 7:c1ffffd8 8:c0ffffe5 9:bffffff2 10:bfffffff 11:b8f8ffff 12:b2f2ffff 13:abebffff 14:a5e5ffff 15:9fdfffff 16:98d8ffff 17:92d2ffff 18:8bcbffff 19:85c5ffff 20:7fbfffff 21:78b8ffff 22:72b2ffff 23:6babffff 24:65a5ffff 25:5f9fffff 26:5b9bffff 27:5898ffff 28:5595ffff 29:5292ffff 30:4f8fffff 31:4b8bffff 32:4888ffff 33:4585ffff 34:4282ffff 35:3f7fffff 36:3b7bffff 37:3878ffff 38:3575ffff 39:3272ffff 40:2f6fffff 41:2b6bffff 42:2868ffff 43:2565ffff 44:2262ffff 45:1f5fffff 46:1b5bffff 47:1858ffff 48:1555ffff 49:1252ffff 50:0f4fffff 51:0c4bffff 52:0948ffff 53:0645ffff 54:0242ffff 55:003fffff 56:003bffff 57:0038ffff 58:0035ffff 59:0032ffff 60:002fffff 61:002bffff 62:0028ffff 63:0025ffff 64:0022ffff 65:001fffff 66:001bffff 67:0018ffff 68:0015ffff 69:0012ffff 70:000fffff 71:000cffff 72:0009ffff 73:0006ffff 74:0002ffff 75:0000ffff';
+    // Smíšené srážky (déšť se sněhem, mrznoucí): RainViewer je s volbou snow=1 kreslí růžově
+    // (a slabé i fialově), v oficiální tabulce chybí. Odstíny kalibrované 8. 12. 2026 porovnáním
+    // dlaždic …/2/1_1.png a …/2/1_0.png (ta má vše v barvách deště, dBZ pixel po pixelu stejné);
+    // růžová 45–60 dBZ protažená lineárně. Bez nich se růžová brala jako 55 dBZ „kroupy“.
+    const RADAR_PALETTE_MIX = '-8:fff7f919 -7:fff4f726 -6:fff0f433 -5:ffecf23f -4:ffe9ef4c -3:ffe5ed59 -2:ffe1ea66 -1:ffdee872 0:ffdae57f 1:ffd6e28c 2:ffd3e099 3:ffcfdda5 4:ffcbdbb2 5:ffc8d8bf 6:ffc4d6cc 7:ffc0d3d8 8:ffbdd1e5 9:ffb9cef2 10:ffb6ccff 11:ffb2c9ff 12:ffaec6ff 13:ffaac4ff 14:ffa7c1ff 15:ffa3bfff 16:ff9fbcff 17:ff9cb9ff 18:ff98b7ff 19:ff94b4ff 20:ff91b2ff 21:ff8dafff 22:ff89adff 23:ff86aaff 24:ff82a7ff 25:ff7ea5ff 26:ff7ba2ff 27:ff77a0ff 28:ff739dff 29:ff709bff 30:ff6c98ff 31:ff6895ff 32:ff6593ff 33:ff6190ff 34:ff5d8eff 35:ff5a8bff 36:ff5689ff 37:ff5286ff 38:ff4f83ff 39:ff4b81ff 40:ff477eff 41:ff447cff 42:ff4079ff 43:ff3c77ff 44:ff3974ff 45:ff3571ff 46:ff326fff 47:ff2e6cff 48:ff2a6aff 49:ff2767ff 50:ff2364ff 51:ff1f62ff 52:ff1b5fff 53:ff185dff 54:ff145aff 55:ff1058ff 56:ff0d55ff 57:ff0952ff 58:ff0550ff 59:ff024dff 60:ff004bff -8:f9f5ff19 -7:f7f1ff26 -6:f4ecff33 -5:f2e8ff3f -4:efe3ff4c -3:eddfff59 -2:eadaff66 -1:e8d6ff72 0:e5d1ff7f 1:e2ccff8c 2:e0c8ff99 3:ddc3ffa5 4:dbbfffb2 5:d8baffbf 6:d6b6ffcc 7:d3b1ffd8 8:d1adffe5 9:cea8fff2 10:cca4ffff 11:caa2feff 12:c9a1feff 13:c79ffdff 14:c69efdff 15:c59dfcff 16:c39bfcff 17:c29afbff 18:c199fbff';
     const RADAR_PALETTE = (() => {
-      const parse = (s, snow) => s.split(' ').map(p => {
+      const parse = (s, snow, mix) => s.split(' ').map(p => {
         const [dbz, hex] = p.split(':');
-        return { dbz: +dbz, snow, r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16),
+        return { dbz: +dbz, snow, mix, r: parseInt(hex.slice(0, 2), 16), g: parseInt(hex.slice(2, 4), 16),
                  b: parseInt(hex.slice(4, 6), 16), a: parseInt(hex.slice(6, 8), 16) };
       });
-      return [...parse(RADAR_PALETTE_RAIN, false), ...parse(RADAR_PALETTE_SNOW, true)];
+      return [...parse(RADAR_PALETTE_RAIN, false, false), ...parse(RADAR_PALETTE_SNOW, true, false),
+              ...parse(RADAR_PALETTE_MIX, false, true)];
     })();
     const radarColorCache = new Map();
 
-    /** Barva pixelu dlaždice → { dbz, snow } nebo null (bez srážek). Nejbližší barva palety. */
+    /** Barva pixelu dlaždice → { dbz, snow, mix } nebo null (bez srážek). Nejbližší barva palety. */
     function radarColorInfo(r, g, b, a) {
       if (a < 20) return null;
       const key = ((r << 24) | (g << 16) | (b << 8) | a) >>> 0;
@@ -8905,7 +8943,7 @@
         const d = (p.r - r) ** 2 + (p.g - g) ** 2 + (p.b - b) ** 2 + (p.a - a) ** 2;
         if (d < bestD) { bestD = d; best = p; }
       }
-      hit = best ? { dbz: best.dbz, snow: best.snow } : null;
+      hit = best ? { dbz: best.dbz, snow: best.snow, mix: best.mix } : null;
       if (radarColorCache.size < 20000) radarColorCache.set(key, hit);
       return hit;
     }
@@ -8919,6 +8957,7 @@
       if (!info) return 'Bez srážek';
       const d = info.dbz;
       if (info.snow) return d < 20 ? 'Slabé sněžení' : d < 30 ? 'Mírné sněžení' : 'Silné sněžení';
+      if (info.mix) return d < 20 ? 'Slabý déšť se sněhem' : d < 30 ? 'Mírný déšť se sněhem' : 'Silný déšť se sněhem';
       if (d < 15) return 'Velmi slabé srážky';
       if (d < 25) return 'Slabý déšť';
       if (d < 35) return 'Mírný déšť';
@@ -9044,6 +9083,8 @@
     const RADAR_MOTION_HALF = 160;      // poloviční šířka výřezu v px (~250 km)
     const RADAR_MOTION_MAX_KMH = 130;
     const RADAR_STOPA_BARVA = '#facc15';   // žlutá stopa pohybu srážek (mapa i náhled v kartě)
+    // úseky stopy po hodinách (od nejvzdálenější); nejbližší hodina žlutě
+    const RADAR_STOPA_USEKY = [{ h: 3, barva: '#38bdf8' }, { h: 2, barva: '#fb923c' }, { h: 1, barva: RADAR_STOPA_BARVA }];
     const RADAR_MOTION_LEAD_MIN = 120;
     const RADAR_RAIN_DBZ = 15;          // od kdy se počítá „prší" (pod tím mrholení / virga)
     let radarMotionKey = '';
@@ -9051,7 +9092,7 @@
     let radarMotionTimer = null;
     let radarMotionLayers = [];
 
-    /** Výřez kolem bodu jako mřížka dBZ (−128 = bez srážek) + příznak sněhu. */
+    /** Výřez kolem bodu jako mřížka dBZ (−128 = bez srážek) + typ srážek v poli snow (0 déšť, 1 sníh, 2 smíšené). */
     async function radarMotionGrid(path, cx, cy) {
       const W = RADAR_MOTION_HALF * 2, x0 = cx - RADAR_MOTION_HALF, y0 = cy - RADAR_MOTION_HALF;
       const canvas = document.createElement('canvas'); canvas.width = canvas.height = W;
@@ -9071,7 +9112,7 @@
       for (let i = 0, k = 0; k < dbz.length; i += 4, k++) {
         const info = radarColorInfo(d[i], d[i + 1], d[i + 2], d[i + 3]);
         dbz[k] = info ? Math.max(-127, Math.min(127, info.dbz)) : -128;
-        snow[k] = info && info.snow ? 1 : 0;
+        snow[k] = !info ? 0 : info.snow ? 1 : info.mix ? 2 : 0;
       }
       return { W, dbz, snow };
     }
@@ -9136,7 +9177,7 @@
           const v = grid.dbz[yy * W + xx];
           if (v > best) { best = v; snow = grid.snow[yy * W + xx]; }
         }
-      return { dbz: best, snow: !!snow };
+      return { dbz: best, snow: snow === 1, mix: snow === 2 };
     }
 
     /**
@@ -9156,24 +9197,29 @@
       const long = radarEstimateShift(g2, g0, maxPx);
       const vx = long.dx / span, vy = long.dy / span;            // px/min
       // kontrola konzistence druhým (kratším) párem
-      let consistent = true;
+      let consistent = true, shortGain = 0;
       if (g1) {
         const s1 = (times[2] - times[1]) / 60;
         const short = radarEstimateShift(g1, g0, Math.ceil(RADAR_MOTION_MAX_KMH / 60 * s1 / kmPerPx));
         const diffKmh = Math.hypot(short.dx / s1 - vx, short.dy / s1 - vy) * kmPerPx * 60;
         consistent = diffKmh < 25;
+        shortGain = short.gain;
       }
       out.vx = vx; out.vy = vy;
       out.speedKmh = Math.hypot(vx, vy) * kmPerPx * 60;
       out.bearingTo = (Math.atan2(vx, -vy) * 180 / Math.PI + 360) % 360;
-      out.confidence = (long.gain > 0.25 && consistent) ? 'dobrá' : (long.gain > 0.1 ? 'střední' : 'nízká');
+      // Pomalý plošný déšť se za 20 min posune jen o pár px a jeho drobná struktura se mezitím
+      // promíchá – zisk shody je pak malý, i když je směr správný. Shoda dvou nezávislých párů
+      // (−20 → 0 a −10 → 0) je ale sama o sobě dobrý důkaz, proto stačí i menší zisk.
+      const shodaParu = consistent && g1 && long.gain > 0.04 && shortGain > 0.04;
+      out.confidence = (long.gain > 0.25 && consistent) ? 'dobrá' : (long.gain > 0.1 || shodaParu ? 'střední' : 'nízká');
 
       // průběh nad lokací: v čase τ dorazí to, co je teď v bodě střed − v·τ
       const series = [];
       for (let tau = 0; tau <= RADAR_MOTION_LEAD_MIN; tau += 5) {
         const v = radarGridMax(g0, c - vx * tau, c - vy * tau, 2);
         if (!v) break;                                             // dál už data nesahají
-        series.push({ tau, dbz: v.dbz, snow: v.snow });
+        series.push({ tau, dbz: v.dbz, snow: v.snow, mix: v.mix });
       }
       out.series = series;
       out.horizon = series.length ? series[series.length - 1].tau : 0;
@@ -9219,7 +9265,8 @@
         meta.textContent = ''; return;
       }
       const place = loc.name || 'vybrané místo';
-      const kind = s => s && s.snow ? 'sněžení' : 'déšť';
+      const druh = s => s && s.snow ? 'Sněžení' : s && s.mix ? 'Déšť se sněhem' : 'Déšť';
+      const pada = s => s && s.snow ? 'sněží' : s && s.mix ? 'padá déšť se sněhem' : 'prší';
       if (res.state === 'dry') {
         text.innerHTML = `V okolí ~250 km od místa <b>${place}</b> radar srážky nezachycuje.`;
         meta.textContent = '';
@@ -9229,7 +9276,7 @@
         // Málo nebo nesouvislé srážky v okolí – směr a čas příchodu by byly jen hádání
         const now = res.series && res.series[0];
         const here = now && now.dbz >= RADAR_RAIN_DBZ
-          ? `Nad místem <b>${place}</b> právě ${now.snow ? 'sněží' : 'prší'} (${radarIntensityLabel(now).toLowerCase()}).`
+          ? `Nad místem <b>${place}</b> právě ${pada(now)} (${radarIntensityLabel(now).toLowerCase()}).`
           : `Nad místem <b>${place}</b> teď radar srážky nezachycuje.`;
         text.innerHTML = `${here} Pohyb srážek v okolí se nepodařilo spolehlivě určit – jsou slabé, řídké nebo daleko.`;
         meta.textContent = 'Odhad z posledních 20 minut radaru';
@@ -9239,11 +9286,11 @@
         : `Srážky se posouvají od ${radarCompassFrom(res.bearingTo)} rychlostí ~${Math.round(res.speedKmh / 5) * 5} km/h.`;
       let main;
       if (res.state === 'raining') {
-        main = `Nad místem <b>${place}</b> právě ${res.peak && res.peak.snow ? 'sněží' : 'prší'}` +
+        main = `Nad místem <b>${place}</b> právě ${pada(res.peak)}` +
           (res.endMin != null ? ` – podle posunu srážek skončí asi za <b>${res.endMin} min</b>.`
                               : ` a v nejbližších ${res.horizon} min nejspíš neskončí.`);
       } else if (res.state === 'coming') {
-        main = `${kind(res.peak) === 'sněžení' ? 'Sněžení' : 'Déšť'} dorazí nad <b>${place}</b> asi za <b>${res.startMin} min</b>` +
+        main = `${druh(res.peak)} dorazí nad <b>${place}</b> asi za <b>${res.startMin} min</b>` +
           ` (${radarIntensityLabel(res.peak).toLowerCase()}).`;
       } else {
         main = `Do ${res.horizon} min srážky nad <b>${place}</b> podle posunu radaru nečekám.`;
@@ -9253,16 +9300,19 @@
         (res.horizon < RADAR_MOTION_LEAD_MIN ? ` · dosah ${res.horizon} min` : '') +
         ' · bouřky mohou rychle vznikat a zanikat';
 
-      // stopa pohybu: odkud srážky přicházejí (poloha před hodinou → lokace)
+      // stopa pohybu: odkud srážky přicházejí – poloha před 3, 2 a 1 hodinou → lokace, každá hodina
+      // jinou barvou jako v náhledu v kartě (pomalé srážky by jinak měly na mapě státu stopu jen pár px)
       if (radarMap && res.speedKmh >= 5) {
         const crs = L.CRS.EPSG3857;
         const p = crs.latLngToPoint(L.latLng(loc.lat, loc.lon), RADAR_MOTION_ZOOM);
-        const from = crs.pointToLatLng(L.point(p.x - res.vx * 60, p.y - res.vy * 60), RADAR_MOTION_ZOOM);
-        // tenký černý obrys pod žlutou čárou (stejné čárkování, o 1,6 px širší) – nesplývá s mapou
+        const bod = h => crs.pointToLatLng(L.point(p.x - res.vx * 60 * h, p.y - res.vy * 60 * h), RADAR_MOTION_ZOOM);
+        // tenký černý obrys pod barevnou čárou (stejné čárkování, o 1,6 px širší) – nesplývá s mapou
         const spolecne = { dashArray: '6 6', lineCap: 'round', interactive: false };
-        const obrys = L.polyline([from, [loc.lat, loc.lon]], { ...spolecne, color: '#000', weight: 4.6, opacity: 1 });
-        const line = L.polyline([from, [loc.lat, loc.lon]], { ...spolecne, color: RADAR_STOPA_BARVA, weight: 3, opacity: 1 });
-        radarMotionLayers = [obrys.addTo(radarMap), line.addTo(radarMap)];
+        RADAR_STOPA_USEKY.forEach(u => {
+          const usek = [bod(u.h), bod(u.h - 1)];
+          radarMotionLayers.push(L.polyline(usek, { ...spolecne, color: '#000', weight: 4.6, opacity: 1 }).addTo(radarMap),
+                                 L.polyline(usek, { ...spolecne, color: u.barva, weight: 3, opacity: 1 }).addTo(radarMap));
+        });
         legend.hidden = false;
       }
     }
@@ -9667,7 +9717,7 @@
         const subs = area.subareas || [];
         return area.whole_area || !subs.length || subs.some(s => ids.has(s.id || s));
       };
-      const out = [], seen = new Set();
+      const out = [], seen = new Map();
       for (const g of (data && data.phenomenon_groups) || []) {
         for (const ag of g.area_groups || []) {
           if (!(ag.areas || []).some(hits)) continue;
@@ -9678,19 +9728,67 @@
             if (to && to <= now) continue;
             if (from && from - now > 48 * 3600 * 1000) continue;
             const key = `${a.phenomenon}|${a.t_from}|${a.t_to}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
-            out.push({
+            if (seen.has(key)) { seen.get(key).areas.push(...(ag.areas || [])); continue; }
+            const v = {
               phenomenon: a.phenomenon, category: g.phenomenon_category, severity: a.severity,
               certainty: a.certainty, from, to, active: !from || from <= now,
               headline: (a.headline && a.headline.cz) || '', description: (a.description && a.description.cz) || '',
-              instruction: (a.instruction && a.instruction.cz) || ''
-            });
+              instruction: (a.instruction && a.instruction.cz) || '',
+              areas: [...(ag.areas || [])]   // kde výstraha platí (kraje / ORP / smogové oblasti) – pro mapku
+            };
+            seen.set(key, v);
+            out.push(v);
           }
         }
       }
       const rank = { Extreme: 3, Severe: 2, Moderate: 1 };
       return out.sort((x, y) => (y.active - x.active) || ((rank[y.severity] || 0) - (rank[x.severity] || 0)) || ((x.from || 0) - (y.from || 0)));
+    }
+
+    /**
+     * Čistá funkce: kódy ORP, které pokrývají oblasti výstrahy. Oblast je kraj (cz.chmi.region:CZ020),
+     * přímo ORP (cz.chmi.orp:2101) nebo smogová oblast (o3 / pm10 / so2-no2); kraj či smogová oblast
+     * buď celá (whole_area nebo bez subareas), nebo jen vyjmenované ORP v subareas.
+     */
+    function chmiOrpKodyOblasti(areas, orpList) {
+      const kody = new Set();
+      const POLE = { region: 'region', o3: 'o3', pm10: 'pm10', 'so2-no2': 'so2' };
+      for (const area of areas || []) {
+        const m = /^cz\.chmi\.([a-z0-9-]+):(.+)$/.exec(area.id || '');
+        if (!m) continue;
+        const [, typ, kod] = m;
+        if (typ === 'orp') { kody.add(kod); continue; }
+        const pole = POLE[typ];
+        if (!pole) continue;
+        const subs = (area.subareas || []).map(x => String((x && x.id) || x)).filter(Boolean);
+        if (area.whole_area || !subs.length) {
+          orpList.forEach(o => { if (o[pole] != null && String(o[pole]) === kod) kody.add(o.code); });
+        } else {
+          subs.forEach(id => { const mm = /^cz\.chmi\.orp:(.+)$/.exec(id); if (mm) kody.add(mm[1]); });
+        }
+      }
+      return kody;
+    }
+
+    const CHMI_BARVY = { yellow: '#facc15', orange: '#f97316', red: '#ef4444', info: '#94a3b8' };
+
+    /** Mapka ČR po ORP: zasažené obarvené podle stupně, puntík = vybrané místo; pod ní „Platí pro: …". */
+    function chmiMapaHtml(alert, orpList, loc, cls) {
+      const kody = chmiOrpKodyOblasti(alert.areas, orpList);
+      if (!kody.size || !orpList.length) return '';
+      if (!locCzPaths) locCzPaths = locCzPathsBuild(orpList);
+      const barva = CHMI_BARVY[cls] || CHMI_BARVY.info;
+      // zasažené ORP až nakonec, ať jejich obrys nepřekryjí sousedé
+      const inner = [...orpList.filter(o => !kody.has(o.code)), ...orpList.filter(o => kody.has(o.code))]
+        .map(o => kody.has(o.code)
+          ? `<path class="orp" fill-rule="evenodd" style="fill:${barva};stroke:${barva}" d="${locCzPaths[o.code]}"/>`
+          : `<path class="orp" fill-rule="evenodd" d="${locCzPaths[o.code]}"/>`).join('');
+      const celaCr = orpList.every(o => kody.has(o.code));
+      const jmena = [...new Set((alert.areas || []).map(a => a.name + (a.whole_area || !(a.subareas || []).length ? '' : ' (část)')).filter(Boolean))];
+      const popisek = celaCr ? 'celá ČR' : `${kody.size} ORP`;
+      const kde = celaCr ? 'celé území ČR' : jmena.join(', ');
+      return `<div class="loc-minimap chmi-mapa">${locMinimapSvg(locProjekce(LOC_CZ_BOX), inner, loc.lat, loc.lon, popisek)}</div>` +
+        (kde ? `<p class="chmi-kde"><b>Platí pro:</b> ${chmiEscape(kde)}</p>` : '');
     }
 
     function chmiFormatTime(ms, now = Date.now()) {
@@ -9715,10 +9813,10 @@
       const loc = currentLocationData;
       const seq = ++chmiUpdateSeq;
       if (!loc) { box.hidden = true; return; }
-      let orp;
+      let orp, orpList;
       try {
-        const list = await chmiLoadOrp();
-        orp = chmiFindOrp(list, loc.lat, loc.lon);
+        orpList = await chmiLoadOrp();
+        orp = chmiFindOrp(orpList, loc.lat, loc.lon);
       } catch (e) { box.hidden = true; return; }
       if (seq !== chmiUpdateSeq) return;
       if (!orp) { box.hidden = true; return; }          // mimo ČR – ČHMÚ nevydává
@@ -9756,7 +9854,8 @@
         const when = a.active
           ? (a.to ? `platí do ${chmiFormatTime(a.to)}` : 'platí do odvolání')
           : `od ${chmiFormatTime(a.from)}${a.to ? ' do ' + chmiFormatTime(a.to) : ''}`;
-        const more = [a.description, a.instruction].filter(Boolean).map(t => `<p>${chmiEscape(t)}</p>`).join('');
+        const more = chmiMapaHtml(a, orpList, loc, lvl.cls) +
+          [a.description, a.instruction].filter(Boolean).map(t => `<p>${chmiEscape(t)}</p>`).join('');
         const head = `<span class="chmi-icon">${fcIkona('varovani')}</span><span class="chmi-name">${chmiEscape(name)}</span>` +
           `<span class="chmi-when">${a.active ? '' : '<b>Očekává se</b> · '}${when}</span>`;
         return more

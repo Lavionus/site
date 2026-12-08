@@ -16,14 +16,14 @@ const CASTI = {
   sklivec:       { barva: '#cfe6f7', rez: '#d3ebfb', poradi: 1, pruhl: 0.06, rezPruhl: 0.2, seg: 72, preskoc: true },
   predni_komora: { barva: '#bfe3ff', rez: '#b4dcfa', poradi: 2, bezPovrchu: true, rezPruhl: 0.42, seg: 72, preskoc: true },
   zadni_komora:  { barva: '#bfe3ff', rez: '#9fd0f5', poradi: 3, bezPovrchu: true, rezPruhl: 0.5, seg: 216, preskoc: true },
-  belima:        { barva: '#f1ede4', rez: '#e7dfcd', poradi: 4, seg: 96, hruby: 0.42, lak: 0.35 },
+  belima:        { barva: '#f1ede4', rez: '#e7dfcd', poradi: 4, seg: 96, hruby: 0.36, mat: 'std' },
   cevnatka:      { barva: '#6e2c2a', rez: '#8c2f2c', poradi: 5, seg: 96, hruby: 0.8 },
   sitnice:       { barva: '#d98a62', rez: '#f2b25e', poradi: 6, seg: 144, hruby: 0.7 },
   rasnate:       { barva: '#8d5244', rez: '#b0604b', poradi: 7, seg: 216, hruby: 0.75 },
-  duhovka:       { barva: '#6b4424', rez: '#5b3a22', poradi: 8, seg: 120, hruby: 0.62 },
-  rohovka:       { barva: '#eef7ff', rez: '#a9d8ee', poradi: 9, pruhl: 0.2, seg: 96, hruby: 0.03, lak: 1, preskoc: 'kolmo' },
-  spojivka:      { barva: '#ffffff', rez: '#f3bdb4', poradi: 10, pruhl: 0.55, seg: 96, hruby: 0.25, lak: 0.6, preskoc: true },
-  cocka:         { barva: '#f3ecc9', rez: '#f8eaa2', poradi: 11, pruhl: 0.42, seg: 96, hruby: 0.08, lak: 0.6 },
+  duhovka:       { barva: '#6b4424', rez: '#5b3a22', poradi: 8, seg: 120, hruby: 0.62, mat: 'std' },
+  rohovka:       { barva: '#eef7ff', rez: '#a9d8ee', poradi: 9, pruhl: 0.2, seg: 96, hruby: 0.03, lak: 1, mat: 'fyz', preskoc: 'kolmo' },
+  spojivka:      { barva: '#ffffff', rez: '#f3bdb4', poradi: 10, pruhl: 0.55, seg: 96, hruby: 0.22, mat: 'std', preskoc: true },
+  cocka:         { barva: '#f3ecc9', rez: '#f8eaa2', poradi: 11, pruhl: 0.42, seg: 96, hruby: 0.08, mat: 'std' },
   cocka_jadro:   { cast: 'cocka', barva: '#eedc9a', rez: '#f0d57a', poradi: 12, bezPovrchu: true, seg: 72 },
   trabekula:     { barva: '#c8b092', rez: '#d7c09c', poradi: 13, seg: 96 },
   schlemm:       { barva: '#34457c', rez: '#34457c', poradi: 14, seg: 96 },
@@ -33,7 +33,10 @@ const CASTI = {
   prstenec:      { barva: '#e3dccb', rez: '#e3dccb', poradi: 25, hruby: 0.6 },
   kladka:        { barva: '#dfe6ea', rez: '#dfe6ea', poradi: 26, hruby: 0.5 }
 };
-J.SVALY.forEach((s, i) => { CASTI[s.id] = { barva: '#a23a36', rez: '#b8494a', poradi: 15 + i, sval: true, hruby: 0.6 }; });
+J.SVALY.forEach((s, i) => { CASTI[s.id] = { barva: '#a23a36', rez: '#b8494a', poradi: 15 + i, sval: true, hruby: 0.55, mat: 'std' }; });
+/* Části schované uvnitř oka: bez řezu a s viditelnou bělimou se vůbec nekreslí (šetří grafickou kartu). */
+const UVNITR = new Set(['sklivec', 'sitnice', 'cevnatka', 'cocka_jadro', 'schlemm']);
+const SEG_VYBER = 36;        // hrubší sítě pro hledání části pod ukazatelem
 const BARVA_SLACHY = new THREE.Color('#e2d6bd'), BARVA_SVALU = new THREE.Color('#a23a36'), BARVA_STAHU = new THREE.Color('#ea5a48');
 
 export const BARVY_OCI = {
@@ -355,7 +358,8 @@ export class Model {
     this._kresli = true;
     this._tweeny = [];
 
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' });
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: (window.devicePixelRatio || 1) < 1.5, alpha: true, stencil: true, powerPreference: 'high-performance' });
+    this._kvalita = 1; this._kvalitaPohyb = 1; this._pomale = 0; this._rychle = 0; this._posledni = 0;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.localClippingEnabled = true;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
@@ -394,6 +398,7 @@ export class Model {
     kontejner.appendChild(this.bublina);
 
     this._paprsek = new THREE.Raycaster();
+    this.matVyber = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
     this._stavDily();
     this.prestav();
     this.rez();
@@ -409,9 +414,14 @@ export class Model {
   /* ----- materiály a díly ----- */
 
   _material(klic, def) {
-    const spol = { side: THREE.DoubleSide, clippingPlanes: this.aktivniRoviny, clipIntersection: false };
-    const m = new THREE.MeshPhysicalMaterial(Object.assign({ color: def.barva, roughness: def.hruby == null ? 0.6 : def.hruby,
-      metalness: 0, clearcoat: def.lak || 0, clearcoatRoughness: 0.08 }, spol));
+    // bez řezu stačí přední stěny (tělesa jsou uzavřená); oboustranně se kreslí až při řezu – viz rez()
+    const spol = { color: def.barva, side: THREE.FrontSide, clippingPlanes: this.aktivniRoviny, clipIntersection: false };
+    const hruby = def.hruby == null ? 0.6 : def.hruby;
+    const m = def.mat === 'fyz' ? new THREE.MeshPhysicalMaterial(Object.assign({ roughness: hruby, metalness: 0, clearcoat: def.lak || 0, clearcoatRoughness: 0.08 }, spol))
+      : def.mat === 'std' ? new THREE.MeshStandardMaterial(Object.assign({ roughness: hruby, metalness: 0 }, spol))
+      : new THREE.MeshLambertMaterial(spol);
+    // matné materiály nedostávají světlo z okolí (odlesky) – trochu vlastního svitu je drží stejně jasné jako dřív
+    if (m.isMeshLambertMaterial) { m.emissive.copy(m.color).multiplyScalar(0.2); m.userData.svit = m.emissive.clone(); }
     if (def.pruhl != null) { m.transparent = true; m.opacity = def.pruhl; m.depthWrite = false; }
     if (def.sval) { m.vertexColors = true; m.color.set('#ffffff'); }       // barvu nesou vrcholy (šlacha světlá, bříško červené)
     return m;
@@ -433,7 +443,8 @@ export class Model {
     }
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
     mesh.userData.klic = klic; mesh.userData.cast = cast;
-    mesh.renderOrder = def.pruhl != null ? 200 + def.poradi : 0;
+    // bělima se kreslí první: co je za ní schované, zahodí grafická karta už testem hloubky
+    mesh.renderOrder = def.pruhl != null ? 200 + def.poradi : klic === 'belima' ? -5 : 0;
     if (def.bezPovrchu) mesh.material.visible = false;
     skupina.add(mesh);
     // masky a záslepky pro obě roviny řezu
@@ -460,7 +471,18 @@ export class Model {
       z.onAfterRender = rr => rr.clearStencil();
       this.rezSkupina.add(z); zaslepky.push(z);
     }
-    this.dily[klic] = { mesh, cast, masky, zaslepky, def, klic };
+    // Řez procházející osou oka: řezná plocha rotačního tělesa je přímo jeho profil – nakreslí se jako hotová
+    // plocha a maskování přes stencil (čtyři průchody tělesem navíc) odpadá. Viz _stavRezy().
+    const matRezu = new THREE.MeshLambertMaterial({ color: def.rez, side: THREE.DoubleSide, transparent: def.rezPruhl != null,
+      opacity: def.rezPruhl == null ? 1 : def.rezPruhl, depthWrite: def.rezPruhl == null });
+    matRezu.emissive.copy(matRezu.color).multiplyScalar(0.14); matRezu.userData.svit = matRezu.emissive.clone();
+    const rezy = [0, 1].map(() => {
+      const m = new THREE.Mesh(new THREE.BufferGeometry(), matRezu);
+      m.matrixAutoUpdate = false; m.visible = false; m.renderOrder = def.rezPruhl != null ? 100 + def.poradi : 0;
+      this.rezSkupina.add(m);
+      return m;
+    });
+    this.dily[klic] = { mesh, cast, masky, zaslepky, def, klic, vyber: null, rezy, matRezu, opt: null };
     return this.dily[klic];
   }
 
@@ -524,14 +546,14 @@ export class Model {
     if (tvar) this.prestav(z('osa') || pohled);
     else if (pohled) this._stavOkoli();
     if (z('zakal')) this._zakal();
-    this.zakalky.visible = s.pvd > 0.05 && !this.skryte.has('sklivec');
+    this.zakalky.visible = s.pvd > 0.05 && !this.skryte.has('sklivec') && !(this.aktivniRoviny.length === 0 && !this.skryte.has('belima'));
     this._kresli = true; this._popiskyStare = true;
   }
 
   prestav(okoli) {
     const s = this.stav, P = { osa: s.osa, akomodace: s.akomodace, zornice: s.zornice, bombe: s.bombe, pvd: s.pvd };
     const { profily: pr, odvozene: o, zavesy } = J.profily(P);
-    this.o = o; this.profily = pr;
+    this.o = o; this.profily = pr; this._prestaveno = true;
     const k = o.k;
     for (const klic of Object.keys(pr)) {
       if (!this.dily[klic]) continue;
@@ -558,6 +580,13 @@ export class Model {
         opt.uv = (i, th, rho, z, u) => [u, i < n2 ? i / (n2 - 1) : 1 - (i - n2) / (n2 - 1)];
       }
       this._geom(klic, rotacni(pr[klic], def.seg || 96, opt));
+      this.dily[klic].opt = opt;
+      if (!def.bezPovrchu) {
+        const d = this.dily[klic];
+        if (!d.vyber) { d.vyber = new THREE.Mesh(new THREE.BufferGeometry(), this.matVyber); d.vyber.visible = false; d.vyber.userData = d.mesh.userData; this.oko.add(d.vyber); }
+        d.vyber.geometry.dispose();
+        d.vyber.geometry = rotacni(pr[klic], SEG_VYBER, opt);
+      }
     }
     // závěsný aparát: vlákna mezi řasnatými výběžky a čočkou
     const zp = [], rn = nahoda(3);
@@ -572,11 +601,13 @@ export class Model {
     this.zorniceTerc.position.set(0, 0, J.cockaPlochy(o).predni(o.rp) + 0.25);
     this.tma.position.set(0, 0, o.cockaZad - 0.35);
     if (okoli !== false) this._stavOkoli();
+    if (this.aktivniRoviny.length) this._stavRezy();
     this._kresli = true; this._popiskyStare = true;
   }
 
   _stavOkoli() {
     const s = this.stav, pohled = s.pohled;
+    this._prestaveno = true;
     this.oko.quaternion.setFromEuler(new THREE.Euler(-pohled[1] * DEG, pohled[0] * DEG, 0, 'YXZ'));
     this.aktivita = {};
     for (const def of J.SVALY) {
@@ -618,6 +649,7 @@ export class Model {
       return trubice(new THREE.CatmullRomCurve3(pts), () => r, 40, 8);
     };
     this._geom('tepna', ceva(0.2, 0.13)); this._geom('zila', ceva(-0.2, 0.16));
+    if (this.aktivniRoviny.length) { this._stavRezy(); this._viditelnost(); }
     this._kresli = true; this._popiskyStare = true;
   }
 
@@ -626,8 +658,13 @@ export class Model {
     m.opacity = THREE.MathUtils.lerp(cela ? 0.1 : 0.42, 0.97, Math.pow(z, cela ? 0.6 : 1));
     m.color.set('#f3ecc9').lerp(new THREE.Color('#cfc3a6'), z);
     m.roughness = THREE.MathUtils.lerp(0.08, 0.7, z);
-    for (const zs of this.dily.cocka.zaslepky) zs.material.color.set('#f8eaa2').lerp(new THREE.Color('#d9cfb6'), z);
-    for (const zs of this.dily.cocka_jadro.zaslepky) zs.material.color.set('#f0d57a').lerp(new THREE.Color('#b08a4c'), z);
+    for (const [klic, a, b] of [['cocka', '#f8eaa2', '#d9cfb6'], ['cocka_jadro', '#f0d57a', '#b08a4c']]) {
+      const d = this.dily[klic];
+      for (const zs of d.zaslepky) zs.material.color.set(a).lerp(new THREE.Color(b), z);
+      d.matRezu.color.set(a).lerp(new THREE.Color(b), z);
+      d.matRezu.userData.svit.copy(d.matRezu.color).multiplyScalar(0.14);
+      if (this.vybrana !== 'cocka') d.matRezu.emissive.copy(d.matRezu.userData.svit);
+    }
   }
 
   /* Kresba očního pozadí na vnitřní povrch sítnice. */
@@ -636,7 +673,7 @@ export class Model {
     if (m.map) m.map.dispose();
     const t = new THREE.CanvasTexture(platno);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    m.map = t; m.color.set('#ffffff'); m.needsUpdate = true;
+    m.map = t; m.color.set('#ffffff'); m.userData.svit = new THREE.Color(0.2, 0.085, 0.05); if (this.vybrana !== 'sitnice') m.emissive.copy(m.userData.svit); m.needsUpdate = true;
     this._kresli = true;
   }
 
@@ -657,7 +694,8 @@ export class Model {
     const zmenaPoctu = this.aktivniRoviny.length !== pocet;
     this.aktivniRoviny.length = 0;
     for (let i = 0; i < pocet; i++) this.aktivniRoviny.push(this.roviny[i]);
-    const prunik = pocet === 2;
+    const prunik = pocet === 2, strana = pocet ? THREE.DoubleSide : THREE.FrontSide;
+    for (const k in this.dily) if (k !== 'rohovka') for (const m of [].concat(this.dily[k].mesh.material)) if (m.side !== strana) { m.side = strana; m.needsUpdate = true; }
     const nastavMat = m => { if (Array.isArray(m)) m.forEach(nastavMat); else if (m.clippingPlanes === this.aktivniRoviny) { m.clipIntersection = prunik; if (zmenaPoctu) m.needsUpdate = true; } };
     this.scena.traverse(o => { if (o.material) nastavMat(o.material); });
     for (const k in this.dily) {
@@ -674,24 +712,70 @@ export class Model {
     }
     this.tma.visible = pocet === 0;
     this._zakal();
+    this._stavRezy();
     this._viditelnost();
     this._kresli = true; this._popiskyStare = true;
   }
 
   _viditelnost() {
-    const pocet = this.aktivniRoviny.length;
+    const pocet = this.aktivniRoviny.length, zakryte = pocet === 0 && !this.skryte.has('belima'), osovy = this._osovyRez();
     for (const k in this.dily) {
       const d = this.dily[k], vid = !this.skryte.has(d.cast);
-      d.mesh.visible = vid;
+      d.mesh.visible = vid && !(zakryte && UVNITR.has(k));
+      const profil = !!d.mesh.geometry.userData.profil, hotove = osovy && profil;
+      for (const m of d.rezy) m.visible = vid && hotove;
       for (let i = 0; i < 2; i++) {
-        const zap = vid && i < pocet;
+        // maskování jen tam, kde hotová plocha nejde (řez mimo osu, svaly, nerv) a kde rovina těleso opravdu protíná
+        let zap = vid && i < pocet && !hotove;
+        if (zap && !profil) {
+          const g = d.mesh.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+          zap = Math.abs(this.roviny[i].distanceToPoint(g.boundingSphere.center)) <= g.boundingSphere.radius;
+        }
         d.masky[i][0].visible = d.masky[i][1].visible = zap;
         d.zaslepky[i].visible = zap;
       }
     }
-    this.zaves.visible = !this.skryte.has('zaves');
-    this.zakalky.visible = this.stav.pvd > 0.05 && !this.skryte.has('sklivec');
+    this.zaves.visible = !this.skryte.has('zaves') && !zakryte;
+    this.zakalky.visible = this.stav.pvd > 0.05 && !this.skryte.has('sklivec') && !zakryte;
     this._kresli = true; this._popiskyStare = true;
+  }
+
+  /* Prochází řez osou oka? (Pak jdou řezné plochy rotačních těles postavit přímo z profilů.) */
+  _osovyRez() {
+    const rs = this.rezStav, p = this.stav.pohled;
+    return (rs.rezim === 'ctvrt' || (rs.rezim === 'osovy' && Math.abs(rs.posun) < 1e-6)) && p[0] === 0 && p[1] === 0;
+  }
+
+  /* Hotové řezné plochy: profil tělesa v polorovině dané azimutem, natočený do roviny řezu. */
+  _stavRezy() {
+    if (!this._osovyRez()) return;
+    const a = this.rezStav.otoceni * DEG, [p1, p2] = this.roviny;
+    // půlený řez: obě poloviny roviny; výřez čtvrtiny: po jedné polorovině na každé z obou rovin
+    const sady = this.rezStav.rezim === 'ctvrt' ? [[a + Math.PI, p1], [a + Math.PI / 2, p2]] : [[a, p1], [a + Math.PI, p1]];
+    for (const k in this.dily) {
+      const d = this.dily[k], prof = d.mesh.geometry.userData.profil;
+      if (!prof) continue;
+      sady.forEach(([th, rov], i) => {
+        const m = d.rezy[i], c = Math.cos(th), s = Math.sin(th), w = prof.alt ? vahaObvodu(prof.pocet, th) : 1;
+        const obrys = [], pos = [];
+        for (let j = 0; j < prof.body.length; j++) {
+          let rho = prof.body[j][0], z = prof.body[j][1];
+          if (prof.alt) { rho = prof.alt[j][0] + (rho - prof.alt[j][0]) * w; z = prof.alt[j][1] + (z - prof.alt[j][1]) * w; }
+          if (d.opt && d.opt.posun) { const b = [rho * c, rho * s, z]; d.opt.posun(b, j, th, rho, z); rho = b[0] * c + b[1] * s; z = b[2]; }
+          obrys.push(new THREE.Vector2(rho, z)); pos.push(rho, z, 0);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, q) => q % 3 === 2 ? 1 : 0), 3));
+        g.setIndex(THREE.ShapeUtils.triangulateShape(obrys, []).flat());
+        m.geometry.dispose(); m.geometry = g;
+        // místní x = směr od osy, místní y = osa oka; plochy těles s vyšším pořadím leží o chlup blíž k divákovi,
+        // aby se překrývající se tkáně (kořen duhovky v řasnatém tělese) nepraly o hloubku
+        m.matrix.makeBasis(new THREE.Vector3(c, s, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(s, -c, 0));
+        m.matrix.setPosition(rov.normal.clone().multiplyScalar(-0.003 * d.def.poradi));
+        m.matrixWorldNeedsUpdate = true;
+      });
+    }
   }
 
   viditelna(cast, ano) {
@@ -719,13 +803,15 @@ export class Model {
     this.vybrana = cast;
     const zvyrazni = (m, ano) => {
       if (Array.isArray(m)) return m.forEach(x => zvyrazni(x, ano));
-      if (m.emissive) { m.emissive.set(ano ? '#2f6fd0' : '#000000'); m.emissiveIntensity = ano ? 0.55 : 0; }
+      if (m.emissive) { if (ano) m.emissive.set('#2f6fd0'); else if (m.userData.svit) m.emissive.copy(m.userData.svit); else m.emissive.set('#000000'); m.emissiveIntensity = ano ? 0.55 : 1; }
     };
     const hlavni = cast === 'zluta_skvrna' || cast === 'terc' ? 'sitnice' : cast === 'zornice' ? null : cast;
     for (const k in this.dily) {
       const d = this.dily[k], ano = d.cast === hlavni && cast !== 'zluta_skvrna' && cast !== 'terc';
       zvyrazni(d.mesh.material, ano);
       for (const z of d.zaslepky) { z.material.emissive.set(ano ? '#2f6fd0' : '#000000'); z.material.emissiveIntensity = ano ? 0.5 : 0; }
+      if (ano) d.matRezu.emissive.set('#2f6fd0'); else d.matRezu.emissive.copy(d.matRezu.userData.svit);
+      d.matRezu.emissiveIntensity = ano ? 0.5 : 1;
     }
     this.zaves.material.color.set(cast === 'zaves' ? '#6aa6fd' : '#efe9d8');
     this.zaves.material.opacity = cast === 'zaves' ? 1 : 0.55;
@@ -747,7 +833,7 @@ export class Model {
     };
     // povrchy
     const cile = [];
-    for (const k in this.dily) { const d = this.dily[k]; if (d.mesh.visible && !d.def.bezPovrchu) cile.push(d.mesh); }
+    for (const k in this.dily) { const d = this.dily[k]; if (d.mesh.visible && !d.def.bezPovrchu) cile.push(d.vyber || d.mesh); }
     if (this.zaves.visible) cile.push(this.zaves);
     if (!this.skryte.has('duhovka')) cile.push(this.zorniceTerc);
     const smer = ray.ray.direction;
@@ -760,7 +846,11 @@ export class Model {
         const nw = h.face.normal.clone().transformDirection(h.object.matrixWorld);
         preskoc = Math.abs(nw.dot(smer)) > 0.42;                       // rohovku lze chytit jen „z profilu“
       }
-      if (cast === 'sitnice') cast = this._castSitnice(h.point, h.face && h.face.materialIndex === 1);
+      if (cast === 'sitnice') {
+        // vnitřní povrch sítnice = stěna obrácená ke středu oka
+        const nw = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+        cast = this._castSitnice(h.point, nw.dot(h.point.clone().sub(this.oko.position)) < 0);
+      }
       vys.push({ cast, vzdalenost: h.distance, bod: h.point, preskoc });
     }
     // řezné plochy
@@ -829,12 +919,18 @@ export class Model {
       posledni = { x: e.clientX, y: e.clientY, cast: z[i].cast };
       this.naVyber(z[i].cast, { hloubka: z.length, poradi: i });
     });
-    let cekam = 0;
+    // Název části pod ukazatelem se hledá, až když myš na chvilku postojí – hledání během pohybu by brzdilo.
+    let casovac = 0, kde = null;
     el.addEventListener('pointermove', e => {
+      clearTimeout(casovac);
       if (e.pointerType !== 'mouse' || e.buttons) { this.bublina.hidden = true; return; }
-      const ted = performance.now();
-      if (ted - cekam < 70) return;
-      cekam = ted;
+      if (kde && Math.hypot(e.clientX - kde[0], e.clientY - kde[1]) > 14) { this.bublina.hidden = true; kde = null; }
+      const x = e.clientX, y = e.clientY;
+      casovac = setTimeout(() => najeti({ clientX: x, clientY: y }), 90);
+    });
+    const najeti = e => {
+      if (this._tweeny.length) return;
+      kde = [e.clientX, e.clientY];
       const z = this.zasahy(e.clientX, e.clientY), h = z.find(q => !q.preskoc) || z[0];
       const r = this.el.getBoundingClientRect();
       if (h) {
@@ -843,8 +939,9 @@ export class Model {
         this.bublina.hidden = false; el.style.cursor = 'pointer';
       } else { this.bublina.hidden = true; el.style.cursor = ''; }
       this.naNajeti(h ? h.cast : null);
-    });
-    el.addEventListener('pointerleave', () => { this.bublina.hidden = true; });
+    };
+    el.addEventListener('pointerleave', () => { clearTimeout(casovac); this.bublina.hidden = true; });
+    el.addEventListener('pointerdown', () => clearTimeout(casovac));
     this.vrstvaPopisku.addEventListener('click', e => {
       const p = e.target.closest('[data-cast]');
       if (p) this.naVyber(p.dataset.cast, {});
@@ -1025,11 +1122,12 @@ export class Model {
       if (!n) { n = document.createElement('button'); n.type = 'button'; n.className = 'oko-popisek'; n.dataset.cast = q.cast; vrstva.appendChild(n); }
       stare.delete(q.cast);
       const txt = this.nazev(q.cast);
-      if (n.textContent !== txt) n.textContent = txt;
+      if (n.textContent !== txt) { n.textContent = txt; n._sirka = null; }
       n.classList.toggle('vlevo', vlevo); n.classList.toggle('vybrany', q.cast === this.vybrana);
       n.style.top = Math.round(q.ly) + 'px';
       n.style.left = vlevo ? '6px' : ''; n.style.right = vlevo ? '' : '6px';
-      const sirka = n.offsetWidth, lx = vlevo ? 6 + sirka + 3 : W - 6 - sirka - 3;
+      if (n._sirka == null || n._sirkaW !== W) { n._sirka = n.offsetWidth; n._sirkaW = W; }
+      const sirka = n._sirka, lx = vlevo ? 6 + sirka + 3 : W - 6 - sirka - 3;
       const koleno = vlevo ? Math.min(lx + 14, q.x) : Math.max(lx - 14, q.x);
       cary += `<polyline points="${lx},${q.ly} ${koleno},${q.ly} ${q.x.toFixed(1)},${q.y.toFixed(1)}"${q.cast === this.vybrana ? ' class="vybrana"' : ''}/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="2.4"${q.cast === this.vybrana ? ' class="vybrana"' : ''}/>`;
     };
@@ -1047,7 +1145,7 @@ export class Model {
     const w = this.el.clientWidth, h = this.el.clientHeight;
     if (w < 2 || h < 2) return;
     if (this._spi) { this._spi = false; requestAnimationFrame(this._smycka); }
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2) * this._kvalita));
     this.renderer.setSize(w, h);
     this.kamera.aspect = w / h; this.kamera.updateProjectionMatrix();
     this._kresli = true; this._popiskyStare = true;
@@ -1061,10 +1159,30 @@ export class Model {
     this.ovladani.update();
     if (this._kresli) {
       this._kresli = false;
+      // Hlídání plynulosti: když grafická karta při pohybu nestíhá (pod ~35 snímků/s), kreslí se během pohybu
+      // v nižším rozlišení; jakmile se model zastaví, dokreslí se jeden snímek v plné kvalitě.
+      // (snímky, ve kterých se přestavovala geometrie nebo běžela animace stavu, se nepočítají – tam brzdí výpočet, ne karta)
+      const dt = ted - this._posledni, meritelne = !this._prestaveno && !this._tweeny.length; this._posledni = ted; this._prestaveno = false;
+      if (dt < 200 && meritelne) {
+        if (this._kvalita !== this._kvalitaPohyb) this._nastavKvalitu(this._kvalitaPohyb);
+        if (dt > 28) { this._pomale++; this._rychle = 0; } else { this._pomale = Math.max(0, this._pomale - 1); if (dt < 20) this._rychle++; else this._rychle = 0; }
+        if (this._pomale >= 5 && this._kvalitaPohyb > 0.45) { this._kvalitaPohyb = Math.max(0.45, this._kvalitaPohyb * 0.75); this._pomale = 0; this._nastavKvalitu(this._kvalitaPohyb); }
+        else if (this._rychle > 240 && this._kvalitaPohyb < 1) { this._kvalitaPohyb = Math.min(1, this._kvalitaPohyb * 1.2); this._rychle = 0; this._nastavKvalitu(this._kvalitaPohyb); }
+      }
       this.renderer.render(this.scena, this.kamera);
       this.snimku = (this.snimku || 0) + 1;
+    } else if (this._kvalita < 1 && ted - this._posledni > 300) {
+      this._nastavKvalitu(1);
+      this.renderer.render(this.scena, this.kamera);
     }
     if (this._popiskyStare) this._popisky();
+  }
+
+  _nastavKvalitu(k) {
+    if (k === this._kvalita) return;
+    this._kvalita = k;
+    this.renderer.setPixelRatio(Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2) * k));
+    this.renderer.setSize(this.el.clientWidth, this.el.clientHeight);
   }
 
   zrus() {

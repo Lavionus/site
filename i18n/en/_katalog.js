@@ -579,6 +579,8 @@ I18N.pridej('en', {
   "Nezabavitelná částka (exekuce)": "Protected Amount (Czech Wage Garnishment)",
   "Orientační výživné": "Indicative Child Maintenance (Czech)",
   "Soudní poplatky": "Court Fees (Czech)",
+  "Autoškola – testy z pravidel": "Driving School – Czech Theory Test",
+  "Zbrojní průkaz – testy a výuka": "Czech Firearms Licence – Test & Study",
   "Kalkulačka pneumatik a disků": "Tyre & Wheel Calculator",
   "Konec pracovního poměru": "End of Employment",
   "Ložiska, O-kroužky a těsnění": "Bearings, O-rings & Seals",
@@ -1227,6 +1229,8 @@ I18N.pridej('en', {
   "Kolik smí exekutor strhnout ze mzdy a kolik zůstane": "How much of a wage can be garnished and what remains",
   "Orientační výše výživného podle tabulky ministerstva": "Estimates child support using the Czech ministry table",
   "Spočítá soudní poplatek za žalobu, odvolání či návrh": "Calculates Czech court fees for claims, appeals and filings",
+  "Všech 1136 otázek věstníku MD, procvičování a zkouška nanečisto": "All 1136 official Czech driving theory questions, practice and mock exam",
+  "Všech 837 otázek MV ke zbrojnímu oprávnění, výuka a test nanečisto": "All 837 official Czech firearms licence questions, study and mock test",
   "Evidence pracovních úrazů zaměstnavatele k tisku": "Employer's register of workplace injuries, ready to print",
   "Koncept záznamu o pracovním úrazu podle NV 322/2025": "Draft workplace accident report per Czech regulation",
   "Listina účastníků školení BOZP a PO s podpisy k tisku": "Attendance sheet for safety and fire training with signatures",
@@ -1366,6 +1370,8 @@ I18N.pridej('en', {
   "Stolní lampa z organického tvaru, který nese LED pásek či vlákno": "Desk lamp with an organic body that carries an LED strip or filament",
   "Sloup → krabice": "Pole → Box",
   "Podložka, objímka či klip pro krabici, kameru nebo lištu na sloup": "Mounting plate, clamp or clip for a box, camera or rail on a pole",
+  "Klínek pod mobil": "Phone Wedge",
+  "Navrhne klínek, rampu nebo otočný klín pod telefon ležící na stole": "Designs a wedge, ramp or rotating prism to tilt a phone lying on a desk",
 });
 
 I18N.pridejTagy('en', {
@@ -1877,6 +1883,8 @@ I18N.pridejTagy('en', {
   "obsah/davky.html": ["sickness benefit","sick pay","maternity benefit","parental allowance","paternity leave","nursing allowance","daily assessment base","reduction thresholds","Czech social insurance","benefit calculator","wage compensation","OSSZ"],
   "obsah/osvc.html": ["self-employed","freelancer","flat tax","lump-sum tax","expense allowance","actual expenses","income tax","social insurance","health insurance","net income","Czech","calculator","DPP","DPČ","work agreement"],
   "obsah/soudni_poplatky.html": ["court fee","fee schedule","lawsuit","payment order","appeal","divorce","land registry","notary"],
+  "obsah/zbrojak.html": ["firearms licence","gun licence","firearms test","theory test","weapons act","ammunition","self-defence","first aid","mock exam","czech"],
+  "obsah/autoskola.html": ["driving school","driving licence","driving test","theory test","road rules","traffic signs","traffic situations","first aid","mock exam","czech"],
   "obsah/kniha_urazu.html": ["accident book","injury","workplace injury","health and safety","injury log","form","print","template"],
   "obsah/zaznam_urazu.html": ["accident report","workplace injury","labour inspectorate","injury reporting","health and safety","form","print","template"],
   "obsah/prezencni_listina.html": ["attendance sheet","sign-in sheet","training","health and safety","fire safety","signatures","form","template"],
@@ -2018,4 +2026,5 @@ I18N.pridejTagy('en', {
   "obsah/stukove_sablony.html": ["stucco", "plaster", "cornice", "moulding", "running mould", "template", "profile", "gypsum", "string course", "window surround", "ceiling rose", "cove", "ogee", "mitre", "restoration", "1:1 template", "dxf", "3d printing", "stl", "3mf", "generator"],
   "obsah/organicke_lampy.html": ["lamp", "desk lamp", "led strip", "led filament", "neon flex", "string lights", "fairy lights", "organic shape", "spiral", "dna", "torus knot", "lissajous", "light fixture", "3d printing", "stl", "3mf", "generator"],
   "obsah/sloup_krabice.html": ["pole", "post", "electrical box", "junction box", "mounting plate", "clamp", "clip", "bracket", "adapter", "fence", "mast", "box section", "wooden pole", "railing", "hose clamp", "cable tie", "u-bolt", "magnets", "vhb", "rivet nut", "din rail", "vesa", "quick release", "rain roof", "camera", "solar panel", "3d printing", "stl", "3mf", "dxf", "generator"],
+  "obsah/klinek_mobil.html": ["wedge", "phone", "mobile", "stand", "phone rest", "ramp", "screen angle", "usb-c", "wireless charger", "voronoi", "e-reader", "tablet", "3d printing", "stl", "3mf", "generator"],
 });
