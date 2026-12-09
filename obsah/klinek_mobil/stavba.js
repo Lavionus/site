@@ -157,6 +157,13 @@
       }
     }
     for (const s of stitky) zony.push(N.poly(s.rohy));
+    // pás pod kapsou fotoaparátu a pod výřezem na prst: otvory se mu vyhnou (o šířku okraje), jinde zůstane tenká kůže
+    const pas = (O, a, s0, s1, d) => {
+      const ca = Math.cos(a), sa = Math.sin(a), Q = (s2, nn) => [O[0] + ca * s2 - sa * nn, O[1] + sa * s2 + ca * nn];
+      return N.poly([Q(s0, 0.5), Q(s1, 0.5), Q(s1, -d), Q(s0, -d)]);
+    };
+    if (p.druh !== 'otocny') for (const kp of o.kapsy) zony.push(pas(kp.O, kp.alfa, kp.s0, kp.s1, kp.d));
+    if (o.prst) zony.push(pas([o.Cp[0], o.Cp[1]], o.alfa, o.prst.s - o.prst.R - 1, o.prst.s + o.prst.R + 1, o.prst.hl));
     // oblast pro otvory
     let diry = null, oblastCS = null;
     if (v.vzor !== 'plny') {
@@ -165,7 +172,8 @@
       let kuze = v.kuze;
       if (o.nab) kuze = Math.max(kuze, o.nab.hl + v.okraj, o.nab.kabel ? o.nab.hl + v.okraj : 0);
       if (o.tpu) kuze = Math.max(kuze, o.tpu.hl + v.okraj);
-      if (o.kapsy.length) kuze = Math.max(kuze, Math.max(...o.kapsy.map(k => k.d)) + v.okraj);
+      // otočný klín: kapsy jsou na různých čelech → silnější kůže všude (ostatní druhy chrání jen pás pod kapsou – viz zóny)
+      if (o.kapsy.length && p.druh === 'otocny') kuze = Math.max(kuze, Math.max(...o.kapsy.map(k => k.d)) + v.okraj);
       if (p.druh === 'otocny') R = N.kk(prof.offset(-Math.max(v.okraj, kuze), 'Round', 2, 24));
       else if (o.horni) R = N.kk(R.intersect(N.kk(podHornim(N, o.horni).offset(-kuze, 'Round', 2, 24))));
       if (p.druh === 'rampa') R = N.kk(R.intersect(N.obdelnik(o.C[0] + Math.max(kuze, v.okraj), -1000, 1e4, 1000)));
@@ -306,6 +314,15 @@
       const c = kp.c, m = kapsaKamery(N, kp, bok, p.druh === 'otocny' && c.flip ? -1 : 1);
       odeber.push(p.druh === 'otocny' ? zpetDoProfilu(N, m, c) : m);
     }
+    // výřez na prst po stranách rampy: zářez do V s boky 45° (při tisku na boku bez stropu), hloubka hl pod rovinou telefonu
+    if (o.prst) {
+      const pr = o.prst, W2 = o.W / 2, e = pr.R + 1;
+      for (const sg of [1, -1]) {
+        if (sg > 0 ? yb < W2 - pr.R : ya > -W2 + pr.R) continue;
+        const cs = N.poly(sg > 0 ? [[pr.s, W2 - pr.R], [pr.s + e, W2 + 1], [pr.s - e, W2 + 1]] : [[pr.s, -W2 + pr.R], [pr.s - e, -W2 - 1], [pr.s + e, -W2 - 1]]);
+        odeber.push(N.vysunRam(cs, [o.Cp[0], 0, o.Cp[1]], t, Y, n, -pr.hl, 12));
+      }
+    }
     // zarážka rampy jen v rozích: střed nad rovinou rampy pryč (u stropu výřezu úkos 45° při tisku na boku)
     if (o.rohy && o.rohy.y1 > ya && o.rohy.y0 < yb) {
       const g = p.geom, y0 = Math.max(o.rohy.y0, ya - 1), y1 = Math.min(o.rohy.y1, yb + 1), v0 = -o.dTop, H = g.stopH + o.dTop + 3;
@@ -383,7 +400,13 @@
       for (let i = 0, j = 0; i < vp.length; i += np, j += 3) { poz[j] = vp[i]; poz[j + 1] = vp[i + 1]; poz[j + 2] = vp[i + 2]; }
       ix = new Uint32Array(tv);
     }
-    return { jmeno, nazev, poz, idx: ix, objem: m.volume(), barva, otocit: false, teles };
+    let plocha = 0;
+    for (let q = 0; q < ix.length; q += 3) {
+      const a = 3 * ix[q], b = 3 * ix[q + 1], c = 3 * ix[q + 2];
+      const ux = poz[b] - poz[a], uy = poz[b + 1] - poz[a + 1], uz = poz[b + 2] - poz[a + 2], vx = poz[c] - poz[a], vy = poz[c + 1] - poz[a + 1], vz = poz[c + 2] - poz[a + 2];
+      plocha += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+    }
+    return { jmeno, nazev, poz, idx: ix, objem: m.volume(), plocha, barva, otocit: false, teles };
   }
   /** Přepočet vrcholů sítě funkcí f(x, y, z) → [x, y, z] (vlastní rotace – orientace trojúhelníků zůstává). */
   function preved(d, f) {

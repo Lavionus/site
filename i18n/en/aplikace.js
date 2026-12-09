@@ -38,9 +38,6 @@ I18N.pridej('en', {
   '🕘 Naposledy otevřené': '🕘 Recently opened',
   'Historie je prázdná – otevřete první aplikaci z menu.': 'History is empty – open your first app from the menu.',
   '🧭 Kategorie': '🧭 Categories',
-  '🎓 Výuka': '🎓 Learning',
-  'Interaktivní výuka: čeština, matematika, přírodní vědy, zeměpis, dějepis a cizí jazyky.':
-    'Interactive lessons: Czech, maths, science, geography, history and foreign languages.',
   '⚖️ Osobní projekt autora, poskytovaný bez záruky. Výpočty a údaje jsou orientační a nenahrazují odborníka; za škody vzniklé použitím stránek autor neodpovídá. Celý web je duševním vlastnictvím autora (© hdm@seznam.cz), kromě převzatých knihoven a podkladů uvedených u nich. Více v':
     '⚖️ A personal project of the author, provided without warranty. Calculations and data are indicative and do not replace an expert; the author is not liable for any damage caused by using the pages. The whole website is the author’s intellectual property (© hdm@seznam.cz), except for third-party libraries and materials credited with them. More in the',
   'podmínkách užívání na stránce O projektu': 'terms of use on the About page',

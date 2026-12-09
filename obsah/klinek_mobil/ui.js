@@ -111,7 +111,7 @@
     o = KLIN.odvozene(p);
     const k = p.kabel, dr = p.druh, rampa = dr === 'rampa';
     const kabel = dr !== 'otocny' && (k.drazka !== 'zadna' || k.spona || (rampa && k.konektor !== 'zadny'));
-    const sel = '[data-druh],[data-zadani],[data-nezarazka],[data-zarazka],[data-zarazka-st],[data-sirka],[data-pricka],[data-otvory],[data-vzor],[data-konektor],[data-konvlastni],[data-uhlovy],[data-kabel],[data-zacvak],[data-pricna],[data-drazka],[data-nab],[data-kruzek],[data-puk],[data-noz],[data-tpu],[data-text],[data-nasirku],[data-kamstrana],[data-kapsa],[data-rampacela],[data-rohy]';
+    const sel = '[data-druh],[data-zadani],[data-nezarazka],[data-zarazka],[data-zarazka-st],[data-sirka],[data-pricka],[data-otvory],[data-vzor],[data-konektor],[data-konvlastni],[data-uhlovy],[data-kabel],[data-zacvak],[data-pricna],[data-drazka],[data-nab],[data-kruzek],[data-puk],[data-noz],[data-tpu],[data-text],[data-nasirku],[data-kamstrana],[data-kapsa],[data-rampacela],[data-rohy],[data-prst]';
     document.querySelectorAll(sel).forEach(el => {
       const d = el.dataset;
       let vid = true;
@@ -142,6 +142,7 @@
       if (d.kapsa && p.kamera.reseni !== 'kapsa') vid = false;
       if (d.rampacela !== undefined && (d.rampacela === '1') !== !!p.geom.rampaCela) vid = false;
       if (d.rohy && p.geom.zarazkaTvar !== 'rohy') vid = false;
+      if (d.prst && !p.geom.prst) vid = false;
       el.hidden = !vid;
     });
     $('lTextPouzit').textContent = dr === 'otocny' ? 'Čísla úhlů u čel (na boku)' : dr === 'stupne' ? 'Čísla úhlů u stupňů (na boku)' : 'Text na boku';
@@ -204,7 +205,8 @@
         H = H.concat(KLIN_STAVBA.kontrolyModelu(p, model).map(h => Object.assign(h, { id: O.idNalezu(h), skupina: 'Tisk', model: true })));
       } catch (e) { chybaStavby = 'Model nelze sestavit: ' + (e && e.message || e); }
     } else if (wasm) chybaStavby = 'Model nelze sestavit – opravte chybu v záložce Kontrola.';
-    const mDilu = model ? model.dily.filter(d => !/^tpu/.test(d.jmeno)).reduce((s, d) => s + d.objem, 0) * KLIN.MATERIALY[p.tisk.material].hustota / 1e6 * 0.6 : undefined;
+    // hmotnost dílu pro fyziku: jeden kus podle nastavení sliceru (výplň, stěny), bez TPU vložek
+    const mDilu = model ? KLIN.odhadSlicer(model.dily.filter(d => !/^tpu/.test(d.jmeno)), Object.assign({}, p, { tisk: Object.assign({}, p.tisk, { kusu: 1 }) })).g / 1000 : undefined;
     fyz = KLIN_FYZ.spocitej(p, o, mDilu);
     nalezy = H;
     const st = $('stav3d');
@@ -323,11 +325,11 @@
     if (c.opora !== 'rampa') h += box('Opora', `${fmt(Math.max(0, c.s0) / o.L * 100, 0)}–${fmt(Math.min(c.s1, o.L) / o.L * 100, 0)} %`, 'délky telefonu od spodní hrany');
     if (model) {
       const mat = KLIN.MATERIALY[p.tisk.material], V = model.dily.reduce((s, d) => s + d.objem, 0) * p.tisk.kusu;
-      const od = G3D.odhadTisku(V, mat.hustota, { dilu: model.dily.length * p.tisk.kusu });
+      const od = KLIN.odhadSlicer(model.dily, p), cas = m => (m < 60 ? m + ' min' : fmt(m / 60, 1) + ' h');
       h += box('Objem', `${fmt(V / 1000, 1)} cm³`, model.otvoru ? `${model.otvoru} otvorů odlehčení` : 'plný díl');
-      h += box('Hmotnost', `${fmt(od.g, od.g < 10 ? 1 : 0)} g`, `${mat.nazev}, plný (100 % výplň)`);
+      h += box('Hmotnost', `${fmt(od.g, od.g < 10 ? 1 : 0)} g`, `${mat.nazev}, výplň ${fmt(p.tisk.vypln, 0)} %, ${p.tisk.steny} ${p.tisk.steny === 1 ? 'stěna' : p.tisk.steny < 5 ? 'stěny' : 'stěn'} · plný ${fmt(od.gPlny, 0)} g`);
       h += box('Filament', `${fmt(od.metru, 2)} m`, 'průměr 1,75 mm');
-      h += box('Doba tisku', `≈ ${od.minut < 60 ? od.minut + ' min' : fmt(od.minut / 60, 1) + ' h'}`, 'hrubý odhad');
+      h += box('Doba tisku', `≈ ${cas(od.minut)}`, `hrubý odhad · plný ≈ ${cas(od.plny.minut)}`);
     } else h += box('Model', wasm || chybaJadra ? 'nelze sestavit' : 'načítám…', esc(chybaStavby));
     h += box('Tisková poloha', o.poloha === 'bok' ? 'na boku' : 'spodkem dolů', o.poloha === 'bok' ? 'profil na podložce, bez podpor' : 'otvory se stříškou 45°');
     el.innerHTML = h;
@@ -493,7 +495,7 @@
   function vykresTed() {
     const d = new Date(), mat = KLIN.MATERIALY[app.p.tisk.material];
     const kus = model ? KLIN.kusovnik(app.p, model).map(x => [x.nazev, x.ks, x.pozn]) : [];
-    const g = model ? model.dily.reduce((s, x) => s + x.objem * mat.hustota / 1000, 0) : 0;
+    const g = model ? KLIN.odhadSlicer(model.dily, Object.assign({}, app.p, { tisk: Object.assign({}, app.p.tisk, { kusu: 1 }) })).g : 0;
     return KLIN_VYK.vykres(app.p, model ? model.o : KLIN.odvozene(app.p), {
       datum: `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}`, kusovnik: kus, hmotnost: g, material: mat.nazev, profil: model ? model.profil : null, otvoru: model ? model.otvoru : 0,
     });
@@ -528,6 +530,21 @@
   $('btnVykresPdf').addEventListener('click', vykresPdf); $('btnVykresPdf2').addEventListener('click', vykresPdf);
   $('btnVykresSvg').addEventListener('click', vykresSvg); $('btnVykresSvg2').addEventListener('click', vykresSvg);
   $('btnVykresZobraz').addEventListener('click', () => { TrubkyGui.otevriZalozku('vykres'); kresliVykres(); });
+  /* kontrolní šablona 1:1 – obrys zad telefonu s fotoaparátem a kapsou */
+  const sablonaTed = () => { const d = new Date(); return KLIN_VYK.sablona(app.p, model ? model.o : KLIN.odvozene(app.p), { nazev: app.p.nazev, datum: `${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}` }); };
+  async function sablonaPdf() {
+    if (o && o.chyba) { Dialog.chyba(o.chyba); return; }
+    try {
+      if (!window.jspdf) throw new Error('Knihovna jsPDF se nenačetla.');
+      const pismo = await nactiPismo();
+      const doc = KLIN_VYK.pdf(window.jspdf.jsPDF, sablonaTed(), { pismo, nazev: 'Kontrolní šablona 1:1' });
+      app.stahni(doc.output('blob'), app.jmeno('_sablona.pdf'), 'application/pdf');
+      if (!pismo) Dialog.info('Písmo se nepodařilo načíst – PDF je bez diakritiky.');
+    } catch (e) { Dialog.chyba('PDF se nepodařilo vytvořit: ' + (e && e.message || e)); }
+  }
+  const sablonaSvg = () => { if (o && o.chyba) { Dialog.chyba(o.chyba); return; } app.stahni(KLIN_VYK.svg(sablonaTed()), app.jmeno('_sablona.svg'), 'image/svg+xml'); };
+  for (const id of ['btnSablonaPdf', 'btnSablonaPdf2']) $(id).addEventListener('click', sablonaPdf);
+  $('btnSablonaSvg').addEventListener('click', sablonaSvg);
   document.querySelector('[data-zalozka="vykres"]').addEventListener('click', () => setTimeout(kresliVykres, 0));
 
   app.prepinac('tRez', h => { nahled.prepni('rez', h); $('legRez').hidden = !h; });
@@ -548,5 +565,5 @@
       chyba: e => { chybaJadra = 'Geometrické jádro (manifold-3d) se nenačetlo: ' + (e && e.message || e) + ' – model ani export nejsou k dispozici.'; prepocitej(); },
     },
   });
-  window.KLIN_UI = { get p() { return app.p; }, get model() { return model; }, get nalezy() { return nalezy; }, get fyz() { return fyz; }, zmen: app.zmen, nahrad: app.nahrad, prepocitej, nahled, app, nastavRezim };
+  window.KLIN_UI = { sablonaTed, get p() { return app.p; }, get model() { return model; }, get nalezy() { return nalezy; }, get fyz() { return fyz; }, zmen: app.zmen, nahrad: app.nahrad, prepocitej, nahled, app, nastavRezim };
 })();

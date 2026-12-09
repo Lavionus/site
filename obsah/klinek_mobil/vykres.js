@@ -205,6 +205,68 @@
     return doc;
   }
 
-  const API = { vykres, svg, pdf, MERITKA };
+  /** Kontrolní šablona 1:1 (A4 naležato): obrys zad telefonu (pohled na záda – telefon displejem dolů, horní hrana vpravo),
+      opora, fotomodul a kapsa, výřezy na prst, kontrolní úsečka 100 mm. Souřadnice: x = x0 + s, y = cy + y (zrcadlí pohled shora). */
+  function sablona(p, o, meta = {}) {
+    const prvky = [];
+    const L = (b, s = 0.35, z = false, d) => prvky.push({ t: 'l', b, s, z, d });
+    const T = (x, y, txt, h = 3, a = 'l', u = 0) => prvky.push({ t: 'txt', x, y, h, txt: t(String(txt)), a, u });
+    const Lt = o.L, W = o.Wt, x0 = (W0 - Lt) / 2, cy = 122;
+    const X = sx => x0 + sx, Y = y => cy + y;
+    const obd = (s0, s1, y0, y1, sir, d) => L([[X(s0), Y(y0)], [X(s1), Y(y0)], [X(s1), Y(y1)], [X(s0), Y(y1)]], sir, true, d);
+    T(OK, OK + 6, 'Kontrolní šablona 1:1 – fotoaparát a opora', 5);
+    T(OK, OK + 12, `${meta.nazev || p.nazev || ''} · ${K.NAZVY.druh[p.druh]} · ${meta.datum || ''}`, 3);
+    T(OK, OK + 19, '1. Tiskněte v měřítku 100 % (bez přizpůsobení stránce) a změřte kontrolní úsečku 100 mm.', 3);
+    T(OK, OK + 24, '2. Položte telefon displejem dolů do obrysu, horní hranou doprava.', 3);
+    T(OK, OK + 29, '3. Fotoaparát musí ležet celý uvnitř silného obdélníku (kapsa). Když neleží, opravte jeho polohu v oddílu Fotoaparát.', 3);
+    if (Lt > W0 - 2 * OK || W > H0 - 70) { T(OK, OK + 40, `Telefon ${f(Lt, 0)} × ${f(W, 0)} mm se na A4 nevejde – šablona by nebyla 1:1.`, 4); return { W: W0, H: H0, prvky }; }
+    // obrys telefonu (se zaoblenými rohy)
+    const r = Math.min(9, W / 6), ob = [];
+    for (const [cx, cyy, a0] of [[Lt - r, W / 2 - r, 0], [r, W / 2 - r, 90], [r, -W / 2 + r, 180], [Lt - r, -W / 2 + r, 270]]) {
+      for (let i = 0; i <= 6; i++) { const a = (a0 + 15 * i) * Math.PI / 180; ob.push([X(cx + r * Math.cos(a)), Y(cyy + r * Math.sin(a))]); }
+    }
+    L(ob, 0.5, true);
+    // opora (šrafy 45° po 4 mm) pro zvolenou polohu
+    const c = o.chyba ? null : o.konfig[Math.min(o.konfig.length, Math.max(1, p.nahled.poloha)) - 1];
+    if (c) {
+      for (const [ya, yb] of (p.druh === 'otocny' ? [[-o.W / 2, o.W / 2]] : o.pady)) {
+        const s0 = Math.max(0, c.s0), s1 = Math.min(Lt, c.s1), y0 = Math.max(-W / 2, ya), y1 = Math.min(W / 2, yb);
+        if (!(s1 > s0 && y1 > y0)) continue;
+        obd(s0, s1, y0, y1, 0.2, 'c');
+        for (let k = s0 - (y1 - y0); k < s1; k += 4) {   // čára s − (y − y0) = k
+          const a = [Math.max(s0, k), 0], b = [Math.min(s1, k + (y1 - y0)), 0];
+          if (b[0] - a[0] < 0.2) continue;
+          L([[X(a[0]), Y(y0 + a[0] - k)], [X(b[0]), Y(y0 + b[0] - k)]], 0.12);
+        }
+        T(X(s0) + 1.5, Y(y1) - 1.5, 'opora', 2.4);
+      }
+    }
+    // fotomodul (čárkovaně) a kapsa (silně)
+    const km = o.chyba ? null : o.kamera;
+    if (km) {
+      obd(km.s0, km.s1, km.y0, km.y1, 0.3, 'c');
+      T(X(km.s0) + 1, Y(km.y1) - 1.2, 'fotoaparát', 2.4);
+      const k0 = o.kapsy[0];
+      if (k0) { obd(k0.s0, k0.s1, k0.y0, k0.y1, 0.8); T(X(k0.s0), Y(k0.y0) - 2, `kapsa ${f(k0.s1 - k0.s0, 0)} × ${f(k0.y1 - k0.y0, 0)} mm`, 2.6); }
+      else T(X(km.s0), Y(km.y0) - 2, o.kameraOpora.length ? 'bez kapsy – fotoaparát leží na opoře!' : 'mimo oporu – kapsa není potřeba', 2.6);
+    }
+    // výřezy na prst
+    if (o.prst && !o.chyba) {
+      const pr = o.prst;
+      for (const sg of [1, -1]) L([[X(pr.s - pr.R), Y(sg * o.W / 2)], [X(pr.s), Y(sg * (o.W / 2 - pr.R))], [X(pr.s + pr.R), Y(sg * o.W / 2)]], 0.3, false, 'c');
+      T(X(pr.s), Y(o.W / 2) + 4.5, 'výřez na prst', 2.4, 'c');
+    }
+    // popisky hran a kontrolní úsečka
+    T(X(Lt) + 3, cy, 'horní hrana', 3, 'c', 90);
+    T(X(0) - 3, cy, 'spodní hrana (k vám)', 3, 'c', 90);
+    T(X(Lt / 2), Y(-W / 2) - 2, `${p.telefon.obal > 0 ? 'obrys i s obalem · ' : ''}${f(Lt, 1)} × ${f(W, 1)} mm · pohled na záda telefonu`, 2.6, 'c');
+    const uy = H0 - OK - 4;
+    L([[OK, uy], [OK + 100, uy]], 0.35);
+    for (let i = 0; i <= 10; i++) L([[OK + 10 * i, uy - (i % 5 ? 1.5 : 3)], [OK + 10 * i, uy]], 0.25);
+    T(OK + 102, uy + 1, 'kontrolní úsečka 100 mm', 2.6);
+    return { W: W0, H: H0, prvky };
+  }
+
+  const API = { vykres, sablona, svg, pdf, MERITKA };
   if (uzel) module.exports = API; else window.KLIN_VYK = API;
 })();

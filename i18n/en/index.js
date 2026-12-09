@@ -16,8 +16,6 @@ I18N.pridej('en', {
   'Sbalit': 'Collapse',
   '🔍 Hledat aplikaci… (Ctrl+K)': '🔍 Search apps… (Ctrl+K)',
   'Zrušit hledání': 'Clear search',
-  'Samostatný web s výukovými aplikacemi': 'Separate website with educational apps (in Czech)',
-  'výukové aplikace pro školu': 'school learning apps (in Czech)',
   'Filtrovat podle kategorie': 'Filter by category',
   'Vše': 'All',
   'Kategorie aplikací': 'App categories',

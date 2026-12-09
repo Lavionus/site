@@ -105,7 +105,7 @@
     kamera: { reseni: 'kapsa', strana: 'vpravo', u: 6, v: 6, a: 34, b: 34, h: 2.5, vule: 1.5, vuleH: 0.8 },
     geom: {
       zadani: 'uhel', uhel: 15, vyska: 25, podepreni: 65, hloubka: 30, hmin: 2.5, zarazka: false, zarH: 3, zarT: 4,
-      rampaCela: true, delkaRampy: 100, podRampou: 4, stopH: 5, stopT: 5, zarazkaTvar: 'cela', zarazkaRoh: 14,
+      rampaCela: true, delkaRampy: 100, podRampou: 4, stopH: 5, stopT: 5, zarazkaTvar: 'cela', zarazkaRoh: 14, prst: true, prstR: 12, prstHl: 6, prstPoloha: 50,
       uhly: '10; 15; 20', velikost: 0, stupne: '10; 15; 20', stupenD: 14, stupenR: 3,
     },
     sirka: { rezim: 'cela', W: 60, podlozka: 18, pricka: true, prickaH: 4, prickaD: 8 },
@@ -119,13 +119,14 @@
     ergo: { oci: 420, vzdalenost: 380 },
     treni: { obal: 'plast', stul: 'drevo' },
     nahled: { poloha: 1 },
-    tisk: { material: 'PETG', uhel: 45, poloha: 'auto', kusu: 1, plochaX: 220, plochaY: 220, plochaZ: 250, stopa: 0.45, krokKalibrace: 0.15 },
+    tisk: { material: 'PETG', vypln: 15, steny: 3, uhel: 45, poloha: 'auto', kusu: 1, plochaX: 220, plochaY: 220, plochaZ: 250, stopa: 0.45, krokKalibrace: 0.15 },
     diry: 'kapka',
   };
   const MEZE = {
     'telefon.delka': [40, 320], 'telefon.sirka': [30, 250], 'telefon.tloustka': [4, 25], 'telefon.hmotnost': [30, 900], 'telefon.obal': [0, 5],
     'geom.uhel': [3, 45], 'geom.vyska': [2, 150], 'geom.podepreni': [45, 100], 'geom.hloubka': [8, 250], 'geom.hmin': [1.2, 25], 'geom.zarH': [1, 15], 'geom.zarT': [2, 20],
-    'geom.delkaRampy': [20, 320], 'geom.zarazkaRoh': [4, 80],
+    'geom.delkaRampy': [20, 320], 'geom.zarazkaRoh': [4, 80], 'geom.prstR': [6, 30], 'geom.prstHl': [2, 15], 'geom.prstPoloha': [15, 85],
+    'tisk.vypln': [0, 100], 'tisk.steny': [1, 10, 1],
     'kamera.u': [0, 200], 'kamera.v': [0, 250], 'kamera.a': [3, 200], 'kamera.b': [3, 250], 'kamera.h': [0, 10], 'kamera.vule': [0, 5], 'kamera.vuleH': [0.2, 3], 'geom.podRampou': [1.5, 30], 'geom.stopH': [1.5, 25], 'geom.stopT': [2, 40],
     'geom.velikost': [0, 120], 'geom.stupenD': [6, 60], 'geom.stupenR': [1.5, 20],
     'sirka.W': [8, 300], 'sirka.podlozka': [8, 80], 'sirka.prickaH': [2, 20], 'sirka.prickaD': [4, 40],
@@ -522,6 +523,12 @@
         if (p.kamera.reseni === 'kapsa') o.kapsy.push({ c, O: c.C ? [c.C[0], c.C[1]] : [c.pivot, 0], alfa: c.alfa, uhel: c.uhel, s0: km.s0 - vl, s1: km.s1 + vl, y0: km.y0 - vl, y1: km.y1 + vl, d });
       }
     }
+    // výřez na prst po stranách rampy (telefon leží celou plochou – bez výřezu se špatně bere); jen když telefon nepřečnívá do stran
+    o.prst = null;
+    if (p.druh === 'rampa' && g.prst && o.W >= o.Wt - 4) {
+      const R = g.prstR, sMax = Math.min(o.Lr, L) - R - 2, sc = Math.min(sMax, Math.max(R + 2, L * g.prstPoloha / 100));
+      if (sMax >= R + 2) o.prst = { s: sc, R, hl: g.prstHl };
+    }
     // zarážka rampy jen v rozích – střed volný pro konektor, reproduktor a mikrofon
     o.rohy = null;
     if (p.druh === 'rampa' && g.zarazkaTvar === 'rohy' && o.rezim !== 'dve' && o.W - 2 * g.zarazkaRoh >= 6) o.rohy = { y0: -o.W / 2 + g.zarazkaRoh, y1: o.W / 2 - g.zarazkaRoh };
@@ -645,6 +652,15 @@
       if (o.tpu && o.tpu.otvor) pridej('info', ['protiskluz.povrch'], 'TPU vložka má otvor nad kapsou fotoaparátu.');
     }
     if (km.h > 0.05 && o.kamera && !o.pady.some(([a, b]) => o.kamera.y1 > a && o.kamera.y0 < b) && p.druh !== 'otocny') pridej('info', ['kamera.v'], 'Fotoaparát je mimo šířku dílu – kapsa není potřeba.');
+    // výřez na prst
+    if (o.prst) {
+      const sa = Math.sin(o.alfa), ca = Math.cos(o.alfa), pr = o.prst;
+      const dno = o.Cp[1] + (pr.s - pr.R) * sa - pr.hl * ca - o.zDno - (o.noz ? p.protiskluz.nH : 0);
+      if (dno < 1.2) pridej('chyba', ['geom.prstHl', 'geom.prstPoloha'], `Pod výřezem na prst by zbylo jen ${fmt(Math.max(0, dno), 1)} mm materiálu – posuňte ho dozadu nebo změlčete.`,
+        { navrhy: [{ text: '', zmeny: { 'geom.prstHl': Math.max(2, Math.floor((pr.hl - (1.5 - dno) / ca) * 2) / 2) } }, { text: 'bez výřezu', zmeny: { 'geom.prst': false } }] });
+      const km2 = o.kamera, vl = p.kamera.vule;
+      if (km2 && km2.s1 + vl > pr.s - pr.R && km2.s0 - vl < pr.s + pr.R && (km2.y0 < -o.W / 2 + pr.R || km2.y1 > o.W / 2 - pr.R)) pridej('info', ['geom.prstPoloha'], 'Výřez na prst zasahuje do kapsy fotoaparátu.');
+    } else if (p.druh === 'rampa' && g.prst && o.W < o.Wt - 4) pridej('info', ['geom.prst'], 'Telefon přečnívá rampu do stran – výřez na prst není potřeba.');
     // zarážka v rozích
     if (p.druh === 'rampa' && g.zarazkaTvar === 'rohy') {
       if (!o.rohy) pridej('varovani', ['geom.zarazkaRoh', 'geom.zarazkaTvar'], o.rezim === 'dve' ? 'Dvě podložky mají zarážku jen pod okraji telefonu – volba „v rozích“ se nepoužije.' : `Rohy zarážky po ${fmt(g.zarazkaRoh)} mm zaberou celou šířku rampy.`);
@@ -726,6 +742,21 @@
       .slice(0, o.pricka ? 1 : o.pady.length);
   }
 
+  /* ---------------- odhad tisku podle nastavení sliceru ---------------- */
+  /** dily = [{objem mm³, plocha mm²}] → {g, metru, minut, gPlny, plny: {g, metru, minut}}. Skořepina = plocha × (stěny × stopa)
+      (nejvýš celý objem), zbytek s výplní v %. Rychlost jako G3D.odhadTisku (~6 mm³/s + 90 s na díl). Hrubý odhad. */
+  function odhadSlicer(dily, p) {
+    const mat = MATERIALY[p.tisk.material], ks = p.tisk.kusu, tl = p.tisk.steny * p.tisk.stopa;
+    let V = 0, Vp = 0;
+    for (const d of dily) {
+      const sk = Math.min(d.objem, (d.plocha || 0) * tl);
+      V += sk + (d.objem - sk) * p.tisk.vypln / 100; Vp += d.objem;
+    }
+    V *= ks; Vp *= ks;
+    const od = G.odhadTisku(V, mat.hustota, { dilu: dily.length * ks }), plny = G.odhadTisku(Vp, mat.hustota, { dilu: dily.length * ks });
+    return Object.assign(od, { V, gPlny: plny.g, plny });
+  }
+
   /* ---------------- písmo ---------------- */
   const PISMO = () => (uzel ? require('../pantograf/pismo.js') : window.PANTO_PISMO);
   /** Polylinie textu (včetně znaku °): výška velkého písmene h, x od 0, účaří 0. */
@@ -769,7 +800,7 @@
 
   const API = {
     AKTUALIZACE, TELEFONY, KONEKTORY, NABIJECKY, NOZICKY, MATERIALY, TRENI, NAZVY, VYCHOZI, MEZE, VYCTY, PREDVOLBY,
-    normalizuj, predvolba, seznamUhlu, textUhlu, telefon, poloha, odvozene, kontroly, rozmeryTisku, kusovnik, popis, ulozProjekt, nactiProjekt,
+    normalizuj, predvolba, odhadSlicer, seznamUhlu, textUhlu, telefon, poloha, odvozene, kontroly, rozmeryTisku, kusovnik, popis, ulozProjekt, nactiProjekt,
     otocnyPolygon, otocnyPoloha, kamera, kameraZDb, textCary, textSirka, plochaPoly, orizni, otoc, horniZ,
     kopie, vezmi: G.vezmi, poloz: G.poloz, fmt, rad, deg, obal: G.obal,
   };

@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1104';
+const CACHE = PREFIX + 'v1106';
 const JADRO = [
   './',
   './index.html',
@@ -469,7 +469,7 @@ self.addEventListener('activate', e => {
     caches.keys()
       // Mazat jen VLASTNÍ staré cache. Na stejném originu běží i service worker
       // stránky Předpověď počasí (forecast-*); bez filtru na prefix by si weby
-      // navzájem mazaly offline cache při každé aktualizaci. (Výukový web má
+      // navzájem mazaly offline cache při každé aktualizaci.
       .then(keys => Promise.all(
         keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))
       ))
