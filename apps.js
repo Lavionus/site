@@ -2122,6 +2122,13 @@ const KATALOG_SEKCE = [
         "tagy": ["krajka", "dečka", "vystřihovánka", "papírová dečka", "lemovka", "paličkování", "podvinek", "torchon", "pavouk", "plátno", "půlhod", "můstky", "plotr", "cricut", "laser", "svg", "dxf", "pdf", "vzor"]
       },
       {
+        "soubor": "obsah/papirove_zalozky.html",
+        "nazev": "✂️ Vystřihované záložky",
+        "popis": "Záložky do knih k vystřižení: krajka, uzly, šupiny, siluety draků",
+        "stav": "vyvoj",
+        "tagy": ["záložka", "záložky do knih", "papírová záložka", "vystřihovánka", "vystřihování", "papercut", "krajka", "keltský uzel", "cop", "motanice", "drak", "dračí šupiny", "silueta", "sova", "kočka", "rohová záložka", "magnetická záložka", "sponka", "střapec", "jméno", "monogram", "nápis", "vlastní obrázek", "podložka", "šablona", "plotr", "cricut", "silhouette", "laser", "svg", "dxf", "pdf", "stl", "3D tisk", "pro děti", "dárek", "kniha"]
+      },
+      {
         "soubor": "obsah/pleteni.html",
         "nazev": "🧶 Pletení a háčkování",
         "popis": "Přepočet vzorku a návodu, přidávání oček, spotřeba příze",
@@ -3689,6 +3696,13 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon ležící na stole",
         "stav": "vyvoj",
         "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/vymackavac_tuby.html",
+        "nazev": "🪥 Vymačkávač tuby",
+        "popis": "Navrhne sponu, navíjecí klíč nebo válečkový lis na vymáčknutí tuby",
+        "stav": "vyvoj",
+        "tagy": ["vymačkávač", "tuba", "zubní pasta", "krém", "olejové barvy", "spona", "navíjecí klíč", "válečkový lis", "úspora", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -4059,6 +4073,20 @@ const KATALOG_SEKCE = [
         "popis": "Pixelová plošinovka s krumpáčem: 4 světy, bossové, obchod",
         "stav": "vyvoj",
         "tagy": ["plošinovka", "trpaslík", "jeskyně", "pixel art", "skákačka", "retro", "arkáda", "bossové", "obchod", "světy"]
+      },
+      {
+        "soubor": "obsah/vrana.html",
+        "nazev": "🪶 Vrána v pasti",
+        "stav": "vyvoj",
+        "popis": "Plošinovka plná pastí: pět světů, tři bossové, deník pastí",
+        "tagy": ["plošinovka", "pasti", "dobrodruh", "jeskyně", "klášter", "důl", "vzducholoď", "továrna", "dynamit", "revolver", "boss", "retro", "akční", "deník pastí", "gamepad", "dotyk"]
+      },
+      {
+        "soubor": "obsah/krecci.html",
+        "nazev": "🐍 Hadí komando",
+        "popis": "Tahová řež nabušených hadů: bazuka, samopal, nálety a černý humor",
+        "stav": "vyvoj",
+        "tagy": ["dělostřelectvo", "artilerie", "tahová hra", "hadi", "křečci v palbě", "černý humor", "válka", "bazuka", "samopal", "zničitelný terén", "granáty", "vítr", "lano", "turnaj", "více hráčů", "hot seat", "počítač", "ai"]
       },
       {
         "soubor": "obsah/starfall.html",

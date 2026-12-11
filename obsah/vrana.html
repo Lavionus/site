@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vrána v pasti – plošinovka plná pastí</title>
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../rekord.js"></script>
+<style>
+body{background:var(--bg-deep);margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none !important}
+.lista{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.lista::-webkit-scrollbar{display:none}
+.lista > *{flex-shrink:0}
+.lista h1{font-size:1.02rem;font-weight:600;white-space:nowrap;margin:0}
+.lista .vpravo{margin-left:auto;display:flex;gap:6px;align-items:center}
+.samostatne .lista{padding-right:72px}
+.pocet{color:var(--text-faint);font-size:.78rem;white-space:nowrap}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl:disabled{opacity:.45;cursor:default}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:230px;max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka kbd,.pomoc kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+.nabidka .tl.prep::before{content:'';display:inline-block;width:1em;color:var(--accent);font-weight:700}
+.nabidka .tl.prep[aria-pressed="true"]{background:none;border-color:transparent}
+.nabidka .tl.prep[aria-pressed="true"]::before{content:'✓'}
+.pomoc{padding:6px 10px;font-size:.82rem;color:var(--text);max-width:320px}
+.pomoc table{border-collapse:collapse;width:100%}
+.pomoc td{padding:3px 4px;vertical-align:top}
+.pomoc td:first-child{white-space:nowrap;color:var(--text-muted)}
+.pomoc kbd{margin-left:0}
+.pomoc p{margin:8px 0 0;color:var(--text-faint);font-size:.78rem}
+.klavesy{display:flex;flex-direction:column;gap:1px}
+.klavesy .tl{display:flex;justify-content:space-between}
+.klavesy kbd{margin-left:12px}
+.nabidka .pozn{font-size:.74rem;color:var(--text-faint);margin:6px 10px 2px;max-width:300px}
+/* dotyková tlačítka nad hrou */
+#dotyk{position:fixed;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none;z-index:30}
+#dotyk .skupina{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+#dotyk .sloupec{display:flex;flex-direction:column;gap:8px}
+#dotyk button{width:58px;height:58px;border-radius:50%;background:rgba(30,26,20,.62);border:2px solid rgba(220,200,160,.45);color:#f0e0c0;font:600 15px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#dotyk button.drzi{background:rgba(224,170,80,.65)}
+#dotyk button.velke{width:70px;height:70px;font-size:22px}
+.denik{padding:4px 8px;max-width:380px;font-size:.82rem;color:var(--text)}
+.denik-hlava{color:var(--text-muted);font-size:.76rem;margin-bottom:4px}
+.denik-zaznam{padding:6px 0;border-top:1px solid var(--border)}
+.denik-zaznam b{display:block;margin-bottom:2px}
+.denik-zaznam span{color:var(--text-muted)}
+.denik-zaznam.neznama{color:var(--text-faint);font-style:italic}
+#hra{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+#cv{display:block;touch-action:none}
+@media (max-width:700px){.lista .txt{display:none}}
+</style>
+</head>
+<body>
+<div class="lista">
+  <h1>🪶 Vrána v pasti</h1>
+  <button class="tl" data-nabidka="nabHra" title="Nová hra, pauza, návrat na začátek obrazovky">🎮<span class="txt"> Hra</span> ▾</button>
+  <button class="tl" id="btnPauza" data-prikaz="pauza" aria-pressed="false" title="Pauza (P)" disabled>⏸<span class="txt"> Pauza</span></button>
+  <button class="tl" data-nabidka="nabDenik" title="Odhalené pasti: jak je poznat a jak na ně">📖<span class="txt"> Deník pastí</span> ▾</button>
+  <button class="tl" data-nabidka="nabNastaveni" title="Režim, zpomalení, dotyková tlačítka, klávesy">⚙<span class="txt"> Nastavení</span> ▾</button>
+  <button class="tl" id="btnZvuk" data-prikaz="zvuk" aria-pressed="true" title="Zvuky (M)">🔊<span class="txt"> Zvuk</span></button>
+  <button class="tl" id="btnHudba" data-prikaz="hudba" aria-pressed="true" title="Hudba (N)">🎵<span class="txt"> Hudba</span></button>
+  <button class="tl" data-nabidka="nabNapoveda" title="Ovládání a pravidla">❓<span class="txt"> Nápověda</span> ▾</button>
+  <div class="vpravo"><span class="pocet" id="stavHry"></span></div>
+</div>
+<div id="nabHra" class="nabidka" hidden>
+  <button class="tl" data-prikaz="nova">🗺 Mapa výpravy</button>
+  <hr><div class="titulek">Rovnou do světa (i zkušební)</div><div id="svety" style="display:flex;flex-direction:column;gap:2px"></div><hr>
+  <button class="tl" data-prikaz="znovu">↺ Zpět na vstup do obrazovky <kbd>R</kbd></button>
+  <hr>
+  <button class="tl" data-prikaz="pauza">⏸ Pauza / pokračovat <kbd>P</kbd></button>
+</div>
+<div id="nabNastaveni" class="nabidka" hidden>
+  <div class="titulek">Režim (od dalšího vstupu do světa)</div>
+  <button class="tl prep" data-prikaz="rezim" data-hodnota="pratelsky">Přátelský – 6 životů, kontrolní bod v každé obrazovce</button>
+  <button class="tl prep" data-prikaz="rezim" data-hodnota="klasika">Klasika – 3 životy, kontrolní bod jen na začátku patra</button>
+  <hr>
+  <button class="tl prep" id="btnZpomaleni" data-prikaz="zpomaleni">🐢 Zpomalená hra (75 %)</button>
+  <div class="titulek">Dotyková tlačítka</div>
+  <button class="tl prep" data-prikaz="dotykRezim" data-hodnota="auto">Podle zařízení</button>
+  <button class="tl prep" data-prikaz="dotykRezim" data-hodnota="ano">Vždy zobrazit</button>
+  <button class="tl prep" data-prikaz="dotykRezim" data-hodnota="ne">Skrýt</button>
+  <div class="titulek">Klávesy – klikni a stiskni novou</div>
+  <div id="klavesy" class="klavesy"></div>
+  <button class="tl" data-prikaz="klavesyVychozi">↺ Výchozí klávesy</button>
+  <p class="pozn">Gamepad: páčka / kříž pohyb, A skok, X revolver, Y dynamit, B hůl, Start pauza.</p>
+</div>
+<div id="nabDenik" class="nabidka" hidden><div id="denik" class="denik"></div></div>
+<div id="nabNapoveda" class="nabidka" hidden>
+  <div class="pomoc">
+    <table>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>chůze (také A / D)</td></tr>
+      <tr><td><kbd>↑</kbd> / <kbd>mezerník</kbd></td><td>skok; u žebříku šipka nahoru leze</td></tr>
+      <tr><td><kbd>↓</kbd></td><td>plazení; nad žebříkem slézání</td></tr>
+      <tr><td><kbd>X</kbd> / <kbd>J</kbd></td><td>revolver – málo nábojů, šetři je</td></tr>
+      <tr><td><kbd>C</kbd> / <kbd>K</kbd></td><td>dynamit – rozbije popraskanou skálu; za 2 s vybuchne, uteč</td></tr>
+      <tr><td><kbd>V</kbd> / <kbd>L</kbd></td><td>hůl – šťouchni do páky nebo do podezřelého místa; nepřítele na chvíli omráčí</td></tr>
+      <tr><td>📖 Deník</td><td>každá odhalená past se zapíše i s tím, jak ji poznat a obejít</td></tr>
+      <tr><td><kbd>R</kbd></td><td>zpět na vstup do obrazovky (bez ztráty života)</td></tr>
+      <tr><td><kbd>P</kbd> / <kbd>Esc</kbd></td><td>pauza</td></tr>
+      <tr><td><kbd>M</kbd> / <kbd>N</kbd></td><td>zvuky / hudba</td></tr>
+      <tr><td>⚙ Nastavení</td><td>režim Klasika, zpomalení, dotyková tlačítka, vlastní klávesy, gamepad</td></tr>
+    </table>
+    <p>Svět se mění po celých obrazovkách. Po smrti začínáš tam, kde jsi do obrazovky vstoupil – i se zásobami, které jsi tehdy měl. Výstřel i výbuch dělají hluk – budí netopýry a psy. Nepřátele jde nalákat do pastí. Výprava má pět světů – Sluj pašeráků, Zatopený klášter, Solný důl, Vzducholoď a Hodinářovu továrnu – a tři bosse. Zkušební světy najdeš v nabídce Hra.</p>
+  </div>
+</div>
+<div id="hra"><canvas id="cv" aria-label="Herní plocha hry Vrána v pasti"></canvas></div>
+<div id="dotyk" hidden aria-hidden="true">
+  <div class="skupina">
+    <button data-akce="vlevo" class="velke">◀</button>
+    <div class="sloupec"><button data-akce="nahoru">▲</button><button data-akce="dolu">▼</button></div>
+    <button data-akce="vpravo" class="velke">▶</button>
+  </div>
+  <div class="skupina">
+    <div class="sloupec"><button data-akce="dynamit" title="Dynamit">🧨</button><button data-akce="hul" title="Hůl">🪵</button></div>
+    <div class="sloupec"><button data-akce="strelba" title="Revolver">✸</button><button data-akce="skok" class="velke" title="Skok">⤒</button></div>
+  </div>
+</div>
+<script src="vrana/jadro.js"></script>
+<script src="vrana/pasti.js"></script>
+<script src="vrana/nepratele.js"></script>
+<script src="vrana/boss.js"></script>
+<script src="vrana/mistnosti.js"></script>
+<script src="vrana/atlas.js"></script>
+<script src="vrana/grafika.js"></script>
+<script src="vrana/kresba_pasti.js"></script>
+<script src="vrana/kresba_nepratel.js"></script>
+<script src="vrana/kresba_bosse.js"></script>
+<script src="vrana/zvuk.js"></script>
+<script src="vrana/hudba.js"></script>
+<script src="vrana/ui.js"></script>
+<script>VRANA.ui.start();</script>
+</body>
+</html>

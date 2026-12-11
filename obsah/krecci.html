@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hadí komando – tahová řež nabušených hadů</title>
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../i18n.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg-deep); color: var(--text); font-family: var(--font); overflow: hidden; display: flex; flex-direction: column;
+    -webkit-user-select: none; user-select: none; touch-action: none; }
+  .lista { display: flex; align-items: center; gap: 6px; padding: 5px 72px 5px 8px; background: var(--bg-elevated); border-bottom: 1px solid var(--border); flex-wrap: wrap; position: relative; z-index: 20; }
+  .lista h1 { font-size: 1rem; margin: 0 8px 0 2px; white-space: nowrap; }
+  .tl { background: var(--bg-control); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 5px 10px; cursor: pointer; font: inherit; font-size: .86rem; white-space: nowrap; }
+  .tl:hover { background: var(--bg-hover); }
+  .tl.hlavni { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
+  .tl:disabled { opacity: .45; cursor: default; }
+  .lista .misto { flex: 1; }
+  #stavTahu { font-size: .85rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45vw; }
+  .nabidka { position: fixed; z-index: 60; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 2px; min-width: 230px; }
+  .nabidka[hidden] { display: none; }
+  .nabidka .tl { text-align: left; background: none; border-color: transparent; display: flex; gap: 8px; align-items: center; }
+  .nabidka .tl:hover { background: var(--bg-hover); }
+  .nabidka kbd { margin-left: auto; font-size: .7rem; color: var(--text-faint); font-family: inherit; border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; }
+  .nabidka hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; width: 100%; }
+
+  #plocha { position: relative; flex: 1; min-height: 0; }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+
+  .vrstva { position: absolute; inset: 0; z-index: 30; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 10px 10px 30px;
+    background: color-mix(in srgb, var(--bg-deep) 78%, transparent); backdrop-filter: blur(3px); }
+  .vrstva[hidden] { display: none; }
+  .karta { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px; width: min(920px, 100%); }
+  .karta h2 { margin: 0 0 4px; font-size: 1.35rem; }
+  .karta h3 { margin: 16px 0 8px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); }
+  .karta p { margin: 4px 0; color: var(--text-muted); font-size: .9rem; }
+  .uvod-hlava { display: flex; gap: 14px; align-items: center; }
+  /* úvod přes celou šířku: vlevo bojiště, vpravo týmy a pravidla – bez rolování */
+  .karta.siroka { width: min(1500px, 100%); padding: 12px 16px; }
+  .uvod-mriz { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4px 22px; }
+  .karta.siroka h3 { margin: 10px 0 6px; }
+  .karta.siroka .uvod-hlava img { width: 56px; height: 56px; }
+  .karta.siroka .mapy { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .karta.siroka .mapa .nahled { aspect-ratio: 16 / 9; font-size: 1.8rem; }
+  .karta.siroka .mapa .jm { font-size: .84rem; padding: 4px 7px 0; }
+  .karta.siroka .mapa .po { font-size: .7rem; padding: 0 7px 5px; line-height: 1.25; }
+  .karta.siroka .volby { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; }
+  .karta.siroka .volby select { padding: 5px 6px; }
+  .karta.siroka .akce { margin-top: 12px; }
+  @media (max-width: 999px) {
+    .uvod-mriz { grid-template-columns: 1fr; }
+    .karta.siroka .mapy { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .karta.siroka .volby { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  }
+  @media (max-height: 760px) and (min-width: 1000px) {
+    .karta.siroka .mapa .po { display: none; }
+    .karta.siroka .uvod-hlava p { display: none; }
+  }
+  .uvod-hlava img { width: 76px; height: 76px; object-fit: contain; flex: none; }
+  .mapy { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .mapa { border: 2px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--bg-control); padding: 0; text-align: left; color: var(--text); font: inherit; }
+  .mapa .nahled { aspect-ratio: 3 / 2; background-size: cover, cover; background-position: center bottom, center; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+  .mapa .jm { padding: 5px 8px 1px; font-weight: 600; font-size: .9rem; }
+  .mapa .po { padding: 0 8px 6px; font-size: .74rem; color: var(--text-faint); }
+  .mapa[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .tymy { display: flex; flex-direction: column; gap: 6px; }
+  .tym { display: grid; grid-template-columns: 34px minmax(90px, 1fr) minmax(130px, 170px) 92px 34px; gap: 6px; align-items: center; }
+  .tym input, .tym select, .volby select { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: .88rem; min-width: 0; }
+  .tym .barva { width: 34px; height: 32px; border-radius: 6px; border: 2px solid var(--border-strong); cursor: pointer; padding: 0; }
+  .tym .pryc { background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; height: 32px; cursor: pointer; }
+  .volby { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 14px; }
+  .volby label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--text-muted); }
+  .akce { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  .akce .tl { padding: 8px 16px; font-size: .95rem; }
+  @media (max-width: 560px) {
+    .tym { grid-template-columns: 30px 1fr 34px; }
+    .tym select { grid-column: 2 / 3; }
+  }
+
+  #zbrane { position: absolute; z-index: 25; right: 10px; top: 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px; width: min(340px, calc(100% - 20px)); }
+  #zbrane[hidden] { display: none; }
+  #zbrane .mrizka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #zbrane button { position: relative; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-control); cursor: pointer; padding: 4px; }
+  #zbrane button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  #zbrane button .n { position: absolute; right: 3px; bottom: 1px; font-size: .72rem; font-weight: 700; color: var(--text); text-shadow: 0 0 3px var(--bg-panel); }
+  #zbrane button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  #zbrane button:disabled { opacity: .3; cursor: default; }
+  #zbranePopis { min-height: 2.6em; margin-top: 8px; font-size: .82rem; color: var(--text-muted); }
+  #zbranePopis b { color: var(--text); }
+
+  #hotbar { position: absolute; z-index: 24; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center;
+    padding: 5px 6px; background: rgba(18, 20, 28, .74); border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; backdrop-filter: blur(4px); max-width: calc(100% - 150px); }
+  #hotbar .hb-zbrane, #hotbar .hb-akce { display: flex; gap: 3px; }
+  #hotbar .hb-akce { padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, .22); }
+  #hotbar button { position: relative; width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07);
+    cursor: pointer; padding: 3px; color: #fff; font-size: 17px; line-height: 1; }
+  #hotbar button:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+  #hotbar button img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  #hotbar button .n { position: absolute; right: 2px; bottom: 0; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+  #hotbar button[aria-pressed="true"] { background: rgba(255, 210, 90, .32); border-color: #ffd25a; }
+  #hotbar button:disabled { opacity: .35; cursor: default; }
+  #hotbar #hbCas { width: auto; padding: 0 8px; font-size: 13px; white-space: nowrap; }
+  #hotbar #hbCas.slabe { opacity: .5; }
+  body.dotykove #hotbar { display: none; }
+  @media (max-width: 999px) { #hotbar { display: none; } }
+  #dotyk { position: absolute; z-index: 22; left: 0; right: 0; bottom: 8px; display: none; justify-content: space-between; padding: 0 10px; pointer-events: none; }
+  body.dotykove #dotyk { display: flex; }
+  #dotyk .sk { display: flex; gap: 8px; align-items: flex-end; pointer-events: auto; }
+  #dotyk .sl { display: flex; flex-direction: column; gap: 8px; }
+  #dotyk button { width: 56px; height: 56px; border-radius: 50%; background: rgba(30, 30, 40, .55); border: 2px solid rgba(255, 255, 255, .35); color: #fff; font-size: 22px; touch-action: none; }
+  #dotyk button.drzi { background: rgba(255, 190, 60, .7); }
+  #dotyk #dStrel { width: 74px; height: 74px; font-size: 30px; }
+  @media (max-width: 480px) {
+    #dotyk { padding: 0 6px; }
+    #dotyk .sk { gap: 5px; }
+    #dotyk .sl { gap: 5px; }
+    #dotyk button { width: 44px; height: 44px; font-size: 18px; }
+    #dotyk #dStrel { width: 58px; height: 58px; font-size: 24px; }
+  }
+
+  .napoveda table { border-collapse: collapse; font-size: .88rem; }
+  .napoveda td { padding: 3px 10px 3px 0; vertical-align: top; }
+  .napoveda td.sekce { padding-top: 8px; font-weight: 700; color: var(--text); }
+  .napoveda kbd { border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 5px; font-family: inherit; font-size: .8rem; background: var(--bg-control); }
+  .vysledky { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .vysledky .r { display: flex; gap: 10px; align-items: center; font-size: .92rem; }
+  .vysledky .r .b { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .ulozena { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: .9rem; }
+  .ulozena[hidden] { display: none; }
+  #ulozenaPopis { color: var(--text-muted); }
+  .konec-hlava { display: flex; gap: 12px; align-items: center; }
+  .konec-hlava img { width: 56px; height: 56px; }
+  .turnaj-titul { font-weight: 700; margin: 6px 0 2px; }
+  .hvezdy { color: var(--warn); letter-spacing: 2px; font-size: 1.05rem; }
+  .tab-obal { overflow-x: auto; margin-top: 12px; }
+  table.stat { border-collapse: collapse; font-size: .88rem; width: 100%; }
+  table.stat th { text-align: left; color: var(--text-faint); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  table.stat td { padding: 5px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  table.stat td .b { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .oceneni { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: .9rem; }
+  .oceneni img { width: 30px; height: 30px; }
+  #btnHudba.vyp { opacity: .45; text-decoration: line-through; }
+  #nacitani { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: var(--text-muted); background: var(--bg-deep); }
+  #nacitani[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="lista">
+  <h1>🐍 Hadí komando</h1>
+  <button class="tl" id="btnHra" type="button" aria-haspopup="true">🎮 Hra ▾</button>
+  <button class="tl" id="btnZbrane" type="button" title="Zbraně (Tab)">🎒 Zbraně</button>
+  <button class="tl" id="btnPomoc" type="button" aria-haspopup="true">❔ Ovládání ▾</button>
+  <button class="tl" id="btnZvuk" type="button" title="Zvuk (M)">🔊</button>
+  <button class="tl" id="btnHudba" type="button" title="Hudba (N)">🎵</button>
+  <button class="tl" id="btnPauza" type="button" title="Pauza (P)">⏸ Pauza</button>
+  <span class="misto"></span>
+  <span id="stavTahu" aria-live="polite"></span>
+</header>
+<div id="nabHra" class="nabidka" hidden>
+  <button class="tl" type="button" data-akce="nova">🆕 Nová hra…</button>
+  <button class="tl" type="button" data-akce="odveta">🔁 Odveta (stejné nastavení)</button>
+  <hr>
+  <button class="tl" type="button" data-akce="pauza">⏸ Pauza <kbd>P</kbd></button>
+  <button class="tl" type="button" data-akce="celkem">🗺️ Celá mapa <kbd>Z</kbd></button>
+  <button class="tl" type="button" data-akce="seznam">📋 Seznam hadů <kbd>L</kbd></button>
+  <button class="tl" type="button" data-akce="zrychleni">⏩ Rychlé tahy počítače</button>
+</div>
+<div id="nabPomoc" class="nabidka napoveda" hidden>
+  <table>
+    <tr><td colspan="2" class="sekce">🖱️ Myš</td></tr>
+    <tr><td>pohyb myši</td><td>míření; vzdálenost od hada = síla</td></tr>
+    <tr><td>levé tlačítko</td><td>výstřel / cíl náletu, rakety, teleportu, nosníku</td></tr>
+    <tr><td>pravé tlačítko</td><td>dojdi sem (malé překážky přeskočí)</td></tr>
+    <tr><td>tažení</td><td>posun pohledu</td></tr>
+    <tr><td>kolečko</td><td>přiblížení · u nosníku otáčení · u lana délka</td></tr>
+    <tr><td>lano</td><td>kurzorem houpeš, klik pustí</td></tr>
+    <tr><td>raketový batoh</td><td>drž levé tlačítko a miř kurzorem</td></tr>
+    <tr><td>lišta dole</td><td>zbraně, skok, salto, časovač, přeskočit</td></tr>
+    <tr><td colspan="2" class="sekce">⌨️ Klávesnice</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>chůze</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>míření (u nosníku otáčení)</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>skok dopředu</td></tr>
+    <tr><td><kbd>Backspace</kbd></td><td>salto vzad (vysoký skok)</td></tr>
+    <tr><td><kbd>Mezerník</kbd></td><td>držet = síla, pustit = výstřel</td></tr>
+    <tr><td>prst: táhni od hada</td><td>prak – směr a síla výstřelu</td></tr>
+    <tr><td>lano</td><td><kbd>↑</kbd><kbd>↓</kbd> délka, <kbd>←</kbd><kbd>→</kbd> houpání, mezerník pustí</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>5</kbd></td><td>časovač granátů v sekundách</td></tr>
+    <tr><td><kbd>Tab</kbd>, pravé tl.</td><td>výběr zbraně</td></tr>
+    <tr><td><kbd>Z</kbd></td><td>celá mapa / zpět na hada</td></tr>
+    <tr><td><kbd>L</kbd></td><td>seznam hadů a jejich zdraví</td></tr>
+    <tr><td><kbd>P</kbd>, <kbd>M</kbd>, <kbd>N</kbd></td><td>pauza, zvuk, hudba</td></tr>
+  </table>
+  <p style="font-size:.8rem;color:var(--text-faint);margin:8px 0 0;max-width:300px">Každý tým má na tah jednoho hada. Vítr unáší rakety. Zraněný had okamžitě končí tah, kapalina dole (bahno, kyselina, láva…) je smrtelná. Sudy s benzínem vybuchují. Hra se ukládá na začátku každého tahu.</p>
+</div>
+
+<div id="plocha">
+  <canvas id="cv" aria-label="Herní plocha Hadího komanda"></canvas>
+
+  <div id="zbrane" hidden>
+    <div class="mrizka" id="zbraneMrizka"></div>
+    <div id="zbranePopis"></div>
+  </div>
+
+  <div id="hotbar">
+    <div class="hb-zbrane" id="hotbarZbrane"></div>
+    <div class="hb-akce">
+      <button id="hbSkok" type="button" title="Skok dopředu (Enter)">⤒</button>
+      <button id="hbZpet" type="button" title="Salto vzad – vysoký skok (Backspace)">↶</button>
+      <button id="hbCas" type="button" title="Časovač granátů: klik nebo kolečko (klávesy 1–5)">⏱ 3 s</button>
+      <button id="hbPreskok" type="button" title="Přeskočit tah">⏭</button>
+      <button id="hbVlajka" type="button" title="Vzdát se">🏳️</button>
+    </div>
+  </div>
+
+  <div id="dotyk" aria-hidden="true">
+    <div class="sk">
+      <button id="dVlevo">◀</button>
+      <div class="sl"><button id="dNahoru">▲</button><button id="dDolu">▼</button></div>
+      <button id="dVpravo">▶</button>
+    </div>
+    <div class="sk">
+      <div class="sl"><button id="dZbrane">🎒</button><button id="dCas">⏱</button></div>
+      <div class="sl"><button id="dZpet">↶</button><button id="dSkok">⤒</button></div>
+      <button id="dStrel">🔥</button>
+    </div>
+  </div>
+
+  <div class="vrstva" id="uvod">
+    <div class="karta siroka">
+      <div class="ulozena" id="ulozenaBox" hidden>
+        <span>💾 <b>Rozehraná hra</b> <span id="ulozenaPopis"></span></span>
+        <button class="tl hlavni" id="pokracovatUlozenou" type="button">▶ Pokračovat</button>
+      </div>
+      <div class="uvod-hlava">
+        <img id="uvodKrecek" alt="">
+        <div>
+          <h2>Hadí komando</h2>
+          <p>Tahová řež nabušených hadů na zničitelném terénu. Bazuka, granáty, samopal, nálety – a komentátor, který nikomu nic neodpustí.</p>
+        </div>
+      </div>
+      <div class="uvod-mriz">
+      <div class="sl-levy">
+      <h3>Bojiště</h3>
+      <div class="mapy" id="mapy"></div>
+      </div>
+      <div class="sl-pravy">
+      <h3>Týmy</h3>
+      <div class="tymy" id="tymy"></div>
+      <div class="akce" style="margin-top:8px"><button class="tl" id="pridatTym" type="button">➕ Přidat tým</button></div>
+      <h3>Pravidla</h3>
+      <div class="volby">
+        <label>Zdraví hada<select id="vHp"><option value="75">75</option><option value="100" selected>100</option><option value="150">150</option><option value="200">200</option></select></label>
+        <label>Čas na tah<select id="vCas"><option value="30">30 s</option><option value="45" selected>45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
+        <label>Stoupající hladina<select id="vSmrt"><option value="16">po 16 tazích</option><option value="24" selected>po 24 tazích</option><option value="40">po 40 tazích</option><option value="0">nikdy</option></select></label>
+        <label>Bedny z nebe<select id="vBedny"><option value="1" selected>ano</option><option value="0">ne</option></select></label>
+        <label>Vzhled<select id="vRetro"><option value="0" selected>jemný (malovaný)</option><option value="1">retro pixely (90. léta)</option></select></label>
+        <label>Výbušné sudy na mapě<select id="vLahve"><option value="0">žádné</option><option value="4" selected>pár (4)</option><option value="8">hodně (8)</option></select></label>
+        <label>Pomocná dráha střely<select id="vDraha"><option value="0">vypnuto</option><option value="1" selected>krátká</option><option value="2">celá (pro začátečníky)</option></select></label>
+        <label>Turnaj<select id="vTurnaj"><option value="1" selected>jedno kolo</option><option value="2">na 2 vítězství</option><option value="3">na 3 vítězství</option></select></label>
+        <label>Arzenál<select id="vArzenal"><option value="0" selected>klasický (vzácné zbraně počítané)</option><option value="1">neomezený</option></select></label>
+      </div>
+      <div class="akce">
+        <button class="tl hlavni" id="start" type="button">⚔️ Do boje!</button>
+        <span style="font-size:.8rem;color:var(--text-faint)">Hra pro 1–4 hráče na jednom zařízení, počítač ve třech obtížnostech.</span>
+      </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vrstva" id="konec" hidden>
+    <div class="karta" style="width:min(520px,100%)">
+      <div class="konec-hlava"><img id="konecPohar" alt="" hidden><h2 id="konecNadpis">Konec boje</h2></div>
+      <div class="vysledky" id="konecSkore"></div>
+      <div class="tab-obal"><table class="stat" id="vysledky"></table></div>
+      <div id="konecOcen"></div>
+      <div class="akce">
+        <button class="tl hlavni" id="dalsiKolo" type="button" hidden>▶ Další kolo</button>
+        <button class="tl hlavni" id="odveta" type="button">🔁 Odveta</button>
+        <button class="tl" id="noveNastaveni" type="button">⚙️ Nové nastavení</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="vrstva" id="pauza" hidden>
+    <div class="karta" style="width:min(420px,100%);text-align:center">
+      <h2>⏸ Pauza</h2>
+      <p>Hra stojí. Pokračuj klávesou P nebo tlačítkem.</p>
+      <div class="akce" style="justify-content:center">
+        <button class="tl hlavni" id="pokracovat" type="button">▶ Pokračovat</button>
+        <button class="tl" id="pauzaNova" type="button">🆕 Nová hra</button>
+      </div>
+    </div>
+  </div>
+  <div id="nacitani" hidden>Načítám bojiště…</div>
+</div>
+
+<script src="krecci/jadro.js"></script>
+<script src="krecci/ai.js"></script>
+<script src="krecci/mapy.js"></script>
+<script src="krecci/atlas.js"></script>
+<script src="krecci/zvuk.js"></script>
+<script src="krecci/hlasky.js"></script>
+<script src="krecci/ui.js"></script>
+</body>
+</html>
