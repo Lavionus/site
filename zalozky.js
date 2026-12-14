@@ -584,7 +584,7 @@ const Zalozky = (function () {
     if (k.iframe && k !== aktivni && !k.domu) pridejPol('💤 Uspat (uvolnit paměť)', () => {
       if (!uspi(k) && window.Dialog) Dialog.info(t('Stránku nejde uspat – hraje zvuk nebo má neuložené změny.'));
     });
-    pridejPol('🗗 Otevřít v novém okně', () => window.open(k.page, '_blank'));
+    pridejPol('↗ Otevřít v novém okně', () => window.open(k.page, '_blank'));
     polozky.push(null);
     if (!k.domu) pridejPol('✕ Zavřít', () => zavri(k), 'Alt+Shift+W');
     const ostatni = karty.filter(x => x !== k && !x.domu && !x.pin);

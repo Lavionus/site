@@ -383,4 +383,11 @@ I18N.pridej('en', {
   'zespodu · {nazev} {rozmer}, vůle {vule}': 'bottom view · {nazev} {rozmer}, clearance {vule}',
   'zespodu': 'bottom view',
   'X · zapuštění a šroubek': 'X · spindle hole and screw',
+  'Natočení kolem osy': 'Rotation about the axis',
+  '0 = výchozí': '0 = default',
+  'Pootočí otvor šroubku (i zapuštění – ploška zůstává proti šroubku) kolem osy knobu, třeba k delší nebo kratší straně oválné hlavy. Kladně proti směru hodinových ručiček při pohledu shora; −180 až 180°.': 'Turns the screw hole (and the spindle hole – the flat stays facing the screw) about the knob axis, e.g. towards the long or short side of an oval head. Positive = counter-clockwise seen from above; −180 to 180°.',
+  '{p}, {odsazeni} mm od krčku{natoceni}': '{p}, {odsazeni} mm from the neck{natoceni}',
+  'natočeno {nat}°': 'rotated {nat}°',
+  'šroubek i zapuštění, proti hodinkám při pohledu shora': 'screw and spindle hole, counter-clockwise seen from above',
+  'zapuštění, proti hodinkám při pohledu shora': 'spindle hole, counter-clockwise seen from above',
 });

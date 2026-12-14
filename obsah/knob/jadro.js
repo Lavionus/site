@@ -53,7 +53,7 @@
     krcek: { tvar: 'valec', mira: 1, hrany: 0, seminko: 1, delka: 18 },
     odsazeni: { prumer: 30, vyska: 4 },
     otvor: { typ: 'ctyrhran', rozmer: 8, ploska: 4.5, vule: 0.15, hloubka: 30 },
-    sroub: { velikost: 'M4', prumer: 4, uchyceni: 'matice', odsazeni: 6, predvrt: 0, hlava: 0, hlavaHloubka: 0, hlavaTvar: 'auto' },
+    sroub: { velikost: 'M4', prumer: 4, uchyceni: 'matice', odsazeni: 6, predvrt: 0, hlava: 0, hlavaHloubka: 0, hlavaTvar: 'auto', natoceni: 0 },
     tisk: { material: 'PETG', vypln: 100, previs: 45, orientace: 'auto' },
     pevnost: { moment: 8 },
   };
@@ -62,7 +62,7 @@
     'krcek.delka': [0, 120], 'krcek.mira': [0, 2.5], 'krcek.seminko': [1, 999999],
     'odsazeni.prumer': [0, 120], 'odsazeni.vyska': [0, 40],
     'otvor.rozmer': [2, 40], 'otvor.ploska': [1, 40], 'otvor.vule': [-0.2, 0.8], 'otvor.hloubka': [0, 200],
-    'sroub.prumer': [2, 8], 'sroub.odsazeni': [-40, 120], 'sroub.predvrt': [0, 10], 'sroub.hlava': [0, 20], 'sroub.hlavaHloubka': [0, 30],
+    'sroub.prumer': [2, 8], 'sroub.odsazeni': [-40, 120], 'sroub.predvrt': [0, 10], 'sroub.hlava': [0, 20], 'sroub.hlavaHloubka': [0, 30], 'sroub.natoceni': [-180, 180],
     'knob.stoupani': [-720, 720], 'knob.pomer': [0.4, 1],
     'tisk.vypln': [0, 100], 'tisk.previs': [20, 70], 'pevnost.moment': [0, 60],
   };
@@ -189,12 +189,18 @@
     // jisticí šroubek: odsazení od začátku krčku
     const st = p.sroub.velikost === 'vlastni' ? K.staveciZPrumeru(p.sroub.prumer) : K.STAVECI[p.sroub.velikost];
     o.staveci = st;
+    o.natoceni = p.sroub.natoceni * Math.PI / 180;
     if (p.sroub.uchyceni !== 'zadne') {
       o.zs = o.zN + p.sroub.odsazeni;
       o.zahl = K.zahloubeniSroubu(p, st);
       o.samorez = p.sroub.uchyceni === 'samorez' ? o.zahl : null;
       o.vrut = p.sroub.uchyceni === 'vrut' ? o.zahl : null;
-      o.rSroub = o.rV(o.zs);
+      // natočení šroubku (a zapuštění) kolem osy: 0° = směr −y, kladně proti hodinkám při pohledu shora;
+      // v hlavě s půdorysem (ovál, hrany…) je povrch ve směru šroubku blíž ose než rotační profil
+      const thS = -Math.PI / 2 + o.natoceni, pr = o.prof;
+      const cinS = (z, r) => z < pr.zNapoj - 0.01 ? 1 : K.pudorysKnobu(q, thS, Math.max(0, Math.min(1, (r - pr.rn * 1.02 - 0.5) / Math.max(1, pr.R - pr.rn - 0.5))), (z - (pr.zt - q.hlava)) / q.hlava);
+      o.rVS = z => { const r = rProf(z); return Math.max(z < hO && o.maOdsazeni ? rO : 0, r * cinS(z, r)); };
+      o.rSroub = o.rVS(o.zs);
       o.stenaSroubu = o.rSroub - mo.kSroubu;
       o.ven = Math.max(...Array.from({ length: 21 }, (_, i) => o.rV(o.zs - st.d + i * st.d / 10))) + 2;
       o.delkaStav = K.delkaSroubu([3, 4, 5, 6, 8, 10, 12, 16], o.stenaSroubu, 0.5).L;   // bez hlavy – raději kratší než vyčnívající

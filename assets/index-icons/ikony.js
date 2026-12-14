@@ -421,6 +421,8 @@ const KATALOG_IKONY = {
   "obsah/sloup_krabice.html": "pages/page-sloup_krabice",
   "obsah/klinek_mobil.html": "pages/page-klinek_mobil",
   "obsah/vymackavac_tuby.html": "pages/page-vymackavac_tuby",
+  "obsah/prvni_vrstva.html": "pages/page-prvni_vrstva",
+  "obsah/zeton_vozik.html": "pages/page-zeton_vozik",
   "obsah/live_editor.html": "pages/page-live_editor",
   "obsah/api_tester.html": "pages/page-api_tester",
   "obsah/regex_tester.html": "pages/page-regex_tester",

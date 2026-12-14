@@ -17,6 +17,8 @@
       p: { trubka1: 25, trubka2: 25, presah: 3, presah2: 3, roztec: 70, prurez: { typ: 'zebro', sirka: 12, vyska: 5, deska: 2.2, zebro: 6 } } },
     { nazev: 'Zábradlí 42 mm → květináč', popis: 'Ø 42 / Ø 20, dvě žebra',
       p: { trubka1: 42, trubka2: 20, presah: 4, presah2: 2, roztec: 90, prurez: { typ: 'dvojite', sirka: 16, vyska: 6, deska: 2.5, zebro: 5 } } },
+    { nazev: 'Na stěnu – zkroucený 90°', popis: 'tyč Ø 25 podél stěny, dolní oko Ø 16 kolmo na stěnu (vystupuje do prostoru)',
+      p: { trubka1: 25, trubka2: 16, presah: 2.5, presah2: 1.5, roztec: 75, zkrut: 90, prurez: { typ: 'zebro', sirka: 12, vyska: 5, deska: 2.2, zebro: 6 } } },
     { nazev: 'Malý háček Ø 10 / Ø 6', popis: 'kulatý průřez 5 mm, třeba na ramínka nebo kuchyňské náčiní',
       p: { trubka1: 10, trubka2: 6, presah: 0.8, presah2: 0.4, roztec: 36, prurez: { typ: 'elipsa', sirka: 5, vyska: 5 } } },
   ];
@@ -30,7 +32,7 @@
     popis: q => `${q.nazev || 'S hák'} – Ø ${fmt(q.trubka1)} / Ø ${fmt(q.trubka2)}, rozteč ${fmt(q.roztec)} mm`,
     hlasitOpravyUlozeneho: true,
     formular: false,   // pole mají živou odezvu (input) a hlášení o omezení rozsahu – níž
-    viditelnost: q => { p = q; },
+    viditelnost: q => { p = q; $('pZkrut').hidden = $('pZkrutPevnost').hidden = $('lZebraPodl').hidden = !q.zkrut; },
     poNaplneni: q => { p = q; $('f_body').value = editor.bodyNaText(p.prurez.vlastni); oznacPaletu(); kresliPrurez(); },
     prepocitej: () => prepocitej(),
     png: () => nahled.png(), pohled: j => nahled.pohled(j),
@@ -162,7 +164,9 @@
     g.fillStyle = css('--text-muted');
     trubky(model).forEach(([C, D]) => { const t = `Ø ${fmt(D)}`; g.fillText(t, M.X(C[0]) - g.measureText(t).width / 2, M.Y(C[1]) + 16); });
     g.fillText(`rozteč ${fmt(model.p.roztec)} mm`, 8, h - 8);
-    g.fillStyle = css('--warn'); g.fillText('▬ prolnutí žebra', w - 100, h - 8);
+    const leg = p.zkrut ? '▬ prolnutí a zkrut' : '▬ prolnutí žebra';
+    g.fillStyle = css('--warn'); g.fillText(leg, w - g.measureText(leg).width - 8, h - 8);
+    if (p.zkrut) { g.fillStyle = css('--text-muted'); g.fillText(`zkrut ${fmt(Math.abs(p.zkrut), 0)}° – dolní část kreslená v rovině`, 8, 14); }
   }
 
   /* ---------- kresba a editor průřezu (editor.js) ---------- */
@@ -266,7 +270,7 @@
       }
       const dobra = k.uzavrena && !k.degenerovanych;
       $('vSit').innerHTML = box('Síť', dobra ? 'uzavřená' : 'vadná', `${k.trojuhelniku.toLocaleString('cs-CZ')} trojúhelníků`, dobra ? 'ok-t' : 'chyba-t');
-      $('sTrubky').textContent = `Ø ${fmt(p.trubka1)} / Ø ${fmt(p.trubka2)} · ${fmt(p.roztec)} mm`;
+      $('sTrubky').textContent = `Ø ${fmt(p.trubka1)} / Ø ${fmt(p.trubka2)} · ${fmt(p.roztec)} mm${p.zkrut ? ' · zkroucený' : ''}`;
       $('sPrurez').textContent = `${SHAK.TYPY[p.prurez.typ].nazev} ${fmt(pr.sirka)} × ${fmt(pr.vyska)}`;
       $('sProlnuti').textContent = `${fmt(model.z1 - model.z0)} mm`;
       $('sZesileni').textContent = p.zesileni.max > 0 ? `+${fmt(p.zesileni.max)} mm od ${fmt(p.zesileni.prah, 0)} %` : 'vypnuto';
@@ -299,10 +303,11 @@
     if (!model || model.chyba || !k) { el.innerHTML = ''; return; }
     const mat = SHAK.MATERIALY[p.material], tr = model.tr;
     const kg = pev && pev.drzi ? SHAK.nosnost(pev, p.material, p.bezpecnost) : null;
-    el.innerHTML = `<div class="titul">S hák · ${SHAK.TYPY[p.prurez.typ].nazev}</div>`
+    el.innerHTML = `<div class="titul">${p.zkrut ? 'Zkroucený S hák' : 'S hák'} · ${SHAK.TYPY[p.prurez.typ].nazev}</div>`
       + `<b>${fmt(k.bbox[3] - k.bbox[0])} × ${fmt(k.bbox[4] - k.bbox[1])} × ${fmt(k.bbox[5] - k.bbox[2])}</b> mm · <b>${fmt(k.objem / 1000 * mat.hustota, 1)}</b> g ${mat.nazev}<br>`
       + (kg ? `nosnost ≈ <b>${fmt(kg, kg < 10 ? 1 : 0)} kg</b> (bezpečnost ${fmt(p.bezpecnost)})<br>` : '')
-      + `tisk naležato, výška <b>${fmt(k.bbox[5] - k.bbox[2])}</b> mm${SHAK.previsy(model.pr, p.tisk.uhel).delka <= 0.2 ? ', bez podpor' : ', <b>s podporami</b>'}`;
+      + (model.zk.phi ? `tisk: horní část naležato, dolní oko svisle – <b>s podporami</b>, výška <b>${fmt(k.bbox[5] - k.bbox[2])}</b> mm`
+        : `tisk naležato, výška <b>${fmt(k.bbox[5] - k.bbox[2])}</b> mm${SHAK.previsy(model.pr, p.tisk.uhel).delka <= 0.2 ? ', bez podpor' : ', <b>s podporami</b>'}`);
   }
   function popisMista(i) {
     if (i < 0) return '';
@@ -360,7 +365,7 @@
     const b = document.createElement('button'); b.className = 'pol'; b.setAttribute('role', 'menuitem');
     b.innerHTML = `${v.nazev}<span class="pozn">${v.popis}</span>`;
     b.addEventListener('click', () => {
-      zmen(x => { Object.assign(x, { zesileni: { max: 0, prah: 55 } }, SHAK.kopie(v.p), { prurez: Object.assign({}, x.prurez, v.p.prurez) }); });
+      zmen(x => { Object.assign(x, { zesileni: { max: 0, prah: 55 }, zkrut: 0 }, SHAK.kopie(v.p), { prurez: Object.assign({}, x.prurez, v.p.prurez) }); });
       naplnFormular();
     });
     seznam.appendChild(b);
@@ -372,7 +377,7 @@
     return true;
   };
   const kusy = () => {
-    const n = Math.round(p.tisk.kusu) || 1, d = { poz: model.poz, idx: model.idx, barva: '#4F86D9' };
+    const n = Math.round(p.tisk.kusu) || 1, d = { poz: model.tisk.poz, idx: model.idx, barva: '#4F86D9' };   // tisková poloha (zkroucený hák bývá převrácený)
     return SHAK.rozmisti(Array.from({ length: n }, (_, i) => Object.assign({ nazev: (p.nazev || 'S hák') + (n > 1 ? ` ${i + 1}` : '') }, d)));
   };
   function exportStl() { if (lzeExport()) stahni(KRAB.stlBinarni(kusy(), 'S hak - github_site'), jmenoSouboru('.stl'), 'model/stl'); }
@@ -435,10 +440,11 @@
     setTimeout(() => { tichoTematu = false; }, 0);
     const obr = id => snimky[id] ? `<img src="${snimky[id]}" alt="">` : '';
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const druh = 'S hák mezi dvě trubky';
+    const druh = p.zkrut ? `S hák mezi dvě trubky, dolní část zkroucená o 90° ${p.zkrut > 0 ? 'doprava' : 'doleva'}` : 'S hák mezi dvě trubky';
     const radky = [['Typ', druh], ['Průřez', `${SHAK.TYPY[p.prurez.typ].nazev}, ${fmt(pr.sirka)} × ${fmt(pr.vyska)} mm, plocha ${fmt(Math.abs(pr.plocha), 2)} mm²`]];
     radky.push(['Trubky', `Ø ${fmt(p.trubka1)} / Ø ${fmt(p.trubka2)} mm, přesah ${fmt(p.presah)} / ${fmt(p.presah2)} mm, rozteč ${fmt(p.roztec)} mm`],
       ['Otvory', `${fmt(tr.otvSkut1)} / ${fmt(tr.otvSkut2)} mm`]);
+    if (model.zk.zebro > 0) radky.push(['Žebra', `prodloužená až na podložku, nejvíc o ${fmt(model.zk.zebro, 2)} mm`]);
     if (p.zesileni.max > 0) radky.push(['Zesílení', `+${fmt(p.zesileni.max)} mm od ${fmt(p.zesileni.prah, 0)} % napětí`]);
     radky.push(['Rozměr', `${fmt(k.bbox[3] - k.bbox[0])} × ${fmt(k.bbox[4] - k.bbox[1])} × ${fmt(k.bbox[5] - k.bbox[2])} mm (tisková poloha)`],
       ['Hmotnost', `${fmt(k.objem / 1000 * mat.hustota, 1)} g ${mat.nazev} (${fmt(k.objem / 1000, 2)} cm³)`],
@@ -447,7 +453,8 @@
       ['Síť', `${k.trojuhelniku.toLocaleString('cs-CZ')} trojúhelníků, ${k.uzavrena && !k.degenerovanych ? 'uzavřená' : 'VADNÁ'}`]);
     const H = SHAK.kontroly(model).filter(h => h.uroven !== 'ok');
     const doporuc = [
-      'Tisknout naležato přesně v exportované poloze – vrstvy pak vedou podél háku a ohyb je nenamáhá na odtržení.',
+      p.zkrut ? 'Tisknout v exportované poloze: horní část leží naležato (vrstvy vedou podél háku), dolní oko stojí svisle a potřebuje podpory od podložky. Ve svislém oku vedou vrstvy napříč – je to slabší místo, zatěžujte s rezervou.' + (model.zk.zebro > 0 ? ` Žebra jsou prodloužená až na podložku (nejvíc o ${fmt(model.zk.zebro, 1)} mm) – podpory stačí pod okem.` : '')
+        : 'Tisknout naležato přesně v exportované poloze – vrstvy pak vedou podél háku a ohyb je nenamáhá na odtržení.',
       `Obvodové stěny: aspoň ${Math.max(3, Math.ceil(pr.vyska / 1.2))} (pevnost dává hlavně obvod, výplň 30–50 %).`,
       SHAK.previsy(pr, p.tisk.uhel).delka <= 0.2 ? `Podpory nejsou potřeba – žádná část průřezu nepřevisí víc než ${fmt(p.tisk.uhel, 0)}° od svislice${pr.doplneno ? ' (převisy jsou doplněné náběhem)' : ''}.`
         : `Pozor: průřez má převisy až ${fmt(SHAK.previsy(pr, p.tisk.uhel).max, 0)}° – zapněte „Doplnit převisy“ v sekci Tisk, nebo ve sliceru podpory.`,

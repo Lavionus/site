@@ -45,7 +45,7 @@
         const rs = o.otvor.rOpsany;
         od.push(kuzelZ(rs + 0.6, rs - 0.3, -0.01, 0.9));
       }
-      // jisticí šroubek ve směru −y
+      // jisticí šroubek ve směru −y (natočení kolem osy až nakonec)
       if (p.sroub.uchyceni !== 'zadne') {
         const st = o.staveci, zs = o.zs, ven = -(o.ven + 2), kS = o.otvor.kSroubu;
         if (p.sroub.uchyceni === 'zavit') od.push(valecY(rDiry((p.sroub.predvrt > 0 ? p.sroub.predvrt : st.predvrt) / 2), 0, ven, 0, zs));
@@ -69,6 +69,8 @@
           od.push(k(M.hull([k(hex.translate([0, yc + tl / 2, zs])), k(hex.translate([0, yc + tl / 2, -1]))])));
         }
       }
+      // natočení kolem osy – zapuštění se točí se šroubkem (ploška zůstává proti němu), platí i bez šroubku
+      if (od.length && p.sroub.natoceni) for (let i = 0; i < od.length; i++) od[i] = k(od[i].rotate([0, 0, p.sroub.natoceni]));
       if (od.length) tel = k(M.difference([tel, ...od]));
       if (vyskaZkousky) tel = k(M.intersection([tel, kuzelZ(o.rMax + 1, o.rMax + 1, -1, vyskaZkousky)]));
       const st = tel.status();

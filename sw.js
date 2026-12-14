@@ -5,12 +5,23 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1112';
+const CACHE = PREFIX + 'v1124';
 const JADRO = [
   './',
   './index.html',
   './apps.js',
   './assets/index-icons/ikony.js',
+  './assets/lista/hledat.webp',
+  './assets/lista/domu.webp',
+  './assets/lista/mesic.webp',
+  './assets/lista/slunce.webp',
+  './assets/lista/info.webp',
+  './assets/lista/nastaveni.webp',
+  './assets/lista/nove-okno.webp',
+  './assets/lista/cela-obrazovka.webp',
+  './assets/lista/zrusit-celou.webp',
+  './assets/lista/rozbalit.webp',
+  './assets/lista/sbalit.webp',
   './common.css',
   './theme.js',
   './podpis.js',

@@ -52,7 +52,7 @@ I18N.pridej('en', {
   '📌 Připnout (zůstane otevřená)': '📌 Pin (stays open)',
   '↻ Načíst znovu': '↻ Reload',
   '💤 Uspat (uvolnit paměť)': '💤 Put to sleep (free memory)',
-  '🗗 Otevřít v novém okně': '🗗 Open in new window',
+  '↗ Otevřít v novém okně': '↗ Open in new window',
   '✕ Zavřít': '✕ Close',
   'Zavřít ostatní': 'Close other tabs',
   'Zavřít záložky vpravo': 'Close tabs to the right',

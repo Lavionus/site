@@ -16,9 +16,11 @@
     roztec: 70,                    // vzdálenost os trubek (hák visí, osy pod sebou)
     prurez: { typ: 'zebro', sirka: 12, vyska: 5, deska: 2.2, zebro: 6, zaobleni: 0.8, vlastni: null },
     prolnuti: 100,                 // % volné délky rovného středu
+    zkrut: 0,                      // natočení dolní části kolem osy rovného středu (°): 0 = S hák v rovině, ±90 = dolní oko kolmo (hák na stěnu)
     konce: { zaobleni: true, naber: 0 },   // náběh = úhel vyhnutí konce ven (°)
     // seříznutí spodku (mm), rovná plocha na podložku (mm, 0 = ne), doplnit převisy nad úhel (° od svislice), krok oblouku (°), kusů
-    tisk: { srazit: 0, plocha: 0, bezPodpor: true, uhel: 45, krok: 3, kusu: 1 },
+    // zebraNaPodlozku: u zkrouceného háku prodloužit žebro tam, kde míří k podložce, až se jí vrcholem dotkne
+    tisk: { srazit: 0, plocha: 0, bezPodpor: true, uhel: 45, krok: 3, kusu: 1, zebraNaPodlozku: false },
     material: 'PLA', bezpecnost: 3,
     // progresivní zesílení: přídavek tloušťky (mm) na vnější straně tam, kde napětí přesahuje práh (% maxima)
     zesileni: { max: 0, prah: 55 },
@@ -365,7 +367,9 @@
     const vyplneno = Math.abs(plochaPolygonu(puvodni)) > plochaPred * 1.005;
     const prirustek = doplneno ? plochaPolygonu(P) / Math.abs(plochaPolygonu(puvodni)) - 1 : 0;
     let cu = 0, cv = 0; for (const q of P) { cu += q[0]; cv += q[1]; } cu /= P.length; cv /= P.length;
-    return { body: P, m, celo, nLo: U.length, jeden, sirka, vyska, plocha: plochaPolygonu(P), stred: [cu, cv], vyplneno, doplneno, prirustek, puvodni, rez,
+    // úroveň paty žebra: nad ní se žebro při „žebrech na podložku“ natahuje (průřezy bez desky od poloviny tloušťky)
+    const urovenZebra = (TYPY[p.prurez.typ] || TYPY.zebro).pole.includes('deska') ? Math.min(p.prurez.deska, 0.8 * vyska) : 0.5 * vyska;
+    return { body: P, m, celo, nLo: U.length, jeden, sirka, vyska, urovenZebra, plocha: plochaPolygonu(P), stred: [cu, cv], vyplneno, doplneno, prirustek, puvodni, rez,
       plochaPodlozky: hi[0] - lo[0], plochaNedosazena };
   }
   /** Průřez ve stavu prolnutí w (0 = žebro od trubky 1, 1 = zrcadlo). */
@@ -373,12 +377,23 @@
   /** Průřez ve stanici: prolnutí + progresivní zesílení dv na vnější straně (u w = 0 horní řetěz, u w = 1 spodní).
       Přídavek je ve všech u stejný → sklony obrysu (tisk bez podpor) se nemění. */
   function prurezStanice(pr, st) {
-    const w = st.w, d = st.dv || 0;
-    if (!d) return prolnutyPrurez(pr, w);
+    const w = st.w, d = st.dv || 0, e = st.ext || 0;
+    if (!d && !e) return prolnutyPrurez(pr, w);
     return pr.body.map((q, k) => {
-      const posun = k < pr.nLo ? (pr.jeden[k] ? d * (1 - 2 * w) / 2 : -d * w) : d * (1 - w);
-      return [q[0], q[1] - w * pr.m[k] + posun];
+      let v = q[1], m = pr.m[k];
+      // prodloužení žebra o e: horní obálka hi(u) se nad patou žebra natáhne (vrchol o e), dolní lo(u) zůstává; m = lo + hi
+      if (e && !pr.jeden[k]) {
+        const dolni = k < pr.nLo, lo = dolni ? q[1] : m - q[1], hi = dolni ? m - q[1] : q[1], he = natahniZebro(pr, hi, e);
+        m = lo + he; if (!dolni) v = he;
+      }
+      const posun = !d ? 0 : k < pr.nLo ? (pr.jeden[k] ? d * (1 - 2 * w) / 2 : -d * w) : d * (1 - w);
+      return [q[0], v - w * m + posun];
     });
+  }
+  /** Výška hi nad patou žebra (urovenZebra) natažená tak, aby vrchol (hi = vyska) poskočil o e. */
+  function natahniZebro(pr, hi, e) {
+    const vt = pr.urovenZebra, h = pr.vyska - vt;
+    return hi <= vt || h < 1e-9 ? hi : vt + (hi - vt) * (1 + e / h);
   }
 
   /** Převisy v tiskové poloze (u nahoru): hrany obrysu otočené dolů, odkloněné od svislice víc než „uhel“.
@@ -530,7 +545,8 @@
       z0 = st - dl / 2; z1 = st + dl / 2;
     } else { z0 = L * 0.25; z1 = L * 0.75; }
     const bodLin = s => [tr.T1[0] + tr.t[0] * s, tr.T1[1] + tr.t[1] * s];
-    const Nm = Math.max(16, Math.ceil((z1 - z0) / 0.8));
+    // zkrut: nejvýš asi 1,5° na kruh, jinak jsou čtyřúhelníky pláště zkroucené a síť nesedí na skutečný tvar
+    const Nm = Math.max(16, Math.ceil((z1 - z0) / 0.8), Math.ceil(Math.abs(p.zkrut || 0) / 1.5));
     const sez = [z0];
     for (let i = 1; i <= Nm; i++) sez.push(z0 + (z1 - z0) * i / Nm);
     const iTip1 = S.length - (Math.max(2, Math.ceil(Math.abs(tr.W1) / krok)) + 1), iT1 = S.length - 1;   // (náběh je před špičkou)
@@ -649,10 +665,17 @@
     const ind = klip ? {} : { iTip1, iTip2, iStred, iT1, iT2 };   // indexy stanic platí jen pro celý hák
     const obleZac = p.konce.zaobleni && klip !== 2, obleKon = p.konce.zaobleni && klip !== 1;
     if (p.zesileni.max > 0 && !klip && !volby.bezZesileni) zesilStanice(p, pr, tr, S, st0);
-    const M = pr.body.length, poz = [], idx = [];
+    const zk = parametryZkrutu(p, pr, tr, klip);
+    if (zk.phi) {
+      // podložka je na straně, odkud dolní oko neroste (z = 0, nebo z = šířka, když se pro tisk převrací)
+      const oko = otocBod(zk, [tr.C2[0], tr.C2[1], zk.zc], 1);
+      zk.dolu = oko[2] < zk.zc ? -1 : 1;
+      if (p.tisk.zebraNaPodlozku) zk.zebro = zebraNaPodlozku(pr, tr, S, zk);
+    }
+    const M = pr.body.length, poz = [], idx = [], vSt = [];   // vSt = stanice každého vrcholu (pro zkrut)
     const ring = (st, posun, meritko) => {
-      const zac = poz.length / 3;
-      for (const b of bodyRingu(pr, tr, st, posun, meritko)) poz.push(b[0], b[1], b[2]);
+      const zac = poz.length / 3, i = S.indexOf(st);
+      for (const b of bodyRingu(pr, tr, st, posun, meritko)) { poz.push(b[0], b[1], b[2]); vSt.push(i); }
       return zac;
     };
     const kruhy = [];
@@ -674,7 +697,7 @@
       const Q = prolnutyPrurez(pr, st.w);
       let cu = 0, cv = 0; for (const q of Q) { cu += q[0]; cv += q[1]; } cu /= M; cv /= M;
       const lt = rot90(st.t), E = [tr.E0 * lt[0], tr.E0 * lt[1]];
-      poz.push(st.p[0] + st.t[0] * posun + E[0] * cv, st.p[1] + st.t[1] * posun + E[1] * cv, cu);
+      poz.push(st.p[0] + st.t[0] * posun + E[0] * cv, st.p[1] + st.t[1] * posun + E[1] * cv, cu); vSt.push(S.indexOf(st));
       return poz.length / 3 - 1;
     };
     const prvniK = kruhy[0], posledniK = kruhy[kruhy.length - 1];
@@ -713,7 +736,112 @@
       if (s < 0) for (let j = 0; j < I.length; j += 3) { const x = I[j + 1]; I[j + 1] = I[j + 2]; I[j + 2] = x; }
       idx.push(...I);
     }
-    return Object.assign({ p, pr, tr, S, z0, z1, klip, M, kruhy, kruhyStanic, poz: new Float32Array(poz), idx: new Uint32Array(idx) }, ind);
+    // zkrut: každý vrchol se otočí kolem osy rovného středu o zkrut · w (w = váha prolnutí jeho stanice) – na horní části 0,
+    // na dolní celý úhel (tuhé otočení), na rovném středu plynule. Kruhy leží v rovinách kolmých na osu, takže se nic neprotne.
+    if (zk.phi) {
+      for (let v = 0; v < vSt.length; v++) {
+        const w = S[vSt[v]].w; if (!w) continue;
+        const b = otocBod(zk, [poz[3 * v], poz[3 * v + 1], poz[3 * v + 2]], w);
+        poz[3 * v] = b[0]; poz[3 * v + 1] = b[1]; poz[3 * v + 2] = b[2];
+      }
+      // co se zkrutem dostane pod podložku (roh průřezu natočeného o 45°), se zvedne: každý kruh v rovině kolmé na osu
+      // o svůj schodek, dolní část jako celek o největší schodek svých kruhů → horní část leží vždy celá naplocho
+      const schodek = new Float64Array(S.length);
+      for (let v = 0; v < vSt.length; v++) if (S[vSt[v]].w) {
+        const z = poz[3 * v + 2], d = zk.dolu > 0 ? -z : z - pr.sirka;
+        if (d > schodek[vSt[v]]) schodek[vSt[v]] = d;
+      }
+      let D1 = 0; S.forEach((st, i) => { if (st.w >= 1) D1 = Math.max(D1, schodek[i]); });
+      const zdvih = S.map((st, i) => st.w >= 1 ? D1 : st.w > 0 ? Math.max(schodek[i], D1 * smootherstep(st.w)) : 0);
+      zk.zdvih = S.map((st, i) => [st.w, zdvih[i]]).filter(q => q[0] > 0).sort((a, b) => a[0] - b[0]);
+      if (zk.zdvih.some(q => q[1] > 0)) for (let v = 0; v < vSt.length; v++) poz[3 * v + 2] += zk.dolu * zdvih[vSt[v]];
+      else zk.zdvih = null;
+    }
+    const pozF = new Float32Array(poz);
+    return Object.assign({ p, pr, tr, S, z0, z1, klip, M, kruhy, kruhyStanic, zk, poz: pozF, idx: new Uint32Array(idx), tisk: tiskovaPoloha(pozF, pr, zk) }, ind);
+  }
+
+  /* ---------- zkrut (dolní část natočená kolem osy rovného středu) ---------- */
+  /** Osa zkrutu: směr rovného středu t, prochází těžištěm průřezu – to se prolnutím posouvá z +vc na −vc (v = (1 − 2w)·vc),
+      u = polovina šířky (průřez je souměrný). Kladný úhel = po směru hodinek při pohledu od horní trubky k dolní. */
+  function parametryZkrutu(p, pr, tr, klip) {
+    const lt = rot90(tr.t);
+    return { phi: klip ? 0 : (p.zkrut || 0) * Math.PI / 180, zc: pr.sirka / 2, vc0: prurezoveVlastnosti(pr.body).vc,
+      Es: [tr.E0 * lt[0], tr.E0 * lt[1]], T1: tr.T1, t: tr.t };
+  }
+  /** Žebra na podložku: u každé stanice dolní a zkroucené části (w > 0) se půlením najde prodloužení žebra, při kterém
+      se kruh po zkrutu právě dotkne podložky (potřebné e). Použije se e = min(potřebné, strop), kde strop = 1,3 × potřebné
+      na dolním rovném úseku (E0), ve zkroucené části s náběhem podle w (0 do w = 0,55, plný od 0,95 – uprostřed zkrutu
+      se podložky dotýká roh desky a potřebné e tam skáče) a na oku ubývající s úhlem oblouku od rovného úseku (k nule
+      u 50°) – pod začátkem oka zůstane podpěrná ploutev, která se plynule zvedne. Průřez se tak po délce mění spojitě.
+      Kruh, který podložky dosahuje už bez prodloužení, nechá být (ten zvedne zdvih). Vrací největší prodloužení (mm). */
+  function zebraNaPodlozku(pr, tr, S, zk) {
+    const W = pr.sirka, EMAX = 4 * pr.vyska;
+    const odPodlozky = (st, e) => {
+      st.ext = e; let mn = Infinity;
+      for (const b of bodyRingu(pr, tr, st, 0, 1)) { const q = otocBod(zk, b, st.w); mn = Math.min(mn, zk.dolu > 0 ? q[2] : W - q[2]); }
+      return mn;
+    };
+    const potrebne = st => {
+      if (odPodlozky(st, 0) <= 1e-4) return 0;
+      if (odPodlozky(st, EMAX) > 0) return Infinity;
+      let a = 0, b = EMAX;
+      for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if (odPodlozky(st, c) > 0) a = c; else b = c; }
+      return a;
+    };
+    const uhel = st => Math.acos(omez(st.t[0] * tr.t[0] + st.t[1] * tr.t[1], -1, 1));
+    const rovny = S.find(st => st.w >= 1 && uhel(st) < 1e-6);
+    const E0 = rovny ? potrebne(rovny) : 0;
+    if (!(E0 > 0 && Number.isFinite(E0))) { S.forEach(st => { st.ext = 0; }); return 0; }
+    let max = 0;
+    for (const st of S) {
+      if (!(st.w > 0)) { st.ext = 0; continue; }
+      const strop = 1.3 * E0 * (st.w < 1 ? smootherstep((st.w - 0.55) / 0.4) : 1 - smootherstep(uhel(st) / (50 * Math.PI / 180)));
+      if (strop < 1e-3) { st.ext = 0; continue; }
+      const e = Math.min(potrebne(st), strop);
+      st.ext = e > 1e-3 ? e : 0; max = Math.max(max, st.ext);
+    }
+    return max;
+  }
+  /** Otočení vektoru kolem osy t (Rodrigues). */
+  function otocVektor(zk, v, uhel) {
+    const k = [zk.t[0], zk.t[1], 0], c = Math.cos(uhel), s = Math.sin(uhel), kv = k[0] * v[0] + k[1] * v[1];
+    const kx = [k[1] * v[2], -k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
+    return [0, 1, 2].map(j => v[j] * c + kx[j] * s + k[j] * kv * (1 - c));
+  }
+  /** Zdvih kruhu s váhou w nad podložku (lineárně mezi stanicemi). */
+  function zdvihZkrutu(zk, w) {
+    const Z = zk.zdvih; if (!Z || !w) return 0;
+    if (w <= Z[0][0]) return Z[0][1] * w / Z[0][0];
+    for (let i = 1; i < Z.length; i++) if (w <= Z[i][0]) { const a = Z[i - 1], b = Z[i]; return b[0] - a[0] < 1e-12 ? b[1] : a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]); }
+    return Z[Z.length - 1][1];
+  }
+  /** Bod [x, y, z] stanice s váhou w po zkrutu (znam = −1 vrací zpět do roviny – u w = 1 do rámce dolní části). */
+  function otocBod(zk, b, w, znam = 1) {
+    if (!zk || !zk.phi || !w) return b.slice();
+    const a = (1 - 2 * w) * zk.vc0, Q = [zk.T1[0] + zk.Es[0] * a, zk.T1[1] + zk.Es[1] * a, zk.zc];
+    const h = (zk.dolu || 1) * zdvihZkrutu(zk, w);
+    if (znam < 0) b = [b[0], b[1], b[2] - h];
+    const r = otocVektor(zk, [b[0] - Q[0], b[1] - Q[1], b[2] - Q[2]], znam * zk.phi * w);
+    return [Q[0] + r[0], Q[1] + r[1], Q[2] + r[2] + (znam > 0 ? h : 0)];
+  }
+  /** Tisková poloha: horní část leží na podložce (z = 0 … šířka průřezu). Když dolní oko po zkrutu míří pod podložku,
+      hák se převrátí kolem osy X (x, −y, šířka − z) – horní část je souměrná, leží dál naplocho. Co by zbylo pod podložkou
+      (tlustý průřez), se zvedne – pak horní část naplocho neleží (vyvyseni > 0). */
+  function tiskovaPoloha(poz, pr, zk) {
+    if (!zk.phi) return { poz, prevratit: false, vyvyseni: 0 };
+    let zmin = Infinity, zmax = -Infinity;
+    for (let i = 2; i < poz.length; i += 3) { zmin = Math.min(zmin, poz[i]); zmax = Math.max(zmax, poz[i]); }
+    const W = pr.sirka, prevratit = -Math.min(0, zmin) > Math.max(0, zmax - W);
+    const nova = new Float32Array(poz.length);
+    let mn = Infinity;
+    for (let i = 0; i < poz.length; i += 3) {
+      nova[i] = poz[i]; nova[i + 1] = prevratit ? -poz[i + 1] : poz[i + 1]; nova[i + 2] = prevratit ? W - poz[i + 2] : poz[i + 2];
+      mn = Math.min(mn, nova[i + 2]);
+    }
+    const vyvyseni = mn < -1e-4 ? -mn : 0;
+    if (vyvyseni) for (let i = 2; i < nova.length; i += 3) nova[i] += vyvyseni;
+    return { poz: nova, prevratit, vyvyseni };
   }
 
   /* ---------- pevnost ---------- */
@@ -724,47 +852,67 @@
   };
   /** Plocha, těžiště v a moment setrvačnosti k ose rovnoběžné s u (ohyb v rovině háku). */
   function prurezoveVlastnosti(Q) {
-    let A = 0, Sv = 0, Iv = 0;
+    let A = 0, Sv = 0, Iv = 0, Su = 0, Iuu = 0;
     for (let i = 0; i < Q.length; i++) {
       const [x0, y0] = Q[i], [x1, y1] = Q[(i + 1) % Q.length], c = x0 * y1 - x1 * y0;
       A += c; Sv += (y0 + y1) * c; Iv += (y0 * y0 + y0 * y1 + y1 * y1) * c;
+      Su += (x0 + x1) * c; Iuu += (x0 * x0 + x0 * x1 + x1 * x1) * c;
     }
-    A /= 2; const vc = Sv / (6 * A), I = Iv / 12 - A * vc * vc;
-    let cmax = 0; for (const q of Q) cmax = Math.max(cmax, Math.abs(q[1] - vc));
-    return { A, vc, I, cmax };
+    A /= 2; const vc = Sv / (6 * A), I = Iv / 12 - A * vc * vc, uc = Su / (6 * A), Iu = Iuu / 12 - A * uc * uc;
+    let cmax = 0, cmaxU = 0; for (const q of Q) { cmax = Math.max(cmax, Math.abs(q[1] - vc)); cmaxU = Math.max(cmaxU, Math.abs(q[0] - uc)); }
+    // I, cmax: ohyb v rovině háku (napětí roste s v); Iu, cmaxU: ohyb kolmo na ni (napětí roste s u) – u zkrouceného háku
+    return { A, vc, I, cmax, uc, Iu, cmaxU };
   }
-  /** Napětí na 1 N tahu mezi trubkami (trubka 2 visí na trubce 1, síla v ose spojnice středů).
+  /** Napětí na 1 N tahu mezi trubkami (trubka 2 visí na trubce 1).
       Hák leží na horní straně trubky 1, trubka 2 leží na háku spodní stranou; úseky za opěrami jsou bez zatížení.
-      Prostý ohyb + tah (přímý nosník – oblouky mají na vnitřním vlákně ještě asi o 20–40 % víc). */
+      Prostý ohyb + tah (přímý nosník – oblouky mají na vnitřním vlákně ještě asi o 20–40 % víc).
+      Počítá se ve 3D: moment M = (těžiště průřezu − bod břemene) × směr tíhy se rozloží do os průřezu (ohyb v rovině háku
+      a kolmo na ni, kroucení se zanedbá). U zkrouceného háku se směr tíhy hledá z rovnováhy: hák se na trubce 1 natočí,
+      až bod, kde trubka 2 leží v dolním oku, je přesně pod osou trubky 1. Bez zkrutu je to spojnice středů trubek. */
   function pevnost(m) {
-    const { S, pr, tr } = m;
+    const { S, pr, tr } = m, zk = m.zk || { phi: 0 }, zc = pr.sirka / 2;
     const e = [(tr.C2[0] - tr.C1[0]) / tr.dd, (tr.C2[1] - tr.C1[1]) / tr.dd];
-    // opěry: hák leží na horní straně trubky 1 (směr −e) a břemeno (trubka 2) leží na háku spodní stranou (směr +e)
+    // g = směr tíhy (v rovině horní části), d = směr od středu trubky 2 k bodu dotyku v rámci dolní části
+    let g = e.slice(), d = e.slice(), P = [tr.C2[0] + tr.r2 * e[0], tr.C2[1] + tr.r2 * e[1], zc];
+    if (zk.phi) for (let it = 0; it < 60; it++) {
+      const gl = otocVektor(zk, [g[0], g[1], 0], -zk.phi), l = Math.hypot(gl[0], gl[1]);
+      d = l > 1e-9 ? [gl[0] / l, gl[1] / l] : e;
+      P = otocBod(zk, [tr.C2[0] + tr.r2 * d[0], tr.C2[1] + tr.r2 * d[1], zc], 1);
+      const v = [P[0] - tr.C1[0], P[1] - tr.C1[1]], lv = Math.hypot(v[0], v[1]), gn = [v[0] / lv, v[1] / lv];
+      const hotovo = Math.hypot(gn[0] - g[0], gn[1] - g[1]) < 1e-12; g = gn;
+      if (hotovo) break;
+    }
+    // opěry: hák leží na horní straně trubky 1 (směr −g) a břemeno (trubka 2) leží na háku spodní stranou (směr d)
     const naOblouku = (C, a0, sigma, W, smer, od, do_) => {
-      const ac = Math.atan2(smer * e[1], smer * e[0]);
+      const ac = Math.atan2(smer[1], smer[0]);
       let x = ((ac - a0) * sigma) % (2 * Math.PI); if (x < 0) x += 2 * Math.PI;
       if (x > W + 1e-9) return { i: -1 };
       let best = od, bd = Infinity;
       for (let i = od; i <= do_; i++) {
-        const u = [S[i].p[0] - C[0], S[i].p[1] - C[1]], d = Math.abs(Math.atan2(u[0] * Math.sin(ac) * -1 + u[1] * Math.cos(ac), u[0] * Math.cos(ac) + u[1] * Math.sin(ac)));
-        if (d < bd) { bd = d; best = i; }
+        const u = [S[i].p[0] - C[0], S[i].p[1] - C[1]], dd = Math.abs(Math.atan2(u[0] * Math.sin(ac) * -1 + u[1] * Math.cos(ac), u[0] * Math.cos(ac) + u[1] * Math.sin(ac)));
+        if (dd < bd) { bd = dd; best = i; }
       }
       return { i: best };
     };
-    const o1 = naOblouku(tr.C1, tr.a1 - tr.s1 * tr.W1, tr.s1, tr.W1, -1, m.iTip1, m.iT1);
-    const o2 = naOblouku(tr.C2, tr.a2, tr.s2, tr.W2, 1, m.iT2, m.iTip2);
+    const o1 = naOblouku(tr.C1, tr.a1 - tr.s1 * tr.W1, tr.s1, tr.W1, [-g[0], -g[1]], m.iTip1, m.iT1);
+    const o2 = naOblouku(tr.C2, tr.a2, tr.s2, tr.W2, d, m.iT2, m.iTip2);
     const drzi = o1.i >= 0 && o2.i >= 0;
-    const sigma = new Float64Array(S.length);
+    const sigma = new Float64Array(S.length), g3 = [g[0], g[1], 0];
     let max = 0, kde = -1;
     if (drzi) for (let i = o1.i; i <= o2.i; i++) {
-      const st = S[i], q = prurezoveVlastnosti(prurezStanice(pr, st));
+      const st = S[i], q = prurezoveVlastnosti(prurezStanice(pr, st)), uhel = zk.phi * st.w;
       const lt = rot90(st.t), E = [tr.E0 * lt[0], tr.E0 * lt[1]];
-      const c = [st.p[0] + E[0] * q.vc - tr.C1[0], st.p[1] + E[1] * q.vc - tr.C1[1]];
-      const rameno = Math.abs(c[0] * e[1] - c[1] * e[0]);
-      const s = rameno * q.cmax / q.I + Math.abs(st.t[0] * e[0] + st.t[1] * e[1]) / q.A;
+      const X = otocBod(zk, [st.p[0] + E[0] * q.vc, st.p[1] + E[1] * q.vc, q.uc], st.w);
+      const Ti = uhel ? otocVektor(zk, [st.t[0], st.t[1], 0], uhel) : [st.t[0], st.t[1], 0];
+      const Ei = uhel ? otocVektor(zk, [E[0], E[1], 0], uhel) : [E[0], E[1], 0];
+      const Zi = uhel ? otocVektor(zk, [0, 0, 1], uhel) : [0, 0, 1];
+      const r = [X[0] - P[0], X[1] - P[1], X[2] - P[2]];
+      const Mo = [r[1] * g3[2] - r[2] * g3[1], r[2] * g3[0] - r[0] * g3[2], r[0] * g3[1] - r[1] * g3[0]];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const s = Math.abs(dot(Mo, Zi)) * q.cmax / q.I + Math.abs(dot(Mo, Ei)) * q.cmaxU / q.Iu + Math.abs(dot(Ti, g3)) / q.A;
       sigma[i] = s; if (s > max) { max = s; kde = i; }
     }
-    return { sigma, max, kde, drzi, opera: [o1.i, o2.i] };
+    return { sigma, max, kde, drzi, opera: [o1.i, o2.i], smerTihy: g, bodBremene: P };
   }
   /** Zacvaknutí: síla na špičce kolmo k rovnému středu rozevře otvor o přesah δ vůči patě otvoru na rovném středu
       (úseky za patou posouvají špičku i patu stejně, na rozevření nemají vliv).
@@ -851,10 +999,14 @@
       if (otv <= 2 * p.vule) add('chyba', `Trubka ${i}: otvor ${fmt(otv)} mm je téměř zavřený.`, [pole]);
     }
     // hák nesmí zasahovat do trubek
+    // (trubka 2 se u zkrouceného háku otočí s dolní částí – vrcholy se změří v jejím rámci)
     const P = m.poz, nV = P.length / 3;
     for (const [i, C, D] of [[1, tr.C1, p.trubka1], [2, tr.C2, p.trubka2]]) {
       let min = Infinity;
-      for (let k = 0; k < nV; k++) min = Math.min(min, Math.hypot(P[3 * k] - C[0], P[3 * k + 1] - C[1]));
+      for (let k = 0; k < nV; k++) {
+        const b = i === 2 && m.zk && m.zk.phi ? otocBod(m.zk, [P[3 * k], P[3 * k + 1], P[3 * k + 2]], 1, -1) : [P[3 * k], P[3 * k + 1]];
+        min = Math.min(min, Math.hypot(b[0] - C[0], b[1] - C[1]));
+      }
       const mez = D / 2 + Math.min(0, p.vule);   // záporná vůle = záměrné tlačné uložení
       if (min < mez - 0.02) add('chyba', `Hák zasahuje do trubky ${i} o ${fmt(mez - min, 2)} mm – zvětšete rozteč nebo zmenšete průřez.`, ['roztec']);
     }
@@ -873,6 +1025,14 @@
           hod > 0 ? { pole, hodnota: hod, text: `Přesah ${fmt(hod)} mm` } : undefined);
       }
     });
+    if (m.zk && m.zk.phi) {
+      add('info', `Zkroucený hák: dolní oko stojí při tisku svisle a potřebuje podpory (ve sliceru stačí podpory jen od podložky). Horní část leží naplocho (co by se zkrutem dostalo pod podložku, je nadzvednuté).`, ['zkrut']);
+      if (p.tisk.zebraNaPodlozku) add('info', m.zk.zebro > 0
+        ? `Žebra na podložku: žebro zkroucené a dolní části je prodloužené až o ${fmt(m.zk.zebro, 2)} mm, vrcholem stojí na podložce (pod začátkem oka jako podpěrná ploutev).`
+        : 'Žebra na podložku: dolní část na podložce stojí už bez prodloužení žeber.', ['tisk.zebraNaPodlozku']);
+      const delka = m.z1 - m.z0, potreba = 1.5 * Math.max(pr.sirka, pr.vyska);
+      if (delka < potreba) add('varovani', `Zkrut o ${fmt(Math.abs(p.zkrut), 0)}° proběhne na ${fmt(delka)} mm – je prudký, průřez se v něm kroutí ostře. Prodlužte prolnutí nebo rozteč (aspoň ${fmt(potreba)} mm).`, ['prolnuti', 'roztec']);
+    }
     const pv = previsy(pr, p.tisk.uhel);
     if (pv.delka > 0.2) add('varovani', `Průřez má v tiskové poloze převisy až ${fmt(pv.max, 0)}° (limit ${fmt(p.tisk.uhel, 0)}°) – bez podpor se nevytiskne čistě.`,
       ['tisk.bezPodpor'], p.tisk.bezPodpor ? undefined : { pole: 'tisk.bezPodpor', hodnota: true, text: 'Doplnit převisy' });
@@ -904,7 +1064,7 @@
   const ROZSAHY = {
     trubka1: [2, 400], trubka2: [2, 400], vule: [-1, 3], presah: [-20, 50], presah2: [-20, 50], roztec: [1, 2000],
     'prurez.sirka': [1, 200], 'prurez.vyska': [0.5, 100], 'prurez.deska': [0.3, 100], 'prurez.zebro': [0.3, 200], 'prurez.zaobleni': [0, 50],
-    prolnuti: [5, 100], bezpecnost: [1, 10], 'zesileni.max': [0, 30], 'zesileni.prah': [10, 95],
+    prolnuti: [5, 100], zkrut: [-90, 90], bezpecnost: [1, 10], 'zesileni.max': [0, 30], 'zesileni.prah': [10, 95],
     'konce.naber': [0, 90], 'tisk.srazit': [0, 50], 'tisk.plocha': [0, 50], 'tisk.uhel': [20, 80], 'tisk.krok': [0.5, 10], 'tisk.kusu': [1, 50],
   };
   const vezmi = (o, c) => c.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
@@ -937,9 +1097,12 @@
         return { symetricky: true, vyhladit: !!vl.vyhladit, body: B };
       })()
       : kopie(VLASTNI_VZOR);
+    // zkrut jen po čtvrtotáčkách (formulář nabízí 0 / ±90°)
+    p.zkrut = Math.round(p.zkrut / 90) * 90 || 0;
     if (v.konce && 'zaobleni' in v.konce) p.konce.zaobleni = !!v.konce.zaobleni;
     if (MATERIALY[v.material]) p.material = v.material;
     if (v.tisk && 'bezPodpor' in v.tisk) p.tisk.bezPodpor = !!v.tisk.bezPodpor;
+    if (v.tisk && 'zebraNaPodlozku' in v.tisk) p.tisk.zebraNaPodlozku = !!v.tisk.zebraNaPodlozku;
     return { p, hlaseni };
   }
   function ulozProjekt(p) { return JSON.stringify({ format: 'webapp_s_hak', verze: VERZE_FORMATU, projekt: p }, null, 2); }
@@ -972,6 +1135,6 @@
   }
 
   const API = { VYCHOZI, TYPY, MATERIALY, naPolovinu, prurezStanice, previsy, rozmeryVlastni, meritkoVlastni, svgCesta, obrysVlastni, rozmisti, zkusebniKlipy, pevnost, nosnost, zacvaknuti, prurezoveVlastnosti, VLASTNI_VZOR, VERZE_FORMATU, ROZSAHY, kopie, fmt, cislo, vezmi, poloz, normalizuj, prurez, prolnutyPrurez,
-    obrysTypu, trasa, stanice, sestav, kontroly, minimalniRoztec, ulozProjekt, nactiProjekt, naVlastni, plochaPolygonu, seKrizi };
+    obrysTypu, trasa, stanice, sestav, otocBod, otocVektor, kontroly, minimalniRoztec, ulozProjekt, nactiProjekt, naVlastni, plochaPolygonu, seKrizi };
   if (typeof module !== 'undefined') module.exports = API; else window.SHAK = API;
 })();

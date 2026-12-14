@@ -1,7 +1,7 @@
 /* S hák – 3D náhled nad společnou scénou gen3d/scena.js (kamera, světla, myš a dotyk, mřížka, stín, pravítka).
    Síť háku je v tiskové poloze: osa Z nahoru = tisková výška (šířka průřezu), hák leží v rovině XY jako na podložce.
    Montážní poloha = hák s trubkami otočený o 90° kolem X (visí na trubkách). */
-/* global THREE, G3D */
+/* global THREE, G3D, SHAK */
 (function () {
   'use strict';
   function vytvorNahled(kontejner) {
@@ -18,7 +18,7 @@
     /** Materiál a barvy: převisy (jen v tiskové poloze) mají přednost před napětím. */
     function material() {
       if (!hak) return;
-      const tridy = stav.tisk && stav.previsy ? G3D.tridyPrevisu(model.poz, model.idx, uhel) : null;
+      const tridy = stav.tisk && stav.previsy ? G3D.tridyPrevisu(model.tisk.poz, model.idx, uhel) : null;   // převisy v exportované poloze
       const C = hak.geometry.getAttribute('color');
       if (tridy) {
         for (let t = 0; t < tridy.length; t++) {
@@ -41,9 +41,15 @@
       hak = new THREE.Mesh(g, matHak); obsah.add(hak);
       hrany = s.hrany(m.poz, m.idx, 32); hrany.visible = stav.hrany; obsah.add(hrany);
       const vyska = m.pr.sirka;
-      for (const [C, D] of [[m.tr.C1, m.p.trubka1], [m.tr.C2, m.p.trubka2]]) {
+      for (const [C, D, k] of [[m.tr.C1, m.p.trubka1, 1], [m.tr.C2, m.p.trubka2, 2]]) {
         const c = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, vyska + 30, 64, 1, true), matTrubka);
         c.rotation.x = Math.PI / 2; c.position.set(C[0], C[1], vyska / 2);
+        if (k === 2 && m.zk && m.zk.phi) {
+          // zkroucený hák: trubka 2 se otočí s dolní částí kolem osy rovného středu
+          const q = SHAK.otocBod(m.zk, [C[0], C[1], vyska / 2], 1);
+          c.position.set(q[0], q[1], q[2]);
+          c.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(m.zk.t[0], m.zk.t[1], 0), m.zk.phi));
+        }
         c.visible = stav.trubky; c.renderOrder = 2; c.userData.model = false;
         obsah.add(c); trubky.push(c);
       }
@@ -61,7 +67,10 @@
     /** Montážní poloha: S hák visí (rovina háku svisle, trubky vodorovně); tisková: leží na podložce. Mřížka, stín a pravítka podle polohy. */
     function natoc() {
       if (!obsah) return;
-      obsah.rotation.set(stav.tisk ? 0 : Math.PI / 2, 0, 0);
+      // tisková poloha zkrouceného háku může být převrácená kolem X (x, −y, šířka − z), aby dolní oko stálo nad podložkou
+      const tp = model.tisk || {}, prevratit = stav.tisk && tp.prevratit;
+      obsah.rotation.set(stav.tisk ? (prevratit ? Math.PI : 0) : Math.PI / 2, 0, 0);
+      obsah.position.set(0, 0, stav.tisk ? (prevratit ? model.pr.sirka : 0) + (tp.vyvyseni || 0) : 0);
       obsah.updateMatrixWorld(true);
       const b = obalHaku();
       s.mrizka(b, stav.tisk);

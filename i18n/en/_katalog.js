@@ -1381,6 +1381,10 @@ I18N.pridej('en', {
   "Navrhne klínek, rampu nebo otočný klín pod telefon ležící na stole": "Designs a wedge, ramp or rotating prism to tilt a phone lying on a desk",
   "Vymačkávač tuby": "Tube Squeezer",
   "Navrhne sponu, navíjecí klíč nebo válečkový lis na vymáčknutí tuby": "Designs a clip, winding key or roller press to empty a tube",
+  "Kalibrace první vrstvy": "First Layer Calibration",
+  "Testovací STL první vrstvy, z měření Z offset a šrouby, rozbor mesh": "First layer test STL, Z offset and screws from measurements, mesh analysis",
+  "Žeton do nákupního vozíku": "Shopping Cart Token",
+  "Navrhne žeton, klíč nebo pouzdro na minci do zámku nákupního vozíku": "Designs a token, removable key or coin holder for shopping cart locks",
 });
 
 I18N.pridejTagy('en', {
@@ -2040,4 +2044,6 @@ I18N.pridejTagy('en', {
   "obsah/sloup_krabice.html": ["pole", "post", "electrical box", "junction box", "mounting plate", "clamp", "clip", "bracket", "adapter", "fence", "mast", "box section", "wooden pole", "railing", "hose clamp", "cable tie", "u-bolt", "magnets", "vhb", "rivet nut", "din rail", "vesa", "quick release", "rain roof", "camera", "solar panel", "3d printing", "stl", "3mf", "dxf", "generator"],
   "obsah/klinek_mobil.html": ["wedge", "phone", "mobile", "stand", "phone rest", "ramp", "screen angle", "usb-c", "wireless charger", "voronoi", "e-reader", "tablet", "3d printing", "stl", "3mf", "generator"],
   "obsah/vymackavac_tuby.html": ["tube squeezer", "toothpaste", "tube", "cream", "oil paint", "clip", "winding key", "roller press", "3d printing", "stl", "3mf", "generator"],
+  "obsah/prvni_vrstva.html": ["first layer", "calibration", "z offset", "bed mesh", "mesh leveling", "klipper", "marlin", "elephant foot", "live z", "babystep", "bed leveling", "bed level test", "leveling screws", "mesh", "print bed", "printer test", "squares", "snake", "serpentine", "target", "grid", "3d printing", "stl", "3mf", "generator"],
+  "obsah/zeton_vozik.html": ["shopping cart token", "trolley token", "trolley key", "coin", "keychain", "snap hook", "coin holder", "euro", "3d printing", "stl", "3mf", "generator"],
 });

@@ -3703,6 +3703,20 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne sponu, navíjecí klíč nebo válečkový lis na vymáčknutí tuby",
         "stav": "vyvoj",
         "tagy": ["vymačkávač", "tuba", "zubní pasta", "krém", "olejové barvy", "spona", "navíjecí klíč", "válečkový lis", "úspora", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/prvni_vrstva.html",
+        "nazev": "🎯 Kalibrace první vrstvy",
+        "popis": "Testovací STL první vrstvy, z měření Z offset a šrouby, rozbor mesh",
+        "stav": "vyvoj",
+        "tagy": ["první vrstva", "kalibrace", "first layer", "Z offset", "mesh", "síťové vyrovnání", "Klipper", "Marlin", "sloní noha", "Live Z", "babystep", "vyrovnání podložky", "rovnání podložky", "bed leveling", "šrouby podložky", "mesh", "tisková podložka", "test tiskárny", "plochy", "had", "serpentina", "terč", "mřížka", "Prusa", "Ender", "Bambu", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/zeton_vozik.html",
+        "nazev": "🛒 Žeton do nákupního vozíku",
+        "popis": "Navrhne žeton, klíč nebo pouzdro na minci do zámku nákupního vozíku",
+        "stav": "vyvoj",
+        "tagy": ["žeton", "nákupní vozík", "mince", "klíčenka", "vyjímatelný klíč", "karabinka", "euro", "koruna", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },

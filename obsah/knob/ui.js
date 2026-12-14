@@ -129,6 +129,7 @@
     p = app.p;
     nahled.barvy(css('--border-strong'), css('--border'), css('--text'));
     const o = N.odvozene(p); posledniO = o;
+    nahled.scena.rovinaRezu.normal.set(Math.cos(o.natoceni), Math.sin(o.natoceni), 0);   // řez sleduje natočení šroubku
     let H = N.kontroly(p, o);
     if (chybaJadra) H.push({ uroven: 'chyba', text: chybaJadra, pole: [] });
     model = null; chybaStavby = chybaJadra;   // nenačtené jádro zůstává chybou i po dalších úpravách
@@ -158,6 +159,7 @@
     v += dl('Zapuštění', o.hloubkaDiry ? `${N.ZAPUSTENI[p.otvor.typ].nazev} ${fmt(p.otvor.rozmer, 2)} × ${fmt(o.hloubkaDiry)} mm` : 'bez otvoru',
       o.hloubkaDiry ? `stěna nejméně ${fmt(o.stena)} mm` : '', o.stena < 1.2 ? 'chyba-t' : o.stena < 2.5 ? 'mez-t' : '');
     if (p.sroub.uchyceni !== 'zadne') v += dl('Jisticí šroubek', `${K.jmenoSroubu(p)}, ${fmt(o.zs)} mm od spodku`, `${fmt(p.sroub.odsazeni)} mm od začátku krčku; ${N.UCHYCENI[p.sroub.uchyceni]}`);
+    if (p.sroub.natoceni) v += dl('Natočení kolem osy', `${fmt(p.sroub.natoceni, 1)}°`, p.sroub.uchyceni !== 'zadne' ? 'šroubek i zapuštění, proti hodinkám při pohledu shora' : 'zapuštění, proti hodinkám při pohledu shora');
     const pv = N.pevnost(p, o);
     if (pv) v += dl('Otlačení zapuštění', `× ${fmt(pv.k, 1)}`, `moment ${fmt(p.pevnost.moment, 1)} N·m: ${fmt(pv.tlak, 1)} MPa`, pv.k >= 2 ? 'ok-t' : pv.k >= 1.2 ? 'mez-t' : 'chyba-t');
     if (m) {
@@ -182,7 +184,7 @@
     $('legPrevisy').hidden = !(m && nahled.stav.tisk && nahled.stav.previsy);
     // souhrny a popisky
     TrubkyGui.souhrn('sOtvor', o.hloubkaDiry ? `${N.ZAPUSTENI[p.otvor.typ].nazev} ${fmt(p.otvor.rozmer, 2)} × ${fmt(o.hloubkaDiry)}` : 'bez otvoru');
-    TrubkyGui.souhrn('sSroub', p.sroub.uchyceni === 'zadne' ? 'bez šroubku' : `${K.jmenoSroubu(p)}, ${fmt(p.sroub.odsazeni)} mm od krčku`);
+    TrubkyGui.souhrn('sSroub', p.sroub.uchyceni === 'zadne' ? 'bez šroubku' : `${K.jmenoSroubu(p)}, ${fmt(p.sroub.odsazeni)} mm od krčku${p.sroub.natoceni ? `, ${fmt(p.sroub.natoceni, 1)}°` : ''}`);
     TrubkyGui.souhrn('sHlava', `${q.tvar === 'generator' ? `🎲 ${q.seminko}` : K.TVARY_KNOBU[q.tvar].nazev}, Ø ${fmt(q.prumer)}`);
     TrubkyGui.souhrn('sKrcek', `Ø ${fmt(q.krcek)} × ${fmt(p.krcek.delka)}, ${K.TVARY_KRCKU[p.krcek.tvar].nazev.toLowerCase()}`);
     TrubkyGui.souhrn('sOdsazeni', o.maOdsazeni ? `Ø ${fmt(p.odsazeni.prumer)} × ${fmt(p.odsazeni.vyska)}` : 'bez');
@@ -272,10 +274,14 @@
     const mnoho = body => body.map(([x, yy]) => `${n(cx - yy)},${n(cy + x)}`).join(' ');
     const pud = []; for (let i = 0; i < 144; i++) { const f = 2 * Math.PI * i / 144, rr = q.prumer / 2 * K.pudorysKnobu(q, f, 1); pud.push([rr * Math.cos(f), rr * Math.sin(f)]); }
     g += `<polygon class="tvar" points="${mnoho(pud)}"/>` + kruh(o.prof.podstava, 'rez') + (o.maOdsazeni ? kruh(o.rO, o.rO > o.prof.podstava ? 'rez' : 'kota') : '');
+    // natočení kolem osy (shora proti hodinkám) – v obrázku zespodu po směru, to přesně dělá SVG rotate()
+    const nat = p.sroub.natoceni || 0;
+    if (nat) g += `<g transform="rotate(${n(nat)} ${n(cx)} ${n(cy)})">`;
     if (o.hloubkaDiry > 0) g += `<polygon class="dira" points="${mnoho(o.otvor.obrys)}"/>`;
     if (o.zs !== undefined) { const r = o.staveci.d / 2; g += `<path class="skryta" d="M${n(cx + o.otvor.kSroubu)} ${n(cy - r)}H${n(cx + o.rSroub)}M${n(cx + o.otvor.kSroubu)} ${n(cy + r)}H${n(cx + o.rSroub)}"/>`; }
+    if (nat) g += '</g>';
     g += `<path class="osa" d="M${n(cx - Rb - 3)} ${n(cy)}H${n(cx + Rb + 3)}M${n(cx)} ${n(cy - Rb - 3)}V${n(cy + Rb + 3)}"/>`;
-    const popisZespodu = o.hloubkaDiry > 0 ? `zespodu · ${N.ZAPUSTENI[p.otvor.typ].nazev} ${fmt(p.otvor.rozmer, 2)}, vůle ${fmt(p.otvor.vule, 2)}` : 'zespodu';
+    const popisZespodu = (o.hloubkaDiry > 0 ? `zespodu · ${N.ZAPUSTENI[p.otvor.typ].nazev} ${fmt(p.otvor.rozmer, 2)}, vůle ${fmt(p.otvor.vule, 2)}` : 'zespodu') + (nat ? ` · natočeno ${fmt(nat, 1)}°` : '');
     g += `<text x="${n(cx - Rb)}" y="${n(H + 5)}">${esc(popisZespodu)}</text>`;
     const y0 = Math.min(-4, cy - Rb - 4);
     $('vykres').innerHTML = `<svg viewBox="${n(-R - 4)} ${n(y0)} ${n(cx + Rb + 8 + R)} ${n(H + 8 - y0)}" role="img" aria-label="Výkres knobu">${g}</svg>`;
@@ -352,12 +358,15 @@
     naplnFormular();
   });
   const legenda = () => { $('legPrevisy').hidden = !(model && nahled.stav.tisk && nahled.stav.previsy); };
-  nahled.scena.rovinaRezu.normal.set(1, 0, 0);   // řez rovinou osy knobu a jisticího šroubku (šroubek míří k −y)
+  // řez rovinou osy knobu a jisticího šroubku (šroubek míří k −y, pootočený o sroub.natoceni kolem osy)
+  const natRad = () => (app.p.sroub.natoceni || 0) * Math.PI / 180;
+  const natocRez = () => { const a = natRad(); nahled.scena.rovinaRezu.normal.set(Math.cos(a), Math.sin(a), 0); };
+  natocRez();
   for (const [id, co] of [['tHrany', 'hrany'], ['tRez', 'rez'], ['tTisk', 'tisk'], ['tPrevisy', 'previsy'], ['tPravitka', 'pravitka']])
     app.prepinac(id, h => {
       if (nahled.stav[co] === h) return;
       nahled.prepni(co, h); legenda();
-      if (co === 'rez' && h) { nahled.ovl.azimut = -2.7; nahled.prekresli(); }   // čelem k rovině řezu
+      if (co === 'rez' && h) { natocRez(); nahled.ovl.azimut = -2.7 + natRad(); nahled.prekresli(); }   // čelem k rovině řezu
     });
 
   /* ---------- start ---------- */
