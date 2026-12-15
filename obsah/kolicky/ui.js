@@ -368,7 +368,7 @@
     // souhrny oddílů
     TrubkyGui.souhrn('sTelo', p.skica.zapnuta ? `skica, čep ${fmt(p.telo.cep)}` : `${K.TVARY[p.telo.tvar].nazev}, ${fmt(p.telo.delka)} × ${fmt(p.telo.sirka)}`);
     TrubkyGui.souhrn('sCelisti', [K.PROFILY_CELISTI[p.celisti.profil].split(' ')[0], p.celisti.snura ? `šňůra Ø ${fmt(p.celisti.snuraPrumer)}` : '', p.celisti.magnet !== 'zadny' ? 'magnet' : ''].filter(Boolean).join(', '));
-    TrubkyGui.souhrn('sHacek', p.hacek.zapnuty ? `${K.HACKY[p.hacek.tvar].split(' ')[0]} Ø ${fmt(p.hacek.prumer)}` : 'ne', p.hacek.zapnuty);
+    TrubkyGui.souhrn('sHacek', p.hacek.zapnuty ? `${K.HACKY[p.hacek.tvar].split(' ')[0]} Ø ${fmt(p.hacek.prumer)}${p.hacek.tvar === 'hacek' && p.hacek.dno > 0 ? ` + ${fmt(p.hacek.dno)}` : ''}` : 'ne', p.hacek.zapnuty);
     if (o.drat) TrubkyGui.souhrn('sKov', `Ø ${fmt(o.drat.d, 2)} / ${fmt(o.drat.D, 1)}, ${fmt(o.drat.n)} z.${o.vedeni && !o.vedeni.chybi ? ', vedení' : ''}`);
     if (o.kloub) TrubkyGui.souhrn('sCep', `Ø ${fmt(o.kloub.d, 2)}, ${K.CEPY[p.cep.druh].nazev.split(' ')[0]}`);
     TrubkyGui.souhrn('sOmega', `R ${fmt(p.omega.polomer)} × ${fmt(p.omega.tloustka, 2)}`);

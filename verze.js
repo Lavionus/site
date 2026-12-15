@@ -1,5 +1,5 @@
 /* Vygenerováno: node tools/verze.mjs – neupravovat ručně. Stránka: [verze, datum poslední změny] */
-var VERZE_WEBU = 'v1135';
+var VERZE_WEBU = 'v1136';
 var VERZE_STRANEK = {"obsah/AI_prednaska.html":[10,"2026-12-15"],
 "obsah/AI_prednaska2.html":[3,"2026-12-15"],
 "obsah/AI_prednaska3.html":[3,"2026-12-15"],
@@ -239,7 +239,7 @@ var VERZE_STRANEK = {"obsah/AI_prednaska.html":[10,"2026-12-15"],
 "obsah/knob.html":[5,"2026-12-14"],
 "obsah/knofliky.html":[5,"2026-11-19"],
 "obsah/kolecka.html":[2,"2026-11-19"],
-"obsah/kolicky.html":[6,"2026-12-15"],
+"obsah/kolicky.html":[7,"2026-12-15"],
 "obsah/kolikovaci_pripravky.html":[2,"2026-11-19"],
 "obsah/kombinacni_zamky.html":[1,"2026-12-01"],
 "obsah/kondiciogram.html":[4,"2026-08-28"],

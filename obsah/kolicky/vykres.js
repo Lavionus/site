@@ -376,7 +376,7 @@
     if (o.snura2) odk.push([[o.snura2.x, 0], `Ø ${f(2 * o.snura2.r)}`]);
     if (o.magnet) { const q = o.plochy(o.magnet.s, o.magnet.x); if (q) odk.push([[o.magnet.x, o.magnet.s * (Math.abs(q.vni) + 0.5)], `${t('magnet')} Ø ${f(2 * o.magnet.r - 0.2)} × ${f(o.magnet.h - 0.2)}`]); }
     if (o.otvor) for (const ot of o.otvor) if (!ot.chybi && ot.s > 0) odk.push([[ot.x, ot.y], `Ø ${f(2 * ot.r)}`]);
-    if (o.hacek && !o.hacek.chybi && o.hacek.C) odk.push([[o.hacek.C[0], o.hacek.C[1] + (o.hacek.rIn || 0)], `${t({ hacek: 'háček', oko: 'oko', klip: 'klip' }[o.hacek.tvar] || 'háček')} Ø ${f(2 * (o.hacek.rIn || 0))}`]);
+    if (o.hacek && !o.hacek.chybi && o.hacek.C) odk.push([[o.hacek.C[0], o.hacek.C[1] + (o.hacek.rIn || 0)], `${t({ hacek: 'háček', oko: 'oko', klip: 'klip' }[o.hacek.tvar] || 'háček')} Ø ${f(2 * (o.hacek.rIn || 0))}${o.hacek.dno ? ` · ${t('dno')} ${f(o.hacek.dno)}` : ''}`]);
     if (o.celist && o.celist.typ) odk.push([[(o.celist.od + o.celist.do) / 2, 0], t(K.PROFILY_CELISTI[o.celist.typ] || o.celist.typ).split(' –')[0]]);
     odk.sort((a, b) => a[0][0] - b[0][0]);
     let xMin = okno[0] - 4;

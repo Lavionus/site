@@ -1283,4 +1283,9 @@ I18N.pridej('en', {
   'Boční líce zapadnou do kapes druhého ramene samy, když ramena přiložíte k sobě; obě ramena tiskněte lícemi na podložce (tak jsou v exportu).': 'The side cheeks drop into the pockets of the other arm by themselves when you put the arms together; print both arms with the cheeks on the bed (as exported).',
   'Oblouk {t} mm, poloměr {R} mm, délka {Lob} mm, celý kolíček {x0} mm. Ramena se kříží mezi {Xa} a {Xb} mm od špičky; při tisku je rameno s dolní čelistí natočené o {RAD}° (čelisti {mezera} mm nad sebou), po přesmyknutí tlačí {F0} N.': 'Arc {t} mm, radius {R} mm, length {Lob} mm, whole peg {x0} mm. The arms cross between {Xa} and {Xb} mm from the tip; when printed, the arm with the lower jaw is rotated by {RAD}° (jaws {mezera} mm apart), after crossing over it presses with {F0} N.',
   'Ø {n} / {n2}, {n3} z., vedení': 'Ø {n} / {n2}, {n3} t., guides',
+  'Rovné dno': 'Flat bottom',
+  'Rovný úsek uprostřed oblouku háčku – háček do U s plochým dnem pro širší tyč, ramínko nebo okraj': 'Straight section in the middle of the hook arc – a U-shaped hook with a flat bottom for a wider rod, hanger or edge',
+  'Rovná špička': 'Straight tip',
+  'Rovné prodloužení za zahnutím špičky – konec háčku je delší a lépe se za něj chytá': 'Straight extension past the curled tip – the hook end is longer and easier to grip',
+  'dno': 'bottom',
 });

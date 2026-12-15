@@ -121,7 +121,7 @@
     dratU: { drat: 1, delka: 24, ohyb: 2, predpeti: 3 },
     pasek: { tloustka: 0.3, sirka: 0, delka: 22, predpeti: 1.5, zasunuti: 8 },
     tpu: { prumer: 4, stena: 0, poloha: 0, predpeti: 0.5, hloubka: 0 },
-    hacek: { zapnuty: false, rameno: 'horni', tvar: 'hacek', prumer: 22, delka: 6, tloustka: 4, smer: 'ven', uhel: 0, zahnuti: 30, zatizeni: 1, hloubka: 0, sirka: 0, prechod: 0, zarovnani: 'podlozka', otvor: 0 },
+    hacek: { zapnuty: false, rameno: 'horni', tvar: 'hacek', prumer: 22, delka: 6, tloustka: 4, smer: 'ven', uhel: 0, zahnuti: 30, zatizeni: 1, hloubka: 0, sirka: 0, prechod: 0, zarovnani: 'podlozka', otvor: 0, dno: 0, spicka: 0 },
     skica: { zapnuta: false, hladka: true, soumerna: true, horni: [], dolni: [] },
     tisk: { material: 'PETG', vypln: 100, kusu: 1, latka: 1.5 },
     diry: 'kapka',   // vodorovné jamky a kapsa magnetu: 'kapka' (špička nahoru, bez podpor) | 'kruh'
@@ -136,7 +136,7 @@
     'pasek.tloustka': [0.1, 1.5], 'pasek.sirka': [0, 30], 'pasek.delka': [6, 60], 'pasek.predpeti': [0, 8], 'pasek.zasunuti': [3, 25],
     'ocka.pocet': [1, 3], 'ocka.sirka': [3, 30], 'ocka.tloustka': [0.4, 3], 'ocka.predpeti': [0, 10], 'ocka.poloha': [0, 1],
     'oblouk.polomer': [0, 30], 'oblouk.posun': [-20, 30], 'oblouk.tloustkaOblouku': [0, 5], 'oblouk.sirka': [0, 30], 'oblouk.presah': [0, 30], 'oblouk.tloustka': [0.5, 4], 'oblouk.delka': [6, 70], 'oblouk.predpeti': [0, 10],
-    'celisti.snura2': [0, 20], 'celisti.snuraPoloha2': [0, 120], 'celisti.nabehVyska': [0, 8], 'hacek.sirka': [0, 30], 'hacek.otvor': [0, 60], 'hacek.prechod': [0, 40],
+    'celisti.snura2': [0, 20], 'celisti.snuraPoloha2': [0, 120], 'celisti.nabehVyska': [0, 8], 'hacek.sirka': [0, 30], 'hacek.otvor': [0, 60], 'hacek.prechod': [0, 40], 'hacek.dno': [0, 60], 'hacek.spicka': [0, 40],
     'tpu.prumer': [2, 20], 'tpu.stena': [0, 6], 'tpu.poloha': [0, 1], 'tpu.predpeti': [0, 6], 'tpu.hloubka': [0, 15], 'hacek.hloubka': [0, 60],
     'celisti.pocet': [1, 30], 'celisti.hloubka': [0.2, 3], 'celisti.snuraPrumer': [1, 20], 'celisti.snuraPoloha': [0, 120],
     'celisti.magnetPrumer': [2, 25], 'celisti.magnetVyska': [0.5, 10], 'celisti.magnetPoloha': [0, 160],
@@ -1141,9 +1141,16 @@
         return C;
       };
       const n2 = v => (smer > 0 ? [-v[1], v[0]] : [v[1], -v[0]]);
-      out.C = oblouk(R, Math.PI);
-      if (h.hloubka > 0) { P = [P[0] + dir[0] * h.hloubka, P[1] + dir[1] * h.hloubka]; osa.push(P); }
+      // rovné dno: půlkruh se v půlce rozdělí a vloží se rovný úsek (háček do U) – tyč sedí uprostřed dna
+      const rovne = l => { P = [P[0] + dir[0] * l, P[1] + dir[1] * l]; osa.push(P); };
+      if (h.dno > 0) {
+        const C1 = oblouk(R, Math.PI / 2); rovne(h.dno);
+        const C2 = oblouk(R, Math.PI / 2);
+        out.C = [(C1[0] + C2[0]) / 2, (C1[1] + C2[1]) / 2]; out.dno = h.dno;
+      } else out.C = oblouk(R, Math.PI);
+      if (h.hloubka > 0) rovne(h.hloubka);
       if (h.zahnuti > 0) oblouk(R, h.zahnuti * RAD);
+      if (h.spicka > 0) rovne(h.spicka);        // rovný konec za zahnutím
     } else if (h.tvar === 'klip') {
       // klip: pásek po oblouku se zaoblenými konci, otvor ven; konce mírně rozevřené do trychtýře, aby se klip snadno nacvakl
       const C = [P1[0] + d[0] * R, P1[1] + d[1] * R], tl = h.tloustka, g = h.otvor > 0 ? h.otvor : 0.8 * h.prumer;
@@ -1175,7 +1182,9 @@
     // nosnost: J a klip ≈ ohyb momentem F·2R, oko ≈ 0,32·F·R
     const sig = MATERIALY[p.tisk.material].cyklus * 1.6, W = h.sirka > 0 ? Math.min(h.sirka, o.W) : o.W, tl = h.tloustka;
     out.sirka = W;
-    const Fdov = h.tvar === 'oko' ? sig * W * tl * tl / (6 * 0.32 * R) : sig * W * tl * tl / (12 * R);
+    // rovné dno prodlouží rameno momentu (tyč visí v půlce dna): M ≈ F·(2R + dno/2)
+    const Rm = R + (out.dno || 0) / 4;
+    const Fdov = h.tvar === 'oko' ? sig * W * tl * tl / (6 * 0.32 * R) : sig * W * tl * tl / (12 * Rm);
     out.nosnost = Fdov / 9.81;   // kg
     o.hacek = out;
   }
