@@ -26,6 +26,8 @@
       popis: 'Jako běžný plastový kolíček z obchodu: stejný princip jako dřevěný – průchozí cívka v ose mezi rameny je opěrným bodem – jen nohy vedou po bocích: jedna po jednom boku nahoru a přes horní stranu, druhá po druhém boku dolů a přes spodní stranu (třmen v příčném zářezu).' },
     omega: { nazev: 'Tištěné pružné oko (1 díl)', znak: 'Ω', tistena: true, kloub: false, jednodil: true,
       popis: 'Celý kolíček je jeden výtisk: ramena spojuje pružný kroužek, uvnitř se o sebe opírají dva hroty (opěrný bod). Bez montáže.' },
+    presmyk: { nazev: 'Tištěný přesmyknutý oblouk (1 díl)', znak: '⋈', tistena: true, kloub: false, jednodil: true,
+      popis: 'Jeden výtisk jako samosvorná pinzeta: ramena spojuje oblouk na konci rukojetí a uprostřed se kříží (každé polovinou šířky). Tiskne se roztažený, pak se čelisti jednou přesmyknou přes sebe – oblouk se napne a čelisti svírají. Otevírá se stiskem rukojetí blíž ke křížení.' },
     jazycek: { nazev: 'Tištěný pružný jazýček', znak: '⌒', tistena: true, kloub: true,
       popis: 'Na dolní rukojeti je pružný jazýček, který zevnitř tlačí na horní rukojeť. Dva díly a čep.' },
     listova: { nazev: 'Tištěná V pružina', znak: '<', tistena: true, kloub: true,
@@ -105,9 +107,10 @@
     telo: { delka: 72, sirka: 10, tloustka: 6.2, spicka: 3, cep: 31, celist: 14, mezeraCep: 1, rozevreni: 9, tvar: 'klasicky', zaobleni: 0.8, vroubky: true,
       tloustkaDolni: 0, prolis: 0, vypouklost: 0, konec: 'rovny', otvorKonec: 0, odlehceni: false },
     celisti: { profil: 'rovne', pocet: 5, hloubka: 0.8, nabeh: 1.5, nabehVyska: 0, snura2: 0, snuraPoloha2: 0, snura: true, snuraPrumer: 5, snuraPoloha: 0, magnet: 'zadny', magnetPrumer: 8, magnetVyska: 3, magnetPoloha: 0 },
-    kov: { predloha: 'drevo', drat: 1.2, prumer: 5.6, zavitu: 3, noha: 22, volnyUhel: 5, vule: 0.2 },
+    kov: { predloha: 'drevo', drat: 1.2, prumer: 5.6, zavitu: 3, noha: 22, volnyUhel: 5, vule: 0.2, vedeni: true, vedeniTl: 1.2, vedeniVule: 0.3 },
     cep: { druh: 'tisteny', prumer: 3, vule: 0.2, lis: 0.05, stena: 2, mezera: 0.2, oka: 'dve' },
     omega: { polomer: 6.5, tloustka: 0.9, mezera: 0.4 },
+    presmyk: { tloustka: 4.2, presah: 20, mezera: 0.8, vule: 0.6 },
     jazycek: { delka: 28, tloustka: 0.8, predpeti: 1.2, zuzeni: false },
     listova: { delka: 24, tloustka: 1.1, predpeti: 2, zuzeni: false },
     ocka: { tvar: 'elipsa', pocet: 2, sirka: 12, tloustka: 0.9, predpeti: 1.5, poloha: 0.5 },
@@ -138,6 +141,7 @@
     'celisti.pocet': [1, 30], 'celisti.hloubka': [0.2, 3], 'celisti.snuraPrumer': [1, 20], 'celisti.snuraPoloha': [0, 120],
     'celisti.magnetPrumer': [2, 25], 'celisti.magnetVyska': [0.5, 10], 'celisti.magnetPoloha': [0, 160],
     'kov.drat': [0.4, 3], 'kov.prumer': [2, 20], 'kov.zavitu': [0.5, 12], 'kov.noha': [4, 80], 'kov.volnyUhel': [-90, 180], 'kov.vule': [0, 1],
+    'kov.vedeniTl': [0.6, 3], 'kov.vedeniVule': [0.1, 1], 'presmyk.tloustka': [1, 5], 'presmyk.presah': [0, 30], 'presmyk.mezera': [0.3, 3], 'presmyk.vule': [0.3, 2],
     'cep.prumer': [1, 8], 'cep.vule': [0, 0.6], 'cep.lis': [-0.3, 0.3], 'cep.stena': [1, 6], 'cep.mezera': [0, 2],
     'omega.polomer': [2.5, 15], 'omega.tloustka': [0.4, 3], 'omega.mezera': [0.15, 2],
     'jazycek.delka': [6, 60], 'jazycek.tloustka': [0.6, 4], 'jazycek.predpeti': [0, 10],
@@ -200,6 +204,10 @@
       p: { telo: { vypouklost: 1, prolis: 1 }, celisti: { profil: 'zobak', hloubka: 1.2, snura: false } } },
     { nazev: 'S okem na hřebík', popis: 'spodní rameno zakončené okem Ø 6 mm',
       p: { hacek: { zapnuty: true, rameno: 'dolni', tvar: 'oko', prumer: 6, delka: 2, tloustka: 3.5 } } },
+    { nazev: 'Přesmyknutý jako pinzeta', popis: 'jeden výtisk bez montáže: tiskne se roztažený, čelisti se jednou přesmyknou přes sebe a oblouk je pak tlačí k sobě',
+      p: { pruzina: 'presmyk', presmyk: { tloustka: 4.2, presah: 20, mezera: 0.8, vule: 0.6 },
+        telo: { delka: 66, sirka: 10, tloustka: 5, spicka: 2.2, cep: 28, celist: 12, mezeraCep: 5, rozevreni: 6, tvar: 'rovny', vroubky: true },
+        celisti: { profil: 'vlnky', snura: false } } },
   ];
 
   /* ---------- drobnosti ---------- */
@@ -245,7 +253,7 @@
     if (!VYCTY.diry.includes(p.diry)) p.diry = 'kapka';
     p.nazev = String(p.nazev == null ? '' : p.nazev).slice(0, 120);
     for (const k of ['vroubky', 'odlehceni']) p.telo[k] = !!p.telo[k];
-    p.celisti.snura = !!p.celisti.snura; p.hacek.zapnuty = !!p.hacek.zapnuty;
+    p.celisti.snura = !!p.celisti.snura; p.hacek.zapnuty = !!p.hacek.zapnuty; p.kov.vedeni = !!p.kov.vedeni;
     p.skica = { zapnuta: !!p.skica.zapnuta, hladka: p.skica.hladka !== false, soumerna: p.skica.soumerna !== false,
       horni: cistiBody(p.skica.horni), dolni: cistiBody(p.skica.dolni) };
     // vybraná předloha pružiny přepíše rozměry (ruční rozměry přepíná na „vlastní“ UI a nactiProjekt)
@@ -540,8 +548,9 @@
     o.xh = o.L - Math.min(9, (o.L - o.xp) / 3);                       // kam se tlačí prsty
 
     // ---- šňůra, zoubky, magnet
-    const c = p.celisti;
-    if (c.snura) {
+    const c = p.celisti, presmyk = p.pruzina === 'presmyk';
+    // přesmyknutý: mezi čelistmi a rukojeťmi se ramena kříží polovinou šířky – otvor na šňůru ani na konci rukojeti tam nejde
+    if (c.snura && !presmyk) {
       const r = c.snuraPrumer / 2, auto = (o.Lc + (o.xp - rRez)) / 2;
       o.snura = { r, x: c.snuraPoloha > 0 ? c.snuraPoloha : Math.max(o.Lc + r * 0.3, auto) };
       if (c.snura2 > 0) {
@@ -568,7 +577,7 @@
       const x = c.magnetPoloha > 0 ? c.magnetPoloha : (o.xp + o.L) / 2;
       o.magnet = { s, x, r: c.magnetPrumer / 2 + 0.1, h: c.magnetVyska + 0.2 };
     }
-    if (t.otvorKonec > 0) {
+    if (t.otvorKonec > 0 && !presmyk) {
       const r = t.otvorKonec / 2;
       o.otvor = [1, -1].filter(sg => !(p.pruzina === 'oblouk' && sg === (p.oblouk.rameno === 'horni' ? 1 : -1))).map(sg => {
         const x = o.konec[sg > 0 ? 'horni' : 'dolni'] - r - Math.max(1.8, 0.3 * r) - (t.konec === 'kulaty' ? 0.6 : 0), q = o.plochy(sg, x);
@@ -582,12 +591,14 @@
 
     // ---- pružina
     // ---- háček (před pružinou – oblouk se mu vyhýbá)
-    if (p.hacek.zapnuty) hacek(p, o);
+    if (p.hacek.zapnuty && !presmyk) hacek(p, o);
     pruzina(p, o);
     // ---- odlehčení rukojetí (otvory skrz šířku tam, kde nic jiného není)
-    if (t.odlehceni) odlehceni(p, o);
+    if (t.odlehceni && !presmyk) odlehceni(p, o);
     // ---- mechanika
     o.mech = mechanika(p, o);
+    // ---- boční vedení ramen (kovová pružina v zářezu): ramena se nesesmeknou do strany
+    if (o.zarez && p.kov.vedeni) vedeni(p, o);
     o.dily = seznamDilu(p, o);
     return o;
   }
@@ -661,8 +672,146 @@
     const a = o.xp + (o.kloub ? o.kloub.rKc : 0) + 1.5 + pul, b = o.rukojetDo - 2 - pul;
     return a + frac * Math.max(0, b - a);
   }
+  /** Přesmyknutý oblouk (jako samosvorná pinzeta), jeden výtisk.
+      Rameno A: dolní čelist (x ≤ Xa) → pás v z < 0 → horní rukojeť (x ≥ Xb); rameno B: horní čelist → pás v z > 0 → dolní rukojeť.
+      Konce rukojetí spojuje oblouk (rovně o presah, půlkruh, rovně zpět). Ramena jsou tuhá, pruží jen oblouk (zakřivený nosník), B je pevné.
+      Sestava = čelisti na sobě, oblouk napjatý silou F0 ve středu sevření. Volný (tiskový) stav = oblouk bez momentu:
+      rameno A se pootočí tak, že jeho čelist leží NAD čelistí B s mezerou – F0 se dopočítá, aby tahle mezera vyšla přesně. */
+  function presmyk(p, o) {
+    const q = p.presmyk, mat = MATERIALY[p.tisk.material], W = o.W, xc = o.xc;
+    const Xa = o.Lc + 0.5, Xb = Math.max(o.xp, Xa + 6), xr = o.rukojetDo - 0.8;
+    const qa = o.plochy(1, xr), qb = o.plochy(-1, xr);
+    if (!qa || !qb || xr - Xb < 8) { o.presmyk = { chybi: true, Xa, Xb, xr }; return; }
+    const tlA = Math.abs(qa.vne - qa.vni), tlB = Math.abs(qb.vne - qb.vni), t = Math.min(q.tloustka, 0.92 * Math.min(tlA, tlB));
+    const yA = (qa.vni + qa.vne) / 2, yB = (qb.vni + qb.vne) / 2, R = (yA - yB) / 2, yc = (yA + yB) / 2, a = q.presah;
+    // osa oblouku od B (dolní rukojeť) k A (horní rukojeť)
+    const osa = [], nR = a > 0.05 ? Math.max(2, Math.ceil(a)) : 0, nK = 36;
+    for (let i = 0; i <= nR; i++) osa.push([xr + a * i / nR, yB]);
+    if (!nR) osa.push([xr, yB]);
+    for (let i = 1; i <= nK; i++) { const f = -Math.PI / 2 + Math.PI * i / nK; osa.push([xr + a + R * Math.cos(f), yc + R * Math.sin(f)]); }
+    for (let i = 1; i <= nR; i++) osa.push([xr + a - a * i / nR, yA]);
+    const EI = mat.E * W * t ** 3 / 12;
+    let Lob = 0, sX = 0, sXc = 0, sXXc = 0, ccc = 0;
+    for (let i = 0; i + 1 < osa.length; i++) {
+      const ds = Math.hypot(osa[i + 1][0] - osa[i][0], osa[i + 1][1] - osa[i][1]), X = (osa[i][0] + osa[i + 1][0]) / 2;
+      Lob += ds; sX += X * ds; sXc += (X - xc) * ds; sXXc += X * (X - xc) * ds; ccc += (X - xc) ** 2 * ds / EI;
+    }
+    // síla ve středu sevření natočí A kolem xOsa (posuv δ(x) = θ·(xOsa − x)); poddajnost v místě sevření ccc [mm/N]
+    const xOsa = sXXc / sXc, ramC = xOsa - xc;
+    // volný stav: postupně uvolnit ohyb každého úseku oblouku (od B k A); T = [cos, sin, tx, ty] rameno A
+    const prenes = (T, b) => [T[0] * b[0] - T[1] * b[1] + T[2], T[1] * b[0] + T[0] * b[1] + T[3]];
+    const otoc = (T, C, f) => {
+      const c = Math.cos(f), sn = Math.sin(f);
+      return [T[0] * c - T[1] * sn, T[0] * sn + T[1] * c, c * (T[2] - C[0]) - sn * (T[3] - C[1]) + C[0], sn * (T[2] - C[0]) + c * (T[3] - C[1]) + C[1]];
+    };
+    const volny = F0 => {
+      let T = [1, 0, 0, 0];
+      const osaV = [osa[0]];
+      for (let i = 0; i + 1 < osa.length; i++) {
+        const A0 = osa[i], A1 = osa[i + 1], ds = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]), X = (A0[0] + A1[0]) / 2;
+        T = otoc(T, prenes(T, A0), -F0 * (X - xc) * ds / EI);
+        osaV.push(prenes(T, A1));
+      }
+      return { T, osaV };
+    };
+    // mezera mezi spodkem čelisti A (po uvolnění) a vrchem čelisti B
+    const spodA = [];
+    for (let x = Math.max(0, o.x0) + 0.2; x <= Xa + 1e-9; x += 0.25) { const y = o.vne(-1, x); if (y != null) spodA.push([x, -y]); }
+    const mezera = F0 => {
+      const { T } = volny(F0);
+      let m = Infinity;
+      for (const b of spodA) {
+        const [x, y] = prenes(T, b);
+        if (x > Xa + 2) continue;
+        const yb = o.vne(1, x);
+        if (yb != null) m = Math.min(m, y - yb);
+      }
+      return m;
+    };
+    let lo = 0, hi = 1;
+    while (mezera(hi) < q.mezera && hi < 1e4) hi *= 2;
+    if (mezera(hi) < q.mezera) { o.presmyk = { chybi: true, Xa, Xb, xr }; return; }
+    for (let i = 0; i < 40; i++) { const c = (lo + hi) / 2; if (mezera(c) < q.mezera) lo = c; else hi = c; }
+    const F0 = hi, vol = volny(F0);
+    // pásy křížení: průřez plynule přejde z čelisti do rukojeti druhé strany
+    const uP = x => hladce((x - Xa - 1) / Math.max(1, Xb - Xa - 2)), lerp = (u, v, w) => u + (v - u) * w;
+    const xs = [];
+    for (let x = Xa - 0.6; x < Xb + 0.6; x += 0.4) xs.push(x);
+    xs.push(Xb + 0.6);
+    const pasy = { A: [], B: [] }, prurezy = [];
+    for (const x of xs) {
+      const h = o.plochy(1, x), d = o.plochy(-1, x);
+      if (!h || !d) continue;
+      const u = uP(x), A = [lerp(d.vne, h.vni, u), lerp(d.vni, h.vne, u)], B = [lerp(h.vni, d.vne, u), lerp(h.vne, d.vni, u)];
+      pasy.A.push([x, A[0], A[1]]); pasy.B.push([x, B[0], B[1]]);
+      if (x >= Xa && x <= Xb) prurezy.push([x, A[1] - A[0], B[1] - B[0]]);
+    }
+    // spodek pásu B leží při tisku nahoře nad mezerou – most mezi čelistí a rukojetí (plocha pro rozbor převisů)
+    const plochaMostu = prurezy.reduce((s, r, i) => s + (i ? (r[0] - prurezy[i - 1][0]) * (r[2] + prurezy[i - 1][2]) / 2 : 0), 0);
+    const pas = r => ccw(r.map(b => [b[0], b[1]]).concat(r.slice().reverse().map(b => [b[0], b[2]])));
+    // přesmyknutí: čelisti se rozestoupí do stran o šířku; ohyb ramen naplocho + krut a ohyb oblouku (odhad, B i A stejně)
+    const E = mat.E, G = E / 2.6, bz = (W - q.vule) / 2, J = W * t ** 3 / 3 * Math.max(0.2, 1 - 0.63 * t / W), Is = t * W ** 3 / 12;
+    const vyska = x => { const h = o.plochy(1, x), d = o.plochy(-1, x); if (!h || !d) return null;
+      if (x < Xa) return Math.abs(d.vne - d.vni); if (x > Xb) return Math.abs(h.vne - h.vni); const u = uP(x); return lerp(Math.abs(d.vne - d.vni), Math.abs(h.vne - h.vni), u); };
+    const sirkaZ = x => (x >= Xa && x <= Xb ? bz : W);
+    let cRam = 0;
+    const ramBody = [];
+    for (let x = xc; x < xr; x += 0.5) { const hh = vyska(x + 0.25); if (hh == null) continue; const w = sirkaZ(x + 0.25), Iz = hh * w ** 3 / 12; cRam += (x + 0.25 - xc) ** 2 * 0.5 / (E * Iz); ramBody.push([x + 0.25, hh, w, Iz]); }
+    let cObl = 0;
+    const oblBody = [];
+    for (let i = 0; i + 1 < osa.length; i++) {
+      const A0 = osa[i], A1 = osa[i + 1], ds = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]); if (ds < 1e-9) continue;
+      const tx = (A1[0] - A0[0]) / ds, ty = (A1[1] - A0[1]) / ds, X = (A0[0] + A1[0]) / 2, Y = (A0[1] + A1[1]) / 2, Mx = Y, My = -(X - xc);
+      const Tk = Mx * tx + My * ty, Mb = -Mx * ty + My * tx;
+      cObl += (Tk * Tk / (G * J) + Mb * Mb / (E * Is)) * ds; oblBody.push([Tk, Mb]);
+    }
+    const delta = W + 0.3, P = delta / (2 * cRam + cObl);
+    let sRamene = 0, sOblouku = 0;
+    for (const [x, , w, Iz] of ramBody) sRamene = Math.max(sRamene, P * (x - xc) * (w / 2) / Iz);
+    for (const [Tk, Mb] of oblBody) sOblouku = Math.max(sOblouku, Math.sqrt(3) * Math.abs(Tk) * P * t / J, Math.abs(Mb) * P * (W / 2) / Is);
+    o.xh = Xb + 0.35 * (xr - Xb);
+    o.presmyk = { Xa, Xb, xr, a, R, t, b: W, yA, yB, yc, osa, osaV: vol.osaV, T: vol.T, uhelVolny: Math.atan2(vol.T[1], vol.T[0]), F0, EI, Lob, xOsa, ramC, ccc,
+      Xmax: xr + a + R, xTez: sX / Lob, vule: q.vule, mezera: q.mezera, pasA: pas(pasy.A), pasB: pas(pasy.B), prurezy, most: Xb - Xa, plochaMostu,
+      prekmit: { delta, P, sRamene, sOblouku } };
+  }
+
+  /** Boční vedení: obě ramena mají v pásu u strany na podložce (z = −W/2 … −W/2 + tl) líc, která přes vnitřní plochu zasahuje
+      do kapsy druhého ramene – horní za osou (u rukojeti), dolní před osou (u čelisti). Ve stejném pásu brání jedna líc posunu do strany
+      „+“ a druhá „−“; obě ramena se proto tisknou touto stranou dolů. Kapsy (obal polohy líce při otevírání a při skládání ramen
+      k sobě) dělá geometrie; jsou otevřené k vnitřní ploše, kolíček se skládá jako dosud. */
+  function vedeni(p, o) {
+    const k = p.kov, tl = k.vedeniTl, v = k.vedeniVule, xp = o.xp, L = 4.5;
+    const th = Math.max(0, o.mech.thetaMax || 0) + 3 * RAD, r1 = o.zarez.r + 0.9;
+    if (o.W - (tl + v) < 4) { o.vedeni = { chybi: true, uzky: true, tl, v }; return; }
+    // s = +1 horní (x za osou, sahá dolů do dolního ramene), s = −1 dolní (x před osou, sahá nahoru do horního)
+    const lic = {}, hloubka = {};
+    for (const s of [1, -1]) {
+      const x0 = s > 0 ? xp + r1 : xp - r1 - L, x1 = x0 + L, xs = [];
+      for (let x = x0; x < x1 - 1e-9; x += 0.25) xs.push(x);
+      xs.push(x1);
+      // hloubka do druhého ramene: i po natočení (horní se při otevírání noří hlouběji o θ·(x − xp)) musí zbýt 1 mm stěny
+      let dH = 1.8;
+      for (const x of xs) {
+        const vi = o.vni(-s, x), ve = o.vne(-s, x), vl = o.vni(s, x), vv = o.vne(s, x);
+        if (vi == null || ve == null || vl == null || vv == null) { dH = -1; break; }
+        const natoceni = s > 0 ? th * (x - xp) : 1.5 * RAD * (xp - x);
+        dH = Math.min(dH, ve - vi - 1 - natoceni, vv - vl - 0.5);
+      }
+      if (dH < 0.6) continue;
+      const dole = [], nahore = [];
+      for (const x of xs) {
+        const a = -(o.vni(-s, x) + dH), b = o.vni(s, x) + Math.min(1.2, o.vne(s, x) - o.vni(s, x) - 0.5);   // v souřadnicích ramene s: a = do druhého, b = do vlastního
+        dole.push([x, s * a]); nahore.push([x, s * b]);
+      }
+      lic[s] = ccw(dole.concat(nahore.reverse()));
+      hloubka[s] = dH;
+    }
+    o.vedeni = { tl, v, th, r1, L, lic, hloubka, chybi: !lic[1] || !lic[-1] };
+  }
+
   function pruzina(p, o) {
     const d = o.drat, xp = o.xp;
+    if (p.pruzina === 'presmyk') { presmyk(p, o); return; }
     if (p.pruzina === 'tlacna') {
       const q = p.tlacna, xk = polohaMezi(o, q.poloha, q.prumer / 2 + 0.8), tu = o.plochy(1, xk), tl = o.plochy(-1, xk);
       if (!tu || !tl) { o.vinuta = { chybi: true, xk }; return; }
@@ -1092,6 +1241,16 @@
       m.M = th => m.k * Math.max(0, th);
       m.sigma = th => 2 * mat.E * q.t * Math.max(0, th) / l;
       m.predpeti = 0; m.mezera = q.mezera;
+    } else if (p.pruzina === 'presmyk' && o.presmyk && !o.presmyk.chybi) {
+      // tuhost kolem osy oblouku; předpětí = natočení, o které je A v sestavě vychýlené z volného stavu
+      const q = o.presmyk;
+      m.k = q.ramC ** 2 / q.ccc; m.predpeti = q.ccc * q.F0 / q.ramC;
+      m.M = th => m.k * (m.predpeti + Math.max(0, th));
+      m.F = th => m.M(th) / q.ramC;
+      // nejvíc namáhaný je vrchol oblouku; prsty na rukojeti mají k vrcholu dál než čelisti → horší případ
+      const fk = Math.max((q.Xmax - o.xh) / Math.max(1, q.xOsa - o.xh), (q.Xmax - o.xc) / q.ramC);
+      m.sigma = th => 6 * m.M(th) * fk / (q.b * q.t ** 2);
+      m.xOsa = q.xOsa;
     } else if (p.pruzina === 'jazycek' && o.jazyk && !o.jazyk.chybi) {
       const q = o.jazyk, ram = q.xk - xp, kz = konzola(Array.from({ length: 41 }, (_, i) => { const u = 1 - i / 40; return [q.xr + u * q.L, 0, zuzena(q.t, u, p.jazycek.zuzeni)]; }), o.W, mat.E);
       const F = th => (q.predpeti + th * ram) / kz.c;
@@ -1157,8 +1316,14 @@
       m.thetaPruz = Math.max(0, (v.zdvih - v.predpeti) / ram);
     }
     // geometrická mez: rukojeti se dotknou (nebo pružina dosedne)
+    const pre = p.pruzina === 'presmyk' && o.presmyk && !o.presmyk.chybi ? o.presmyk : null;
     let tg = Infinity;
-    for (let x = xp + 4; x <= o.L; x += 0.5) {
+    // přesmyknutý: osa je v oblouku za koncem rukojetí, mezera mezi rukojeťmi se zavírá úměrně vzdálenosti od ní
+    if (pre) for (let x = pre.Xb; x <= pre.xr; x += 0.5) {
+      const u = o.vni(1, x), l = o.vni(-1, x);
+      if (u != null && l != null) tg = Math.min(tg, (u + l) / Math.max(0.5, pre.xOsa - x));
+    }
+    else for (let x = xp + 4; x <= o.L; x += 0.5) {
       const u = o.vni(1, x), l = o.vni(-1, x);
       if (u == null || l == null) continue;
       tg = Math.min(tg, Math.atan2(u, x - xp) + Math.atan2(l, x - xp));
@@ -1174,9 +1339,9 @@
       m.thetaMat = a;
     } else m.thetaMat = Infinity;
     m.thetaMax = m.thetaGeom;
-    m.otevreni = th => 2 * xp * Math.sin(th / 2) + 2 * o.posun;
+    m.otevreni = pre ? th => 2 * pre.xOsa * Math.sin(th / 2) : th => 2 * xp * Math.sin(th / 2) + 2 * o.posun;
     // sevření látky
-    const f = p.tisk.latka, ramC = xp - o.xc, ramH = o.xh - xp;
+    const f = p.tisk.latka, ramC = pre ? pre.ramC : xp - o.xc, ramH = pre ? pre.xOsa - o.xh : o.xh - xp;
     m.thLatka = Math.max(0, (f - 2 * o.posun) / ramC);
     m.sila = th => m.M(th) / ramC;             // síla čelistí ve středu sevření
     m.prsty = th => m.M(th) / ramH;            // síla prstů na rukojeti
@@ -1193,13 +1358,20 @@
     m.ramenoH = h;
     m.sigmaRamene = !Number.isFinite(h) ? 0 : h > 0 ? 6 * m.M(m.thetaMax) / (o.W * (o.kloub ? 0.75 : 1) * h * h) : Infinity;
     m.dovRamene = mat.mez * 0.6;
+    if (pre) {
+      // nejslabší je pás křížení (polovina šířky), ohýbá ho síla čelistí
+      const F = m.M(m.thetaMax) / ramC, bz = (o.W - pre.vule) / 2;
+      let hmin = Infinity, smax = 0;
+      for (const [x, hA, hB] of pre.prurezy) { const hh = Math.min(hA, hB); hmin = Math.min(hmin, hh); smax = Math.max(smax, 6 * F * (x - o.xc) / (bz * hh * hh)); }
+      m.ramenoH = hmin; m.sigmaRamene = smax; m.slabsiDolni = false;
+    }
     return m;
   }
 
   /* ---------- díly ---------- */
   function seznamDilu(p, o) {
     const ks = p.tisk.kusu, d = [];
-    if (p.pruzina === 'omega') d.push({ dil: 'kolicek', nazev: 'Kolíček (jeden díl)', ks });
+    if (p.pruzina === 'omega' || p.pruzina === 'presmyk') d.push({ dil: 'kolicek', nazev: 'Kolíček (jeden díl)', ks });
     else { d.push({ dil: 'horni', nazev: 'Horní rameno', ks }); d.push({ dil: 'dolni', nazev: 'Dolní rameno', ks }); }
     if (p.pruzina === 'listova') d.push({ dil: 'vpruzina', nazev: 'V pružina', ks });
     if (p.pruzina === 'meandr') d.push({ dil: 'had', nazev: 'Hadovitá pružina', ks });
@@ -1218,10 +1390,31 @@
     for (const ch of o.chybySkici) pridej('chyba', ch, 'skica.zapnuta');
     if (p.diry === 'kruh' && (o.magnet || (o.vinuta && !o.vinuta.chybi) || (o.tpu && !o.tpu.chybi)))
       pridej('info', 'Kruhové vodorovné díry (jamky pružiny, kapsa magnetu) mají převislý strop – tiskněte s podporami nebo zvolte kapku (👁 Zobrazení).');
+    if (p.pruzina !== 'presmyk') {
     if (o.xp <= o.Lc + 2) pridej('chyba', `Čep (${fmt(o.xp)} mm od špičky) musí ležet za čelistí (${fmt(o.Lc)} mm) – zkraťte čelist nebo posuňte čep.`, 'telo.cep', 'telo.celist');
     if (o.xp > o.L - 8) pridej('chyba', `Čep je ${fmt(Math.max(0, o.L - o.xp))} mm od konce – na rukojeť nezbývá místo.`, 'telo.cep', 'telo.delka');
     const pomer = (o.L - o.xp) / Math.max(1, o.xp);
     if (pomer < 0.9) pridej(pomer < 0.7 ? 'varovani' : 'info', `Rukojeť je kratší než čelist (páka ${fmt(pomer, 2)} : 1) – kolíček půjde ztuha otevřít.`, 'telo.cep');
+    }
+    if (p.pruzina === 'presmyk') {
+      const q = o.presmyk;
+      if (!q || q.chybi) pridej('chyba', 'Na oblouk nezbylo místo – za koncem křížení (čep od špičky) musí zůstat aspoň 8 mm rukojeti a čelisti se musí dát rozevřít. Posuňte čep ke špičce, prodlužte kolíček nebo zmenšete mezeru při tisku.', 'telo.cep', 'telo.delka', 'presmyk.mezera');
+      else {
+        if (q.Xb - q.Xa < 10) pridej('varovani', `Křížení ramen je krátké (${fmt(q.Xb - q.Xa)} mm) – pásy jsou strmé a slabé; posuňte čep od špičky (začátek rukojetí) dál.`, 'telo.cep');
+        if (q.R - q.t / 2 < 1) pridej('varovani', `Ohyb oblouku je ostrý (vnitřní poloměr ${fmt(Math.max(0, q.R - q.t / 2), 1)} mm) – zvětšete rozevření rukojetí nebo ztenčete oblouk.`, 'telo.rozevreni', 'presmyk.tloustka');
+        if (q.t < p.presmyk.tloustka - 1e-6) pridej('info', `Oblouk ztenčen na ${fmt(q.t, 2)} mm – nesmí být silnější než rukojeť.`, 'presmyk.tloustka');
+        const pr = q.prekmit, smax = Math.max(pr.sRamene, pr.sOblouku);
+        if (smax > mat.mez) pridej('varovani', `Při přesmyknutí se čelisti musí rozestoupit do stran o ${fmt(pr.delta, 1)} mm a ramena s obloukem se přitom namáhají na ${fmt(smax, 0)} MPa (${mat.nazev} snese ≈ ${fmt(mat.mez, 0)} MPa) – kolíček může zůstat křivý nebo prasknout. Pomůže delší nebo užší kolíček či tenčí oblouk.`, 'telo.delka', 'telo.sirka', 'presmyk.tloustka');
+        else pridej('info', `Přesmyknutí: čelisti se rozestoupí do stran o ${fmt(pr.delta, 1)} mm (na čelist asi ${fmt(pr.P, 0)} N), namáhání ${fmt(smax, 0)} MPa je pod mezí ${mat.nazev} (≈ ${fmt(mat.mez, 0)} MPa).`);
+        pridej('info', `Pás ramene s horní čelistí leží při tisku nahoře – tiskne se jako most dlouhý asi ${fmt(q.most, 0)} mm, ${fmt(q.vule, 1)} mm nad druhým pásem. Podpory nejsou potřeba, stačí dobré chlazení na mosty.`, 'presmyk.vule');
+        if (q.vule < 0.5) pridej('varovani', `Mezera mezi pásy ${fmt(q.vule, 2)} mm – prověšený most se může přilepit ke spodnímu pásu. Bezpečně 0,5–0,8 mm.`, 'presmyk.vule');
+      }
+    }
+    if (o.vedeni) {
+      const g = o.vedeni;
+      if (g.uzky) pridej('info', `Na boční vedení je kolíček úzký (líce ${fmt(g.tl, 1)} mm + vůle ${fmt(g.v, 1)} mm z každé strany) – vynecháno.`, 'kov.vedeni', 'telo.sirka');
+      else if (g.chybi) pridej('info', 'Na boční vedení není u osy místo (tenká ramena) – vynecháno.', 'kov.vedeni', 'telo.tloustka');
+    }
     if (!o.zeSkici) {
       if (t.spicka > t.tloustka) pridej('info', 'Špička je silnější než rameno – použije se tloušťka ramene.', 'telo.spicka');
       if (t.spicka < 1.2) pridej('varovani', `Špička ${fmt(t.spicka)} mm je křehká – tiskněte aspoň 1,2 mm.`, 'telo.spicka');
@@ -1479,6 +1672,7 @@
   // prohledávaný prostor: [od, do, krok]
   const PROSTOR = {
     omega: { 'omega.tloustka': [0.5, 1.8, 0.05], 'omega.polomer': [4, 10, 0.5] },
+    presmyk: { 'presmyk.tloustka': [1.6, 4.4, 0.2], 'presmyk.presah': [0, 24, 2], 'presmyk.mezera': [0.4, 1.4, 0.2] },
     jazycek: { 'jazycek.zuzeni': [0, 1, 1], 'jazycek.tloustka': [0.6, 1.8, 0.1], 'jazycek.delka': [12, 44, 2], 'jazycek.predpeti': [0.5, 3.5, 0.5] },
     listova: { 'listova.zuzeni': [0, 1, 1], 'listova.tloustka': [0.6, 1.8, 0.1], 'listova.delka': [12, 40, 2], 'listova.predpeti': [0.5, 4, 0.5] },
     meandr: { 'meandr.tloustka': [0.5, 1.2, 0.1], 'meandr.zavitu': [2, 7, 1], 'meandr.sirka': [6, 20, 2], 'meandr.predpeti': [0.5, 3.5, 1] },
@@ -1525,13 +1719,123 @@
     }
     return null;
   }
+  /* ---------- kolíček na míru změřené pružině ---------- */
+  // co uživatel na své pružině změří (zůstává pevné); tělo kolíčku a uložení pružiny hledá návrh
+  const MERENI = {
+    kov_drevo: ['kov.drat', 'kov.prumer', 'kov.zavitu', 'kov.noha', 'kov.volnyUhel'],
+    kov_plast: ['kov.drat', 'kov.prumer', 'kov.zavitu', 'kov.noha', 'kov.volnyUhel'],
+    kov_trmen: ['kov.drat', 'kov.prumer', 'kov.zavitu', 'kov.noha', 'kov.volnyUhel'],
+    tlacna: ['tlacna.drat', 'tlacna.prumer', 'tlacna.delka', 'tlacna.zavitu'],
+    pasek: ['pasek.tloustka', 'pasek.sirka', 'pasekCelkem'],
+    gumicka: ['gumicka.prurez', 'gumicka.vnitrni'],
+    dratU: ['dratU.drat'],
+  };
+  const SILY = { jemny: { F: 3, nazev: 'jemný (3 N) – tenké prádlo, papíry' }, bezny: { F: 6, nazev: 'běžný (6 N) – prádlo na šňůru' }, silny: { F: 10, nazev: 'silný (10 N) – deky, ručníky, vítr' } };
+  /** Prohledávané proměnné: [cesta, od(q), do(q), krok] – meze mohou záviset na pružině i na dříve nastavených hodnotách. */
+  function promenneNavrhu(p) {
+    const k = p.kov, dr = p.pruzina, v = [];
+    if (dr === 'kov_drevo' || dr === 'kov_trmen') v.push(['telo.cep', () => Math.max(14, 0.8 * k.noha), () => 1.7 * k.noha + 10, 0.5]);
+    else v.push(['telo.cep', () => 16, () => 50, 0.5]);
+    if (dr === 'kov_plast') v.push(['telo.delka', q => q.telo.cep + k.noha + 5, q => q.telo.cep + k.noha + 45, 1]);
+    else v.push(['telo.delka', q => q.telo.cep + 22, q => q.telo.cep + 62, 1]);
+    v.push(['telo.celist', q => Math.min(6, q.telo.cep - 9), q => Math.max(7, 0.6 * q.telo.cep), 0.5]);
+    v.push(['telo.tloustka', () => 4, () => 10, 0.2]);
+    const civka = (k.zavitu + 1) * k.drat;
+    const sMin = dr === 'kov_plast' ? civka + 0.8 + 5 : dr === 'tlacna' ? p.tlacna.prumer + 2.4 : dr === 'pasek' ? Math.max(7, p.pasek.sirka + 1) : 7;
+    v.push(['telo.sirka', () => Math.max(7, sMin), () => Math.max(20, sMin + 4), 0.5]);
+    v.push(['telo.rozevreni', () => 3, () => 16, 0.5]);
+    if (dr === 'tlacna') v.push(['tlacna.poloha', () => 0, () => 1, 0.05], ['tlacna.hloubka', () => 0, () => 6, 0.5]);
+    if (dr === 'gumicka') v.push(['gumicka.poloha', () => 3, q => Math.max(4, q.telo.cep - 4), 0.5]);
+    if (dr === 'pasek') v.push(['pasek.zasunuti', () => 5, () => 12, 1], ['pasek.predpeti', () => 0.5, () => 3, 0.25]);
+    if (dr === 'dratU') v.push(['dratU.delka', () => 12, () => 40, 1], ['dratU.predpeti', () => 1, () => 6, 0.5], ['dratU.ohyb', () => 1, () => 3, 0.5]);
+    return v;
+  }
+  /** Generátor návrhu kolíčku pro změřenou pružinu. p0 = kolíček se zvoleným druhem a změřenými rozměry pružiny
+      (u pásku p0.pasekCelkem = celková délka pásku), cil = {F: síla sevření [N], seminko}.
+      Průběžně vrací {hotovo, celkem}, nakonec {p, F, otevreni, Fprsty, zmeny} nebo {chyba, Fmax, Fmin}. */
+  function* navrhNaPruzinuKroky(p0, cil = {}, davka = 80) {
+    const Ft = cil.F > 0 ? cil.F : 6;
+    let st = ((cil.seminko || 20261215) >>> 0) || 1;
+    const rnd = () => { st = (st + 0x6D2B79F5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const zaklad = kopie(p0), celkemPasku = p0.pasekCelkem;
+    delete zaklad.pasekCelkem;
+    if (DRUHY[zaklad.pruzina].kov) zaklad.kov.predloha = 'vlastni';
+    if (zaklad.pruzina === 'tlacna') zaklad.tlacna.predloha = 'vlastni';
+    zaklad.skica.zapnuta = false;                     // tvar ramen z parametrů – skica by nesledovala nové rozměry
+    const vars = promenneNavrhu(normalizuj(zaklad).p), ROZP = 2600;
+    let pocet = 0, Fmax = 0, Fmin = Infinity;
+    const zaokr = (x, k) => Math.round(x / k) * k;
+    /** Hodnocení: síla blízko cíle, velké otevření, rozumná délka; tvrdé meze = únava, prsty, otevření, kontroly. */
+    function ohodnot(q) {
+      pocet++;
+      if (q.pruzina === 'pasek' && celkemPasku > 0) q.pasek.delka = Math.max(6, celkemPasku - q.pasek.zasunuti - 1);
+      const n = normalizuj(q).p, o = odvozene(n), m = o.mech, F = m.Fsevreni, otev = m.otevreni(m.thetaMax);
+      if (!(F > 0.2) || !(m.thetaGeom > 3 * RAD) || otev < 4) return null;
+      if (m.sigma(m.thetaGeom) > m.dov || m.Fprsty > 40) return null;
+      if (n.pruzina === 'gumicka' && !(m.eps(0) > 0.05)) return null;
+      Fmax = Math.max(Fmax, F); Fmin = Math.min(Fmin, F);
+      const H = kontroly(n, o);
+      if (H.some(h => h.uroven === 'chyba')) return null;
+      const varovani = H.filter(h => h.uroven === 'varovani').length;
+      const skore = -3 * Math.abs(Math.log(F / Ft)) + 1.2 * Math.min(otev, 12) / 12 - (otev < 8 ? 0.4 * (8 - otev) : 0) - 0.5 * Math.abs(o.L - 72) / 40 - 0.3 * m.Fprsty / 35 - 2.5 * varovani - (m.Fprsty > 35 ? 2 : 0);
+      return { p: n, skore, F, otev, Fprsty: m.Fprsty, varovani };
+    }
+    const sestav = hod => { const q = kopie(zaklad); vars.forEach(([c], i) => poloz(q, c, hod[i])); return q; };
+    const nahodne = () => {
+      const q = kopie(zaklad), hod = [];
+      for (const [c, od, do_, k] of vars) { const a = od(q), b = Math.max(a, do_(q)), h = zaokr(a + (b - a) * rnd(), k); poloz(q, c, h); hod.push(h); }
+      return hod;
+    };
+    // 1) náhodné vzorky + výchozí tvar
+    let nejlepsi = [];
+    const zapis = (hod, r) => { if (r) { nejlepsi.push({ hod, r }); nejlepsi.sort((a, b) => b.r.skore - a.r.skore); nejlepsi = nejlepsi.slice(0, 8); } };
+    const start = vars.map(([c]) => vezmi(zaklad, c));
+    zapis(start, ohodnot(sestav(start)));
+    for (let i = 0; i < 1000; i++) {
+      const hod = nahodne(); zapis(hod, ohodnot(sestav(hod)));
+      if (pocet % davka === 0) yield { hotovo: pocet, celkem: ROZP };
+    }
+    // 2) souřadnicové zjemnění několika nejlepších
+    const vysledky = [];
+    for (const kand of nejlepsi.slice(0, 5)) {
+      let hod = kand.hod.slice(), r = kand.r;
+      for (let kolo = 0; kolo < 4 && pocet < ROZP; kolo++) {
+        let zlepseno = false;
+        for (let j = 0; j < vars.length; j++) for (const kroku of [-4, -1, 1, 4]) {
+          const h2 = hod.slice(); h2[j] = zaokr(h2[j] + kroku * vars[j][3], vars[j][3]);
+          const r2 = ohodnot(sestav(h2));
+          if (r2 && r2.skore > r.skore + 1e-6) { hod = h2; r = r2; zlepseno = true; }
+          if (pocet % davka === 0) yield { hotovo: pocet, celkem: ROZP };
+        }
+        if (!zlepseno) break;
+      }
+      vysledky.push(r);
+    }
+    vysledky.sort((a, b) => b.skore - a.skore);
+    const b = vysledky.find(r => !r.varovani) || vysledky[0];
+    if (!b) return { chyba: 'Pro tuto pružinu se nenašel kolíček bez chyb – zkontrolujte změřené rozměry (drát, průměr, délku nohou).', Fmax, Fmin: Number.isFinite(Fmin) ? Fmin : 0 };
+    const cesty = vars.map(v => v[0]).concat(b.p.pruzina === 'pasek' ? ['pasek.delka'] : []);
+    return { p: b.p, F: b.F, otevreni: b.otev, Fprsty: b.Fprsty, varovani: b.varovani, Fmax, Fmin,
+      zmeny: cesty.map(c => [c, vezmi(normalizuj(zaklad).p, c), vezmi(b.p, c)]).filter(z => Math.abs(z[1] - z[2]) > 1e-9) };
+  }
+  function navrhniNaPruzinu(p0, cil) {
+    const g = navrhNaPruzinuKroky(p0, cil);
+    for (;;) { const k = g.next(); if (k.done) return k.value; }
+  }
   /** Přepne druh pružiny; u kovové vybere pružinu ze stejného druhu kolíčku. */
   function prepniDruh(p, druh) {
+    const bylo = p.pruzina;
     p.pruzina = druh;
     if (druh === 'kov_drevo' && /^plast/.test(p.kov.predloha)) p.kov.predloha = 'drevo';
     if (druh === 'kov_plast' && /^(drevo|trmen)/.test(p.kov.predloha)) p.kov.predloha = 'plast';
     if (druh === 'kov_trmen') p.kov.predloha = 'trmen';
     if (druh === 'kov_drevo' && p.kov.predloha === 'trmen') p.kov.predloha = 'drevo';
+    // přesmyknutý potřebuje opačné rukojeti: široká mezera u křížení, úzká u oblouku (zavírají se k ose v oblouku)
+    if (druh === 'presmyk' && bylo !== 'presmyk' && p.telo.mezeraCep < 3) {
+      p.telo.mezeraCep = 5; p.telo.rozevreni = 6; p.celisti.snura = false;
+    } else if (bylo === 'presmyk' && druh !== 'presmyk' && p.telo.mezeraCep >= 3) {
+      p.telo.mezeraCep = VYCHOZI.telo.mezeraCep; p.telo.rozevreni = VYCHOZI.telo.rozevreni;
+    }
     return p;
   }
   /** Stejný kolíček s každým druhem pružiny – pro srovnání. */
@@ -1635,7 +1939,7 @@
   const API = {
     VERZE_FORMATU, DATUM_DAT, RAD, DRUHY, KOVOVE, TLACNE, KONCE, SDILENA_PLOCHA, TVARY_OCEK, osaOcka, poddajnostOcka, konzola, zuzena, TVARY, PROFILY_CELISTI, CEPY, HACKY, MATERIALY, VYCHOZI, VYCTY, ROZSAHY, PREDVOLBY, E_OCEL, SIGMA_DRAT,
     kopie, cislo, fmt, vezmi, poloz, V, previsy, potrebujePodpory, odhadTisku,
-    normalizuj, zPredvolby, odvozene, kontroly, kusovnik, nahodnyKolicek, navrhniPruzinu, navrhniKroky, porovnejPruziny, prepniDruh, PROSTOR, popis, ulozProjekt, nactiProjekt, tridaBezpecnosti,
+    normalizuj, zPredvolby, odvozene, kontroly, kusovnik, nahodnyKolicek, navrhniPruzinu, navrhniKroky, navrhniNaPruzinu, navrhNaPruzinuKroky, MERENI, SILY, porovnejPruziny, prepniDruh, PROSTOR, popis, ulozProjekt, nactiProjekt, tridaBezpecnosti,
     plocha2, ccw, zrcadliY, prusecikyX, uvnitr2, vzdalObrys, krizi, rotace, hladkyObrys, zjednodus, obrysNaSkicu, parametrickyObrys, hladce, otevrenaKrivka, obloukSestava,
   };
   if (typeof module !== 'undefined') module.exports = API; else window.KOLICKY = API;

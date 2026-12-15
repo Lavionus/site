@@ -1,109 +1,474 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-i18n-platno="ne">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📱 QR generátor + čtečka</title>
-<script src="lib/qrcode.min.js"></script>
-<script src="lib/jsQR.min.js"></script>
 <link rel="stylesheet" href="../common.css">
 <script src="../theme.js"></script>
 <script src="../podpis.js" defer></script>
+<script src="../dialog.js"></script>
+<script src="lib/qrcode/qrcode.js"></script>
+<script src="lib/jsQR.min.js"></script>
+<script src="qr_generator/jadro.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px}
-.container{max-width:700px;margin:0 auto}
-h1{font-size:1.6rem;margin-bottom:20px;font-weight:600;text-align:center}
-.tabs{display:flex;margin-bottom:20px;border-bottom:1px solid var(--border)}
-.tab{padding:12px 24px;background:var(--bg-elevated);border:1px solid var(--border);border-bottom:none;cursor:pointer;color:var(--text-muted);border-radius:8px 8px 0 0}
-.tab.active{background:var(--accent);color: var(--on-accent, #fff);border-color:var(--accent)}
-.card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px}
-.pane{display:none}.pane.active{display:block}
-textarea,input,select{width:100%;background:var(--border);border:1px solid var(--border-strong);border-radius:4px;color:var(--text);padding:10px;font-size:.9rem;margin-bottom:12px;font-family:inherit}
-textarea{min-height:90px;resize:vertical}
-.btn{background:var(--accent);color: var(--on-accent, #fff);border:none;padding:10px 18px;border-radius:6px;cursor:pointer;font-size:.9rem;font-weight:600}
-.btn:hover{background:var(--accent)}
-.btn-sec{background:var(--border)}.btn-sec:hover{background:var(--border-strong)}
-#qrcode{display:flex;justify-content:center;padding:20px;background:#fff;border-radius:8px;margin:16px 0;min-height:60px}
-.opts{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-.opts label{font-size:.8rem;color:var(--text-faint);display:block;margin-bottom:4px}
-.opts>div{flex:1;min-width:120px}
-video{width:100%;border-radius:8px;background:#000;max-height:360px}
-.result{background:var(--bg);border:1px solid var(--border-strong);border-radius:6px;padding:14px;margin-top:12px;word-break:break-all;min-height:20px}
-.result a{color:var(--accent)}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--font,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif);background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-size:15px}
+
+/* horní lišta – skupiny s nadpisem (vzor prompty.html) */
+.lista{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+.lista::-webkit-scrollbar{display:none}
+.lista>*{flex-shrink:0}
+.lista h1{font-size:1.02rem;font-weight:600;white-space:nowrap}
+.lista .skup{display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:1px 4px 3px;border-radius:9px;background:color-mix(in srgb,var(--bg-control) 45%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.lista .skup-projekt{flex-direction:row;align-items:center;background:none;border-color:transparent;padding-left:0;margin-right:4px}
+.lista .skup-nazev{font-size:9.5px;line-height:1.25;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);text-align:center;user-select:none}
+.lista .skup-tl{display:flex;align-items:center;gap:2px}
+.lista .vpravo{margin-left:auto;display:flex;gap:4px}
+.samostatne .lista{padding-right:72px}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+@media (max-width:1000px){.lista .txt{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:min(380px,calc(100vw - 12px));max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+.nabidka .prazdne{color:var(--text-faint);font-size:.85rem;padding:6px 10px}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px}
+.hist-polozka{display:flex;flex-direction:column;align-items:flex-start!important}
+.hist-polozka small{color:var(--text-faint);font-size:.74rem}
+.hist-polozka span{overflow:hidden;text-overflow:ellipsis;max-width:330px;white-space:nowrap}
+
+/* rozvržení */
+.rozvrh{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,420px) 1fr;overflow:hidden}
+.panel{overflow-y:auto;border-right:1px solid var(--border);background:var(--bg);padding:10px 12px 60px}
+.nahled{overflow-y:auto;padding:16px 18px 60px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--bg-deep,var(--bg))}
+@media (max-width:820px){
+  .rozvrh{display:block;overflow-y:auto}
+  .panel{border-right:0;overflow:visible;padding-bottom:16px}
+  .nahled{overflow:visible;padding:12px 10px 16px}
+  #tvorba .nahled{border-bottom:1px solid var(--border)}
+  #tvorba{display:flex;flex-direction:column}
+  #tvorba .nahled{order:-1}
+}
+
+/* sekce panelu */
+.sekce{border:1px solid var(--border);border-radius:8px;background:var(--bg-elevated);margin-bottom:10px}
+.sekce>summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.92rem;list-style:none;display:flex;align-items:center;gap:6px;user-select:none}
+.sekce>summary::-webkit-details-marker{display:none}
+.sekce>summary::after{content:'▸';margin-left:auto;color:var(--text-faint);transition:transform .15s}
+.sekce[open]>summary::after{transform:rotate(90deg)}
+.sekce>summary .shrn{font-weight:400;color:var(--text-faint);font-size:.78rem;margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.sekce .telo{padding:4px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.radek{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.radek3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pole{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pole>span,.popis{font-size:.78rem;color:var(--text-muted)}
+.napoveda{font-size:.76rem;color:var(--text-faint);line-height:1.35}
+input[type=text],input[type=url],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=time],input[type=password],input[type=search],select,textarea{width:100%;background:var(--bg-input,var(--bg));border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:7px 9px;font-size:.9rem;font-family:inherit;min-width:0}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+input[type=color]{width:100%;height:34px;padding:2px;border:1px solid var(--border-strong);border-radius:6px;background:var(--bg-input,var(--bg));cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.zaskrt{display:flex;align-items:center;gap:7px;font-size:.87rem;cursor:pointer}
+.zaskrt input{accent-color:var(--accent);width:16px;height:16px}
+.posuvnik{display:flex;align-items:center;gap:8px}
+.posuvnik input[type=range]{flex:1}
+.posuvnik output{min-width:64px;text-align:right;font-variant-numeric:tabular-nums;font-size:.85rem}
+.heslo-obal{display:flex;gap:4px}
+.heslo-obal input{flex:1}
+
+/* volba typu obsahu */
+.typy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.typ{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border:1px solid var(--border);border-radius:7px;background:var(--bg-control);color:var(--text);cursor:pointer;font-size:.72rem;font-family:inherit;text-decoration:none;text-align:center;line-height:1.15}
+.typ b{font-size:1.15rem;font-weight:400}
+.typ:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+.typ[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+@media (max-width:380px){.typy{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chyby{color:var(--danger);font-size:.82rem;display:flex;flex-direction:column;gap:2px}
+.surovy{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
+.volby-tvaru{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.volby-tvaru .tl{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:.74rem}
+.volby-tvaru svg{width:30px;height:30px}
+#tvaryOcek{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* náhled */
+.platno-obal{position:relative;max-width:100%;border-radius:10px;padding:14px;background:var(--bg-elevated);border:1px solid var(--border);box-shadow:var(--shadow)}
+.platno-obal.pruhledne canvas{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px}
+#nahled{display:block;max-width:100%;height:auto;image-rendering:auto}
+.overeni{font-size:.86rem;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg-elevated)}
+.overeni.ok{border-color:var(--ok);color:var(--ok)}
+.overeni.spatne{border-color:var(--danger);color:var(--danger)}
+.overeni.ceka{color:var(--text-faint)}
+.akce{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.akce .tl{padding:7px 12px;font-size:.88rem}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.85rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:10px 14px;width:min(560px,100%)}
+.info dt{color:var(--text-muted)}
+.info dd{font-variant-numeric:tabular-nums}
+.pruh{height:6px;border-radius:3px;background:var(--border);margin-top:3px;overflow:hidden}
+.pruh i{display:block;height:100%;background:var(--accent)}
+.pruh.plno i{background:var(--warn)}
+.varovani{list-style:none;display:flex;flex-direction:column;gap:6px;width:min(560px,100%)}
+.varovani li{font-size:.84rem;line-height:1.4;padding:7px 10px 7px 12px;border-radius:6px;border-left:3px solid var(--warn);background:var(--bg-elevated)}
+.varovani li.vazne{border-left-color:var(--danger)}
+.varovani li.tip{border-left-color:var(--accent)}
+
+/* dávka */
+.davka-mrizka{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
+.davka-mrizka figure{background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.davka-mrizka figure.spatne{border-color:var(--danger)}
+.davka-mrizka canvas{max-width:100%;height:auto;background:#fff}
+.davka-mrizka figcaption{font-size:.72rem;color:var(--text-muted);word-break:break-all;text-align:center;max-height:3.6em;overflow:hidden}
+.souhrn{font-size:.88rem;color:var(--text-muted)}
+
+/* čtečka */
+.kamera{position:relative;width:min(640px,100%);border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.kamera video{width:100%;height:100%;object-fit:cover;display:block}
+.kamera .zamerovac{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
+.kamera .zamerovac.nasel{border-color:#3ddc84}
+.kamera-prazdna{width:min(640px,100%);aspect-ratio:4/3;border:2px dashed var(--border-strong);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-faint);text-align:center;padding:20px}
+.kamera-prazdna.nad{border-color:var(--accent);background:var(--accent-soft)}
+.vysledek{width:min(640px,100%);background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:14px}
+.vysledek h2{font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.vysledek table{width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:10px}
+.vysledek th{text-align:left;color:var(--text-muted);font-weight:400;padding:4px 10px 4px 0;vertical-align:top;width:1%;white-space:nowrap}
+.vysledek td{padding:4px 0;word-break:break-word;white-space:pre-wrap}
+.vysledek td .tl{margin-left:6px;padding:1px 6px;font-size:.75rem}
+.vysledek .akce{justify-content:flex-start}
+.vysledek details{margin-top:10px}
+.vysledek summary{cursor:pointer;color:var(--text-muted);font-size:.84rem}
+.vysledek .varovani{margin:0 0 10px}
+.cteni-hist{display:flex;flex-direction:column;gap:4px}
+.cteni-hist button{text-align:left;display:flex;flex-direction:column;white-space:normal}
+.cteni-hist small{color:var(--text-faint);font-size:.72rem}
+.cteni-hist span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+
+/* nápověda */
+dialog.pomoc{margin:auto;max-width:min(680px,calc(100vw - 20px));max-height:calc(100vh - 40px);border:1px solid var(--border);border-radius:10px;background:var(--bg-panel);color:var(--text);padding:18px 22px;box-shadow:var(--shadow)}
+dialog.pomoc::backdrop{background:rgba(0,0,0,.45)}
+.pomoc h2{font-size:1.15rem;margin-bottom:10px}
+.pomoc h3{font-size:.95rem;margin:14px 0 4px}
+.pomoc p,.pomoc li{font-size:.88rem;line-height:1.5;color:var(--text-muted)}
+.pomoc ul{padding-left:18px}
+.pomoc .zavrit{float:right}
+
+#tisk{display:none}
+@media print{
+  @page{margin:10mm}
+  html,body{background:#fff!important;height:auto;display:block}
+  body>*:not(#tisk){display:none!important}
+  #tisk{display:block!important}
+  #tisk .jeden{text-align:center;padding-top:10mm}
+  #tisk .arch{display:grid;justify-content:center}
+  #tisk .bunka{display:flex;align-items:center;justify-content:center;break-inside:avoid;position:relative}
+  #tisk .bunka.znacky{outline:0.1mm dashed #aaa;outline-offset:-0.05mm}
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>📱 QR generátor + čtečka</h1>
-  <div class="tabs">
-    <div class="tab active" data-pane="gen">🔲 Generovat</div>
-    <div class="tab" data-pane="read">📷 Číst kamerou</div>
-  </div>
-  <div class="card">
-    <div class="pane active" id="gen">
-      <textarea id="qrText" placeholder="Zadejte text, URL, telefon...">https://example.cz</textarea>
-      <div class="opts">
-        <div><label>Velikost</label><select id="qrSize"><option value="160">Malá</option><option value="256" selected>Střední</option><option value="380">Velká</option></select></div>
-        <div><label>Barva</label><input type="color" id="qrColor" value="#000000" style="padding:4px;height:42px"></div>
-        <div style="flex:0"><button class="btn" id="dlBtn">💾 Stáhnout PNG</button></div>
-      </div>
-      <div id="qrcode"></div>
-    </div>
-    <div class="pane" id="read">
-      <button class="btn" id="startCam">▶️ Spustit kameru</button>
-      <button class="btn btn-sec" id="stopCam">⏹️ Zastavit</button>
-      <video id="video" playsinline style="margin-top:12px;display:none"></video>
-      <canvas id="canvas" hidden></canvas>
-      <div class="result" id="readResult">Naskenovaný obsah se zobrazí zde…</div>
-    </div>
-  </div>
+<header class="lista" id="lista">
+  <div class="skup skup-projekt"><h1>📱 QR generátor</h1></div>
+  <div class="skup" role="group" aria-label="Režim"><span class="skup-nazev" aria-hidden="true">Režim</span><div class="skup-tl">
+    <button class="tl" data-rezim="tvorba" aria-pressed="true" title="Navrhnout jeden QR kód">🔲<span class="txt"> Vytvořit</span></button>
+    <button class="tl" data-rezim="davka" aria-pressed="false" title="Arch mnoha kódů ze seznamu nebo tabulky">🗂<span class="txt"> Hromadně</span></button>
+    <button class="tl" data-rezim="cteni" aria-pressed="false" title="Přečíst QR kód kamerou nebo z obrázku">📷<span class="txt"> Číst</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Soubor"><span class="skup-nazev" aria-hidden="true">Soubor</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabUlozit" title="Uložit jako PNG, SVG, PDF, kopírovat, tisk">💾<span class="txt"> Uložit</span> ▾</button>
+    <button class="tl hlavni-tl" data-prikaz="png" title="Stáhnout PNG (Ctrl+S)">⬇ PNG</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Vzhled"><span class="skup-nazev" aria-hidden="true">Vzhled</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabStyly" title="Hotové styly a výchozí nastavení">🎨<span class="txt"> Styly</span> ▾</button>
+    <button class="tl" data-nabidka="nabHistorie" title="Naposledy uložené kódy">🕘<span class="txt"> Historie</span> ▾</button>
+  </div></div>
+  <span class="vpravo">
+    <button class="tl" data-prikaz="napoveda" title="Nápověda: tichá zóna, korekce chyb, tisk (F1)" aria-label="Nápověda">❓</button>
+  </span>
+</header>
+
+<div id="nabUlozit" class="nabidka" hidden>
+  <button class="tl" data-prikaz="png">🖼 PNG obrázek <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="svg">✒️ SVG (vektor pro tiskárnu a grafiky)</button>
+  <button class="tl" data-prikaz="pdf">📄 PDF ve skutečné velikosti</button>
+  <hr>
+  <button class="tl" data-prikaz="kopirovat">📋 Kopírovat obrázek do schránky</button>
+  <button class="tl" data-prikaz="kopirovatText">🔤 Kopírovat zakódovaný text</button>
+  <button class="tl" data-prikaz="tisk">🖨 Tisknout <kbd>Ctrl+P</kbd></button>
 </div>
-<script>
-const $=id=>document.getElementById(id);
-let qr;
-function makeQR(){
-  $('qrcode').innerHTML='';
-  const txt=$('qrText').value.trim();if(!txt)return;
-  qr=new QRCode($('qrcode'),{text:txt,width:+$('qrSize').value,height:+$('qrSize').value,colorDark:$('qrColor').value,colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-}
-$('qrText').oninput=makeQR;$('qrSize').onchange=makeQR;$('qrColor').oninput=makeQR;
-$('dlBtn').onclick=()=>{const img=$('qrcode').querySelector('img')||$('qrcode').querySelector('canvas');if(!img)return;
-  const url=img.tagName==='IMG'?img.src:img.toDataURL('image/png');
-  const a=document.createElement('a');a.href=url;a.download='qr.png';a.click();};
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');$(t.dataset.pane).classList.add('active');
-  if(t.dataset.pane!=='read')stopCam();
-});
-// Reader
-let stream=null,scanning=false;
-const video=$('video'),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
-$('startCam').onclick=async()=>{
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    video.srcObject=stream;video.style.display='block';await video.play();scanning=true;requestAnimationFrame(scan);
-  }catch(e){$('readResult').textContent='Nepodařilo se spustit kameru: '+e.message;}
-};
-$('stopCam').onclick=stopCam;
-function stopCam(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.style.display='none';}
-function scan(){
-  if(!scanning)return;
-  if(video.readyState===video.HAVE_ENOUGH_DATA){
-    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-    ctx.drawImage(video,0,0,canvas.width,canvas.height);
-    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
-    const code=jsQR(img.data,img.width,img.height);
-    if(code&&code.data){
-      const d=code.data;
-      const isUrl=/^https?:\/\//i.test(d);
-      $('readResult').innerHTML='✅ '+(isUrl?`<a href="${d}" target="_blank">${d}</a>`:d.replace(/</g,'&lt;'));
-      stopCam();return;
-    }
-  }
-  requestAnimationFrame(scan);
-}
-makeQR();
-</script>
+<div id="nabStyly" class="nabidka" hidden>
+  <div class="titulek">Hotové styly</div>
+  <button class="tl" data-styl="klasicky">⬛ Klasický černobílý</button>
+  <button class="tl" data-styl="zaobleny">🔵 Zaoblený</button>
+  <button class="tl" data-styl="tecky">⚫ Tečky s kulatými oky</button>
+  <button class="tl" data-styl="firemni">🏢 Firemní modrý</button>
+  <button class="tl" data-styl="listek">🍃 Zelený lístek</button>
+  <button class="tl" data-styl="cedulka">🏷 Cedulka s rámečkem a nápisem</button>
+  <hr>
+  <button class="tl" data-prikaz="vychozi">↺ Výchozí vzhled</button>
+</div>
+<div id="nabHistorie" class="nabidka" hidden></div>
+
+<!-- ============ VYTVOŘIT ============ -->
+<main id="tvorba" class="rozvrh">
+  <aside class="panel" aria-label="Nastavení kódu">
+    <details class="sekce" open id="sekObsah">
+      <summary>✏️ Obsah <span class="shrn" id="shrnObsah"></span></summary>
+      <div class="telo">
+        <div class="typy" id="typy" role="group" aria-label="Typ obsahu"></div>
+        <form id="formular" class="telo" style="padding:0" autocomplete="off" onsubmit="return false"></form>
+        <div class="chyby" id="chybyVstupu" role="alert"></div>
+        <details>
+          <summary class="popis" style="cursor:pointer">Zakódovaný text <span id="delkaDat"></span></summary>
+          <div class="surovy" id="surovy" data-i18n="ne"></div>
+          <button class="tl" type="button" data-prikaz="upravitRucne" style="margin-top:6px;align-self:flex-start">✎ Upravit ručně jako text</button>
+        </details>
+      </div>
+    </details>
+
+    <details class="sekce" open>
+      <summary>🧱 Tichá zóna a korekce <span class="shrn" id="shrnZona"></span></summary>
+      <div class="telo">
+        <label class="pole"><span>Tichá zóna (prázdný okraj kolem kódu)</span>
+          <div class="posuvnik"><input type="range" id="ticha" min="0" max="12" step="1"><output id="tichaVal"></output></div>
+        </label>
+        <div class="napoveda">Norma ISO/IEC 18004 vyžaduje aspoň <b>4 moduly</b> světlého okraje. Popisek ani rámeček do něj nezasahují.</div>
+        <label class="zaskrt"><input type="checkbox" id="ukazTichou"> Vyznačit tichou zónu v náhledu</label>
+        <div class="radek">
+          <label class="pole"><span>Korekce chyb</span>
+            <select id="ec">
+              <option value="L">L – 7 % (nejmenší kód)</option>
+              <option value="M">M – 15 % (běžné)</option>
+              <option value="Q">Q – 25 %</option>
+              <option value="H">H – 30 % (s logem)</option>
+            </select></label>
+          <label class="pole"><span>Verze (velikost mřížky)</span>
+            <select id="verzeMin"></select></label>
+        </div>
+      </div>
+    </details>
+
+    <details class="sekce" open>
+      <summary>🎨 Vzhled</summary>
+      <div class="telo">
+        <span class="popis">Tvar modulů</span>
+        <div class="volby-tvaru" id="tvaryModulu" role="group" aria-label="Tvar modulů"></div>
+        <span class="popis">Tvar oček (rohových značek)</span>
+        <div class="volby-tvaru" id="tvaryOcek" role="group" aria-label="Tvar oček"></div>
+        <div class="radek3">
+          <label class="pole"><span>Moduly</span><input type="color" id="barva"></label>
+          <label class="pole"><span>Očka</span><input type="color" id="barvaOka"></label>
+          <label class="pole"><span>Pozadí</span><input type="color" id="pozadi"></label>
+        </div>
+        <label class="zaskrt"><input type="checkbox" id="pruhledne"> Průhledné pozadí (PNG, SVG)</label>
+        <button class="tl" type="button" data-prikaz="prohoditBarvy" style="align-self:flex-start">⇅ Prohodit barvy</button>
+      </div>
+    </details>
+
+    <details class="sekce" open>
+      <summary>🏷 Popisek a nadpis <span class="shrn" id="shrnPopisek"></span></summary>
+      <div class="telo">
+        <label class="pole"><span>Nadpis nad kódem</span><input type="text" id="nadpis" placeholder="např. Naskenuj mě · Wi-Fi pro hosty" maxlength="80"></label>
+        <label class="pole"><span>Pod kódem</span>
+          <select id="popisekRezim">
+            <option value="ne">nic</option>
+            <option value="shrnuti">čitelné shrnutí obsahu</option>
+            <option value="obsah">přesný zakódovaný text</option>
+            <option value="vlastni">vlastní text</option>
+          </select></label>
+        <textarea id="popisekText" rows="2" placeholder="Vlastní text pod kódem" hidden></textarea>
+        <label class="zaskrt" id="hesloVPopiskuObal"><input type="checkbox" id="hesloVPopisku"> Ukázat heslo Wi-Fi v popisku</label>
+        <label class="pole"><span>Velikost písma</span>
+          <div class="posuvnik"><input type="range" id="velPopisek" min="3" max="14" step="0.5"><output id="velPopisekVal"></output></div></label>
+        <div class="radek">
+          <label class="pole"><span>Písmo</span>
+            <select id="pismo">
+              <option value="sans">Bezpatkové</option>
+              <option value="serif">Patkové</option>
+              <option value="mono">Neproporcionální</option>
+              <option value="rounded">Zaoblené</option>
+            </select></label>
+          <label class="pole"><span>Nejvýš řádků popisku</span><input type="number" id="maxRadku" min="1" max="20" step="1"></label>
+        </div>
+        <div class="radek">
+          <label class="pole"><span>Barva textu</span><input type="color" id="barvaTextu"></label>
+          <label class="pole"><span>Rámeček</span>
+            <select id="ramecek">
+              <option value="zadny">bez rámečku</option>
+              <option value="cara">čára</option>
+              <option value="zaobleny">zaoblená čára</option>
+            </select></label>
+        </div>
+        <label class="zaskrt"><input type="checkbox" id="tucny"> Popisek tučně</label>
+      </div>
+    </details>
+
+    <details class="sekce">
+      <summary>🖼 Logo uprostřed <span class="shrn" id="shrnLogo"></span></summary>
+      <div class="telo">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label class="tl" style="cursor:pointer">📂 Vybrat obrázek…<input type="file" id="logoSoubor" accept="image/*" hidden></label>
+          <button class="tl" type="button" data-prikaz="odebratLogo" id="btnOdebratLogo">✕ Odebrat</button>
+        </div>
+        <label class="pole"><span>Velikost loga (podíl šířky kódu)</span>
+          <div class="posuvnik"><input type="range" id="logoPodil" min="0.1" max="0.32" step="0.01"><output id="logoPodilVal"></output></div></label>
+        <label class="zaskrt"><input type="checkbox" id="logoPodklad"> Podklad v barvě pozadí</label>
+        <label class="zaskrt"><input type="checkbox" id="logoUvolnit"> Uvolnit moduly pod logem</label>
+        <div class="napoveda">Logo zakrývá část dat – kód ho přečte díky korekci chyb. S logem volte korekci H a vždy ověřte telefonem.</div>
+      </div>
+    </details>
+
+    <details class="sekce" open>
+      <summary>📐 Velikost a výstup <span class="shrn" id="shrnVystup"></span></summary>
+      <div class="telo">
+        <div class="radek">
+          <label class="zaskrt"><input type="radio" name="vystup" value="px" id="vystupPx"> Pro obrazovku</label>
+          <label class="zaskrt"><input type="radio" name="vystup" value="mm" id="vystupMm"> Pro tisk</label>
+        </div>
+        <label class="pole" id="poleP"><span>Šířka PNG (px, zaokrouhlí se na celé pixely modulu)</span><input type="number" id="px" min="64" max="8000" step="16"></label>
+        <div class="radek" id="poleMm">
+          <label class="pole"><span>Šířka kódu (mm, bez okraje)</span><input type="number" id="mm" min="8" max="1000" step="1"></label>
+          <label class="pole"><span>Rozlišení</span>
+            <select id="dpi"><option value="150">150 dpi</option><option value="300">300 dpi</option><option value="600">600 dpi</option><option value="1200">1200 dpi</option></select></label>
+        </div>
+        <label class="pole"><span>Název souboru</span><input type="text" id="nazevSouboru" placeholder="qr-kod"></label>
+      </div>
+    </details>
+  </aside>
+
+  <section class="nahled" aria-label="Náhled">
+    <div class="platno-obal" id="obalNahledu"><canvas id="nahled" role="img" aria-label="Náhled QR kódu"></canvas></div>
+    <div class="overeni ceka" id="overeni" role="status">Ověřuji čitelnost…</div>
+    <div class="akce">
+      <button class="tl hlavni-tl" data-prikaz="png">⬇ PNG</button>
+      <button class="tl" data-prikaz="svg">✒️ SVG</button>
+      <button class="tl" data-prikaz="pdf">📄 PDF</button>
+      <button class="tl" data-prikaz="kopirovat">📋 Kopírovat</button>
+      <button class="tl" data-prikaz="tisk">🖨 Tisk</button>
+    </div>
+    <dl class="info" id="info"></dl>
+    <ul class="varovani" id="varovani"></ul>
+  </section>
+</main>
+
+<!-- ============ HROMADNĚ ============ -->
+<main id="davka" class="rozvrh" hidden>
+  <aside class="panel" aria-label="Nastavení dávky">
+    <details class="sekce" open>
+      <summary>📋 Seznam kódů</summary>
+      <div class="telo">
+        <div class="napoveda">Jeden kód na řádek. Popisek oddělte tabulátorem (vloženo z tabulky) nebo zapište jako CSV: <code>"obsah";"popisek"</code>.</div>
+        <textarea id="davkaText" rows="10" data-i18n="ne" placeholder="https://priklad.cz/stul/1	Stůl 1&#10;https://priklad.cz/stul/2	Stůl 2"></textarea>
+        <label class="tl" style="cursor:pointer;align-self:flex-start">📂 Načíst CSV / TXT…<input type="file" id="davkaSoubor" accept=".csv,.txt,.tsv,text/plain,text/csv" hidden></label>
+      </div>
+    </details>
+    <details class="sekce" open>
+      <summary>🏷 Popisky a arch</summary>
+      <div class="telo">
+        <label class="pole"><span>Popisek pod kódy</span>
+          <select id="davkaPopisek">
+            <option value="sloupec">z druhého sloupce</option>
+            <option value="navrh">podle nastavení v „Vytvořit“</option>
+            <option value="ne">bez popisku</option>
+          </select></label>
+        <div class="radek">
+          <label class="pole"><span>Šířka kódu (mm)</span><input type="number" id="davkaMm" min="8" max="200" step="1"></label>
+          <label class="pole"><span>Mezera (mm)</span><input type="number" id="davkaMezera" min="0" max="40" step="1"></label>
+        </div>
+        <div class="radek">
+          <label class="pole"><span>Papír</span>
+            <select id="davkaPapir"><option value="a4">A4 na výšku</option><option value="a4l">A4 na šířku</option><option value="a5">A5</option><option value="letter">Letter</option></select></label>
+          <label class="pole"><span>Okraj papíru (mm)</span><input type="number" id="davkaOkraj" min="0" max="40" step="1"></label>
+        </div>
+        <label class="zaskrt"><input type="checkbox" id="davkaZnacky"> Čárkované vodítko pro stříhání</label>
+        <div class="napoveda">Barvy, tvary, tichá zóna, korekce i logo se berou z režimu „Vytvořit“.</div>
+      </div>
+    </details>
+  </aside>
+  <section class="nahled" aria-label="Náhled dávky">
+    <div class="souhrn" id="davkaSouhrn"></div>
+    <div class="akce">
+      <button class="tl hlavni-tl" data-prikaz="davkaPdf">📄 Arch PDF</button>
+      <button class="tl" data-prikaz="davkaTisk">🖨 Tisk archu</button>
+      <button class="tl" data-prikaz="davkaSvg">✒️ SVG jednotlivě</button>
+    </div>
+    <div class="davka-mrizka" id="davkaNahled"></div>
+  </section>
+</main>
+
+<!-- ============ ČÍST ============ -->
+<main id="cteni" class="rozvrh" hidden>
+  <aside class="panel" aria-label="Čtečka">
+    <details class="sekce" open>
+      <summary>📷 Kamera</summary>
+      <div class="telo">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="tl hlavni-tl" type="button" data-prikaz="kameraStart" id="btnKamera">▶️ Spustit kameru</button>
+          <button class="tl" type="button" data-prikaz="kameraStop">⏹ Zastavit</button>
+        </div>
+        <label class="pole" id="poleKamery" hidden><span>Kamera</span><select id="vyberKamery"></select></label>
+        <label class="zaskrt"><input type="checkbox" id="skenovatDal"> Po přečtení skenovat dál</label>
+        <div class="napoveda">Obraz kamery se zpracovává jen v tomto prohlížeči, nikam se neodesílá.</div>
+      </div>
+    </details>
+    <details class="sekce" open>
+      <summary>🖼 Z obrázku</summary>
+      <div class="telo">
+        <label class="tl" style="cursor:pointer;align-self:flex-start">📂 Vybrat obrázek…<input type="file" id="cteniSoubor" accept="image/*" hidden></label>
+        <div class="napoveda">Obrázek můžete také přetáhnout do náhledu nebo vložit ze schránky (Ctrl+V).</div>
+      </div>
+    </details>
+    <details class="sekce" open>
+      <summary>🕘 Přečtené <span class="shrn" id="shrnCteni"></span></summary>
+      <div class="telo">
+        <div class="cteni-hist" id="cteniHistorie"></div>
+        <button class="tl" type="button" data-prikaz="smazatCteni" style="align-self:flex-start">🗑 Vymazat seznam</button>
+      </div>
+    </details>
+  </aside>
+  <section class="nahled" aria-label="Výsledek">
+    <div class="kamera" id="kamera" hidden><video id="video" playsinline muted></video><div class="zamerovac" id="zamerovac"></div></div>
+    <div class="kamera-prazdna" id="kameraPrazdna">
+      <div style="font-size:2.4rem">📷</div>
+      <div>Spusťte kameru, nebo sem přetáhněte obrázek s QR kódem</div>
+    </div>
+    <div class="vysledek" id="vysledek" hidden aria-live="polite"></div>
+  </section>
+</main>
+
+<dialog class="pomoc" id="pomoc">
+  <button class="tl zavrit" type="button" data-prikaz="zavritPomoc" aria-label="Zavřít">✕</button>
+  <h2>❓ Jak udělat dobře čitelný QR kód</h2>
+  <h3>Tichá zóna</h3>
+  <p>Kolem kódu musí zůstat prázdný světlý okraj – podle normy ISO/IEC 18004 široký aspoň <b>4 moduly</b> (modul = jeden čtvereček kódu). Čtečka podle něj pozná, kde kód začíná. Když kód přiléhá k textu, obrázku nebo hraně tmavého podkladu, telefon ho často nenajde. Nadpis, popisek i rámeček proto generátor kreslí až za tichou zónou.</p>
+  <h3>Korekce chyb</h3>
+  <p>L/M/Q/H udává, kolik poškozeného nebo zakrytého kódu jde ještě přečíst (7/15/25/30 %). Vyšší korekce = větší a hustší kód. Na běžný tisk stačí M, na venkovní cedule a s logem H.</p>
+  <h3>Velikost při tisku</h3>
+  <ul>
+    <li>Praktické pravidlo: kód přečtete zhruba z <b>desetinásobku</b> jeho šířky (3 cm kód ≈ 30 cm).</li>
+    <li>Jeden modul by neměl být menší než 0,25–0,3 mm, jinak se při tisku slévá.</li>
+    <li>Krátký obsah = menší mřížka = větší moduly. Dlouhé odkazy zkraťte.</li>
+    <li>Pro tisk použijte SVG nebo PNG ve 300 dpi a víc; PNG nese údaj o rozlišení, takže se vytiskne ve správné velikosti.</li>
+  </ul>
+  <h3>Barvy a tvary</h3>
+  <ul>
+    <li>Tmavý kód na světlém podkladu s velkým kontrastem. Inverzní (světlý na tmavém) některé čtečky nepřečtou.</li>
+    <li>Ozdobné tvary (tečky, kulatá očka) čte většina telefonů – výsledek vždy ověřte. Odznak pod náhledem ukazuje, zda kód přečetla čtečka v prohlížeči.</li>
+  </ul>
+  <h3>Bezpečnost při čtení</h3>
+  <p>Podvodníci lepí falešné QR kódy na parkovací automaty či plakáty. Čtečka u odkazu ukáže doménu a upozorní na zkrácené odkazy, nešifrované spojení nebo napodobené adresy. Odkaz se neotevírá sám.</p>
+  <h3>Klávesy</h3>
+  <p>Ctrl+S uloží PNG, Ctrl+P tiskne, F1 otevře tuto nápovědu, v režimu čtení Ctrl+V vloží obrázek ze schránky.</p>
+</dialog>
+
+<div id="tisk" data-i18n="ne"></div>
+<script src="qr_generator/ui.js"></script>
 </body>
 </html>

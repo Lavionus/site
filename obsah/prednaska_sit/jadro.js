@@ -27,7 +27,7 @@
         ] },
         { skupina: '☕ Na cestách', polozky: [
             ['auto-pripojeni', 'Telefon se sám nepřipojuje k otevřeným sítím, staré sítě jsem zapomněl(a).'],
-            ['bankovnictvi', 'Na veřejné Wi-Fi neplatím a nebankuji – používám mobilní data nebo důvěryhodnou VPN.']
+            ['bankovnictvi', 'Na veřejné Wi-Fi neplatím ani nepoužívám bankovnictví – používám mobilní data nebo důvěryhodnou VPN.']
         ] }
     ];
 

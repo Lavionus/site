@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗣️ Přednáška: Mluv místo psaní</title>
+    <link rel="stylesheet" href="../common.css">
+    <script src="../theme.js"></script>
+    <script src="../podpis.js" defer></script>
+    <script src="../dialog.js"></script>
+    <style>
+        :root {
+            --bg: #0d0d1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --accent: #6366f1;
+            --accent2: #ec4899;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(99, 102, 241, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            /* Systémové písmo místo Google Fonts – stránka funguje i offline. */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                         Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ── Animated background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 20%, rgba(99,102,241,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 80%, rgba(236,72,153,0.10) 0%, transparent 60%);
+            animation: bgShift 12s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes bgShift {
+            0%   { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 1;   transform: scale(1.08); }
+        }
+
+        /* ── Container ── */
+        .presentation-container {
+            width: 96%;
+            height: 92%;
+            position: relative;
+            background: var(--surface);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+            padding: 40px 44px 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ── Top toolbar ── */
+        .toolbar {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .toolbar-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(99,102,241,0.2);
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        /* ── Slides ── */
+        .slide {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide.active { display: flex; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0)  scale(1); }
+        }
+
+        .slide-content {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 36px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .text-content {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 100%;
+            padding-right: 4px;
+        }
+
+        .text-content::-webkit-scrollbar { width: 4px; }
+        .text-content::-webkit-scrollbar-track { background: transparent; }
+        .text-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .image-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-content img {
+            max-width: 100%;
+            max-height: 68vh;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .image-content img.loaded { opacity: 1; }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 420px;
+            height: 280px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #1a2235 0%, #111827 100%);
+            border: 1px dashed rgba(99,102,241,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 3rem;
+            gap: 12px;
+        }
+
+        .image-placeholder span { font-size: 0.9rem; }
+
+        /* ── Typography ── */
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #818cf8, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4em;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.6em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            border-radius: 2px;
+        }
+
+        /* ── Lists with build animation ── */
+        ul {
+            font-size: 1.2rem;
+            line-height: 1.65;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            margin-bottom: 14px;
+            padding-left: 24px;
+            position: relative;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+
+        ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.55em;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+
+        /* ── Cards ── */
+        .highlight-box {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 18px 0;
+            font-size: 1.15rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .code-example {
+            background: #0a0a14;
+            border: 1px solid rgba(99,102,241,0.2);
+            padding: 18px 20px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #a5f3a5;
+            margin-top: 12px;
+        }
+
+        /* ── Tools grid ── */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .tool-category {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 16px 18px;
+            border-radius: 14px;
+            border-left: 3px solid var(--accent2);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .tool-category:hover {
+            border-left-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(99,102,241,0.1);
+        }
+
+        .tool-category h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent2);
+            margin-bottom: 10px;
+        }
+
+        .tool-category ul {
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .tool-category ul li { margin-bottom: 6px; }
+
+        /* ── Full-image layout (stacked) ── */
+        .slide.full-image .slide-content { flex-direction: column; }
+        .slide.full-image .image-content img { max-height: 45vh; }
+
+        /* ── Bottom controls ── */
+        .controls {
+            position: absolute;
+            bottom: 18px;
+            right: 24px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            font-weight: 500;
+            transition: background 0.2s, border-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(99,102,241,0.25);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:active { transform: translateY(0); }
+
+        /* ── Dots navigation ── */
+        .dots-container {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: background 0.25s, transform 0.25s, width 0.25s;
+            border: none;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+            width: 18px;
+            border-radius: 4px;
+        }
+
+        .dot:hover:not(.active) { background: rgba(255,255,255,0.45); }
+
+        /* ── Slide number ── */
+        .slide-number {
+            position: absolute;
+            bottom: 22px;
+            left: 24px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+        }
+
+        /* ── Progress bar ── */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 0 2px 0 24px;
+        }
+
+        /* ── Overview overlay ── */
+        #overview-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 15, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            padding: 40px;
+            overflow-y: auto;
+            animation: fadeOverlay 0.25s ease;
+        }
+
+        #overview-overlay.open { display: block; }
+
+        @keyframes fadeOverlay {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        #overview-overlay h3 {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .overview-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 0;
+            cursor: pointer;
+            overflow: hidden;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .overview-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(99,102,241,0.2);
+        }
+
+        .overview-card.current {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(99,102,241,0.3);
+        }
+
+        /* thumbnail viewport – clips the scaled clone */
+        .overview-thumb {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg);
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* scaled clone inside thumbnail */
+        .overview-thumb > .slide {
+            display: flex !important;
+            position: absolute !important;
+            top: 0; left: 0;
+            transform-origin: top left;
+            pointer-events: none;
+            animation: none !important;
+        }
+
+        .overview-thumb > .slide * {
+            animation: none !important;
+        }
+
+        .overview-thumb > .slide .image-content img {
+            opacity: 1 !important;
+        }
+
+        .overview-card-label {
+            padding: 7px 10px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .overview-num {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .overview-title {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            line-height: 1.3;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* ── Corner logo ── */
+        .corner-logo {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            width: 220px;
+            opacity: 0.25;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            border-radius: 8px;
+            transform: scaleX(-1);
+            display: none; /**/
+        }
+
+        /* ── Fullscreen ── */
+        :fullscreen .presentation-container,
+        :-webkit-full-screen .presentation-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+        }
+
+        :fullscreen body,
+        :-webkit-full-screen body {
+            background: var(--bg);
+        }
+
+        /* ── Odkazy na navazující stránky ── */
+        .odkazy { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .odkazy a, .highlight-box a { color: var(--text); }
+        .odkazy a {
+            text-decoration: none; padding: 8px 14px; border-radius: 10px;
+            border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+        }
+        .odkazy a:hover { border-color: var(--accent); background: rgba(99,102,241,0.18); }
+
+        /* ── Úzká obrazovka: obrázek pod text ── */
+        @media (max-width: 760px) {
+            .presentation-container { padding: 52px 18px 70px; width: 100%; height: 100%; border-radius: 0; }
+            .slide-content { flex-direction: column; gap: 14px; justify-content: flex-start; }
+            .text-content { flex: 0 1 auto; }
+            .image-content { flex: 0 0 auto; }
+            .image-content img { max-height: 26vh; }
+            .tools-grid { grid-template-columns: 1fr 1fr !important; }
+        }
+
+        /* ── Kvíz s publikem ── */
+        details.kviz { margin: 8px 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); }
+        details.kviz summary { cursor: pointer; font-size: 1.05rem; line-height: 1.45; }
+        details.kviz[open] { border-color: var(--accent); }
+        details.kviz p { margin-top: 8px; font-size: 1.05rem; }
+
+        /* ── Hodně teček navigace: na užším okně hustěji ── */
+        @media (max-width: 1100px) { .dots-container { gap: 4px; } .dot { width: 6px; height: 6px; } .dot.active { width: 14px; } }
+
+        /* ── Série Šikovně s telefonem ── */
+        code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 0.92em; background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 5px; }
+        ol.pravidla { font-size: 1.15rem; line-height: 1.5; padding-left: 1.6em; }
+        ol.pravidla li { margin-bottom: 12px; padding-left: 6px; }
+        ol.pravidla li::marker { color: var(--accent2); font-weight: 800; }
+        @media (min-width: 1000px) { #seznam.seznam-dva { columns: 2; column-gap: 36px; } #seznam.seznam-dva h3 { break-after: avoid; } #seznam.seznam-dva h3:not(:first-child) { break-before: column; } }
+        #seznam.seznam-dva h3:first-child { margin-top: 0; }
+        .seznam-polozka { break-inside: avoid; }
+        #seznam.seznam-husty h3 { margin: 6px 0 2px; } #seznam.seznam-husty .seznam-polozka { padding: 3px 4px; font-size: 0.96rem; }
+        .vety { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 1.08rem; }
+        .vety span { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; line-height: 1.35; }
+        .stopky-box { flex-direction: column; gap: 12px; flex: 0.8; }
+        .stopky { font-size: clamp(3rem, 11vh, 7rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #818cf8, #ec4899); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .stopky.konec { background: none; -webkit-text-fill-color: #f87171; color: #f87171; }
+        .stopky-pravidla { text-align: center; color: var(--text-muted); font-size: 1rem; max-width: 26em; line-height: 1.45; }
+        .dve-casti { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+        .cast-karta { background: var(--surface2); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 14px; padding: 12px 18px; }
+        .cast-karta:nth-child(2) { border-top-color: var(--accent2); }
+        .cast-karta h3 { margin: 2px 0 4px; font-size: 1.4rem; }
+        .cast-karta ul { margin: 6px 0; font-size: 1.02rem; }
+        .cast-karta ul li { margin-bottom: 4px; }
+        .cast-cislo { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .cast-heslo { font-size: 1.2rem; margin: 0; }
+        .cast-pozn { font-size: 0.95rem; color: var(--text-muted); margin: 4px 0 0; line-height: 1.4; }
+        .predel-cislo { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); margin: 0 0 6px; }
+        .kalk { display: grid; gap: 8px; font-size: 1.15rem; margin-bottom: 10px; }
+        .kalk input[type=range] { width: 100%; accent-color: var(--accent2); height: 28px; margin-bottom: 8px; }
+        .kalk-vysledky { flex-direction: column; align-items: stretch; gap: 12px; }
+        .kalk-dlazdice { background: var(--surface2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px; padding: 14px 18px; font-size: 1.05rem; line-height: 1.4; }
+        .kalk-dlazdice b { display: block; font-size: 1.9rem; line-height: 1.15; color: var(--text); }
+        .kalk-dlazdice.zisk { border-left-color: #22c55e; }
+        @media (max-width: 760px) { .vety, .dve-casti { grid-template-columns: 1fr; } }
+
+        /* ── Kontrolní seznam ── */
+        .seznam-hlava { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .seznam-hlava .nav-btn { padding: 6px 14px; }
+        #seznam-pokrok { font-weight: 600; margin-right: auto; }
+        #seznam h3 { font-size: 1.05rem; color: var(--accent2); margin: 12px 0 4px; }
+        .seznam-polozka { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; font-size: 1.02rem;
+            line-height: 1.4; cursor: pointer; border-radius: 8px; }
+        .seznam-polozka:hover { background: rgba(255,255,255,0.05); }
+        .seznam-polozka input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--accent); }
+        .seznam-polozka input:checked + span { color: var(--text-muted); text-decoration: line-through; }
+        #seznam-tisk { display: none; }
+        @media print {
+            body.tisk-seznam > #podklady { display: none !important; }
+            body.tisk-seznam > #seznam-tisk { display: block !important; color: #000; font-size: 11pt; line-height: 1.35; }
+            #seznam-tisk h1 { font-size: 17pt; margin-bottom: 1mm; background: none; -webkit-text-fill-color: #000; color: #000; }
+            #seznam-tisk .st-pod { font-size: 9pt; color: #444; margin-bottom: 4mm; }
+            #seznam-tisk h3 { font-size: 12pt; margin: 4mm 0 1.5mm; border-bottom: 0.3mm solid #999; }
+            #seznam-tisk div { display: flex; gap: 3mm; margin: 1.6mm 0; break-inside: avoid; }
+            #seznam-tisk div b { font-size: 13pt; line-height: 1; }
+            #seznam-tisk .st-pata { margin-top: 6mm; font-size: 9pt; color: #444; display: block; }
+        }
+
+        /* ── Obrázek pod textem (úvodní a závěrečný slide, úzké okno) ──
+           Text se nikdy neořízne, obrázek dostane jen místo, které zbyde (jednotky cqh).
+           Když zbyde málo, obrázek zmizí. Omezeno na #pres – tisk podkladů má vlastní pravidla. */
+        #pres .slide.full-image .text-content { flex: 0 1 auto; }
+        #pres .slide.full-image .image-content { flex: 1 1 0; min-height: 0; align-self: stretch; container-type: size; }
+        #pres .slide.full-image .image-content img { max-height: 100cqh; max-width: 100cqw; }
+        /* Široké, ale nízké okno: text vlevo, obrázek vpravo – svisle by se nevešly. */
+        @media (min-width: 761px) and (max-height: 820px) {
+            #pres .slide.full-image .slide-content { flex-direction: row; }
+            #pres .slide.full-image .text-content { flex: 1.6 1 0; max-height: 100%; }
+        }
+        @media (max-width: 760px) {
+            #pres .slide-content { align-items: stretch; }
+            #pres .text-content { flex: 0 1 auto; }
+            #pres .image-content { flex: 1 1 0; min-height: 0; container-type: size; }
+            #pres .image-content img { max-height: 100cqh; max-width: 100cqw; }
+        }
+        @container (max-height: 90px) {
+            #pres .image-content img { display: none; }
+        }
+        /* Nízké okno (projektor 1366×768, 1280×720): celý slide o kousek menší, ať text nepřeteče. */
+        @media (min-width: 761px) and (max-height: 800px) { html { font-size: 15px; } }
+        @media (min-width: 761px) and (max-height: 740px) { html { font-size: 14px; } }
+        /* Dlouhý kontrolní seznam ve dvou sloupcích (slide bez obrázku) */
+        @media (min-width: 1000px) { #seznam.seznam-sloupce { columns: 2; column-gap: 36px; } #seznam.seznam-sloupce h3 { break-after: avoid; } }
+        #seznam.seznam-sloupce h3:first-child { margin-top: 0; }
+        #seznam.seznam-sloupce .seznam-polozka { break-inside: avoid; }
+    </style>
+</head>
+<body>
+
+<!-- Overview overlay -->
+<div id="overview-overlay">
+    <h3>Přehled slidů — klikněte pro přechod</h3>
+    <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<div class="presentation-container" id="pres">
+
+    <!-- Corner logo -->
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="toolbar-btn" id="btn-overview" title="Přehled (O)">⊞</button>
+        <button class="toolbar-btn" id="btn-fs" title="Celá obrazovka (F)">⛶</button>
+    </div>
+
+    <!-- ══ Slide 1 ══ -->
+    <div class="slide active full-image" data-title="Mluv místo psaní">
+        <div class="slide-content">
+            <div class="text-content" style="text-align: center;">
+                <h1>Mluv místo psaní</h1>
+                <h2 style="justify-content: center;">Mikrofon, který píše, a asistent, který udělá</h2>
+                <p style="font-size: 1.3rem; margin: 18px 0; color: var(--text-muted);">
+                    Rychlejší než ťukání – pro velké prsty, unavené oči i plné ruce. Pro teenagery, rodiče i seniory.
+                </p>
+                <div class="highlight-box" style="display: inline-block;">
+                    🎙️ Na telefonu mluvíme zhruba <strong>3× rychleji</strong>, než píšeme. A dnešní telefon česky rozumí velmi dobře.
+                </div>
+                <p class="odkazy">
+                    <a href="pamet_prednaska.html">🧠 Telefon jako druhá paměť</a>
+                    <a href="predcitac.html">🔊 Předčítač</a>
+                    <a href="klid_prednaska.html">🔕 Méně času na telefonu</a>
+                </p>
+            </div>
+            <div class="image-content">
+                <img src="hlas_prednaska/v01.webp" alt="Seniorka mluví do telefonu">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 2 ══ -->
+    <div class="slide" data-title="Dvě různé věci">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Dvě různé věci – nepleťte si je</h2>
+                <div class="dve-casti">
+                    <div class="cast-karta">
+                        <span class="cast-cislo">Část 1</span>
+                        <h3>🎤 Mikrofon</h3>
+                        <p class="cast-heslo">Mluvím – telefon <strong>píše</strong>.</p>
+                        <ul>
+                            <li>Diktování zprávy do WhatsAppu, SMS, e-mailu.</li>
+                            <li>Hlasová zpráva, nebo diktovaný text.</li>
+                            <li>Poznámka hlasem v Keepu či Poznámkách.</li>
+                        </ul>
+                        <p class="cast-pozn">Telefon jen zapíše nebo nahraje, co řeknete. Kontrolujete a odesíláte vy.</p>
+                    </div>
+                    <div class="cast-karta">
+                        <span class="cast-cislo">Část 2</span>
+                        <h3>🤖 Asistent</h3>
+                        <p class="cast-heslo">Řeknu – telefon <strong>udělá</strong>.</p>
+                        <ul>
+                            <li>Gemini (Android), Siri (iPhone).</li>
+                            <li>Minutka, budík, připomínka, hovor.</li>
+                            <li>Výpočet, převod, počasí, navigace.</li>
+                        </ul>
+                        <p class="cast-pozn">Telefon povel vykoná sám. Spouští se jinak – tlačítkem nebo oslovením.</p>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    🧭 Nejdřív <strong>část 1</strong> s vlastní dílnou, po přestávce <strong>část 2</strong> se soutěží. Kdo zvládne jen první, odnese si to nejdůležitější.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 3 ══ -->
+    <div class="slide" data-title="Proč hlasem">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Proč hlasem</h2>
+                <ul>
+                    <li><strong>Rychlost:</strong> pokus Stanfordovy univerzity (2016) – diktování na telefonu bylo asi 3× rychlejší než psaní a s méně chybami.</li>
+                    <li><strong>Plné ruce:</strong> vaření, řízení, nákup, zahrada, kočárek.</li>
+                    <li><strong>Velké prsty, třes, horší zrak</strong> – drobná klávesnice přestane být překážka.</li>
+                    <li><strong>Děti a dyslexie</strong> – myšlenka se nezasekne na pravopisu.</li>
+                    <li><strong>Dlouhá zpráva</strong> – nadiktujete ji, než byste dopsali první větu.</li>
+                </ul>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v02.webp" alt="Muž vaří a mluví na telefon">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 4 ══ -->
+    <div class="slide full-image" data-title="Část 1: Mikrofon">
+        <div class="slide-content">
+            <div class="text-content" style="text-align: center;">
+                <p class="predel-cislo">Část 1</p>
+                <h1>🎤 Mikrofon: mluvím, telefon píše</h1>
+                <p style="font-size: 1.3rem; margin: 14px 0; color: var(--text-muted);">
+                    Diktování zprávy · hlasovka, nebo text · poznámky hlasem · přepis řeči · telefon čte nahlas
+                </p>
+                <div class="highlight-box" style="display: inline-block;">
+                    Nic se tu nespouští ani nenastavuje – stačí najít 🎤 na klávesnici.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v03.webp" alt="Tlačítko mikrofonu na klávesnici">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 5 ══ -->
+    <div class="slide" data-title="Kde je mikrofon">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Kde je mikrofon</h2>
+                <div class="tools-grid">
+                    <div class="tool-category">
+                        <h3>🤖 Android (klávesnice Gboard)</h3>
+                        <ul><li>Ikona 🎤 vpravo nahoře nad písmeny.</li><li>Jazyk: nastavení klávesnice → Hlasové zadávání → čeština.</li></ul>
+                    </div>
+                    <div class="tool-category">
+                        <h3>🍎 iPhone</h3>
+                        <ul><li>Ikona 🎤 vpravo dole pod písmeny.</li><li>Zapnout: Nastavení → Obecné → Klávesnice → Diktování.</li></ul>
+                    </div>
+                    <div class="tool-category">
+                        <h3>✅ Funguje všude, kde se píše</h3>
+                        <ul><li>WhatsApp, SMS, Messenger, e-mail, Keep, vyhledávání.</li><li>Kde vyskočí klávesnice, tam je i mikrofon.</li></ul>
+                    </div>
+                    <div class="tool-category">
+                        <h3>⚠️ Dva mikrofony v jedné aplikaci</h3>
+                        <ul><li>🎤 <strong>na klávesnici</strong> = napíše text.</li><li>🎤 <strong>vedle políčka zprávy</strong> (WhatsApp, Messenger) = nahraje hlasovku.</li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 6 ══ -->
+    <div class="slide" data-title="Diktujeme zprávu">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Diktujeme zprávu</h2>
+                <ul>
+                    <li><strong>Ťukněte do políčka</strong>, pak na 🎤 na klávesnici a mluvte.</li>
+                    <li><strong>Mluvte v klidu celými větami</strong>, jako když mluvíte s člověkem.</li>
+                    <li><strong>Interpunkce:</strong> řekněte „čárka“, „tečka“, „otazník“, „nový řádek“. Novější telefony čárky doplní i samy.</li>
+                    <li><strong>Oprava:</strong> ťukněte na podtržené slovo a vyberte jiné, nebo ho přepište.</li>
+                    <li><strong>Před odesláním přečíst!</strong> „Koupím chleba“ může dorazit jako „Koupím hlava“.</li>
+                </ul>
+                <div class="code-example">Řeknete: Ahoj Jano čárka dorazím v pět tečka Mám koupit chleba otazník
+Napíše se: Ahoj Jano, dorazím v pět. Mám koupit chleba?</div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v04.webp" alt="Řeč se mění v text">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 7 ══ -->
+    <div class="slide" data-title="WhatsApp: hlasovka, nebo text?">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>WhatsApp: hlasovka, nebo text?</h2>
+                <div class="tools-grid">
+                    <div class="tool-category">
+                        <h3>🎧 Hlasová zpráva</h3>
+                        <ul><li>🎤 vedle políčka <strong>podržet</strong> a mluvit, pustit = odeslat.</li><li>Dlouhá: posunout prst <strong>nahoru</strong> = zámek, mluvíte bez držení.</li><li>Rozmysleli jste si to: posunout <strong>doleva</strong> = zrušit.</li></ul>
+                    </div>
+                    <div class="tool-category">
+                        <h3>📝 Diktovaný text</h3>
+                        <ul><li>🎤 <strong>na klávesnici</strong> – vznikne normální zpráva.</li><li>Přečte se za pár vteřin, i v práci a v MHD.</li><li>Adresu, čas a číslo jde zkopírovat.</li></ul>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    📜 WhatsApp umí hlasovky <strong>přepsat do textu</strong> (Nastavení → Chaty → Přepisy hlasových zpráv), ale <strong>česky zatím ne</strong> (12/2026). I proto je text pro příjemce pohodlnější.
+                    <br>🤝 Slušnost: hlasovka do minuty. Adresu, číslo účtu a čas schůzky vždy textem.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v05.webp" alt="Hlasová a textová zpráva">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 8 ══ -->
+    <div class="slide" data-title="Poznámky hlasem">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Poznámky hlasem</h2>
+                <ul>
+                    <li><strong>Google Keep (Android):</strong> ikona 🎤 dole v aplikaci – namluvíte poznámku, Keep ji přepíše do textu a nahrávku přiloží.</li>
+                    <li><strong>Poznámky na iPhonu:</strong> nová poznámka a 🎤 na klávesnici.</li>
+                    <li><strong>Nákupní seznam:</strong> „mléko, chleba, jablka“ – pak z něj udělejte zaškrtávací seznam.</li>
+                    <li><strong>Nápad na procházce</strong>, číslo z cedule, co říkal řemeslník.</li>
+                    <li><strong>Delší nahrávka</strong> (porada, schůze, kázání): aplikace Diktafon.</li>
+                </ul>
+                <div class="highlight-box">
+                    🗒️ Poznámka hlasem trvá 10 vteřin. Hledat ji pak můžete podle slov – je to text.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v13.webp" alt="Poznámka hlasem na zahradě">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 9 ══ -->
+    <div class="slide" data-title="Přepis řeči: titulky ke světu">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Přepis řeči: titulky ke světu</h2>
+                <ul>
+                    <li><strong>Okamžitý přepis</strong> (Android, aplikace Google) – rozhovor v místnosti se objeví jako text. Pro nedoslýchavé obrovská pomoc.</li>
+                    <li><strong>Živé titulky</strong> u videí a hovorů – podle telefonu a jazyka.</li>
+                    <li><strong>Diktafon s přepisem</strong> – v novějších telefonech. Pak hledáte v textu, ne v nahrávce.</li>
+                    <li><strong>Překladač v režimu konverzace</strong> – mluvíte česky, cizinec slyší svou řeč.</li>
+                </ul>
+                <div class="highlight-box">
+                    🙋 Než někoho nahráváte, zeptejte se ho. Přepis pro sebe je v pořádku, zveřejnit cizí slova bez souhlasu ne.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v10.webp" alt="Přepis rozhovoru v kavárně">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 10 ══ -->
+    <div class="slide" data-title="A obráceně: telefon čte nahlas">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>A obráceně: telefon čte nahlas</h2>
+                <ul>
+                    <li><strong>Android:</strong> Nastavení → Přístupnost → <em>Poslech vybraného textu</em>. Pak ťuknete na text a telefon ho přečte.</li>
+                    <li><strong>iPhone:</strong> Nastavení → Zpřístupnění → Čtení a mluvení → <em>Předčítat obsah obrazovky</em>. Spustíte tahem dvěma prsty shora dolů.</li>
+                    <li><strong>K čemu:</strong> dlouhý článek při chůzi, unavené oči, drobné písmo, dyslexie, učení cizího jazyka.</li>
+                    <li><strong>Hlas a rychlost</strong> jdou nastavit – klidně o něco rychleji, ucho si zvykne.</li>
+                </ul>
+                <p class="odkazy" style="justify-content: flex-start; margin-top: 8px;"><a href="predcitac.html">🔊 Předčítač – vložte text a poslouchejte</a></p>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v09.webp" alt="Telefon předčítá článek">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 11 ══ -->
+    <div class="slide" data-title="Dílna 1: mikrofon">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>🛠️ Dílna 1: mikrofon</h2>
+                <ol class="pravidla">
+                    <li>Najděte 🎤 <strong>na klávesnici</strong> a nadiktujte sousedovi zprávu s <strong>čárkou, tečkou a otazníkem</strong>. Před odesláním opravte, co telefon přeslechl.</li>
+                    <li>Pošlete tutéž zprávu jako <strong>hlasovku</strong> – zkuste zámek (posunout nahoru) i zrušení (doleva).</li>
+                    <li>V Keepu nebo Poznámkách <strong>namluvte nákupní seznam</strong>.</li>
+                    <li>Zapněte <strong>Okamžitý přepis</strong> a nechte přepsat souseda.</li>
+                    <li>Nechte si <strong>přečíst nahlas</strong> kus libovolného článku.</li>
+                </ol>
+                <div class="highlight-box">
+                    🤝 Ve dvojici mladší + starší: jeden radí, druhý mluví. Kdo je hotov, nadiktuje celý odstavec bez jediné opravy.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v15.webp" alt="Dvojice diktuje zprávy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 12 ══ -->
+    <div class="slide full-image" data-title="Část 2: Asistent">
+        <div class="slide-content">
+            <div class="text-content" style="text-align: center;">
+                <p class="predel-cislo">Část 2</p>
+                <h1>🤖 Asistent: řeknu, telefon udělá</h1>
+                <p style="font-size: 1.3rem; margin: 14px 0; color: var(--text-muted);">
+                    Jak asistenta spustit · 10 užitečných vět · kuchyně, auto, zahrada · když nerozumí · soukromí · soutěž
+                </p>
+                <div class="highlight-box" style="display: inline-block;">
+                    Asistent je samostatný pomocník – nespouští se z klávesnice, ale bočním tlačítkem nebo oslovením.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v06.webp" alt="Hlasový asistent v telefonu">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 13 ══ -->
+    <div class="slide" data-title="Jak asistenta spustit">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Jak asistenta spustit</h2>
+                <div class="tools-grid">
+                    <div class="tool-category">
+                        <h3>🤖 Android: Gemini</h3>
+                        <ul><li><strong>Podržet boční tlačítko</strong>, nebo říct „Hey Google“.</li><li>Poprvé: aplikace Gemini, jazyk čeština, povolit mikrofon.</li><li>Gemini nahradil starší Asistent Google.</li></ul>
+                    </div>
+                    <div class="tool-category">
+                        <h3>🍎 iPhone: Siri</h3>
+                        <ul><li><strong>Podržet boční tlačítko</strong>, nebo „Hey Siri“.</li><li><strong>Siri zatím česky nemluví</strong> – jen anglicky, německy…</li><li>Česky odpoví aplikace Gemini či Google, budík ani hovor v iPhonu ale nenastaví.</li></ul>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    ⚠️ Co který telefon česky zvládne, se mění s každou aktualizací. Nejrychlejší je to prostě zkusit. (Stav k 15. 12. 2026.)
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v16.webp" alt="Asistent spuštěný v telefonu">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 14 ══ -->
+    <div class="slide" data-title="10 vět, které ušetří čas">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>10 vět, které ušetří čas</h2>
+                <div class="vety">
+                    <span>⏲️ „Nastav minutku na 12 minut.“</span>
+                    <span>⏰ „Vzbuď mě zítra v 6:30.“</span>
+                    <span>📝 „Připomeň mi v pátek v 9 zavolat doktorovi.“</span>
+                    <span>📞 „Zavolej Haně.“</span>
+                    <span>➗ „Kolik je 18 procent z 2 400?“</span>
+                    <span>💶 „Kolik je 75 eur v korunách?“</span>
+                    <span>🌦️ „Jaké bude zítra počasí v Brně?“</span>
+                    <span>🧭 „Naviguj na hlavní nádraží.“</span>
+                    <span>🔦 „Zapni svítilnu.“</span>
+                    <span>💬 „Pošli Petrovi zprávu: jsem na cestě.“</span>
+                </div>
+                <div class="highlight-box">
+                    ⏱️ Minutka hlasem: 2 vteřiny. Prsty: odemknout, najít Hodiny, Minutka, nastavit, spustit – 15 vteřin a mouka na displeji.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v07.webp" alt="Procházka se psem a hlasové příkazy">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 15 ══ -->
+    <div class="slide" data-title="V kuchyni, v autě, na zahradě">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>V kuchyni, v autě, na zahradě</h2>
+                <ul>
+                    <li><strong>Kuchyně:</strong> víc minutek najednou („minutka na brambory 20 minut“), převody („kolik je 3 hrnky mouky v gramech“).</li>
+                    <li><strong>Auto:</strong> „Naviguj domů“, „zavolej mamce“ přes Android Auto či CarPlay – telefon v ruce je pokuta.</li>
+                    <li><strong>Zahrada a dílna:</strong> „připomeň mi zítra zalít rajčata“, „bude v noci mrznout?“.</li>
+                    <li><strong>Tma a plné ruce:</strong> „zapni svítilnu“, „vzbuď mě za 20 minut“.</li>
+                    <li><strong>Procházka:</strong> „kolik je hodin“, „kudy na autobus“ bez sundávání rukavic.</li>
+                </ul>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v08.webp" alt="Řidič ovládá telefon hlasem">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 16 ══ -->
+    <div class="slide" data-title="Když asistent nerozumí">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Když asistent nerozumí</h2>
+                <ul>
+                    <li><strong>Celou větou a jedním dechem</strong>: „Nastav budík na zítra na šest třicet.“</li>
+                    <li><strong>Jména v kontaktech jednoduše</strong> – „Mamka“, „Doktor Novák“. Dlouhé přezdívky asistent těžko trefí.</li>
+                    <li><strong>Zkontrolujte výsledek</strong> – budík na 6:30 ráno, ne večer? Připomínka na správný den?</li>
+                    <li><strong>Odpovědi na otázky ověřujte</strong> – asistent s umělou inteligencí se umí splést a tvářit se jistě.</li>
+                    <li><strong>Bez internetu</strong> umí jen málo – a v hluku hůř slyší.</li>
+                </ul>
+                <div class="highlight-box">
+                    🔁 Nepovedlo se? Neopakujte to hlasitěji, ale <strong>jinak</strong> – kratší větou nebo jiným slovem.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v14.webp" alt="Asistent nerozumí">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 17 ══ -->
+    <div class="slide" data-title="Hlas a soukromí">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Hlas a soukromí</h2>
+                <ul>
+                    <li><strong>Asistent reaguje až na oslovení</strong> nebo tlačítko. „Hey Google“ i „Hey Siri“ jdou vypnout.</li>
+                    <li><strong>Historii hlasových příkazů</strong> si můžete prohlédnout a smazat v účtu Google či Apple.</li>
+                    <li><strong>Nediktujte nahlas</strong> v MHD hesla, čísla karet, PIN ani rodné číslo.</li>
+                    <li><strong>Váš hlas je cenný:</strong> podvodníci umí z krátké nahrávky naklonovat hlas. Na podezřelý hovor „od vnuka“ platí rodinné heslo.</li>
+                </ul>
+                <p class="odkazy" style="justify-content: flex-start; margin-top: 8px;"><a href="podvody_prednaska.html">🎤 Nenechte se napálit</a></p>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v11.webp" alt="Mikrofon a zámek">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 18 ══ -->
+    <div class="slide" data-title="Dílna 2: soutěž s asistentem">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>🏁 Dílna 2: soutěž s asistentem</h2>
+                <p class="seznam-hlava">
+                    <span id="seznam-pokrok">0 / 0</span>
+                    <button type="button" class="nav-btn" id="seznam-tisk-btn" title="Vytisknout úkoly na A4">🖨️ K tisku</button>
+                    <button type="button" class="nav-btn" id="seznam-vymaz" title="Odškrtnout vše">↺ Vymazat</button>
+                </p>
+                <div id="seznam" class="seznam-husty"></div>
+            </div>
+            <div class="image-content stopky-box">
+                <div class="stopky" id="stopky" aria-live="polite">0:00</div>
+                <p class="seznam-hlava" style="justify-content: center;">
+                    <button type="button" class="nav-btn" id="stopky-start">▶️ Start</button>
+                    <button type="button" class="nav-btn" id="stopky-nula">↺ Znovu</button>
+                </p>
+                <p class="stopky-pravidla">Dvojice soutěží: kdo splní nejvíc úkolů za 5 minut – <strong>jen přes asistenta</strong>. Na displej se smí ťuknout, jen když se asistent na něco ptá.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 19 ══ -->
+    <div class="slide" data-title="Kvíz: mikrofon, nebo asistent?">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Kvíz: mikrofon, nebo asistent?</h2>
+                <p style="color: var(--text-muted); margin-bottom: 12px;">Hlasujte rukou, pak klikněte na odpověď.</p>
+                <details class="kviz">
+                    <summary>💬 Chcete do WhatsAppu napsat dlouhou zprávu, ale nechce se vám ťukat.</summary>
+                    <p>🎤 <strong>Mikrofon na klávesnici</strong> (část 1) – nadiktujete text, přečtete a odešlete.</p>
+                </details>
+                <details class="kviz">
+                    <summary>🍝 Vaříte, máte mokré ruce a potřebujete minutku na 9 minut.</summary>
+                    <p>🤖 <strong>Asistent</strong> (část 2): „Nastav minutku na 9 minut.“</p>
+                </details>
+                <details class="kviz">
+                    <summary>🎧 Vnučka poslala tříminutovou hlasovku a vy sedíte v čekárně.</summary>
+                    <p>🎧 <strong>Sluchátka</strong> – přepis hlasovek WhatsApp česky zatím neumí. Proto sami posílejte raději diktovaný text.</p>
+                </details>
+                <details class="kviz">
+                    <summary>🏠 Kamarádce posíláte adresu a čas srazu.</summary>
+                    <p>🎤 <strong>Diktovat text, ne hlasovku</strong> – adresu si pak zkopíruje do mapy.</p>
+                </details>
+                <details class="kviz">
+                    <summary>🍎 Na iPhonu řeknete česky „Hey Siri, nastav budík“ a nic.</summary>
+                    <p>ℹ️ <strong>Siri česky neumí.</strong> Budík nastavte ručně nebo anglicky – diktování textu česky ale funguje.</p>
+                </details>
+                <details class="kviz">
+                    <summary>🚌 V plném autobuse chcete nadiktovat číslo karty.</summary>
+                    <p>❌ <strong>Nediktovat nahlas</strong> – a číslo karty zprávou nikomu neposílejte.</p>
+                </details>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v12.webp" alt="Soutěž v hlasovém ovládání">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 20 ══ -->
+    <div class="slide full-image" data-title="Mluvte, telefon poslouchá">
+        <div class="slide-content">
+            <div class="text-content" style="text-align: center;">
+                <h1>Mluvte, telefon poslouchá</h1>
+                <p style="font-size: 1.35rem; margin: 18px 0; color: var(--text-muted); line-height: 1.5;">
+                    🎤 Mikrofon na klávesnici <strong>píše</strong> – zprávy, poznámky, přepis, předčítání.<br>🤖 Asistent <strong>dělá</strong> – minutka, budík, připomínka, hovor, výpočet jednou větou.
+                </p>
+                <div class="highlight-box" style="display: inline-block; text-align: left;">
+                    ✅ Domácí úkol: týden pište zprávy jen diktováním a minutku si nastavujte hlasem.
+                </div>
+                <div style="margin-top: 18px;">
+                    <h2 style="justify-content: center; border: none;">Děkuji za pozornost</h2>
+                    <p style="font-size: 1.2rem; color: var(--text-muted);">Prostor pro dotazy</p>
+                </div>
+                <p class="odkazy">
+                    <a href="pamet_prednaska.html">🧠 Telefon jako druhá paměť</a>
+                    <a href="doprava_prednaska.html">🚆 Doprava bez stresu</a>
+                    <a href="klid_prednaska.html">🔕 Méně času na telefonu</a>
+                </p>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="hlas_prednaska/v17.webp" alt="Dědeček s vnučkou mluví na telefon">
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="nav-btn" onclick="changeSlide(-1)">❮ Předchozí</button>
+        <button class="nav-btn" onclick="changeSlide(1)">Další ❯</button>
+    </div>
+
+    <div class="dots-container" id="dots-container"></div>
+    <div class="slide-number"><span id="current-slide">1</span> / <span id="total-slides">20</span></div>
+    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // ── Image loading ──
+    document.querySelectorAll('.image-content img').forEach(img => {
+        img.onload = () => img.classList.add('loaded');
+        if (img.complete) img.classList.add('loaded');
+        img.onerror = function () {
+            const ph = document.createElement('div');
+            ph.className = 'image-placeholder';
+            ph.innerHTML = '🗣️<span>Obrázek není dostupný</span>';
+            this.parentNode.replaceChild(ph, this);
+        };
+    });
+
+    // ── Dot navigation ──
+    const dotsContainer = document.getElementById('dots-container');
+    slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.title = slides[i].dataset.title || `Slide ${i + 1}`;
+        dot.onclick = () => goTo(i);
+        dotsContainer.appendChild(dot);
+    });
+
+    function getDots() { return dotsContainer.querySelectorAll('.dot'); }
+
+    // ── Navigation ──
+    function goTo(idx) {
+        slides[currentSlide].classList.remove('active');
+        getDots()[currentSlide].classList.remove('active');
+
+        currentSlide = Math.max(0, Math.min(idx, totalSlides - 1));
+
+        slides[currentSlide].classList.add('active');
+        getDots()[currentSlide].classList.add('active');
+
+        document.getElementById('progress-bar').style.width =
+            `${((currentSlide + 1) / totalSlides) * 100}%`;
+        document.getElementById('current-slide').textContent = currentSlide + 1;
+
+        // přednačíst obrázek následujícího slidu, ať je přechod plynulý
+        const nextImg = slides[currentSlide + 1]?.querySelector('img[loading="lazy"]');
+        if (nextImg) nextImg.loading = 'eager';
+
+        try { localStorage.setItem('webapp_hlas_prednaska_slide', currentSlide); localStorage.setItem('webapp_hlas_prednaska_slide_cas', Date.now()); } catch (e) {}
+    }
+
+    function changeSlide(dir) {
+        goTo(currentSlide + dir);
+    }
+
+    // ── Keyboard ──
+    document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT') return;
+        switch (e.key) {
+            case 'ArrowRight': case ' ': case 'PageDown': e.preventDefault(); changeSlide(1); break;
+            case 'ArrowLeft':            case 'PageUp':   e.preventDefault(); changeSlide(-1); break;
+            case 'Home': e.preventDefault(); goTo(0); break;
+            case 'End':  e.preventDefault(); goTo(totalSlides - 1); break;
+            case 'f': case 'F': toggleFullscreen(); break;
+            case 'o': case 'O': toggleOverview(); break;
+            case 'Escape': closeOverview(); break;
+        }
+    });
+
+    // ── Touch / swipe ──
+    let touchStartX = 0;
+    const pres = document.getElementById('pres');
+    pres.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+    pres.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) changeSlide(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // ── Fullscreen ──
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    document.getElementById('btn-fs').onclick = toggleFullscreen;
+
+    document.addEventListener('fullscreenchange', () => {
+        document.getElementById('btn-fs').textContent =
+            document.fullscreenElement ? '✕' : '⛶';
+    });
+
+    // ── Overview ──
+    const overlay = document.getElementById('overview-overlay');
+    const grid = document.getElementById('overview-grid');
+
+    slides.forEach((slide, i) => {
+        const title = slide.dataset.title || slide.querySelector('h1,h2')?.textContent || '';
+        const card = document.createElement('div');
+        card.className = 'overview-card' + (i === currentSlide ? ' current' : '');
+        card.innerHTML = `
+            <div class="overview-thumb" data-idx="${i}"></div>
+            <div class="overview-card-label">
+                <span class="overview-num">${i + 1}</span>
+                <span class="overview-title">${title}</span>
+            </div>`;
+        card.onclick = () => { goTo(i); closeOverview(); };
+        grid.appendChild(card);
+    });
+
+    let thumbsBuilt = false;
+    function buildThumbnails() {
+        if (thumbsBuilt) return;
+        thumbsBuilt = true;
+        const pres = document.getElementById('pres');
+        const pw = pres.offsetWidth;
+        const ph = pres.offsetHeight;
+        const tw = 220; // thumbnail width in px
+        const scale = tw / pw;
+        const th = Math.round(ph * scale);
+
+        grid.querySelectorAll('.overview-thumb').forEach((thumb, i) => {
+            thumb.style.height = th + 'px';
+            const clone = slides[i].cloneNode(true);
+            clone.style.cssText =
+                `width:${pw}px;height:${ph}px;` +
+                `transform:scale(${scale});transform-origin:top left;` +
+                `animation:none!important;`;
+            // force images visible in clone
+            clone.querySelectorAll('.image-content img').forEach(img => {
+                img.style.opacity = '1';
+            });
+            thumb.appendChild(clone);
+        });
+    }
+
+    function toggleOverview() {
+        overlay.classList.toggle('open');
+        if (overlay.classList.contains('open')) {
+            buildThumbnails();
+            updateOverviewCurrent();
+        }
+    }
+
+    function closeOverview() { overlay.classList.remove('open'); }
+
+    function updateOverviewCurrent() {
+        grid.querySelectorAll('.overview-card').forEach((c, i) => {
+            c.classList.toggle('current', i === currentSlide);
+        });
+    }
+
+    document.getElementById('btn-overview').onclick = toggleOverview;
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeOverview(); });
+
+    // ── Init ──
+    document.getElementById('total-slides').textContent = totalSlides;
+    let savedSlide = 0;
+    // Po pauze delší než 5 minut (od posledního otevření) začít znovu od prvního slidu
+    const PAUZA_MS = 5 * 60 * 1000;
+    try {
+        const posledne = parseInt(localStorage.getItem('webapp_hlas_prednaska_slide_cas') || '0') || 0;
+        if (Date.now() - posledne <= PAUZA_MS) savedSlide = parseInt(localStorage.getItem('webapp_hlas_prednaska_slide') || '0') || 0;
+    } catch (e) {}
+    // čas „naposledy otevřeno“ se obnovuje, dokud je přednáška načtená (i když na jednom slidu stojíte dlouho)
+    const oznacCas = () => { try { localStorage.setItem('webapp_hlas_prednaska_slide_cas', Date.now()); } catch (e) {} };
+    setInterval(oznacCas, 30000);
+    addEventListener('pagehide', oznacCas);
+    goTo(Math.min(savedSlide, totalSlides - 1));
+</script>
+<script src="hlas_prednaska/jadro.js"></script>
+<script>
+    // ── Kontrolní seznam: odškrtávání, uložení, tisk na A4 ──
+    (function () {
+        const J = window.PREDHLAS, KLIC = 'webapp_hlas_prednaska_seznam';
+        let stav;
+        try { stav = J.nactiStav(localStorage.getItem(KLIC)); } catch (e) { stav = new Set(); }
+        const box = document.getElementById('seznam');
+        J.SEZNAM.forEach(s => {
+            const h = document.createElement('h3');
+            h.textContent = s.skupina;
+            box.append(h);
+            s.polozky.forEach(([id, text]) => {
+                const l = document.createElement('label');
+                l.className = 'seznam-polozka';
+                const c = document.createElement('input');
+                c.type = 'checkbox';
+                c.dataset.id = id;
+                const t = document.createElement('span');
+                t.textContent = text;
+                l.append(c, t);
+                box.append(l);
+            });
+        });
+        function ukaz() {
+            box.querySelectorAll('input').forEach(c => { c.checked = stav.has(c.dataset.id); });
+            const p = J.pokrok(stav);
+            document.getElementById('seznam-pokrok').textContent = `✅ ${p.hotovo} / ${p.celkem} (${p.procent} %)`;
+        }
+        function uloz() {
+            try { localStorage.setItem(KLIC, J.ulozStav(stav)); } catch (e) {}
+            ukaz();
+        }
+        box.addEventListener('change', e => { stav = J.prepni(stav, e.target.dataset.id, e.target.checked); uloz(); });
+        document.getElementById('seznam-vymaz').onclick = async () => {
+            if (stav.size && !(await Dialog.potvrd('Odškrtnout všechny položky seznamu?'))) return;
+            stav = new Set();
+            uloz();
+        };
+        document.getElementById('seznam-tisk-btn').onclick = () => {
+            document.getElementById('seznam-tisk')?.remove();
+            const t = document.createElement('section');
+            t.id = 'seznam-tisk';
+            const h = document.createElement('h1');
+            h.textContent = '🗣️ Mluv místo psaní – kontrolní seznam';
+            const pod = document.createElement('p');
+            pod.className = 'st-pod';
+            pod.textContent = 'Soutěž dvojic: co nejvíc úkolů za 5 minut jen přes asistenta. Na displej se smí ťuknout, jen když se asistent na něco ptá. Čas: ________';
+            t.append(h, pod);
+            J.SEZNAM.forEach(s => {
+                const g = document.createElement('h3');
+                g.textContent = s.skupina;
+                t.append(g);
+                s.polozky.forEach(([, text]) => {
+                    const r = document.createElement('div');
+                    const b = document.createElement('b');
+                    b.textContent = '☐';
+                    const sp = document.createElement('span');
+                    sp.textContent = text;
+                    r.append(b, sp);
+                    t.append(r);
+                });
+            });
+            const pata = document.createElement('span');
+            pata.className = 'st-pata';
+            pata.textContent = 'Hesla, PIN a čísla karet nikdy nediktujte nahlas na veřejnosti. ' + location.host + location.pathname.replace(/^.*\//, '/');
+            t.append(pata);
+            document.body.append(t);
+            document.body.classList.add('tisk-seznam');
+            window.print();
+        };
+        addEventListener('afterprint', () => document.body.classList.remove('tisk-seznam'));
+        ukaz();
+    })();
+</script>
+<script>
+    // ── Stopky soutěže (hlas_prednaska) ──
+    (function () {
+        const J = window.PREDHLAS, el = document.getElementById('stopky'), bt = document.getElementById('stopky-start');
+        if (!J || !el || !bt) return;
+        let start = 0, nacteno = 0, bezi = null;
+        const ukaz = () => {
+            const ms = nacteno + (bezi ? Date.now() - start : 0);
+            el.textContent = J.formatCas(ms);
+            el.classList.toggle('konec', ms >= J.LIMIT_SOUTEZE_MS);
+        };
+        bt.onclick = () => {
+            if (bezi) { nacteno += Date.now() - start; clearInterval(bezi); bezi = null; bt.textContent = '▶️ Pokračovat'; }
+            else { start = Date.now(); bezi = setInterval(ukaz, 250); bt.textContent = '⏸️ Stop'; }
+            ukaz();
+        };
+        document.getElementById('stopky-nula').onclick = () => {
+            clearInterval(bezi); bezi = null; nacteno = 0; bt.textContent = '▶️ Start'; ukaz();
+        };
+    })();
+</script>
+<script src="prednasky_tisk.js"></script>
+</body>
+</html>

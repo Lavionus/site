@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔕 Přednáška: Méně času na telefonu</title>
+    <link rel="stylesheet" href="../common.css">
+    <script src="../theme.js"></script>
+    <script src="../podpis.js" defer></script>
+    <script src="../dialog.js"></script>
+    <style>
+        :root {
+            --bg: #0d0d1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --accent: #6366f1;
+            --accent2: #ec4899;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(99, 102, 241, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            /* Systémové písmo místo Google Fonts – stránka funguje i offline. */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                         Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ── Animated background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 20%, rgba(99,102,241,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 80%, rgba(236,72,153,0.10) 0%, transparent 60%);
+            animation: bgShift 12s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes bgShift {
+            0%   { opacity: 0.6; transform: scale(1); }
+            100% { opacity: 1;   transform: scale(1.08); }
+        }
+
+        /* ── Container ── */
+        .presentation-container {
+            width: 96%;
+            height: 92%;
+            position: relative;
+            background: var(--surface);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+            padding: 40px 44px 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* ── Top toolbar ── */
+        .toolbar {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .toolbar-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(99,102,241,0.2);
+            color: var(--text);
+            border-color: var(--accent);
+        }
+
+        /* ── Slides ── */
+        .slide {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            animation: slideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .slide.active { display: flex; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.99); }
+            to   { opacity: 1; transform: translateY(0)  scale(1); }
+        }
+
+        .slide-content {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 36px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .text-content {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 100%;
+            padding-right: 4px;
+        }
+
+        .text-content::-webkit-scrollbar { width: 4px; }
+        .text-content::-webkit-scrollbar-track { background: transparent; }
+        .text-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+        .image-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-content img {
+            max-width: 100%;
+            max-height: 68vh;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .image-content img.loaded { opacity: 1; }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 420px;
+            height: 280px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #1a2235 0%, #111827 100%);
+            border: 1px dashed rgba(99,102,241,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 3rem;
+            gap: 12px;
+        }
+
+        .image-placeholder span { font-size: 0.9rem; }
+
+        /* ── Typography ── */
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #818cf8, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.4em;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.6em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            border-radius: 2px;
+        }
+
+        /* ── Lists with build animation ── */
+        ul {
+            font-size: 1.2rem;
+            line-height: 1.65;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            margin-bottom: 14px;
+            padding-left: 24px;
+            position: relative;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+
+        ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.55em;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+
+        /* ── Cards ── */
+        .highlight-box {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            border-left: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin: 18px 0;
+            font-size: 1.15rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .code-example {
+            background: #0a0a14;
+            border: 1px solid rgba(99,102,241,0.2);
+            padding: 18px 20px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #a5f3a5;
+            margin-top: 12px;
+        }
+
+        /* ── Tools grid ── */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .tool-category {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 16px 18px;
+            border-radius: 14px;
+            border-left: 3px solid var(--accent2);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .tool-category:hover {
+            border-left-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(99,102,241,0.1);
+        }
+
+        .tool-category h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent2);
+            margin-bottom: 10px;
+        }
+
+        .tool-category ul {
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .tool-category ul li { margin-bottom: 6px; }
+
+        /* ── Full-image layout (stacked) ── */
+        .slide.full-image .slide-content { flex-direction: column; }
+        .slide.full-image .image-content img { max-height: 45vh; }
+
+        /* ── Bottom controls ── */
+        .controls {
+            position: absolute;
+            bottom: 18px;
+            right: 24px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            font-weight: 500;
+            transition: background 0.2s, border-color 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(99,102,241,0.25);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:active { transform: translateY(0); }
+
+        /* ── Dots navigation ── */
+        .dots-container {
+            position: absolute;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: background 0.25s, transform 0.25s, width 0.25s;
+            border: none;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            transform: scale(1.2);
+            width: 18px;
+            border-radius: 4px;
+        }
+
+        .dot:hover:not(.active) { background: rgba(255,255,255,0.45); }
+
+        /* ── Slide number ── */
+        .slide-number {
+            position: absolute;
+            bottom: 22px;
+            left: 24px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+        }
+
+        /* ── Progress bar ── */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 0 2px 0 24px;
+        }
+
+        /* ── Overview overlay ── */
+        #overview-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 15, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            padding: 40px;
+            overflow-y: auto;
+            animation: fadeOverlay 0.25s ease;
+        }
+
+        #overview-overlay.open { display: block; }
+
+        @keyframes fadeOverlay {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        #overview-overlay h3 {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .overview-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 0;
+            cursor: pointer;
+            overflow: hidden;
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+
+        .overview-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(99,102,241,0.2);
+        }
+
+        .overview-card.current {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(99,102,241,0.3);
+        }
+
+        /* thumbnail viewport – clips the scaled clone */
+        .overview-thumb {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            background: var(--bg);
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* scaled clone inside thumbnail */
+        .overview-thumb > .slide {
+            display: flex !important;
+            position: absolute !important;
+            top: 0; left: 0;
+            transform-origin: top left;
+            pointer-events: none;
+            animation: none !important;
+        }
+
+        .overview-thumb > .slide * {
+            animation: none !important;
+        }
+
+        .overview-thumb > .slide .image-content img {
+            opacity: 1 !important;
+        }
+
+        .overview-card-label {
+            padding: 7px 10px;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .overview-num {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .overview-title {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            line-height: 1.3;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* ── Corner logo ── */
+        .corner-logo {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            width: 220px;
+            opacity: 0.25;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            border-radius: 8px;
+            transform: scaleX(-1);
+            display: none; /**/
+        }
+
+        /* ── Fullscreen ── */
+        :fullscreen .presentation-container,
+        :-webkit-full-screen .presentation-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+        }
+
+        :fullscreen body,
+        :-webkit-full-screen body {
+            background: var(--bg);
+        }
+
+        /* ── Odkazy na navazující stránky ── */
+        .odkazy { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .odkazy a, .highlight-box a { color: var(--text); }
+        .odkazy a {
+            text-decoration: none; padding: 8px 14px; border-radius: 10px;
+            border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+        }
+        .odkazy a:hover { border-color: var(--accent); background: rgba(99,102,241,0.18); }
+
+        /* ── Úzká obrazovka: obrázek pod text ── */
+        @media (max-width: 760px) {
+            .presentation-container { padding: 52px 18px 70px; width: 100%; height: 100%; border-radius: 0; }
+            .slide-content { flex-direction: column; gap: 14px; justify-content: flex-start; }
+            .text-content { flex: 0 1 auto; }
+            .image-content { flex: 0 0 auto; }
+            .image-content img { max-height: 26vh; }
+            .tools-grid { grid-template-columns: 1fr 1fr !important; }
+        }
+
+        /* ── Kvíz s publikem ── */
+        details.kviz { margin: 8px 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); }
+        details.kviz summary { cursor: pointer; font-size: 1.05rem; line-height: 1.45; }
+        details.kviz[open] { border-color: var(--accent); }
+        details.kviz p { margin-top: 8px; font-size: 1.05rem; }
+
+        /* ── Hodně teček navigace: na užším okně hustěji ── */
+        @media (max-width: 1100px) { .dots-container { gap: 4px; } .dot { width: 6px; height: 6px; } .dot.active { width: 14px; } }
+
+        /* ── Série Šikovně s telefonem ── */
+        code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 0.92em; background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 5px; }
+        ol.pravidla { font-size: 1.15rem; line-height: 1.5; padding-left: 1.6em; }
+        ol.pravidla li { margin-bottom: 12px; padding-left: 6px; }
+        ol.pravidla li::marker { color: var(--accent2); font-weight: 800; }
+        @media (min-width: 1000px) { #seznam.seznam-dva { columns: 2; column-gap: 36px; } #seznam.seznam-dva h3 { break-after: avoid; } #seznam.seznam-dva h3:not(:first-child) { break-before: column; } }
+        #seznam.seznam-dva h3:first-child { margin-top: 0; }
+        .seznam-polozka { break-inside: avoid; }
+        #seznam.seznam-husty h3 { margin: 6px 0 2px; } #seznam.seznam-husty .seznam-polozka { padding: 3px 4px; font-size: 0.96rem; }
+        .vety { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 1.08rem; }
+        .vety span { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; line-height: 1.35; }
+        .stopky-box { flex-direction: column; gap: 12px; flex: 0.8; }
+        .stopky { font-size: clamp(3rem, 11vh, 7rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+            background: linear-gradient(135deg, #818cf8, #ec4899); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .stopky.konec { background: none; -webkit-text-fill-color: #f87171; color: #f87171; }
+        .stopky-pravidla { text-align: center; color: var(--text-muted); font-size: 1rem; max-width: 26em; line-height: 1.45; }
+        .dve-casti { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+        .cast-karta { background: var(--surface2); border: 1px solid var(--border); border-top: 4px solid var(--accent); border-radius: 14px; padding: 12px 18px; }
+        .cast-karta:nth-child(2) { border-top-color: var(--accent2); }
+        .cast-karta h3 { margin: 2px 0 4px; font-size: 1.4rem; }
+        .cast-karta ul { margin: 6px 0; font-size: 1.02rem; }
+        .cast-karta ul li { margin-bottom: 4px; }
+        .cast-cislo { font-size: 0.85rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+        .cast-heslo { font-size: 1.2rem; margin: 0; }
+        .cast-pozn { font-size: 0.95rem; color: var(--text-muted); margin: 4px 0 0; line-height: 1.4; }
+        .predel-cislo { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); margin: 0 0 6px; }
+        .kalk { display: grid; gap: 8px; font-size: 1.15rem; margin-bottom: 10px; }
+        .kalk input[type=range] { width: 100%; accent-color: var(--accent2); height: 28px; margin-bottom: 8px; }
+        .kalk-vysledky { flex-direction: column; align-items: stretch; gap: 12px; }
+        .kalk-dlazdice { background: var(--surface2); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px; padding: 14px 18px; font-size: 1.05rem; line-height: 1.4; }
+        .kalk-dlazdice b { display: block; font-size: 1.9rem; line-height: 1.15; color: var(--text); }
+        .kalk-dlazdice.zisk { border-left-color: #22c55e; }
+        @media (max-width: 760px) { .vety, .dve-casti { grid-template-columns: 1fr; } }
+
+        /* ── Kontrolní seznam ── */
+        .seznam-hlava { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .seznam-hlava .nav-btn { padding: 6px 14px; }
+        #seznam-pokrok { font-weight: 600; margin-right: auto; }
+        #seznam h3 { font-size: 1.05rem; color: var(--accent2); margin: 12px 0 4px; }
+        .seznam-polozka { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; font-size: 1.02rem;
+            line-height: 1.4; cursor: pointer; border-radius: 8px; }
+        .seznam-polozka:hover { background: rgba(255,255,255,0.05); }
+        .seznam-polozka input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--accent); }
+        .seznam-polozka input:checked + span { color: var(--text-muted); text-decoration: line-through; }
+        #seznam-tisk { display: none; }
+        @media print {
+            body.tisk-seznam > #podklady { display: none !important; }
+            body.tisk-seznam > #seznam-tisk { display: block !important; color: #000; font-size: 11pt; line-height: 1.35; }
+            #seznam-tisk h1 { font-size: 17pt; margin-bottom: 1mm; background: none; -webkit-text-fill-color: #000; color: #000; }
+            #seznam-tisk .st-pod { font-size: 9pt; color: #444; margin-bottom: 4mm; }
+            #seznam-tisk h3 { font-size: 12pt; margin: 4mm 0 1.5mm; border-bottom: 0.3mm solid #999; }
+            #seznam-tisk div { display: flex; gap: 3mm; margin: 1.6mm 0; break-inside: avoid; }
+            #seznam-tisk div b { font-size: 13pt; line-height: 1; }
+            #seznam-tisk .st-pata { margin-top: 6mm; font-size: 9pt; color: #444; display: block; }
+        }
+
+        /* ── Obrázek pod textem (úvodní a závěrečný slide, úzké okno) ──
+           Text se nikdy neořízne, obrázek dostane jen místo, které zbyde (jednotky cqh).
+           Když zbyde málo, obrázek zmizí. Omezeno na #pres – tisk podkladů má vlastní pravidla. */
+        #pres .slide.full-image .text-content { flex: 0 1 auto; }
+        #pres .slide.full-image .image-content { flex: 1 1 0; min-height: 0; align-self: stretch; container-type: size; }
+        #pres .slide.full-image .image-content img { max-height: 100cqh; max-width: 100cqw; }
+        /* Široké, ale nízké okno: text vlevo, obrázek vpravo – svisle by se nevešly. */
+        @media (min-width: 761px) and (max-height: 820px) {
+            #pres .slide.full-image .slide-content { flex-direction: row; }
+            #pres .slide.full-image .text-content { flex: 1.6 1 0; max-height: 100%; }
+        }
+        @media (max-width: 760px) {
+            #pres .slide-content { align-items: stretch; }
+            #pres .text-content { flex: 0 1 auto; }
+            #pres .image-content { flex: 1 1 0; min-height: 0; container-type: size; }
+            #pres .image-content img { max-height: 100cqh; max-width: 100cqw; }
+        }
+        @container (max-height: 90px) {
+            #pres .image-content img { display: none; }
+        }
+        /* Nízké okno (projektor 1366×768, 1280×720): celý slide o kousek menší, ať text nepřeteče. */
+        @media (min-width: 761px) and (max-height: 800px) { html { font-size: 15px; } }
+        @media (min-width: 761px) and (max-height: 740px) { html { font-size: 14px; } }
+        /* Dlouhý kontrolní seznam ve dvou sloupcích (slide bez obrázku) */
+        @media (min-width: 1000px) { #seznam.seznam-sloupce { columns: 2; column-gap: 36px; } #seznam.seznam-sloupce h3 { break-after: avoid; } }
+        #seznam.seznam-sloupce h3:first-child { margin-top: 0; }
+        #seznam.seznam-sloupce .seznam-polozka { break-inside: avoid; }
+    </style>
+</head>
+<body>
+
+<!-- Overview overlay -->
+<div id="overview-overlay">
+    <h3>Přehled slidů — klikněte pro přechod</h3>
+    <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<div class="presentation-container" id="pres">
+
+    <!-- Corner logo -->
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="toolbar-btn" id="btn-overview" title="Přehled (O)">⊞</button>
+        <button class="toolbar-btn" id="btn-fs" title="Celá obrazovka (F)">⛶</button>
+    </div>
+
+    <!-- ══ Slide 1 ══ -->
+    <div class="slide active full-image" data-title="Méně času na telefonu">
+        <div class="slide-content">
+            <div class="text-content" style="text-align: center;">
+                <h1>Méně času na telefonu</h1>
+                <h2 style="justify-content: center;">Ať telefon slouží vám, ne vy jemu</h2>
+                <p style="font-size: 1.3rem; margin: 18px 0; color: var(--text-muted);">
+                    Úklid oznámení, režimy, klidný spánek a plocha, která neláká. Pro teenagery, rodiče i seniory.
+                </p>
+                <div class="highlight-box" style="display: inline-block;">
+                    🎯 Cílem není telefon zahodit. Cílem je <strong>vzít si zpátky čas</strong> – a telefon brát jako nástroj: vzít, udělat, odložit.
+                </div>
+                <p class="odkazy">
+                    <a href="pamet_prednaska.html">🧠 Telefon jako druhá paměť</a>
+                    <a href="hlas_prednaska.html">🗣️ Mluv místo psaní</a>
+                    <a href="deti_internet_prednaska.html">👨‍👩‍👧 Děti a internet</a>
+                </p>
+            </div>
+            <div class="image-content">
+                <img src="klid_prednaska/k01.webp" alt="Žena odkládá telefon a dívá se do zahrady">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 2 ══ -->
+    <div class="slide" data-title="Kolik to doopravdy je">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Kolik to doopravdy je</h2>
+                <ul>
+                    <li><strong>Android:</strong> Nastavení → <em>Digitální rovnováha a rodičovská kontrola</em>.</li>
+                    <li><strong>iPhone:</strong> Nastavení → <em>Čas u obrazovky</em>.</li>
+                    <li>Uvidíte <strong>hodiny denně</strong>, nejčastější aplikace, kolikrát telefon <strong>odemknete</strong> a kolik přišlo <strong>oznámení</strong>.</li>
+                    <li>Průzkumy uvádějí u dospělých běžně <strong>3–5 hodin denně</strong>, u teenagerů často víc.</li>
+                </ul>
+                <div class="highlight-box">
+                    👀 Nejdřív si číslo <strong>tipněte</strong>, pak se podívejte. Většinu lidí výsledek překvapí.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k02.webp" alt="Graf času u obrazovky">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 3 ══ -->
+    <div class="slide" data-title="Kalkulačka času">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>⏳ Kalkulačka času</h2>
+                <div class="kalk">
+                    <label for="kalk-hodiny">Na telefonu denně: <strong id="kalk-hodiny-t">3,5 h</strong></label>
+                    <input type="range" id="kalk-hodiny" min="0.5" max="8" step="0.5" value="3.5">
+                    <label for="kalk-uspora">Chci ušetřit denně: <strong id="kalk-uspora-t">30 min</strong></label>
+                    <input type="range" id="kalk-uspora" min="10" max="120" step="5" value="30">
+                </div>
+                <div class="highlight-box">
+                    💡 Nejde o to, kolik hodin je „správně“. Jde o to, jestli ten čas dáváte tomu, co chcete vy.
+                </div>
+            </div>
+            <div class="image-content kalk-vysledky" id="kalk-vysledky" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 4 ══ -->
+    <div class="slide" data-title="Proč je tak těžké přestat">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Proč je tak těžké přestat</h2>
+                <ul>
+                    <li><strong>Nekonečné posouvání</strong> – stránka nikdy neskončí, mozek nedostane signál „hotovo“.</li>
+                    <li><strong>Automatické přehrávání</strong> dalšího videa – rozhodnout se musíte pro konec, ne pro pokračování.</li>
+                    <li><strong>Červené puntíky s čísly</strong> a „někdo na vás reagoval“.</li>
+                    <li><strong>Odměna jako u automatu</strong> – někdy zajímavé, někdy ne. Právě nejistota nás nutí zkusit to znovu.</li>
+                    <li><strong>Série a srovnávání</strong> – „nepřeruš sérii“, lajky, kdo má víc.</li>
+                </ul>
+                <div class="highlight-box">
+                    🎰 Není to slabá vůle. Proti vám pracují týmy lidí, jejichž úkolem je, abyste zůstali co nejdéle.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k03.webp" alt="Člověk vtahovaný do telefonu">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 5 ══ -->
+    <div class="slide" data-title="Oznámení: velký úklid">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Oznámení: velký úklid</h2>
+                <ul>
+                    <li><strong>Nechte:</strong> lidi (hovory, zprávy), banku, kalendář, dopravce.</li>
+                    <li><strong>Vypněte:</strong> hry, e-shopy, slevy, zpravodajské „breaking news“, „někdo přidal příspěvek“.</li>
+                    <li><strong>Android:</strong> dlouze podržet oznámení → Vypnout, nebo Nastavení → Oznámení → Oznámení aplikací.</li>
+                    <li><strong>iPhone:</strong> Nastavení → Oznámení → <em>Naplánovaný souhrn</em> – nedůležité chodí jednou dvakrát denně.</li>
+                    <li><strong>Odznaky s čísly</strong> na ikonách vypněte taky – nebudou vás volat.</li>
+                </ul>
+                <div class="highlight-box">
+                    🔕 Každé oznámení je vyrušení. Po něm chvíli trvá, než se vrátíte k tomu, co jste dělali.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k04.webp" alt="Vypínání oznámení">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 6 ══ -->
+    <div class="slide" data-title="Režimy: telefon podle situace">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Režimy: telefon podle situace</h2>
+                <ul>
+                    <li><strong>Nerušit</strong> – Android: <em>Režimy</em> / <em>Nerušit</em>, iPhone: <em>Soustředění</em>.</li>
+                    <li><strong>Vlastní režimy:</strong> Práce, Škola, Řízení, Spánek – každý pustí jen to, co má.</li>
+                    <li><strong>Výjimky:</strong> rodina a oblíbené kontakty se dovolají vždy. Opakovaný hovor projde (iPhone do 3 minut, zapnuto samo; Android do 15 minut, v nastavení Nerušit).</li>
+                    <li><strong>Automaticky</strong> podle času, místa nebo připojení k autu.</li>
+                </ul>
+                <div class="highlight-box">
+                    👵 Pro seniory: „Nerušit“ v noci s výjimkou pro děti – spánek bez reklamních SMS, ale v nouzi se dovolají.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k05.webp" alt="Telefon v režimu nerušit">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 7 ══ -->
+    <div class="slide" data-title="Spánek a večer">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Spánek a večer</h2>
+                <ul>
+                    <li><strong>Režim spánku / Večerka:</strong> telefon večer zešedne, ztichne a nevolá.</li>
+                    <li><strong>Noční světlo</strong> – teplejší barvy displeje po setmění.</li>
+                    <li><strong>Nabíjet mimo postel</strong>, ideálně mimo ložnici. Budík obyčejný.</li>
+                    <li><strong>Hodina před spaním bez obrazovky</strong> – kniha, rozhovor, sprcha.</li>
+                    <li><strong>Ráno</strong> prvních 20 minut bez zpráv a sociálních sítí.</li>
+                </ul>
+                <div class="highlight-box">
+                    😴 Teenageři potřebují 8–10 hodin spánku. Telefon pod polštářem je nejrychlejší cesta, jak o ně přijít.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k06.webp" alt="Telefon se nabíjí daleko od postele">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 8 ══ -->
+    <div class="slide" data-title="Plocha, která neláká">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Plocha, která neláká</h2>
+                <ul>
+                    <li><strong>První obrazovka jen nástroje:</strong> telefon, zprávy, mapy, fotoaparát, kalendář, banka.</li>
+                    <li><strong>Sociální sítě a hry</strong> do složky na poslední obrazovku – nebo jen přes hledání.</li>
+                    <li><strong>Odhlásit se</strong> z aplikace, kterou nechcete otevírat bezmyšlenkovitě.</li>
+                    <li><strong>Černobílá obrazovka</strong> (Android: Stupně šedi, iPhone: Barevné filtry → Odstíny šedi) – barvy lákají méně.</li>
+                    <li><strong>Smazat, co nepoužíváte</strong> – méně ikon, méně pokušení, víc místa.</li>
+                </ul>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k07.webp" alt="Jednoduchá plocha telefonu">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 9 ══ -->
+    <div class="slide" data-title="Limity a časovače">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Limity a časovače</h2>
+                <ul>
+                    <li><strong>Android:</strong> Digitální rovnováha → <em>Časovače aplikací</em>.</li>
+                    <li><strong>iPhone:</strong> Čas u obrazovky → <em>Limity aplikací</em>.</li>
+                    <li><strong>Příklad:</strong> sociální sítě 30 minut denně, hry hodinu o víkendu.</li>
+                    <li>Po limitu se musíte <strong>vědomě rozhodnout</strong>, jestli pokračovat – to stačí.</li>
+                    <li><strong>YouTube, Instagram, TikTok</strong> mají v nastavení připomenutí přestávky.</li>
+                </ul>
+                <div class="highlight-box">
+                    🧩 Limit si nastavte sami pro sebe. U dětí ho domluvte s nimi – ne potají.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k08.webp" alt="Časovač aplikace">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 10 ══ -->
+    <div class="slide" data-title="Pro teenagery">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Pro teenagery</h2>
+                <ul>
+                    <li><strong>Strach, že něco propásnu:</strong> důležité se k vám dostane i za hodinu.</li>
+                    <li><strong>Série a lajky nejsou přátelství</strong> – přátelství je, co děláte spolu.</li>
+                    <li><strong>Upravené fotky</strong> – srovnáváte se s filtrem, ne s člověkem.</li>
+                    <li><strong>Učení:</strong> telefon do jiné místnosti. I položený na stole zhoršuje soustředění.</li>
+                    <li><strong>Kamarádská dohoda:</strong> telefony na hromádku – kdo sáhne první, platí.</li>
+                </ul>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k09.webp" alt="Teenageři s telefony na hromádce">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 11 ══ -->
+    <div class="slide" data-title="Pro rodiče a prarodiče">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Pro rodiče a prarodiče</h2>
+                <ul>
+                    <li><strong>Děti dělají, co vidí</strong> – ne, co slyší. Telefon u jídla platí pro všechny.</li>
+                    <li><strong>Rodinná pravidla</strong> spolu: kde telefony v noci spí, co u stolu, co o víkendu.</li>
+                    <li><strong>Rodičovská kontrola</strong> (Family Link, Čas u obrazovky) – s dítětem, ne tajně.</li>
+                    <li><strong>Senioři:</strong> hry plné reklam a nákupů, zbytečná oznámení, řetězové zprávy – úklid pomůže i vám.</li>
+                    <li><strong>Společný čas bez obrazovek</strong> – procházka, hra, vaření.</li>
+                </ul>
+                <p class="odkazy" style="justify-content: flex-start; margin-top: 8px;"><a href="deti_internet_prednaska.html">👨‍👩‍👧 Děti a internet</a></p>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k10.webp" alt="Rodina u stolu bez telefonů">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 12 ══ -->
+    <div class="slide" data-title="Co místo posouvání">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Co místo posouvání</h2>
+                <ul>
+                    <li><strong>Telefon jako nástroj:</strong> vzít, udělat, odložit. Víte, proč ho berete do ruky?</li>
+                    <li><strong>Fronta a čekárna:</strong> kniha, audiokniha, podcast – nebo nic. Nuda je v pořádku.</li>
+                    <li><strong>Seznam „co chci dělat“</strong> místo dalšího videa.</li>
+                    <li><strong>Zavolat místo psaní</strong> – 2 minuty hovoru místo 20 zpráv.</li>
+                    <li><strong>Pohyb:</strong> procházka bez telefonu v ruce, krokoměr ať počítá v kapse.</li>
+                </ul>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k11.webp" alt="Čtení knihy na lavičce">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 13 ══ -->
+    <div class="slide" data-title="Dílna: nastavíme to hned">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>🛠️ Dílna: nastavíme to hned</h2>
+                <ol class="pravidla">
+                    <li><strong>Tip a skutečnost:</strong> napište si odhad, pak otevřete Čas u obrazovky. Hlasování rukou: kdo má přes 3 hodiny?</li>
+                    <li><strong>Vypněte 5 oznámení</strong>, která vás dnes vyrušila zbytečně.</li>
+                    <li>Nastavte <strong>režim spánku</strong> s výjimkou pro rodinu.</li>
+                    <li><strong>Přeskládejte první obrazovku</strong> – jen nástroje.</li>
+                    <li>Jeden <strong>časovač</strong> na aplikaci, která vám bere nejvíc času.</li>
+                </ol>
+                <div class="highlight-box">
+                    🤝 Ve dvojici mladší + starší. Nikdo nikomu nečte čísla nahlas, kdo nechce.
+                </div>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k12.webp" alt="Dílna nastavení telefonu">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 14 ══ -->
+    <div class="slide" data-title="Kontrolní seznam a výzva na týden">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Nastavení a výzva na týden</h2>
+                <p class="seznam-hlava">
+                    <span id="seznam-pokrok">0 / 0</span>
+                    <button type="button" class="nav-btn" id="seznam-tisk-btn" title="Vytisknout prázdný seznam na A4">🖨️ Seznam k tisku</button>
+                    <button type="button" class="nav-btn" id="seznam-vymaz" title="Odškrtnout vše">↺ Vymazat</button>
+                </p>
+                <div id="seznam" class="seznam-dva"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 15 ══ -->
+    <div class="slide" data-title="Kvíz: co s tím?">
+        <div class="slide-content">
+            <div class="text-content">
+                <h2>Kvíz: co s tím?</h2>
+                <p style="color: var(--text-muted); margin-bottom: 12px;">Hlasujte rukou, pak klikněte na odpověď.</p>
+                <details class="kviz">
+                    <summary>📱 Hra vám každý den pošle 6 oznámení „tvoje energie je plná“.</summary>
+                    <p>🔕 <strong>Vypnout oznámení hry.</strong> Kdy hrát, rozhodnete vy.</p>
+                </details>
+                <details class="kviz">
+                    <summary>🌙 Bojíte se v noci vypnout zvuk – co kdyby volala dcera?</summary>
+                    <p>✅ <strong>Nerušit s výjimkou</strong> pro oblíbené kontakty a opakovaný hovor.</p>
+                </details>
+                <details class="kviz">
+                    <summary>📚 Před písemkou se učíte a telefon leží displejem dolů na stole.</summary>
+                    <p>⚠️ <strong>Lepší do jiné místnosti.</strong> I tichý telefon na dosah bere část pozornosti.</p>
+                </details>
+                <details class="kviz">
+                    <summary>👨‍👩‍👧 Rodiče zakážou dětem telefon u jídla, sami ho ale mají vedle talíře.</summary>
+                    <p>❌ <strong>Nefunguje.</strong> Pravidla platí pro celou rodinu.</p>
+                </details>
+                <details class="kviz">
+                    <summary>⏰ Ráno vás budí telefon a hned po zazvonění čtete zprávy.</summary>
+                    <p>✅ <strong>Obyčejný budík</strong> a telefon nabíjet mimo ložnici.</p>
+                </details>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k04.webp" alt="Vypínání oznámení">
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Slide 16 ══ -->
+    <div class="slide full-image" data-title="Čas je váš">
+        <div class="slide-content">
+            <div class="text-content" style="text-align: center;">
+                <h1>Čas je váš</h1>
+                <p style="font-size: 1.35rem; margin: 18px 0; color: var(--text-muted); line-height: 1.5;">
+                    Méně oznámení, režimy s výjimkou pro rodinu, telefon mimo postel,<br>první obrazovka jen nástroje a limit tam, kde čas mizí nejvíc.
+                </p>
+                <div class="highlight-box" style="display: inline-block; text-align: left;">
+                    ✅ Výzva: za týden se znovu podívejte na Čas u obrazovky a porovnejte s dneškem.
+                </div>
+                <div style="margin-top: 18px;">
+                    <h2 style="justify-content: center; border: none;">Děkuji za pozornost</h2>
+                    <p style="font-size: 1.2rem; color: var(--text-muted);">Prostor pro dotazy</p>
+                </div>
+                <p class="odkazy">
+                    <a href="pamet_prednaska.html">🧠 Telefon jako druhá paměť</a>
+                    <a href="hlas_prednaska.html">🗣️ Mluv místo psaní</a>
+                    <a href="deti_internet_prednaska.html">👨‍👩‍👧 Děti a internet</a>
+                </p>
+            </div>
+            <div class="image-content">
+                <img loading="lazy" decoding="async" src="klid_prednaska/k13.webp" alt="Ráno na terase">
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button class="nav-btn" onclick="changeSlide(-1)">❮ Předchozí</button>
+        <button class="nav-btn" onclick="changeSlide(1)">Další ❯</button>
+    </div>
+
+    <div class="dots-container" id="dots-container"></div>
+    <div class="slide-number"><span id="current-slide">1</span> / <span id="total-slides">16</span></div>
+    <div class="progress-bar" id="progress-bar"></div>
+</div>
+
+<script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    // ── Image loading ──
+    document.querySelectorAll('.image-content img').forEach(img => {
+        img.onload = () => img.classList.add('loaded');
+        if (img.complete) img.classList.add('loaded');
+        img.onerror = function () {
+            const ph = document.createElement('div');
+            ph.className = 'image-placeholder';
+            ph.innerHTML = '🔕<span>Obrázek není dostupný</span>';
+            this.parentNode.replaceChild(ph, this);
+        };
+    });
+
+    // ── Dot navigation ──
+    const dotsContainer = document.getElementById('dots-container');
+    slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.title = slides[i].dataset.title || `Slide ${i + 1}`;
+        dot.onclick = () => goTo(i);
+        dotsContainer.appendChild(dot);
+    });
+
+    function getDots() { return dotsContainer.querySelectorAll('.dot'); }
+
+    // ── Navigation ──
+    function goTo(idx) {
+        slides[currentSlide].classList.remove('active');
+        getDots()[currentSlide].classList.remove('active');
+
+        currentSlide = Math.max(0, Math.min(idx, totalSlides - 1));
+
+        slides[currentSlide].classList.add('active');
+        getDots()[currentSlide].classList.add('active');
+
+        document.getElementById('progress-bar').style.width =
+            `${((currentSlide + 1) / totalSlides) * 100}%`;
+        document.getElementById('current-slide').textContent = currentSlide + 1;
+
+        // přednačíst obrázek následujícího slidu, ať je přechod plynulý
+        const nextImg = slides[currentSlide + 1]?.querySelector('img[loading="lazy"]');
+        if (nextImg) nextImg.loading = 'eager';
+
+        try { localStorage.setItem('webapp_klid_prednaska_slide', currentSlide); localStorage.setItem('webapp_klid_prednaska_slide_cas', Date.now()); } catch (e) {}
+    }
+
+    function changeSlide(dir) {
+        goTo(currentSlide + dir);
+    }
+
+    // ── Keyboard ──
+    document.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT') return;
+        switch (e.key) {
+            case 'ArrowRight': case ' ': case 'PageDown': e.preventDefault(); changeSlide(1); break;
+            case 'ArrowLeft':            case 'PageUp':   e.preventDefault(); changeSlide(-1); break;
+            case 'Home': e.preventDefault(); goTo(0); break;
+            case 'End':  e.preventDefault(); goTo(totalSlides - 1); break;
+            case 'f': case 'F': toggleFullscreen(); break;
+            case 'o': case 'O': toggleOverview(); break;
+            case 'Escape': closeOverview(); break;
+        }
+    });
+
+    // ── Touch / swipe ──
+    let touchStartX = 0;
+    const pres = document.getElementById('pres');
+    pres.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+    pres.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) changeSlide(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // ── Fullscreen ──
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen();
+        }
+    }
+
+    document.getElementById('btn-fs').onclick = toggleFullscreen;
+
+    document.addEventListener('fullscreenchange', () => {
+        document.getElementById('btn-fs').textContent =
+            document.fullscreenElement ? '✕' : '⛶';
+    });
+
+    // ── Overview ──
+    const overlay = document.getElementById('overview-overlay');
+    const grid = document.getElementById('overview-grid');
+
+    slides.forEach((slide, i) => {
+        const title = slide.dataset.title || slide.querySelector('h1,h2')?.textContent || '';
+        const card = document.createElement('div');
+        card.className = 'overview-card' + (i === currentSlide ? ' current' : '');
+        card.innerHTML = `
+            <div class="overview-thumb" data-idx="${i}"></div>
+            <div class="overview-card-label">
+                <span class="overview-num">${i + 1}</span>
+                <span class="overview-title">${title}</span>
+            </div>`;
+        card.onclick = () => { goTo(i); closeOverview(); };
+        grid.appendChild(card);
+    });
+
+    let thumbsBuilt = false;
+    function buildThumbnails() {
+        if (thumbsBuilt) return;
+        thumbsBuilt = true;
+        const pres = document.getElementById('pres');
+        const pw = pres.offsetWidth;
+        const ph = pres.offsetHeight;
+        const tw = 220; // thumbnail width in px
+        const scale = tw / pw;
+        const th = Math.round(ph * scale);
+
+        grid.querySelectorAll('.overview-thumb').forEach((thumb, i) => {
+            thumb.style.height = th + 'px';
+            const clone = slides[i].cloneNode(true);
+            clone.style.cssText =
+                `width:${pw}px;height:${ph}px;` +
+                `transform:scale(${scale});transform-origin:top left;` +
+                `animation:none!important;`;
+            // force images visible in clone
+            clone.querySelectorAll('.image-content img').forEach(img => {
+                img.style.opacity = '1';
+            });
+            thumb.appendChild(clone);
+        });
+    }
+
+    function toggleOverview() {
+        overlay.classList.toggle('open');
+        if (overlay.classList.contains('open')) {
+            buildThumbnails();
+            updateOverviewCurrent();
+        }
+    }
+
+    function closeOverview() { overlay.classList.remove('open'); }
+
+    function updateOverviewCurrent() {
+        grid.querySelectorAll('.overview-card').forEach((c, i) => {
+            c.classList.toggle('current', i === currentSlide);
+        });
+    }
+
+    document.getElementById('btn-overview').onclick = toggleOverview;
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeOverview(); });
+
+    // ── Init ──
+    document.getElementById('total-slides').textContent = totalSlides;
+    let savedSlide = 0;
+    // Po pauze delší než 5 minut (od posledního otevření) začít znovu od prvního slidu
+    const PAUZA_MS = 5 * 60 * 1000;
+    try {
+        const posledne = parseInt(localStorage.getItem('webapp_klid_prednaska_slide_cas') || '0') || 0;
+        if (Date.now() - posledne <= PAUZA_MS) savedSlide = parseInt(localStorage.getItem('webapp_klid_prednaska_slide') || '0') || 0;
+    } catch (e) {}
+    // čas „naposledy otevřeno“ se obnovuje, dokud je přednáška načtená (i když na jednom slidu stojíte dlouho)
+    const oznacCas = () => { try { localStorage.setItem('webapp_klid_prednaska_slide_cas', Date.now()); } catch (e) {} };
+    setInterval(oznacCas, 30000);
+    addEventListener('pagehide', oznacCas);
+    goTo(Math.min(savedSlide, totalSlides - 1));
+</script>
+<script src="klid_prednaska/jadro.js"></script>
+<script>
+    // ── Kontrolní seznam: odškrtávání, uložení, tisk na A4 ──
+    (function () {
+        const J = window.PREDKLID, KLIC = 'webapp_klid_prednaska_seznam';
+        let stav;
+        try { stav = J.nactiStav(localStorage.getItem(KLIC)); } catch (e) { stav = new Set(); }
+        const box = document.getElementById('seznam');
+        J.SEZNAM.forEach(s => {
+            const h = document.createElement('h3');
+            h.textContent = s.skupina;
+            box.append(h);
+            s.polozky.forEach(([id, text]) => {
+                const l = document.createElement('label');
+                l.className = 'seznam-polozka';
+                const c = document.createElement('input');
+                c.type = 'checkbox';
+                c.dataset.id = id;
+                const t = document.createElement('span');
+                t.textContent = text;
+                l.append(c, t);
+                box.append(l);
+            });
+        });
+        function ukaz() {
+            box.querySelectorAll('input').forEach(c => { c.checked = stav.has(c.dataset.id); });
+            const p = J.pokrok(stav);
+            document.getElementById('seznam-pokrok').textContent = `✅ ${p.hotovo} / ${p.celkem} (${p.procent} %)`;
+        }
+        function uloz() {
+            try { localStorage.setItem(KLIC, J.ulozStav(stav)); } catch (e) {}
+            ukaz();
+        }
+        box.addEventListener('change', e => { stav = J.prepni(stav, e.target.dataset.id, e.target.checked); uloz(); });
+        document.getElementById('seznam-vymaz').onclick = async () => {
+            if (stav.size && !(await Dialog.potvrd('Odškrtnout všechny položky seznamu?'))) return;
+            stav = new Set();
+            uloz();
+        };
+        document.getElementById('seznam-tisk-btn').onclick = () => {
+            document.getElementById('seznam-tisk')?.remove();
+            const t = document.createElement('section');
+            t.id = 'seznam-tisk';
+            const h = document.createElement('h1');
+            h.textContent = '🔕 Méně času na telefonu – kontrolní seznam';
+            const pod = document.createElement('p');
+            pod.className = 'st-pod';
+            pod.textContent = 'Horní část nastavte jednou. Výzvu zkuste 7 dní a na konci porovnejte čas u obrazovky. Start: ________ Konec: ________';
+            t.append(h, pod);
+            J.SEZNAM.forEach(s => {
+                const g = document.createElement('h3');
+                g.textContent = s.skupina;
+                t.append(g);
+                s.polozky.forEach(([, text]) => {
+                    const r = document.createElement('div');
+                    const b = document.createElement('b');
+                    b.textContent = '☐';
+                    const sp = document.createElement('span');
+                    sp.textContent = text;
+                    r.append(b, sp);
+                    t.append(r);
+                });
+            });
+            const pata = document.createElement('span');
+            pata.className = 'st-pata';
+            pata.textContent = 'Android: Digitální rovnováha a rodičovská kontrola. iPhone: Čas u obrazovky. ' + location.host + location.pathname.replace(/^.*\//, '/');
+            t.append(pata);
+            document.body.append(t);
+            document.body.classList.add('tisk-seznam');
+            window.print();
+        };
+        addEventListener('afterprint', () => document.body.classList.remove('tisk-seznam'));
+        ukaz();
+    })();
+</script>
+<script>
+    // ── Kalkulačka času (klid_prednaska) ──
+    (function () {
+        const J = window.PREDKLID, h = document.getElementById('kalk-hodiny'), u = document.getElementById('kalk-uspora'), out = document.getElementById('kalk-vysledky');
+        if (!J || !h || !u || !out) return;
+        const KLIC = 'webapp_klid_prednaska_kalk';
+        try { const s = JSON.parse(localStorage.getItem(KLIC) || 'null'); if (s) { h.value = s.h; u.value = s.u; } } catch (e) {}
+        function ukaz() {
+            const r = J.kalkulacka(h.value, u.value), c = J.cislo;
+            document.getElementById('kalk-hodiny-t').textContent = c(+h.value, 1).replace(',0', '') + ' h';
+            document.getElementById('kalk-uspora-t').textContent = u.value + ' min';
+            const dl = (ikona, velke, text, zisk) => '<div class="kalk-dlazdice' + (zisk ? ' zisk' : '') + '">' + ikona + ' <b>' + velke + '</b>' + text + '</div>';
+            out.innerHTML =
+                dl('📅', c(r.tydne, 1).replace(',0', '') + ' hodin týdně', 'to je ' + r.podilBdeleho + ' % bdělého dne') +
+                dl('🗓️', c(r.rocneDni, 0) + ' dní ročně', 'kdyby se to sečetlo nonstop, den a noc (' + c(r.rocneHodin, 0) + ' h)') +
+                dl('⏳', c(r.za50letRoku, 1) + ' roku za 50 let', 'celých let života jen s displejem') +
+                dl('🎁', c(r.usporaHodin, 0) + ' hodin ročně navíc', 'když ušetříte ' + u.value + ' min denně: ' + c(r.usporaKnih, 0) + ' knih nebo ' + c(r.usporaFilmu, 0) + ' filmů', true);
+            try { localStorage.setItem(KLIC, JSON.stringify({ h: +h.value, u: +u.value })); } catch (e) {}
+        }
+        h.addEventListener('input', ukaz);
+        u.addEventListener('input', ukaz);
+        ukaz();
+    })();
+</script>
+<script src="prednasky_tisk.js"></script>
+</body>
+</html>

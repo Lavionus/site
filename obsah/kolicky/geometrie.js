@@ -40,6 +40,8 @@
     };
     const polygony = cs => cs.toPolygons().map(P => P.map(b => (Array.isArray(b) ? [b[0], b[1]] : [b.x, b.y])));
     const W = o.W, xp = o.xp, t = p.telo;
+    // dolní rameno se tiskne převrácené (vlastní stranou kloubu dolů); s bočním vedením leží obě ramena lícemi na podložce
+    const vedeni = !!(o.vedeni && !o.vedeni.chybi), prevracetDolni = !vedeni;
 
     try {
       /* ---------- háček (2D) ---------- */
@@ -56,7 +58,7 @@
       /** Pásmo háčku po šířce: zarovnané ke straně na podložce (tisk bez podpor), nebo na střed. */
       function pasmoHacku(s, w) {
         if (p.hacek.zarovnani === 'stred') return [-w / 2, w / 2];
-        return s > 0 ? [-W / 2, -W / 2 + w] : [W / 2 - w, W / 2];
+        return s > 0 || !prevracetDolni ? [-W / 2, -W / 2 + w] : [W / 2 - w, W / 2];
       }
       function hacek3D(s) {
         const h = o.hacek, wK = h.sirka, prechod = p.hacek.prechod > 0 ? p.hacek.prechod : Math.max(2, W - wK);
@@ -264,6 +266,7 @@
       /* ---------- 3D rameno ---------- */
       function rameno3D(s, stav) {
         const jm = s > 0 ? 'horni' : 'dolni', cs2 = rameno2D(s, stav);
+        let most = 0;
         let m = vytah(cs2, -W / 2, W / 2);
         const pridej = [], odeber = [];
         const kl = o.kloub;
@@ -294,10 +297,25 @@
             const g = o.dreva.sirka, x0 = xp - o.zarez.r * 0.6, z0 = s * (W / 2 + g / 2), body = [];
             for (let i = 0; i <= 10; i++) {
               const u = i / 10, x = x0 + (n.x - x0) * u, z = z0 * (1 - u) ** 1.3, y = o.vne(s, x);
-              if (y != null) body.push(box(x - g / 2, x + g / 2, s > 0 ? y - o.dreva.hd : -y - g, s > 0 ? y + g : -y + o.dreva.hd, z - g / 2, z + g / 2));
+              if (y == null) continue;
+              const b0 = box(x - g / 2, x + g / 2, s > 0 ? y - o.dreva.hd : -y - g, s > 0 ? y + g : -y + o.dreva.hd, z - g / 2, z + g / 2);
+              // dolní rameno tištěné neobrácené (boční vedení): drážka začíná u podložky – strop sražený pod 45°, aby nevisel
+              body.push(s < 0 && !prevracetDolni ? k(M.hull([b0, box(x - g / 2, x + g / 2, -y - g, -y, z - g / 2, z + g / 2 + o.dreva.hd)])) : b0);
             }
             for (let i = 0; i + 1 < body.length; i++) odeber.push(k(M.hull([body[i], body[i + 1]])));
           }
+        }
+        // boční vedení: obě ramena mají líc ve stejném pásu u strany z = −W/2 (obě se tak i tisknou), kapsa pro líc druhého ramene
+        // = obal její polohy při otevírání (druhé rameno se vůči tomuto otáčí o s·θ) a při skládání ramen k sobě (posun kolmo k vnitřní ploše)
+        if (vedeni) {
+          const g = o.vedeni, W2 = W / 2, krok = 0.75 * Math.PI / 180, od = -1.5 * Math.PI / 180, n = Math.ceil((g.th - od) / krok), kopie = [];
+          pridej.push(vytah(pol(g.lic[s]), -W2, -W2 + g.tl));
+          for (let i = 0; i <= n; i++) kopie.push(pol(g.lic[-s].map(q => K.rotace(q, [xp, 0], s * (od + i * krok)))));
+          for (let t = 0.5; t <= 10; t += 0.5) kopie.push(pol(g.lic[-s].map(q => [q[0], q[1] - s * t])));
+          const kapsa = k(spoj(kopie).offset(g.v, 'Round', 2, 24));
+          odeber.push(vytah(kapsa, -W2 - 1, -W2 + g.tl + g.v));
+          // strop kapsy je při tisku nad podložkou – krátký most (pro rozbor převisů)
+          most = k(kapsa.intersect(cs2)).area();
         }
         // kapsy V pružiny / hadovité pružiny na vnitřní straně rukojetí
         // kanál pro vloženou pružinu = obal její polohy v kolíčku (konce v něm drží, při stisku se pružina stlačuje k ose)
@@ -324,7 +342,7 @@
         if (o.hacek && !o.hacek.chybi && o.hacek.rameno === jm && uzsiHacek()) pridej.push(hacek3D(s));
         // jamka v ose y od y0 do y1, kapkovitá (p.diry ≠ 'kruh') směrem nahoru při tisku (horní rameno +z, dolní se tiskne převrácené)
         const jamka = (x, y0, y1, r) => {
-          const nahoru = s > 0 ? 1 : -1, val = k(k(k(M.cylinder(y1 - y0, r, r, SEG(r))).rotate([-90, 0, 0])).translate([x, y0, 0]));
+          const nahoru = s > 0 || !prevracetDolni ? 1 : -1, val = k(k(k(M.cylinder(y1 - y0, r, r, SEG(r))).rotate([-90, 0, 0])).translate([x, y0, 0]));
           if (p.diry === 'kruh') return val;
           return k(M.hull([val, box(x - 0.01, x + 0.01, y0, y1, nahoru * r * Math.SQRT2 - 0.01, nahoru * r * Math.SQRT2 + 0.01)]));
         };
@@ -345,7 +363,7 @@
         if (o.magnet && o.magnet.s === s) {
           const g = o.magnet, yo = o.vne(s, g.x);
           if (yo != null) {
-            const y0 = s > 0 ? yo - g.h : -yo - 1, h = g.h + 1, nahoru = s > 0 ? 1 : -1;
+            const y0 = s > 0 ? yo - g.h : -yo - 1, h = g.h + 1, nahoru = s > 0 || !prevracetDolni ? 1 : -1;
             const val = k(k(k(M.cylinder(h, g.r, g.r, SEG(g.r))).rotate([-90, 0, 0])).translate([g.x, y0, 0]));
             const spicka = box(g.x - 0.01, g.x + 0.01, y0, y0 + h, nahoru * g.r * Math.SQRT2 - 0.01, nahoru * g.r * Math.SQRT2 + 0.01);
             odeber.push(p.diry === 'kruh' ? val : k(M.hull([val, spicka])));
@@ -359,7 +377,7 @@
         }
         if (pridej.length) m = k(M.union([m, ...pridej]));
         if (odeber.length) m = k(m.subtract(k(M.union(odeber))));
-        return { m: over(m, jm === 'horni' ? 'horní rameno' : 'dolní rameno'), cs2 };
+        return { m: over(m, jm === 'horni' ? 'horní rameno' : 'dolní rameno'), cs2, most };
       }
 
       const sestava = [], tisk = [], duchove = [];
@@ -371,6 +389,8 @@
       const H = rameno3D(1, 'sestava'), D = rameno3D(-1, 'sestava');
       const rezy = { horni: polygony(H.cs2), dolni: polygony(D.cs2), dalsi: [] };
       if (uzsiHacek()) rezy.dalsi.push({ druh: o.hacek.rameno, polygony: polygony(hacek2D()) });
+      if (o.vedeni && !o.vedeni.chybi) for (const s of [1, -1]) rezy.dalsi.push({ druh: s > 0 ? 'horni' : 'dolni', polygony: [o.vedeni.lic[s]] });
+      const prm = o.presmyk && !o.presmyk.chybi ? o.presmyk : null;   // přesmyknutý oblouk
       if (o.oko) {
         const ok = oko2D();
         const Hs = over(k(H.m.add(vytah(ok.horni, -W / 2, W / 2))), 'horní rameno'), Ds = over(k(D.m.add(vytah(ok.dolni, -W / 2, W / 2))), 'dolní rameno');
@@ -379,13 +399,39 @@
         doSestavy('pruzina', 'Pružné oko', prsten, 'stred');
         doTisku('kolicek', 'Kolíček (jeden díl)', over(k(M.union([Hs, Ds, prsten])), 'kolíček'));
         rezy.dalsi.push({ druh: 'pruzina', polygony: polygony(k(CS.union([ok.prsten, ok.horni, ok.dolni]))) });
+      } else if (prm) {
+        // přesmyknutý: B = horní čelist + pás v z > 0 + dolní rukojeť, A = dolní čelist + pás v z < 0 + horní rukojeť; oblouk se dělí ve vrcholu
+        const L = 1e4, W2 = W / 2;
+        const cast = (m, x0, x1) => k(m.intersect(box(x0, x1, -L, L, -W2 - 1, W2 + 1)));
+        const cast2 = (cs, x0, x1) => k(cs.intersect(obd(x0, x1, -L, L)));
+        const Ab = k(M.union([cast(D.m, -L, prm.Xa), vytah(pol(prm.pasA), -W2, -prm.vule / 2), cast(H.m, prm.Xb, L)]));
+        const Bb = k(M.union([cast(H.m, -L, prm.Xa), vytah(pol(prm.pasB), prm.vule / 2, W2), cast(D.m, prm.Xb, L)]));
+        // oblouk se v sestavě dělí vodorovně středem půlkruhu (rovné části leží celé nad / pod ním)
+        const obl = tah(prm.osa, prm.t / 2), pul = (y0, y1) => vytah(k(obl.intersect(obd(-L, L, y0, y1))), -W2, W2);
+        doSestavy('horni', 'Rameno s horní čelistí', over(k(Bb.add(pul(-L, prm.yc))), 'rameno s horní čelistí'), 'horni');
+        doSestavy('dolni', 'Rameno s dolní čelistí', over(k(Ab.add(pul(prm.yc, L))), 'rameno s dolní čelistí'), 'dolni');
+        // tisk: oblouk bez napětí, rameno A natočené – jeho čelist leží nad čelistí B
+        const Av = k(k(Ab.rotate([0, 0, Math.atan2(prm.T[1], prm.T[0]) * 180 / Math.PI])).translate([prm.T[2], prm.T[3], 0]));
+        const oblV = vytah(tah(prm.osaV, prm.t / 2), -W2, W2);
+        doTisku('kolicek', 'Kolíček (jeden díl)', over(k(M.union([Av, Bb, oblV])), 'kolíček'));
+        tisk[tisk.length - 1].most = prm.plochaMostu;   // spodek pásu B se tiskne jako most – nepočítá se jako převis bez opory
+        const A2 = k(CS.union([cast2(D.cs2, -L, prm.Xa), pol(prm.pasA), cast2(H.cs2, prm.Xb, L)]));
+        rezy.horni = polygony(k(CS.union([cast2(H.cs2, -L, prm.Xa), pol(prm.pasB), cast2(D.cs2, prm.Xb, L)])));
+        rezy.dolni = polygony(A2);
+        rezy.dalsi.push({ druh: 'pruzina', polygony: polygony(tah(prm.osa, prm.t / 2)) });
+        // tisková (volná) poloha v bočním pohledu: rameno A natočené + volný oblouk (pro výkres)
+        const T = prm.T, tr = b2 => [T[0] * b2[0] - T[1] * b2[1] + T[2], T[1] * b2[0] + T[0] * b2[1] + T[3]];
+        rezy.volny = { dolni: rezy.dolni.map(P => P.map(tr)), oblouk: polygony(tah(prm.osaV, prm.t / 2)) };
+        prm.volnyA = Av; prm.volnyOblouk = oblV;
       } else {
         doSestavy('horni', 'Horní rameno', H.m, 'horni');
         doSestavy('dolni', 'Dolní rameno', D.m, 'dolni');
         const obl = o.oblouk && !o.oblouk.chybi ? o.oblouk.c : 0;
         doTisku('horni', 'Horní rameno', obl > 0 ? rameno3D(1, 'tisk').m : H.m);
+        if (H.most) tisk[tisk.length - 1].most = H.most;
         const Dt = (o.jazyk && !o.jazyk.chybi) || obl < 0 ? rameno3D(-1, 'tisk').m : D.m;
-        doTisku('dolni', 'Dolní rameno', prevrat(Dt));
+        doTisku('dolni', 'Dolní rameno', prevracetDolni ? prevrat(Dt) : Dt);
+        if (D.most) tisk[tisk.length - 1].most = D.most;
       }
       if (o.jazyk && !o.jazyk.chybi) {
         const j2 = jazyk2D('sestava');
@@ -516,6 +562,7 @@
       if (o.had && !o.had.chybi) doVolnych(vytah(had2D('tisk'), -o.had.ws / 2, o.had.ws / 2), 'stred');
       if (o.ocka && !o.ocka.chybi) doVolnych(vytah(ocka2D('tisk'), -o.ocka.ws / 2, o.ocka.ws / 2), 'stred');
       if (o.oblouk && !o.oblouk.chybi) { const [z0, z1] = pasmoOblouku(); doVolnych(vytah(oblouk2D('tisk'), z0, z1), o.oblouk.rameno); }
+      if (prm) { doVolnych(k(M.union([prm.volnyA, prm.volnyOblouk])), 'horni'); delete prm.volnyA; delete prm.volnyOblouk; }
       if (o.pasek && !o.pasek.chybi) doVolnych(vytah(pasek2D(true), -o.pasek.b / 2, o.pasek.b / 2), 'dolni');
       if (o.tpu && !o.tpu.chybi) {
         const v = o.tpu, stred = (v.yu + v.yl) / 2;

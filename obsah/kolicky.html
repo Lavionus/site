@@ -23,6 +23,8 @@
   <script src="kolicky/geometrie.js"></script>
   <script src="kolicky/nahled.js"></script>
   <script src="kolicky/skicar.js"></script>
+  <script src="kolicky/vykres.js"></script>
+  <script src="lib/jspdf.umd.min.js" defer></script>
   <script src="../tvary.js"></script>
   <style>
     :root { --sloupec: 320px; }
@@ -71,12 +73,12 @@
     .skicar-vyzva { padding: 6px 10px; font-size: 0.8rem; background: var(--accent-soft); border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     label, .popisek { display: block; font-size: 0.76rem; color: var(--text-muted); margin: 8px 0 3px; }
-    .aplikace input[type="text"], .aplikace select, .aplikace textarea {
+    .aplikace input[type="text"], .aplikace select, .aplikace textarea, .napoveda-dlg .telo.moje input[type="text"], .napoveda-dlg .telo.moje select {
       width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
       color: var(--text); padding: 6px 8px; font-size: 0.9rem; min-width: 0; box-sizing: border-box;
     }
     .skicar-lista select, .skicar-lista input.male { width: auto; padding: 3px 5px; font-size: 0.78rem; }
-    .aplikace input:focus, .aplikace select:focus, .aplikace textarea:focus { outline: none; border-color: var(--accent); }
+    .aplikace input:focus, .aplikace select:focus, .aplikace textarea:focus, .napoveda-dlg .telo.moje input:focus, .napoveda-dlg .telo.moje select:focus { outline: none; border-color: var(--accent); }
     input.spatne { border-color: var(--danger) !important; }
     .mrizka { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 10px; align-items: end; }
     .pole { min-width: 0; position: relative; }
@@ -126,6 +128,20 @@
     .napoveda-dlg .hlava h2 { font-size: 1rem; margin: 0; }
     .napoveda-dlg .telo { padding: 6px 18px 16px; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
     .napoveda-dlg .telo b { color: var(--text); }
+    .napoveda-dlg .telo.moje .mrizka { margin: 6px 0; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); }
+    .napoveda-dlg .telo.moje input[aria-invalid="true"] { border-color: var(--danger); }
+    .napoveda-dlg .telo.moje label { color: var(--text); }
+    .moje-tlacitka { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin: 10px 0 6px; }
+    .napoveda-dlg .tl.hlavni { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); font-weight: 600; }
+    .moje-nahled { margin: 8px 0 2px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+    .moje-nahled svg { display: block; width: 100%; height: auto; max-height: 40vh; }
+    .moje-info { margin: 2px 0 6px; font-size: 0.78rem; line-height: 1.45; }
+    .moje-info span { display: block; }
+    .moje-info .pozor { color: var(--warn, #b26b00); }
+    #m_vysledek table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    #m_vysledek td { padding: 3px 6px; border-bottom: 1px solid var(--border); }
+    #m_vysledek td:last-child { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+    #m_vysledek .pozor { color: var(--warn, #b26b00); }
 
     .box-obecne { max-height: 46%; }
     .stred.skicar-aktivni .box-obecne { max-height: 28%; }
@@ -160,6 +176,11 @@
     .legenda-grafu i.k2 { border-top: 2.5px dashed var(--barva-vystup); }
     .legenda-grafu i.mez { border-top: 1.5px dashed var(--danger); }
     #profil1 { display: none; }
+    .vykres-lista { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .vykres-lista .prepinac { display: inline-flex; gap: 0; }
+    .vykres-lista .prepinac .tl.aktivni { background: var(--accent); color: var(--on-accent, #fff); }
+    .vykres-nahled { margin-top: 8px; overflow: auto; background: var(--bg-input, var(--bg)); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+    .vykres-nahled svg { display: block; width: 100%; height: auto; min-width: 520px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
     @media print {
       html.tisk-profilu body > *:not(#profil1) { display: none !important; }
       html.tisk-profilu #profil1 { display: block !important; }
@@ -204,6 +225,7 @@
             <div class="nab-nadpis">Přepíše celé nastavení</div>
             <div class="sloupec-nab" id="seznamPredvoleb"></div>
             <hr>
+            <button class="pol" id="btnMojeMenu" role="menuitem">📏 Mám pružinu – navrhni kolíček <span class="pozn">změříte svou pružinu, stránka dopočítá tělo</span></button>
             <button class="pol" id="btnNahoda" role="menuitem">🎲 Náhodný kolíček <span class="pozn">N – po pár kliknutích uvidíte, co generátor umí</span></button>
           </div>
         </div>
@@ -239,6 +261,10 @@
         <div class="menu">
           <button class="tl" data-nabidka="nabVykres" aria-haspopup="true" aria-expanded="false">📐 Výkres<span class="sipka"> ▾</span></button>
           <div class="nabidka" id="nabVykres" role="menu" hidden>
+            <button class="pol" id="btnVykresZobraz" role="menuitem">📐 Zobrazit výkres <span class="pozn">kolíček + pružina s kótami</span></button>
+            <button class="pol" id="btnVykresPdf" role="menuitem">⬇ Výkres PDF <span class="pozn">2 listy A4 naležato</span></button>
+            <button class="pol" id="btnVykresSvg" role="menuitem">⬇ Výkres SVG <span class="pozn">list 1 a 2</span></button>
+            <hr>
             <button class="pol" id="btnProfil" role="menuitem">📐 Boční profil 1:1 <span class="pozn">tisk A4 – přiložte starý kolíček</span></button>
             <button class="pol" id="btnSvg" role="menuitem">⬇ Boční profil <span class="pozn">SVG</span></button>
           </div>
@@ -265,6 +291,7 @@
           <div class="segment" role="group" aria-label="Druh pružiny" id="segPruzina"></div>
           <p class="popis-pruziny" id="pPruzina"></p>
           <button type="button" class="tl" id="btnNavrh" style="width:100%;margin-top:6px" title="Projde tisíce variant a vybere nejsilnější sevření, které pružina vydrží bez únavy">🔧 Navrhnout pružinu na nejsilnější sevření</button>
+          <button type="button" class="tl" id="btnMojePruzina" style="width:100%;margin-top:6px" title="Máte pružinu na stole? Změřte ji a stránka navrhne kolíček přesně na ni (poloha čepu, délka, tloušťka, šířka, uložení pružiny)">📏 Mám pružinu – navrhni na ni kolíček</button>
 
           <details class="oddil" data-oddil="kov" open data-pruz="kov_drevo kov_plast kov_trmen">
             <summary><span class="oddil-nazev">Kovová pružina</span><span class="souhrn" id="sKov"></span></summary>
@@ -277,6 +304,13 @@
                 <div class="pole"><label for="f_knoha">Délka nohy</label><input type="text" inputmode="decimal" class="mm" id="f_knoha" data-p="kov.noha" title="Od středu cívky ke konci nohy"><span class="jedn">mm</span></div>
                 <div class="pole"><label for="f_kuhel">Volný úhel nohou</label><input type="text" inputmode="text" class="mm" id="f_kuhel" data-p="kov.volnyUhel" title="Úhel mezi nohama volné (nevložené) pružiny"><span class="jedn">°</span></div>
                 <div class="pole" data-pruz="kov_drevo kov_trmen"><label for="f_kvule">Vůle v zářezu</label><input type="text" inputmode="decimal" class="mm" id="f_kvule" title="Vůle mezi cívkou a zářezem v ramenech – malá = cívka drží pevně, velká = jde snáz nasadit" data-p="kov.vule"><span class="jedn">mm</span></div>
+              </div>
+              <div data-pruz="kov_drevo kov_trmen">
+                <label class="zaskrt"><input type="checkbox" id="f_kved" title="Každé rameno má za osou tenkou boční líc, která zapadne do drážky druhého ramene – ramena se po sobě nesmeknou do strany (jako u kolíčků z obchodu)" data-p="kov.vedeni" data-typ="bool"> Boční vedení ramen (nesesmeknou se do strany)</label>
+                <div class="mrizka">
+                  <div class="pole"><label for="f_kvtl">Tloušťka líce</label><input type="text" inputmode="decimal" class="mm" id="f_kvtl" title="Tloušťka boční líce vedení – leží na straně podložky, tiskne se bez podpor" data-p="kov.vedeniTl"><span class="jedn">mm</span></div>
+                  <div class="pole"><label for="f_kvv">Vůle vedení</label><input type="text" inputmode="decimal" class="mm" id="f_kvv" title="Vůle mezi lící a drážkou druhého ramene – menší = méně vůle do strany, větší = jistota, že se díly při tisku neslepí" data-p="kov.vedeniVule"><span class="jedn">mm</span></div>
+                </div>
               </div>
               <p class="napoveda" id="pKov"></p>
             </div>
@@ -292,6 +326,20 @@
               </div>
               <p class="napoveda">Oko pruží ohybem – tenký a dlouhý pásek vydrží víc otevření, silný drží pevněji, ale dřív praskne. Uvnitř oka se o sebe opírají dva hroty (opěrný bod páky).
                 Tiskněte tak, aby obvodová stěna vedla podél pásku (2 obvody, bez výplně).</p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="presmyk" open data-pruz="presmyk">
+            <summary><span class="oddil-nazev">Přesmyknutý oblouk</span><span class="souhrn" id="sPresmyk"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_ptl">Tloušťka oblouku</label><input type="text" inputmode="decimal" class="mm" id="f_ptl" title="Tloušťka oblouku, který spojuje konce rukojetí – tlustší = silnější sevření, ale v ohybu víc namáhaný (únava)" data-p="presmyk.tloustka"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_ppres">Přesah za rukojeť</label><input type="text" inputmode="decimal" class="mm" id="f_ppres" title="O kolik oblouk pokračuje rovně za konec rukojetí – delší oblouk = menší napětí a víc stisků" data-p="presmyk.presah"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_pmez">Mezera čelistí při tisku</label><input type="text" inputmode="decimal" class="mm" id="f_pmez" title="Při tisku leží čelisti nad sebou v opačném pořadí s touto mezerou – větší mezera = větší předpětí po přesmyknutí" data-p="presmyk.mezera"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_pvul">Mezera mezi pásy</label><input type="text" inputmode="decimal" class="mm" id="f_pvul" title="Mezera mezi pásy, které se v křížení míjejí – horní pás se tiskne jako most, nesmí se k dolnímu přilepit" data-p="presmyk.vule"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="pPresmyk"></p>
+              <p class="napoveda">Jako samosvorná pinzeta: ramena se uprostřed kříží, každé polovinou šířky. Tiskne se roztažený a čelisti se po tisku jednou přesmyknou přes sebe – tím se oblouk napne. Otevírá se stiskem rukojetí blíž ke křížení.
+                „Čep od špičky“ tu znamená začátek rukojetí (konec křížení); mezera rukojetí u něj má být velká, u oblouku malá.</p>
             </div>
           </details>
           <details class="oddil" data-oddil="jazycek" open data-pruz="jazycek">
@@ -497,6 +545,7 @@
             <button role="tab" data-zalozka="mechanika" aria-selected="false">💪 Síla a pevnost <span class="souhrn-zal" id="sMechanika"></span></button>
             <button role="tab" data-zalozka="tisk" aria-selected="false">🖨 Tisk <span class="souhrn-zal" id="sTisk"></span></button>
             <button role="tab" data-zalozka="kusovnik" aria-selected="false">🔩 Kusovník</button>
+            <button role="tab" data-zalozka="vykres" aria-selected="false">📐 Výkres</button>
             <button role="tab" data-zalozka="kontrola" aria-selected="false">✔ Kontrola <span class="souhrn-zal" id="sKontrola"></span></button>
             <button role="tab" data-zalozka="tvary" aria-selected="false">💾 Moje kolíčky</button>
           </div>
@@ -529,6 +578,18 @@
           <div class="zalozka-telo" data-telo="kusovnik" role="tabpanel" hidden>
             <div class="obal-tab"><table class="tabulka" id="tabKusovnik"></table></div>
             <p class="napoveda" id="pMontaz"></p>
+          </div>
+          <div class="zalozka-telo" data-telo="vykres" role="tabpanel" hidden>
+            <div class="vykres-lista">
+              <div class="prepinac" role="group" aria-label="List výkresu">
+                <button type="button" class="tl aktivni" data-list="0" aria-pressed="true" title="List 1 – kolíček: bokorys, pohled shora, otevřený, parametry a kusovník">1 · Kolíček</button>
+                <button type="button" class="tl" data-list="1" aria-pressed="false" title="List 2 – zvolená pružina s kótami a mechanikou (u kovové i úhloměr 1:1 na změření)">2 · Pružina</button>
+              </div>
+              <button type="button" class="tl" id="btnVykresPdf2" title="Oba listy do PDF (A4 naležato) – tiskněte v měřítku 100 %">⬇ PDF</button>
+              <button type="button" class="tl" id="btnVykresSvg2" title="Zobrazený list jako SVG (rozměry v mm)">⬇ SVG</button>
+            </div>
+            <div class="vykres-nahled obal-tab" id="vykresNahled" data-i18n="ne"></div>
+            <p class="napoveda">Výkres se překresluje s každou změnou. PDF tiskněte v měřítku 100 % (bez přizpůsobení stránce) a ověřte kontrolní úsečku 50 mm – pak platí i úhloměr 1 : 1 na listu pružiny.</p>
           </div>
           <div class="zalozka-telo" data-telo="kontrola" role="tabpanel" hidden>
             <ul class="hlaseni" id="hlaseni"></ul>
@@ -625,6 +686,28 @@
 
   <div id="profil1" aria-hidden="true"></div>
 
+<dialog class="napoveda-dlg" id="dlgMoje" aria-labelledby="dlgMojeNadpis">
+  <div class="hlava"><h2 id="dlgMojeNadpis">📏 Kolíček na míru vaší pružině</h2><button class="tl" id="btnZavritMoje" aria-label="Zavřít">✕</button></div>
+  <div class="telo moje">
+    <p>Změřte pružinu, kterou máte (posuvkou, úhel nohou na měřicím listu) – rozměry pružiny zůstanou přesně podle vás a stránka k nim
+      dopočítá tělo kolíčku: polohu čepu, délku, tloušťku a šířku ramen, čelist, rozevření i uložení pružiny. Tvar ramen, čelisti, otvory a materiál zůstávají vaše.</p>
+    <div class="mrizka">
+      <div class="pole" style="grid-column: 1 / -1"><label for="m_druh">Jakou pružinu máte</label><select id="m_druh" title="Druh pružiny, kterou máte na stole – podle něj se ukážou rozměry k měření"></select></div>
+    </div>
+    <div class="mrizka" id="m_pole"></div>
+    <div class="moje-nahled" role="img" aria-label="Náhled změřené pružiny s kótami – mění se podle zadaných rozměrů"><div id="m_nahled" data-i18n="ne"></div></div>
+    <p class="moje-info" id="m_nahled_info"></p>
+    <p class="napoveda" id="m_tip"></p>
+    <div class="mrizka">
+      <div class="pole" style="grid-column: 1 / -1"><label for="m_sila">Jak silně má kolíček držet</label><select id="m_sila" title="Cílová síla sevření tenké látky – návrh se k ní přiblíží, pokud to pružina dovolí bez přetížení"></select></div>
+    </div>
+    <div class="moje-tlacitka">
+      <button type="button" class="tl" id="m_list" title="Úhloměr 1:1, kroužky na průměr cívky a štěrbiny na drát – vytiskněte v měřítku 100 %">🖨 Měřicí list 1 : 1 (PDF)</button>
+      <button type="button" class="tl hlavni" id="m_navrh" title="Projde tisíce variant těla kolíčku pro vaši pružinu (několik sekund)">🔍 Navrhnout kolíček</button>
+    </div>
+    <div id="m_vysledek" aria-live="polite"></div>
+  </div>
+</dialog>
 <dialog class="napoveda-dlg" id="napoveda">
   <div class="hlava"><h2>Kolíčky na prádlo – nápověda</h2><button class="tl" id="btnZavritNap" aria-label="Zavřít">✕</button></div>
   <div class="telo">
@@ -639,6 +722,14 @@
     <p><b>Skicář.</b> Obrys ramene nakreslíte body: tažení posune bod, dvojklik na bod přepne ostrý / hladký roh, dvojklik na hranu přidá bod, Delete nebo pravé tlačítko bod smaže.
       Vložte fotku starého kolíčku jako podklad, nástrojem 📐 klikněte na dva body se známou vzdáleností (např. délku kolíčku) a obrys obkreslete.
       Zářezy, kloub, drážky a pružinu doplní generátor sám – čelisti musí dosedat na vodorovnou čáru dosednutí.</p>
+    <p><b>Mám pružinu – navrhni kolíček.</b> Tlačítko 📏 v panelu Pružina (nebo v nabídce Předvolby): vyberete, jakou pružinu máte (z dřevěného či plastového kolíčku,
+      tlačnou, pásek, O‑kroužek, drát), zadáte, co jste na ní naměřili, a zvolíte, jak silně má kolíček držet. Rozměry pružiny zůstanou přesně vaše a stránka k nim
+      prohledá tisíce variant těla (poloha čepu, délka, tloušťka, šířka, čelist, rozevření, uložení pružiny) – vybere tu, která drží nejblíž cíli, otevře se aspoň na 8 mm,
+      pružinu nepřetíží a projde kontrolami bez varování. Když pružina na cíl nestačí, řekne kolik dá. <b>Měřicí list 1 : 1</b> (PDF) má úhloměr na volný úhel a délku nohou,
+      kroužky na průměr cívky a štěrbiny na drát.</p>
+    <p><b>Výkres</b> (záložka 📐 Výkres, PDF na dva listy A4): list 1 – bokorys zavřeného kolíčku s kótami od špičky, řetězem tlouštěk ramen a mezery, průměry otvorů,
+      pohled shora s oky kloubu a otevřený kolíček s úhlem a otevřením čelistí; vpravo parametry, kusovník a razítko. List 2 – zvolená pružina s kótami
+      (u kovové čelní pohled s úhly nohou volně / po montáži / otevřeno, bokorys cívky a úhloměr 1 : 1), tabulka rozměrů a mechaniky.</p>
     <p><b>Boční profil 1:1</b> (Výkres) vytiskne profil ve skutečné velikosti – přiložíte k němu starý kolíček nebo pružinu a ověříte rozměry před tiskem.</p>
     <p><b>Volná pružina a rozpad.</b> Zobrazení → Volná pružina ukáže oranžově pružinu, jak vypadá mimo kolíček (tištěná tak, jak vyjde z tiskárny) – o tolik se při montáži stlačí nebo natočí, to je předpětí.
       Posuvník Rozložit (klávesa <kbd>R</kbd>) rozloží kolíček na díly: ramena od sebe, čep do strany, pružina ven.</p>

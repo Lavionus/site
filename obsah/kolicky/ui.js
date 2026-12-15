@@ -1,7 +1,7 @@
 /* Kolíčky na prádlo – ovládání stránky nad společným zapojením gen3d/aplikace.js (historie, projekt, Moje…, sdílení,
    hlášení, klávesy, manifold): tady formulář s živým přepočtem, přepočet, výsledky, mechanika (graf síly), kusovník,
    export STL/3MF/SVG, boční profil 1:1, skicář, animace otevírání, rozpad. */
-/* global KOLICKY, KOLICKY_GEOM, KOLICKY_NAHLED, KOLICKY_SKICAR, KRAB, G3D, Dialog, TrubkyGui */
+/* global KOLICKY, KOLICKY_GEOM, KOLICKY_NAHLED, KOLICKY_SKICAR, KOLICKY_VYK, KRAB, G3D, Dialog, TrubkyGui */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -16,6 +16,7 @@
 
   /* ---------- stav (historie, ukládání, projekt, sdílení a klávesy zajišťuje G3D.aplikace) ---------- */
   let p, wasm = null, model = null, chybaStavby = null, chybaJadra = null, bezWebgl = false, oPosl = null, skicar = null;
+  let vykresList = 0;   // zobrazený list výkresu (0 kolíček, 1 pružina) – tady nahoře, prepocitej() může běžet už při načtení
   const app = G3D.aplikace({
     typ: 'kolicky', nazev: 'Kolíčky', klic: 'webapp_kolicky', soubor: 'kolicek', formular: false, diry: true,
     normalizuj: K.normalizuj, vychozi: () => K.zPredvolby(0), hlasitOpravyUlozeneho: true, limitHistorie: 150,
@@ -163,11 +164,16 @@
       vlnky: 'Měkké vlny – nepoškodí jemnou látku.', drazka: 'Pero na horní čelisti zapadne do drážky na dolní – drží šňůrky, stuhy i tenké papíry.',
       kulate: 'Čelisti jsou vypouklé a dotýkají se v čáře uprostřed – šetrné k látce, netlačí hranou.', zobak: 'Horní špička přesahuje před dolní – věc z kolíčku nevyklouzne dopředu.',
       kapsa: 'Do kapes v obou čelistech vlepte gumu nebo korek (o 0,4 mm silnější) – drží i hladké a kluzké věci.' }[pr] || '';
-    for (const el of document.querySelectorAll('[data-snura]')) el.hidden = !p.celisti.snura;
+    for (const el of document.querySelectorAll('[data-snura]')) el.hidden = !p.celisti.snura || p.pruzina === 'presmyk';
     for (const el of document.querySelectorAll('[data-magnet]')) el.hidden = p.celisti.magnet === 'zadny';
     for (const el of document.querySelectorAll('[data-hacek]')) el.hidden = !p.hacek.zapnuty;
     for (const el of document.querySelectorAll('[data-htvar]')) el.hidden = el.dataset.htvar !== p.hacek.tvar;
     for (const el of document.querySelectorAll('[data-param]')) el.hidden = sk;
+    // přesmyknutý: v křížení není místo na šňůru, konec rukojetí zabírá oblouk (háček, otvor, odlehčení nejdou)
+    const pres = p.pruzina === 'presmyk';
+    $('f_snura').closest('label').hidden = pres; document.querySelector('[data-oddil="hacek"]').hidden = pres;
+    $('f_otvk').closest('.pole').hidden = pres; $('f_odl').closest('label').hidden = pres;
+    for (const id of ['f_kvtl', 'f_kvv']) $(id).closest('.pole').hidden = !p.kov.vedeni;
     $('pSkicaTvar').hidden = !sk;
     document.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-pressed', String(K.vezmi(p, b.dataset.seg) === b.dataset.hodnota)));
     $('pPruzina').textContent = dr.popis;
@@ -201,6 +207,9 @@
     });
   }
   const obal = G3D.obal;
+  // přesmyknutý kolíček: spodek horního pásu je most mezi čelistí a rukojetí (oboustranně podepřený) – do převisů bez opory se nepočítá
+  const volneBezMostu = d => Math.max(0, d.previs.volne - 1.15 * (d.most || 0));
+  const potrebujePodpory = d => K.potrebujePodpory({ volne: volneBezMostu(d), strme: Math.max(0, d.previs.strme - 1.15 * (d.most || 0)) }, d.plocha);
   /** Kusy na podložku (všechny díly × počet kolíčků), rozložené do řad. */
   function kusyNaPodlozku(jen) {
     const out = [], ks = jen ? 1 : p.tisk.kusu;
@@ -245,7 +254,7 @@
         for (const d of model.tisk) {
           if (!d.ks.uzavrena) H.push({ uroven: 'chyba', text: `Síť dílu „${d.nazev}“ není uzavřená – export by nemusel jít vytisknout.`, pole: [] });
           if (d.ks.teles > 1) H.push({ uroven: 'chyba', text: `Díl „${d.nazev}“ se rozpadl na ${d.ks.teles} kusy – zkontrolujte tvar (skica, háček, zářezy).`, pole: [] });
-          if (K.potrebujePodpory({ volne: d.previs.volne, strme: d.previs.strme }, d.plocha)) H.push({ uroven: 'varovani', text: `${d.nazev}: ${fmt(d.previs.volne, 0)} mm² převisů bez opory – tiskněte s podporami.`, pole: [] });
+          if (potrebujePodpory(d)) H.push({ uroven: 'varovani', text: `${d.nazev}: ${fmt(volneBezMostu(d), 0)} mm² převisů bez opory – tiskněte s podporami.`, pole: [] });
         }
       } catch (e) {
         chybaStavby = 'Těleso nejde sestavit: ' + (e && e.message || e);
@@ -258,10 +267,11 @@
     if (model) {
       nahled.nastav({ klic: p.pruzina + (p.hacek.zapnuty ? p.hacek.rameno : ''), sestava: model.sestava, tisk: model.podlozka, duchove: model.duchove,
         volne: model.volne, volneDuchove: model.volneDuchove, W: o.W,
-        xp: o.xp, thetaMax: o.mech.thetaMax, pruzina: o.jazyk || o.vpruz || o.had || o.ocka || o.oblouk || o.vinuta || o.tpu || o.dratU || o.pasek || null });
+        xp: o.mech.xOsa != null ? o.mech.xOsa : o.xp, thetaMax: o.mech.thetaMax, pruzina: o.jazyk || o.vpruz || o.had || o.ocka || o.oblouk || o.vinuta || o.tpu || o.dratU || o.pasek || null });
     } else nahled.nastav(null);
     vypis(H, o, model);
     if (skicar) skicar.kresli();
+    if (!$('vykresNahled').closest('[hidden]')) kresliVykres();
   }
 
   /* ---------- výpisy ---------- */
@@ -277,7 +287,7 @@
     }
     const otev = mech.otevreni(mech.thetaMax);
     v += dl('Kolíček', `${fmt(o.L - o.x0)} × ${fmt(o.W)} mm`, `${K.DRUHY[p.pruzina].nazev.toLowerCase()}`);
-    v += dl('Otevření čelistí', `${fmt(otev)} mm`, `rukojeti ${fmt(mech.thetaMax / RAD, 1)}°, páka ${fmt((o.xh - o.xp) / (o.xp - o.xc), 2)} : 1`, otev < 4 ? 'mez-t' : 'ok-t');
+    v += dl('Otevření čelistí', `${fmt(otev)} mm`, `rukojeti ${fmt(mech.thetaMax / RAD, 1)}°, páka ${fmt(mech.ramH / mech.ramC, 2)} : 1`, otev < 4 ? 'mez-t' : 'ok-t');
     v += dl('Sevření', `${fmt(mech.Fsevreni, 1)} N`, `látka ${fmt(p.tisk.latka)} mm (≈ ${fmt(mech.Fsevreni / 9.81 * 1000, 0)} g)`, tridaSily(mech.Fsevreni));
     v += dl('Stisk prstů', `${fmt(mech.Fprsty, 1)} N`, 'na plné otevření', mech.Fprsty > 45 ? 'mez-t' : 'ok-t');
     if (m) {
@@ -286,7 +296,7 @@
       v += dl('Objem', `${fmt(celkem.V / 1000, 2)} cm³`, `${m.tisk.length} ${m.tisk.length === 1 ? 'díl' : m.tisk.length < 5 ? 'díly' : 'dílů'} × ${ks} ks, plné těleso`);
       v += dl('Filament', `≈ ${fmt(celkem.m, 2)} m`, `průměr 1,75 mm, výplň ${fmt(p.tisk.vypln, 0)} %`);
       $('tabDily').innerHTML = '<tr><th>Díl</th><th class="c">Ks</th><th class="c">Rozměr na podložce</th><th class="c">Hmotnost</th><th class="c">Čas</th><th>Podpory</th></tr>'
-        + m.tisk.map(d => { const b = d.ks.bbox, pp = K.potrebujePodpory({ volne: d.previs.volne, strme: d.previs.strme }, d.plocha);
+        + m.tisk.map(d => { const b = d.ks.bbox, pp = potrebujePodpory(d);
           return `<tr><td>${esc(d.nazev)}</td><td class="c">${ks}</td><td class="c">${fmt(b[3] - b[0], 0)} × ${fmt(b[4] - b[1], 0)} × ${fmt(b[5] - b[2], 1)} mm</td>`
           + `<td class="c">${fmt(d.odhad.gramy, 1)} g</td><td class="c">${cas(d.odhad.minut)}</td><td class="${pp ? 'mez-t' : 'ok-t'}">${pp ? 'potřebuje' : 'bez podpor'}</td></tr>`; }).join('');
     } else { v += dl('Model', wasm ? 'nesestaven' : 'načítám…', chybaStavby || ''); $('tabDily').innerHTML = ''; }
@@ -326,7 +336,8 @@
     const dily = o.dily.map(d => ({ ks: d.ks, co: `Tištěný díl: ${d.nazev.toLowerCase()}`, pozn: '' }));
     $('tabKusovnik').innerHTML = '<tr><th class="c">Ks</th><th>Položka</th><th>Poznámka</th></tr>'
       + dily.concat(kus).map(x => `<tr><td class="c">${x.ks}</td><td>${esc(x.co)}</td><td>${esc(x.pozn || '')}</td></tr>`).join('');
-    $('pMontaz').innerHTML = '<b>Montáž:</b> ' + esc({
+    // každá věta ve vlastním <span>, aby je překlad našel jednotlivě
+    $('pMontaz').innerHTML = '<b>Montáž:</b> <span>' + esc({
       kov_drevo: 'Ramena přiložte vnitřními stranami k sobě, cívku vložte do zářezů a nohy kleštěmi natáhněte přes vnější strany do drážek až do příčných zářezů u čelistí.',
       kov_plast: 'Pružinu nasaďte na čep mezi oka kloubu, nohy opřete do drážek na rukojetích, ramena srovnejte a čep protlačte (do dolního ramene jde ztuha).',
       omega: 'Bez montáže – po tisku jen několikrát stiskněte, aby se oko rozhýbalo.',
@@ -341,7 +352,9 @@
       tpu: 'Váleček z TPU vložte do jamky v dolní rukojeti, složte ramena, stiskněte a protlačte čep.',
       ocka: 'Očka vložte ploškami do kapes na rukojetích, složte ramena, stiskněte a protlačte čep.',
       oblouk: 'Ramena složte, stiskněte (rameno oblouku se zasune pod druhou rukojeť) a protlačte čep.',
-    }[p.pruzina]) + (p.cep.druh === 'filament' && o.kloub ? ' Konce filamentu zatavte, aby čep nevypadl.' : '');
+      presmyk: 'Po tisku leží čelisti nad sebou v opačném pořadí. Odtáhněte je od sebe do stran (každou ke straně, kde má svůj pás), protáhněte jednu kolem druhé a pusťte – oblouk je přitlačí k sobě. Stačí jednou, pomalu.',
+    }[p.pruzina]) + '</span>' + (p.cep.druh === 'filament' && o.kloub ? ' <span>Konce filamentu zatavte, aby čep nevypadl.</span>' : '')
+      + (o.vedeni && !o.vedeni.chybi ? ' <span>Boční líce zapadnou do kapes druhého ramene samy, když ramena přiložíte k sobě; obě ramena tiskněte lícemi na podložce (tak jsou v exportu).</span>' : '');
 
     // síť
     $('vSit').innerHTML = m ? m.tisk.map(d => dl('Síť – ' + d.nazev.toLowerCase(), d.ks.uzavrena ? '✔ uzavřená' : '✖ otevřená',
@@ -356,9 +369,14 @@
     TrubkyGui.souhrn('sTelo', p.skica.zapnuta ? `skica, čep ${fmt(p.telo.cep)}` : `${K.TVARY[p.telo.tvar].nazev}, ${fmt(p.telo.delka)} × ${fmt(p.telo.sirka)}`);
     TrubkyGui.souhrn('sCelisti', [K.PROFILY_CELISTI[p.celisti.profil].split(' ')[0], p.celisti.snura ? `šňůra Ø ${fmt(p.celisti.snuraPrumer)}` : '', p.celisti.magnet !== 'zadny' ? 'magnet' : ''].filter(Boolean).join(', '));
     TrubkyGui.souhrn('sHacek', p.hacek.zapnuty ? `${K.HACKY[p.hacek.tvar].split(' ')[0]} Ø ${fmt(p.hacek.prumer)}` : 'ne', p.hacek.zapnuty);
-    if (o.drat) TrubkyGui.souhrn('sKov', `Ø ${fmt(o.drat.d, 2)} / ${fmt(o.drat.D, 1)}, ${fmt(o.drat.n)} z.`);
+    if (o.drat) TrubkyGui.souhrn('sKov', `Ø ${fmt(o.drat.d, 2)} / ${fmt(o.drat.D, 1)}, ${fmt(o.drat.n)} z.${o.vedeni && !o.vedeni.chybi ? ', vedení' : ''}`);
     if (o.kloub) TrubkyGui.souhrn('sCep', `Ø ${fmt(o.kloub.d, 2)}, ${K.CEPY[p.cep.druh].nazev.split(' ')[0]}`);
     TrubkyGui.souhrn('sOmega', `R ${fmt(p.omega.polomer)} × ${fmt(p.omega.tloustka, 2)}`);
+    TrubkyGui.souhrn('sPresmyk', `t ${fmt(p.presmyk.tloustka, 1)}, přesah ${fmt(p.presmyk.presah)} mm`);
+    if (o.presmyk && !o.presmyk.chybi) {
+      const q = o.presmyk;
+      $('pPresmyk').textContent = `Oblouk ${fmt(q.t, 2)} mm, poloměr ${fmt(q.R, 1)} mm, délka ${fmt(q.Lob, 0)} mm, celý kolíček ${fmt(q.Xmax + q.t / 2 - o.x0, 0)} mm. Ramena se kříží mezi ${fmt(q.Xa, 1)} a ${fmt(q.Xb, 1)} mm od špičky; při tisku je rameno s dolní čelistí natočené o ${fmt(-q.uhelVolny / RAD, 1)}° (čelisti ${fmt(q.mezera, 1)} mm nad sebou), po přesmyknutí tlačí ${fmt(q.F0, 1)} N.`;
+    } else if (p.pruzina === 'presmyk') $('pPresmyk').textContent = '';
     TrubkyGui.souhrn('sJazycek', `${fmt(p.jazycek.delka)} × ${fmt(p.jazycek.tloustka, 2)}`);
     TrubkyGui.souhrn('sListova', `${fmt(p.listova.delka)} × ${fmt(p.listova.tloustka, 2)}`);
     TrubkyGui.souhrn('sMeandr', `${p.meandr.zavitu}× ${fmt(p.meandr.sirka)} mm`);
@@ -424,6 +442,138 @@
     if (await Dialog.potvrd(`Sevření ${fmt(r.F0, 1)} N → ${fmt(r.F, 1)} N (bez únavy materiálu ${K.MATERIALY[p.tisk.material].nazev}). Změny: ${text}. Použít?`)) { nahrad(r.p); }
   }
   $('btnNavrh').addEventListener('click', navrhni);
+
+  /* ---------- kolíček na míru změřené pružině (dialog) ---------- */
+  // [cesta, popisek, jednotka, co a čím měřit, [min, max]]
+  const KOV_POLE = [['kov.drat', 'Drát Ø', 'mm', 'posuvkou přes jeden drát', [0.3, 3]], ['kov.prumer', 'Cívka vnější Ø', 'mm', 'posuvkou přes celou cívku (nebo kroužky na měřicím listu)', [2, 20]],
+    ['kov.zavitu', 'Závitů', '', 'spočítejte otočky cívky, i půl', [0.5, 12]], ['kov.noha', 'Délka nohy', 'mm', 'od středu cívky ke konci nohy (stupnice úhloměru)', [4, 80]],
+    ['kov.volnyUhel', 'Volný úhel nohou', '°', 'úhel mezi nohama volné pružiny – položte ji na úhloměr měřicího listu', [-30, 150]]];
+  const MER_POLE = {
+    kov_drevo: KOV_POLE, kov_plast: KOV_POLE, kov_trmen: KOV_POLE,
+    tlacna: [['tlacna.drat', 'Drát Ø', 'mm', 'posuvkou přes drát', [0.2, 3]], ['tlacna.prumer', 'Vnější Ø', 'mm', 'posuvkou přes pružinu', [2, 16]],
+      ['tlacna.delka', 'Volná délka', 'mm', 'nestlačená pružina', [3, 60]], ['tlacna.zavitu', 'Činných závitů', '', 'všechny kromě dosednutých na koncích', [2, 60]]],
+    pasek: [['pasek.tloustka', 'Tloušťka', 'mm', 'mikrometrem nebo posuvkou', [0.1, 1.5]], ['pasek.sirka', 'Šířka', 'mm', 'pásek se kolíčku přizpůsobí', [2, 30]],
+      ['pasekCelkem', 'Celková délka', 'mm', 'kolik pásku máte (zkrátit ho jde)', [12, 100]]],
+    gumicka: [['gumicka.prurez', 'Průřez Ø', 'mm', 'tloušťka gumy', [0.8, 5]], ['gumicka.vnitrni', 'Vnitřní Ø', 'mm', 'u gumičky: délka naplocho × 0,64', [3, 60]]],
+    dratU: [['dratU.drat', 'Drát Ø', 'mm', 'délku a ohyb sponky navrhne stránka', [0.4, 3]]],
+  };
+  const MER_TIP = {
+    kov_drevo: 'Pružina z dřevěného kolíčku: cívka bude v zářezech uprostřed ramen, nohy v drážkách na vnější straně čelistí.',
+    kov_plast: 'Pružina z plastového kolíčku: cívka se navlékne na čep mezi oky kloubu, nohy se opřou zevnitř o rukojeti.',
+    kov_trmen: 'Pružina s třmenem: průchozí cívka v zářezu v ose, nohy vedou po bocích ramen přes horní a spodní stranu.',
+    tlacna: 'Tlačná pružinka (z propisky, ze železářství) bude stlačená mezi rukojeťmi v jamkách.',
+    pasek: 'Pásek pružinové oceli (spárová měrka) se zasune do štěrbiny dolní rukojeti, volný konec tlačí na horní.',
+    gumicka: 'O‑kroužek nebo gumička v drážce kolem čelistí za osou; ramena drží kloub s čepem.',
+    dratU: 'Pružinový drát ohnutý do U – ramínka v drážkách mezi rukojeťmi.',
+  };
+  let mojeBezi = 0, mojeVysledek = null;
+  for (const d of Object.keys(MER_POLE)) { const o2 = document.createElement('option'); o2.value = d; o2.textContent = `${K.DRUHY[d].znak} ${K.DRUHY[d].nazev}`; $('m_druh').appendChild(o2); }
+  for (const [k2, v] of Object.entries(K.SILY)) { const o2 = document.createElement('option'); o2.value = k2; o2.textContent = v.nazev; $('m_sila').appendChild(o2); }
+  $('m_sila').value = 'bezny';
+  /** Výchozí rozměry: ze současného kolíčku, má-li stejný druh pružiny, jinak z předvolby toho druhu. */
+  function mojeVychozi(druh) {
+    if (p.pruzina === druh) return p;
+    const i = K.PREDVOLBY.findIndex(v => v.p.pruzina === druh);
+    return i >= 0 ? K.zPredvolby(i) : K.normalizuj(K.prepniDruh(K.kopie(p), druh)).p;
+  }
+  function mojePole() {
+    const druh = $('m_druh').value, q = mojeVychozi(druh), oq = K.odvozene(q);
+    // 0 = „automaticky“ (šířka pásku, vnitřní Ø gumičky) → předvyplnit skutečnou dopočtenou hodnotu, ať jde měření rovnou přepsat
+    const vychozi = c => c === 'pasekCelkem' ? Math.round(q.pasek.delka + q.pasek.zasunuti + 1)
+      : c === 'pasek.sirka' && !(q.pasek.sirka > 0) ? oq.pasek.b : c === 'gumicka.vnitrni' && !(q.gumicka.vnitrni > 0) ? oq.guma.ID : K.vezmi(q, c);
+    $('m_pole').innerHTML = MER_POLE[druh].map(([c, nazev, j, tip], i) => {
+      const h = vychozi(c);
+      return `<div class="pole"><label for="m_p${i}">${esc(nazev)}</label><input type="text" inputmode="decimal" class="mm" id="m_p${i}" data-cesta="${c}" data-vychozi="${h}" value="${esc(fmt(h, 2))}" title="${esc(tip)}"><span class="jedn">${esc(j)}</span></div>`;
+    }).join('');
+    $('m_tip').textContent = MER_TIP[druh];
+    $('m_vysledek').innerHTML = ''; mojeVysledek = null;
+    mojeNahled();
+  }
+  /** Přečte pole dialogu: h = {cesta: hodnota} (neplatné pole → výchozí hodnota, ať náhled žije dál), chyby = texty; neplatná pole označí. */
+  function mojeHodnoty() {
+    const druh = $('m_druh').value, h = {}, chyby = [];
+    $('m_pole').querySelectorAll('input').forEach(inp => {
+      const [, nazev, , , [mn, mx]] = MER_POLE[druh].find(x => x[0] === inp.dataset.cesta), x = K.cislo(inp.value, NaN);
+      const ok = x >= mn && x <= mx;
+      if (ok) inp.removeAttribute('aria-invalid'); else { chyby.push(`${nazev}: zadejte ${fmt(mn, 1)}–${fmt(mx, 1)}`); inp.setAttribute('aria-invalid', 'true'); }
+      h[inp.dataset.cesta] = ok ? x : Number(inp.dataset.vychozi);
+    });
+    const [d, D] = druh === 'tlacna' ? [h['tlacna.drat'], h['tlacna.prumer']] : [h['kov.drat'], h['kov.prumer']];
+    if (D != null && D <= 2.2 * d) chyby.push(druh === 'tlacna' ? 'Pružina musí být aspoň 2,2× širší než drát – zkontrolujte průměry.' : 'Cívka musí být aspoň 2,2× širší než drát – zkontrolujte průměry.');
+    return { druh, h, chyby };
+  }
+  /** Živý okótovaný náhled pružiny podle zadaných rozměrů (pohledy vedle sebe, v úzkém dialogu pod sebou). */
+  function mojeNahled() {
+    if (!window.KOLICKY_VYK) return;
+    const { druh, h, chyby } = mojeHodnoty(), el = $('m_nahled');
+    const sirka = el.clientWidth || $('dlgMoje').clientWidth || 600;
+    let v = null;
+    try { v = KOLICKY_VYK.nahledPruzinky(druh, h, { uzky: sirka < 430 }); } catch (e) { console.error(e); }
+    el.innerHTML = v ? KOLICKY_VYK.svg(v).replace(/ width="[\d.]+mm" height="[\d.]+mm"/, '') : '';
+    const info = v ? v.info : [], pozor = [...chyby, ...(v ? v.varovani : [])];
+    $('m_nahled_info').innerHTML = (info.length ? `<span>${info.map(esc).join(' · ')}</span>` : '') + pozor.map(x => `<span class="pozor">⚠ ${esc(x)}</span>`).join('');
+  }
+  $('m_druh').addEventListener('change', mojePole);
+  $('m_pole').addEventListener('input', () => { $('m_vysledek').innerHTML = ''; mojeVysledek = null; mojeNahled(); });
+  $('m_sila').addEventListener('change', () => { $('m_vysledek').innerHTML = ''; mojeVysledek = null; });
+  window.addEventListener('resize', () => { if ($('dlgMoje').open) mojeNahled(); });
+  function otevriMoje() {
+    $('m_druh').value = MER_POLE[p.pruzina] ? p.pruzina : 'kov_drevo';
+    $('dlgMoje').showModal();
+    mojePole();   // až po otevření – náhled potřebuje skutečnou šířku dialogu
+  }
+  $('btnMojePruzina').addEventListener('click', otevriMoje);
+  $('btnMojeMenu').addEventListener('click', () => { TrubkyGui.zavriNabidky(); otevriMoje(); });
+  $('btnZavritMoje').addEventListener('click', () => $('dlgMoje').close());
+  $('dlgMoje').addEventListener('close', () => { mojeBezi++; $('m_navrh').disabled = false; $('m_navrh').textContent = '🔍 Navrhnout kolíček'; });
+  $('m_list').addEventListener('click', async () => {
+    try {
+      if (!window.jspdf) throw new Error('Knihovna jsPDF se nenačetla.');
+      const pismo = await nactiPismo();
+      app.stahni(KOLICKY_VYK.pdf(window.jspdf.jsPDF, [KOLICKY_VYK.mericiList()], { pismo, nazev: 'Měřicí list pružiny 1 : 1' }).output('blob'), 'kolicky_merici_list.pdf', 'application/pdf');
+    } catch (e) { Dialog.chyba('PDF se nepodařilo vytvořit: ' + e.message); }
+  });
+  async function navrhniMoje() {
+    const { druh, h, chyby } = mojeHodnoty(), p0 = K.prepniDruh(K.kopie(p), druh);
+    for (const [c, x] of Object.entries(h)) { if (c === 'pasekCelkem') p0.pasekCelkem = x; else K.poloz(p0, c, x); }
+    if (chyby.length) { $('m_vysledek').innerHTML = `<p class="pozor">${chyby.map(esc).join('<br>')}</p>`; return; }
+    const b = $('m_navrh'), cil = K.SILY[$('m_sila').value], beh = ++mojeBezi;
+    b.disabled = true; b.textContent = '⏳ Počítám…'; $('m_vysledek').innerHTML = '';
+    const g = K.navrhNaPruzinuKroky(p0, { F: cil.F });
+    let k, cas = performance.now();
+    while (!(k = g.next()).done) {
+      if (performance.now() - cas > 40) {
+        b.textContent = `⏳ ${Math.min(99, Math.round(100 * k.value.hotovo / k.value.celkem))} %`;
+        await new Promise(r => setTimeout(r, 0)); cas = performance.now();
+        if (beh !== mojeBezi) return;   // dialog zavřen nebo spuštěn znovu
+      }
+    }
+    b.disabled = false; b.textContent = '🔍 Navrhnout kolíček';
+    const r = k.value;
+    if (!r || r.chyba) { $('m_vysledek').innerHTML = `<p class="pozor">${esc(r ? r.chyba : 'Návrh se nepodařil.')}</p>`; return; }
+    mojeVysledek = r;
+    const t2 = r.p.telo, o2 = K.odvozene(r.p);
+    let pozn = '';
+    if (r.F < 0.8 * cil.F) pozn = `Cílových ${fmt(cil.F, 0)} N tato pružina s rozumným otevřením nedá – nejsilnější vyhovující varianta je ${fmt(r.F, 1)} N.${r.Fmax > r.F * 1.15 ? ` Víc (až ${fmt(r.Fmax, 1)} N) jen s otevřením pod 8 mm nebo s varováním.` : ''}`;
+    else if (r.F > 1.25 * cil.F) pozn = `Pružina je na ${fmt(cil.F, 0)} N příliš silná – nejslabší vyhovující varianta drží ${fmt(r.F, 1)} N. Zkuste delší rukojeť ručně nebo slabší pružinu.`;
+    const radek = (a, v) => `<tr><td>${esc(a)}</td><td>${esc(v)}</td></tr>`;
+    $('m_vysledek').innerHTML = (pozn ? `<p class="pozor">${esc(pozn)}</p>` : '')
+      + '<table>' + radek('Sevření látky', `${fmt(r.F, 1)} N (cíl ${fmt(cil.F, 0)} N)`) + radek('Otevření čelistí', `${fmt(r.otevreni, 1)} mm`) + radek('Stisk prstů', `${fmt(r.Fprsty, 1)} N`)
+      + radek('Kolíček', `${fmt(o2.L - o2.x0)} × ${fmt(t2.sirka)} mm, tloušťka ramene ${fmt(t2.tloustka)} mm`) + radek('Osa od špičky · čelist', `${fmt(t2.cep)} mm · ${fmt(o2.Lc)} mm`)
+      + (r.p.pruzina === 'pasek' ? radek('Pásek', `pružná délka ${fmt(r.p.pasek.delka)} mm, zasunutí ${fmt(r.p.pasek.zasunuti)} mm`) : '')
+      + (r.p.pruzina === 'dratU' ? radek('U sponka', `ramínka ${fmt(r.p.dratU.delka)} mm, drát celkem ≈ ${fmt(Math.ceil(o2.dratU.delkaDratu))} mm`) : '')
+      + (r.p.pruzina === 'tlacna' ? radek('Jamky', `poloha ${fmt(r.p.tlacna.poloha, 2)}, hloubka ${fmt(o2.vinuta.hs, 1)} mm`) : '')
+      + (r.p.pruzina === 'gumicka' ? radek('Drážka gumičky', `${fmt(r.p.gumicka.poloha)} mm od špičky`) : '')
+      + `</table><div class="moje-tlacitka"><span></span><button type="button" class="tl hlavni" id="m_pouzij">✔ Použít návrh</button></div>`;
+    $('m_pouzij').addEventListener('click', () => {
+      const q = K.kopie(mojeVysledek.p);
+      if (!q.nazev || q.nazev === p.nazev) q.nazev = `${p.nazev || 'Kolíček'} – na mou pružinu`;
+      $('dlgMoje').close();
+      nahrad(q);
+      Dialog.info('Kolíček je navržený na vaši pružinu. Výkres s kótami (i pružiny) najdete v záložce 📐 Výkres; před sérií vytiskněte jeden kus na zkoušku.');
+    });
+  }
+  $('m_navrh').addEventListener('click', navrhniMoje);
 
   /** Graf: síla čelistí a síla prstů podle otevření čelistí (SVG). */
   function graf(mech) {
@@ -519,6 +669,54 @@
   $('btn3mf').addEventListener('click', () => { if (maModel()) app.stahni(KRAB.soubor3mf(kusyNaPodlozku(), p.nazev || 'Kolíček'), app.jmeno('.3mf'), 'model/3mf'); });
   $('btnProfil').addEventListener('click', tiskniProfil);
   $('btnSvg').addEventListener('click', () => { const s = profilSvg(false); if (s) app.stahni(s, app.jmeno('_profil.svg'), 'image/svg+xml'); else maModel(); });
+  /* ---------- technický výkres: 2 listy A4 (kolíček, pružina) – náhled v záložce, PDF, SVG ---------- */
+  function listyVykresu() {
+    const ks = p.tisk.kusu, dily = model.tisk.map(d => ({ nazev: d.nazev, ks, gramy: d.odhad ? d.odhad.gramy : 0 }));
+    const dnes = new Date();
+    return KOLICKY_VYK.listy(p, model.o, model, { datum: `${dnes.getDate()}. ${dnes.getMonth() + 1}. ${dnes.getFullYear()}`, dily, gramy: dily.reduce((a, d) => a + d.gramy, 0) });
+  }
+  function vykresTed() {
+    if (!maModel()) return null;
+    try { return listyVykresu(); } catch (e) { Dialog.chyba('Výkres se nepodařilo nakreslit: ' + e.message); return null; }
+  }
+  function kresliVykres() {
+    const el = $('vykresNahled');
+    if (!model) { el.innerHTML = `<p class="napoveda">${esc(chybaStavby || (wasm ? 'Model nelze sestavit – viz záložka Kontrola.' : 'Geometrické jádro se ještě načítá…'))}</p>`; return; }
+    try { el.innerHTML = KOLICKY_VYK.svg(listyVykresu()[vykresList]); } catch (e) { el.innerHTML = `<p class="napoveda">Výkres se nepodařilo nakreslit: ${esc(e.message)}</p>`; }
+  }
+  let pismoSlib = null;
+  function nactiPismo() {
+    if (window.FONTY_JS && window.FONTY_JS['LiberationSans-Regular.ttf']) return Promise.resolve(window.FONTY_JS['LiberationSans-Regular.ttf']);
+    if (pismoSlib) return pismoSlib;
+    pismoSlib = new Promise(ok => {
+      const s = document.createElement('script'); s.src = 'stitky_panely/fonty/LiberationSans-Regular.ttf.js';
+      s.onload = () => ok((window.FONTY_JS || {})['LiberationSans-Regular.ttf'] || null);
+      s.onerror = () => { pismoSlib = null; ok(null); };
+      document.head.appendChild(s);
+    });
+    return pismoSlib;
+  }
+  async function vykresPdf() {
+    const L = vykresTed(); if (!L) return;
+    try {
+      if (!window.jspdf) throw new Error('Knihovna jsPDF se nenačetla.');
+      const pismo = await nactiPismo();
+      const doc = KOLICKY_VYK.pdf(window.jspdf.jsPDF, L, { pismo, nazev: `${p.nazev || 'Kolíček'} – výkres` });
+      app.stahni(doc.output('blob'), app.jmeno('_vykres.pdf'), 'application/pdf');
+      if (!pismo) Dialog.info('Písmo se nepodařilo načíst – PDF je bez diakritiky.');
+    } catch (e) { Dialog.chyba('PDF se nepodařilo vytvořit: ' + e.message); }
+  }
+  const vykresSvg = (i) => { const L = vykresTed(); if (L) app.stahni(KOLICKY_VYK.svg(L[i]), app.jmeno(i ? '_vykres_pruzina.svg' : '_vykres.svg'), 'image/svg+xml'); };
+  $('btnVykresZobraz').addEventListener('click', () => { TrubkyGui.otevriZalozku('vykres'); kresliVykres(); });
+  $('btnVykresPdf').addEventListener('click', vykresPdf); $('btnVykresPdf2').addEventListener('click', vykresPdf);
+  $('btnVykresSvg').addEventListener('click', () => { vykresSvg(0); setTimeout(() => vykresSvg(1), 400); });
+  $('btnVykresSvg2').addEventListener('click', () => vykresSvg(vykresList));
+  document.querySelectorAll('[data-list]').forEach(b => b.addEventListener('click', () => {
+    vykresList = Number(b.dataset.list);
+    document.querySelectorAll('[data-list]').forEach(x => { x.classList.toggle('aktivni', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    kresliVykres();
+  }));
+  document.querySelector('[data-zalozka="vykres"]').addEventListener('click', () => setTimeout(kresliVykres, 0));
   /* ---------- odkaz: nový #p= i starý #k= (stejné kódování G3D.zakoduj); před přepsáním rozdělaného kolíčku se ptá ---------- */
   async function zOdkazu() {
     const m = /#[kp]=([zj][\w-]+)/.exec(location.hash);
@@ -549,6 +747,7 @@
     if (q != null) return `${fmt(q, 1)} mm`;
     if (p.pruzina === 'tlacna' && o.vinuta && !o.vinuta.chybi) return `${fmt(o.vinuta.L0 - o.vinuta.Li, 1)} mm`;
     if (o.dr.kov && o.mech) return `${fmt(o.mech.predpeti / RAD, 0)}°`;
+    if (p.pruzina === 'presmyk' && o.presmyk && !o.presmyk.chybi) return `${fmt(-o.presmyk.uhelVolny / RAD, 1)}°`;
     if (p.pruzina === 'gumicka' && o.mech.eps) return `${fmt(100 * o.mech.eps(0), 0)} %`;
     return '';
   }

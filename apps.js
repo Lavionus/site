@@ -743,12 +743,20 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/qr_generator.html",
         "nazev": "📱 QR generátor + čtečka",
-        "popis": "Vytvoří QR kód z textu či odkazu a přečte QR kód kamerou",
+        "popis": "QR kód z odkazu, Wi-Fi či kontaktu s tichou zónou, popiskem a tiskem",
         "stav": "beta",
         "tagy": [
           "qr kód",
           "čtečka",
-          "skener"
+          "skener",
+          "tichá zóna",
+          "wifi",
+          "vizitka",
+          "vcard",
+          "logo",
+          "svg",
+          "tisk",
+          "hromadně"
         ]
       },
       {
@@ -5712,6 +5720,54 @@ const KATALOG_SEKCE = [
         "stav": "vyvoj",
         "jen_cs": true,
         "tagy": ["přednáška", "router", "wi-fi", "wpa3", "wps", "síť pro hosty", "chytrá domácnost", "kamery", "dns", "rodičovská kontrola", "vpn", "veřejná wi-fi", "bezpečnost", "senioři", "kontrolní seznam"]
+      },
+      {
+        "soubor": "obsah/mimo_domov_prednaska.html",
+        "nazev": "📶 Přednáška: Internet mimo domov",
+        "popis": "Slidy o bezpečí ve škole, kavárně, vlaku i na nádraží",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "veřejná wi-fi", "falešná wi-fi", "USB nabíječka", "juice jacking", "cizí počítač", "škola", "kavárna", "nádraží", "nákupní centrum", "QR kód", "AirDrop", "bluetooth", "krádež telefonu", "PIN", "sociální sítě", "dovolená", "děti", "mládež", "senioři", "kontrolní seznam"]
+      },
+      {
+        "soubor": "obsah/qr_prednaska.html",
+        "nazev": "🔳 Přednáška: QR kódy naplno",
+        "popis": "Slidy a dílna: QR na web, platby, Wi-Fi, kontakty a jak nenaletět",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "workshop", "dílna", "QR kód", "QR platba", "SPAYD", "Wi-Fi QR", "vizitka", "vCard", "skenování", "čtečka QR", "quishing", "podvody", "parkovací automat", "palubenka", "eSIM", "dynamický QR kód", "oprava chyb", "mládež", "senioři", "rodiče"]
+      },
+      {
+        "soubor": "obsah/pamet_prednaska.html",
+        "nazev": "🧠 Přednáška: Telefon jako druhá paměť",
+        "popis": "Slidy a dílna: fotka místo poznámky, hledání ve fotkách, připomínky",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "workshop", "dílna", "paměť", "zapomínání", "fotky", "hledání ve fotkách", "Google Fotky", "účtenka", "záruka", "typový štítek", "parkování", "připomínky", "připomínka podle místa", "kalendář", "STK", "termíny", "poznámky", "nákupní seznam", "lokátor", "AirTag", "uzamčená složka", "senioři", "mládež", "kontrolní seznam"]
+      },
+      {
+        "soubor": "obsah/doprava_prednaska.html",
+        "nazev": "🚆 Přednáška: Doprava bez stresu",
+        "popis": "Slidy a dílna: spojení, zpoždění, jízdenky a parkování v telefonu",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "workshop", "dílna", "doprava", "spojení", "IDOS", "jízdní řád", "zpoždění vlaku", "poloha vlaku", "jízdenka v mobilu", "Můj vlak", "MHD", "parkování aplikací", "dálniční známka", "edalnice", "navigace", "kolony", "taxi", "sdílená kola", "palubní vstupenka", "sdílení polohy", "senioři", "mládež", "kontrolní seznam"]
+      },
+      {
+        "soubor": "obsah/hlas_prednaska.html",
+        "nazev": "🗣️ Přednáška: Mluv místo psaní",
+        "popis": "Dvě části s dílnou: mikrofon místo psaní a hlasový asistent",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "workshop", "dílna", "soutěž", "hlas", "diktování", "hlasové zadávání", "Gboard", "hlasový asistent", "Gemini", "Siri", "WhatsApp", "Google Keep", "hlasová poznámka", "minutka", "budík", "připomínka", "předčítání", "přístupnost", "přepis řeči", "titulky", "nedoslýchaví", "hlasová zpráva", "senioři", "dyslexie", "stopky"]
+      },
+      {
+        "soubor": "obsah/klid_prednaska.html",
+        "nazev": "🔕 Přednáška: Méně času na telefonu",
+        "popis": "Slidy a dílna: oznámení, režimy, spánek a limity – telefon jako sluha",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "workshop", "dílna", "čas u obrazovky", "digitální rovnováha", "závislost na mobilu", "oznámení", "nerušit", "soustředění", "režim spánku", "večerka", "stupně šedi", "časovač aplikací", "limity", "sociální sítě", "scrollování", "FOMO", "rodičovská kontrola", "rodina", "teenageři", "senioři", "kalkulačka času", "výzva"]
       }
     ]
   },

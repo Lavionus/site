@@ -320,6 +320,7 @@
           <button id="btnPredchozi" title="Předchozí (← nebo P)">◀ Předchozí</button>
           <button id="btnDalsi" class="hlavni" title="Další (→ nebo N)">Další ▶</button>
           <button id="btnVideno" title="Označit jako zhlédnuté (M)">☐ Zhlédnuto</button>
+          <button id="btnNahodny" title="Jiný náhodný díl seriálu (R)">🎲 Náhodný díl</button>
         </div>
         <div class="tlacitka vpravo">
           <button id="btnCela" title="Celá obrazovka i s ovládáním (F)">⛶ Celá obrazovka</button>
@@ -329,7 +330,7 @@
         </div>
         <div class="info">
           <span id="prehInfo"></span>
-          <span class="klavesy"> · <kbd>←</kbd><kbd>→</kbd> díly · <kbd>M</kbd> zhlédnuto · <kbd>F</kbd> celá obrazovka · <kbd>Esc</kbd> zavřít
+          <span class="klavesy"> · <kbd>←</kbd><kbd>→</kbd> díly · <kbd>M</kbd> zhlédnuto · <kbd>R</kbd> náhodný díl · <kbd>F</kbd> celá obrazovka · <kbd>Esc</kbd> zavřít
             (po kliknutí do videa klávesy chytá přehrávač – stačí kliknout vedle)</span>
         </div>
       </div>
@@ -440,6 +441,17 @@
     if (i >= 0 && !jeVideno(dily[i])) return dily[i];
     const zaPoslednim = dily.slice(i + 1).find(v => !jeVideno(v));
     return zaPoslednim || dily.find(v => !jeVideno(v)) || null;
+  }
+
+  // Náhodný díl: přednostně nezhlédnutý a přehratelný, ne ten právě puštěný;
+  // když už žádný nezbývá, losuje se ze všech přehratelných.
+  function nahodnyDil(dily, krome) {
+    const hratelne = dily.filter(v => !nedostupne(v));
+    const zdroj = hratelne.length ? hratelne : dily;
+    const jine = zdroj.filter(v => !krome || v.id !== krome.id);
+    const nove = jine.filter(v => !jeVideno(v));
+    const vyber = nove.length ? nove : jine.length ? jine : zdroj;
+    return vyber.length ? vyber[Math.floor(Math.random() * vyber.length)] : null;
   }
 
   const bezDiakritiky = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -597,6 +609,12 @@
     } else if (dily.length) {
       const b = el('button', 'hlavni', '↻ Vše zhlédnuto – znovu od začátku');
       b.onclick = () => prehraj(dily[0]);
+      tl.appendChild(b);
+    }
+    if (dily.length > 1) {
+      const b = el('button', '', '🎲 Náhodný díl');
+      b.title = 'Pustí náhodně vybraný díl – přednostně některý, který jsi ještě neviděl';
+      b.onclick = () => { const d = nahodnyDil(dily); if (d) prehraj(d); };
       tl.appendChild(b);
     }
     if (videno || divani.posledni[nazev]) {
@@ -890,6 +908,7 @@
     const v = stav.fronta[stav.aktualni];
     const sDily = !!(v && v.serial);
     $('okno').classList.toggle('s-dily', sDily);
+    $('btnNahodny').hidden = !sDily || stav.fronta.length < 2;
     if (!sDily) return;
     const dily = stav.fronta;
     $('dilyNazev').textContent = v.serial;
@@ -1052,6 +1071,10 @@
     aktualizujVideno();
     vykresliDily();
   };
+  $('btnNahodny').onclick = () => {
+    const d = nahodnyDil(stav.fronta, aktualniVideo());
+    if (d) hraj(stav.fronta.indexOf(d));
+  };
   $('btnCela').onclick = celaObrazovka;
   $('btnOkno').onclick = () => oknoPrehravace(aktualniVideo());
   $('btnKopirovat').onclick = () => kopiruj(odkazVidea(aktualniVideo().id), 'Odkaz zkopírován');
@@ -1071,6 +1094,7 @@
       : e.key === 'ArrowLeft' || e.key === 'PageUp' || e.code === 'KeyP' ? 'zpet'
       : e.key === 'ArrowRight' || e.key === 'PageDown' || e.code === 'KeyN' ? 'dal'
       : e.code === 'KeyM' ? 'videno'
+      : e.code === 'KeyR' ? 'nahodny'
       : e.code === 'KeyF' ? 'cela' : '';
     if (!k) return;
     e.preventDefault();
@@ -1081,6 +1105,7 @@
     else if (k === 'zpet') dalsiVFronte(-1);
     else if (k === 'dal') dalsiVFronte(1);
     else if (k === 'videno') $('btnVideno').click();
+    else if (k === 'nahodny') { if (!$('btnNahodny').hidden) $('btnNahodny').click(); }
     else if (k === 'cela') celaObrazovka();
   });
 
@@ -1111,7 +1136,7 @@
   podleAdresy();
 
   // Pro testy.
-  window.NAHNOJI = { rozeberVstup, vsechnaVidea, serialy, dalsiDil, otevri, prehraj, zavri, stav, divani, JE_HTTPS, vkladat: () => vkladat };
+  window.NAHNOJI = { rozeberVstup, vsechnaVidea, serialy, dalsiDil, nahodnyDil, otevri, prehraj, zavri, stav, divani, JE_HTTPS, vkladat: () => vkladat };
 })();
 </script>
 </body>

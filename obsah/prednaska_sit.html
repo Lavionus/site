@@ -585,6 +585,13 @@
         @container (max-height: 90px) {
             #pres .image-content img { display: none; }
         }
+        /* Nízké okno (projektor 1366×768, 1280×720): celý slide o kousek menší, ať text nepřeteče. */
+        @media (min-width: 761px) and (max-height: 800px) { html { font-size: 15px; } }
+        @media (min-width: 761px) and (max-height: 740px) { html { font-size: 14px; } }
+        /* Dlouhý kontrolní seznam ve dvou sloupcích (slide bez obrázku) */
+        @media (min-width: 1000px) { #seznam.seznam-sloupce { columns: 2; column-gap: 36px; } #seznam.seznam-sloupce h3 { break-after: avoid; } }
+        #seznam.seznam-sloupce h3:first-child { margin-top: 0; }
+        #seznam.seznam-sloupce .seznam-polozka { break-inside: avoid; }
     </style>
 </head>
 <body>
@@ -706,7 +713,7 @@
                     <li><strong>Název sítě:</strong> bez jména, příjmení a adresy. Skrytí názvu sítě nechrání.</li>
                 </ul>
                 <div class="highlight-box">
-                    📅 WPA3 je povinné pro certifikaci Wi-Fi 6 od července 2020 a pásmo 6 GHz (Wi-Fi 6E a 7) jiné šifrování nepřipouští. Starší routery bez WPA3 jsou ale v domácnostech pořád běžné.<br>
+                    📅 WPA3 je od července 2020 povinné pro všechna nově certifikovaná Wi-Fi zařízení a pásmo 6 GHz (Wi-Fi 6E a 7) jiné šifrování nepřipouští. Starší routery bez WPA3 jsou ale v domácnostech pořád běžné.<br>
                     <small style="color: var(--text-muted);">Zdroj: Wi-Fi Alliance. Stav k 17. 11. 2026.</small>
                 </div>
             </div>
@@ -1011,10 +1018,7 @@
                     <button type="button" class="nav-btn" id="seznam-tisk-btn" title="Vytisknout prázdný seznam na A4">🖨️ Seznam k tisku</button>
                     <button type="button" class="nav-btn" id="seznam-vymaz" title="Odškrtnout vše">↺ Vymazat</button>
                 </p>
-                <div id="seznam"></div>
-            </div>
-            <div class="image-content">
-                <img loading="lazy" decoding="async" src="prednaska_sit/n18.webp" alt="Kontrolní seznam u routeru">
+                <div id="seznam" class="seznam-sloupce"></div>
             </div>
         </div>
     </div>
@@ -1104,7 +1108,7 @@
         const nextImg = slides[currentSlide + 1]?.querySelector('img[loading="lazy"]');
         if (nextImg) nextImg.loading = 'eager';
 
-        try { localStorage.setItem('webapp_prednaska_sit_slide', currentSlide); } catch (e) {}
+        try { localStorage.setItem('webapp_prednaska_sit_slide', currentSlide); localStorage.setItem('webapp_prednaska_sit_slide_cas', Date.now()); } catch (e) {}
     }
 
     function changeSlide(dir) {
@@ -1216,7 +1220,16 @@
     // ── Init ──
     document.getElementById('total-slides').textContent = totalSlides;
     let savedSlide = 0;
-    try { savedSlide = parseInt(localStorage.getItem('webapp_prednaska_sit_slide') || '0') || 0; } catch (e) {}
+    // Po pauze delší než 5 minut (od posledního otevření) začít znovu od prvního slidu
+    const PAUZA_MS = 5 * 60 * 1000;
+    try {
+        const posledne = parseInt(localStorage.getItem('webapp_prednaska_sit_slide_cas') || '0') || 0;
+        if (Date.now() - posledne <= PAUZA_MS) savedSlide = parseInt(localStorage.getItem('webapp_prednaska_sit_slide') || '0') || 0;
+    } catch (e) {}
+    // čas „naposledy otevřeno“ se obnovuje, dokud je přednáška načtená (i když na jednom slidu stojíte dlouho)
+    const oznacCas = () => { try { localStorage.setItem('webapp_prednaska_sit_slide_cas', Date.now()); } catch (e) {} };
+    setInterval(oznacCas, 30000);
+    addEventListener('pagehide', oznacCas);
     goTo(Math.min(savedSlide, totalSlides - 1));
 </script>
 <script src="prednaska_sit/jadro.js"></script>

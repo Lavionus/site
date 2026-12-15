@@ -562,6 +562,9 @@
         @container (max-height: 90px) {
             #pres .image-content img { display: none; }
         }
+        /* Nízké okno (projektor 1366×768, 1280×720): celý slide o kousek menší, ať text nepřeteče. */
+        @media (min-width: 761px) and (max-height: 800px) { html { font-size: 15px; } }
+        @media (min-width: 761px) and (max-height: 740px) { html { font-size: 14px; } }
     </style>
 </head>
 <body>
@@ -971,7 +974,7 @@
         const nextImg = slides[currentSlide + 1]?.querySelector('img[loading="lazy"]');
         if (nextImg) nextImg.loading = 'eager';
 
-        try { localStorage.setItem('webapp_podvody_pres_slide', currentSlide); } catch (e) {}
+        try { localStorage.setItem('webapp_podvody_pres_slide', currentSlide); localStorage.setItem('webapp_podvody_pres_slide_cas', Date.now()); } catch (e) {}
     }
 
     function changeSlide(dir) {
@@ -1083,7 +1086,16 @@
     // ── Init ──
     document.getElementById('total-slides').textContent = totalSlides;
     let savedSlide = 0;
-    try { savedSlide = parseInt(localStorage.getItem('webapp_podvody_pres_slide') || '0') || 0; } catch (e) {}
+    // Po pauze delší než 5 minut (od posledního otevření) začít znovu od prvního slidu
+    const PAUZA_MS = 5 * 60 * 1000;
+    try {
+        const posledne = parseInt(localStorage.getItem('webapp_podvody_pres_slide_cas') || '0') || 0;
+        if (Date.now() - posledne <= PAUZA_MS) savedSlide = parseInt(localStorage.getItem('webapp_podvody_pres_slide') || '0') || 0;
+    } catch (e) {}
+    // čas „naposledy otevřeno“ se obnovuje, dokud je přednáška načtená (i když na jednom slidu stojíte dlouho)
+    const oznacCas = () => { try { localStorage.setItem('webapp_podvody_pres_slide_cas', Date.now()); } catch (e) {} };
+    setInterval(oznacCas, 30000);
+    addEventListener('pagehide', oznacCas);
     goTo(Math.min(savedSlide, totalSlides - 1));
 </script>
 <script src="prednasky_tisk.js"></script>
