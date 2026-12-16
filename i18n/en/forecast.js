@@ -646,4 +646,5 @@ I18N.pridej('en', {
   'celá ČR': 'all of Czechia',
   'celé území ČR': 'the whole of Czechia',
   'Platí pro': 'Applies to',
+  'Hranice ČR': 'Czech border',
 });

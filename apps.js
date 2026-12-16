@@ -5768,6 +5768,14 @@ const KATALOG_SEKCE = [
         "stav": "vyvoj",
         "jen_cs": true,
         "tagy": ["přednáška", "workshop", "dílna", "čas u obrazovky", "digitální rovnováha", "závislost na mobilu", "oznámení", "nerušit", "soustředění", "režim spánku", "večerka", "stupně šedi", "časovač aplikací", "limity", "sociální sítě", "scrollování", "FOMO", "rodičovská kontrola", "rodina", "teenageři", "senioři", "kalkulačka času", "výzva"]
+      },
+      {
+        "soubor": "obsah/platby_prednaska.html",
+        "nazev": "📲 Přednáška: Platím telefonem",
+        "popis": "Slidy a dílna: Google Pay, Apple Pay a QR platba bezpečně",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["přednáška", "workshop", "dílna", "placení", "platba mobilem", "Google Pay", "Apple Pay", "Peněženka Google", "Apple Wallet", "hodinky", "NFC", "bezkontaktní platba", "token", "QR platba", "faktura", "terminál", "e-shop", "podvody", "kód z SMS", "falešný bankéř", "bazar", "peníze omylem", "ztracený telefon", "limity", "upozornění", "senioři", "teenageři", "simulátor"]
       }
     ]
   },

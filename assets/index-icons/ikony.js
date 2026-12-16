@@ -663,6 +663,7 @@ const KATALOG_IKONY = {
   "obsah/doprava_prednaska.html": "pages/page-doprava_prednaska",
   "obsah/hlas_prednaska.html": "pages/page-hlas_prednaska",
   "obsah/klid_prednaska.html": "pages/page-klid_prednaska",
+  "obsah/platby_prednaska.html": "pages/page-platby_prednaska",
   "obsah/valka_ukrajina.html": "pages/page-valka_ukrajina",
   "obsah/zpravy.html": "pages/page-zpravy",
   "obsah/about.html": "pages/page-about",

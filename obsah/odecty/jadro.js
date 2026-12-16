@@ -688,14 +688,15 @@
     });
     return csvRadky(radky);
   }
-  /* Import CSV odečtů: sloupce datum;měřidlo;stav (volitelně stav NT, zdroj, poznámka, objekt, výrobní číslo).
+  /* Import CSV odečtů: sloupce datum;měřidlo;stav (volitelně stav NT, zdroj, poznámka, objekt, výrobní číslo,
+     výměna – konec starého, výměna – start nového; tak je zapisuje i export a skript Odečet pro Scriptable).
      Měřidlo se hledá podle výrobního čísla, ID nebo názvu (bez ohledu na velikost písmen a diakritiku). */
   function bezDiakritiky(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
   function importCsvOdectu(data, text, objektId) {
     const radky = ctiCsv(text);
     const vys = { pridano: 0, upraveno: 0, chyby: [] };
     if (!radky.length) return vys;
-    let sl = { datum: 0, meridlo: 1, stav: 2, nt: -1, zdroj: -1, poznamka: -1, objekt: -1, cislo: -1 };
+    let sl = { datum: 0, meridlo: 1, stav: 2, nt: -1, zdroj: -1, poznamka: -1, objekt: -1, cislo: -1, vKonec: -1, vStart: -1 };
     let start = 0;
     if (!ctiDatum(radky[0][0])) {               // hlavička
       const h = radky[0].map(bezDiakritiky);
@@ -710,6 +711,8 @@
         poznamka: najdiZac('poznamka', 'note'),
         objekt: najdi('objekt', 'misto'),
         cislo: najdiZac('vyrobni cislo', 'cislo meridla', 'serial'),
+        vKonec: h.findIndex(x => x.startsWith('vymena') && x.includes('konec')),
+        vStart: h.findIndex(x => x.startsWith('vymena') && x.includes('start')),
       };
       start = 1;
       if (sl.datum < 0 || sl.stav < 0 || (sl.meridlo < 0 && sl.cislo < 0)) {
@@ -745,6 +748,11 @@
       if (nt != null && registry(m).includes('nt')) zaznam.stavNT = nt;
       if (sl.zdroj >= 0 && r[sl.zdroj]) zaznam.zdroj = zdrojZTextu(r[sl.zdroj]);
       if (sl.poznamka >= 0 && r[sl.poznamka] != null && r[sl.poznamka] !== '') zaznam.poznamka = r[sl.poznamka];
+      const vKonec = sl.vKonec >= 0 ? cislo(r[sl.vKonec]) : null;
+      if (vKonec != null) {
+        const vStart = sl.vStart >= 0 ? cislo(r[sl.vStart]) : null;
+        zaznam.vymena = Object.assign({}, zaznam.vymena || {}, { konec: vKonec, start: vStart == null ? 0 : vStart });
+      }
       zaznam.upraveno = Date.now();
       if (existujici) vys.upraveno++; else { data.odecty.push(zaznam); vys.pridano++; }
     }
