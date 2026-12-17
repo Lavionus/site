@@ -232,6 +232,8 @@ Na terasách byli lidé.
 
 Edru je viděl v záři. Vysocí. Malí. Běželi nahoru po schodech, po žebřících, po stezkách vytesaných ve stěně. Malí nesli děti. Malí nesli i vysoké, staré, kteří nemohli jít. Edru viděl malého muže, který nesl na zádech vysokou ženu dvakrát větší, než byl on, a šel nahoru po žebříku, příčku po příčce, a žena měla ruce kolem jeho krku a oči zavřené.
 
+![Dno propasti žhne rudou září pod sloupem černého kouře s jiskrami, lidé prchají po terasách a žebřících, malý muž nese na zádech vysokou stařenu a Edru s očazenou tváří hledí vzhůru](obrazky/kap15_propast.webp)
+
 Ale kouř byl rychlejší.
 
 Kouř stoupal propastí a plnil terasy, jednu po druhé, odspodu nahoru, jako voda plní studnu. Kdo byl na terase, kterou kouř zaplnil, a nebyl už nahoře, ten se zastavil. Edru to viděl. Viděl lidi, kteří se zastavili. Viděl, jak si kleknou. Jak si lehnou.

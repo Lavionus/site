@@ -290,6 +290,8 @@ Chvíli seděli vedle sebe. Pak druhý natáhl krk a začal kamínky přesklád�
 
 A pak se první plaz otočil a podíval se dolů.
 
+![Na široké římse vysoké skály leží létající plaz nad řadami žlutých lesklých kamínků a rýh a dole pod holým dubem k němu vzhlížejí Avo a Wado](obrazky/kap17_plaz.webp)
+
 Na Ava.
 
 Avo to věděl. Nevěděl jak, ale věděl to. Ta malá protáhlá hlava se natočila, a oči v ní, které Avo neviděl, protože byly moc daleko i pro něj, se dívaly dolů, přes celou výšku skály, na jednoho člověka pod dubem, který se díval nahoru.

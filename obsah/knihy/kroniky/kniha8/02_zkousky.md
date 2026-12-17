@@ -218,6 +218,8 @@ Tabo ji chytil za loket a stáhl ji k zemi, do trávy. Nebylo to potřeba, ruce 
 
 Ilwe se dívala. Stará klisna šla v čele a stádo šlo za ní. Kam se stočila, tam se stočili všichni.
 
+![Ilwe a Tabo leží v suché trávě a dívají se, jak stádo malých hnědých koní za světlou starou klisnou táhne po pláni a po boku ho provází dlouhý nízký šedý tvar podobný skalnímu hřbetu](obrazky/kap02_stado_kone.webp)
+
 „A hřebec?“
 
 „Vzadu.“ Tabo ukázal bradou. Na konci stáda běžel tmavý kůň, větší než ostatní, s hlavou nízko u země, a hadovitě s ní kýval ze strany na stranu. Když nějaká klisna zaostala, vyrazil k ní a ona se vrátila do stáda. „On je žene. Ale vede ona. Kam jde stará, jde celé stádo. Když ji chceš, máš všechny.“

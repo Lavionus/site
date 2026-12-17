@@ -168,6 +168,8 @@ Pak ruku v Imřině dlani stiskla. Krátce. Slabě.
 
 Slunce se dotklo vrcholku fíkovníku.
 
+![Za svítání leží bělovlasá Ita pod fíkovníkem, Imra klečí a drží ji za ruku, kolem sedí linie, starý muž zvedá hlavu k písni a první paprsek se dotýká vrcholku koruny](obrazky/kap19_ita.webp)
+
 *
 
 Imra ji držela za ruku ještě dlouho potom.

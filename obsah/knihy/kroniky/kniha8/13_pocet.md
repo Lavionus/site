@@ -72,6 +72,8 @@ Pod poslední řadu začal skládat další. Kratší. A ještě kratší. „Na
 
 Někde kolem dvacáté zbyly v řadě tři kamínky. Pak dva. Pak jeden. Pod ním už nepoložil nic.
 
+![Senu v horní síni skládá u ohně z oblázků řady, které se zkracují až k jednomu kamínku, Tobe sedí pod stěnou krátkých čar v okru a celá Třetí mlčky přihlíží](obrazky/kap13_rady_kaminku.webp)
+
 „Dvacet pokolení,“ řekl. „Možná třicet, když budeme mít štěstí. Pak tu nebude nikdo.“
 
 *

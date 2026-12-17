@@ -154,6 +154,8 @@ Eki počítala před všemi.
 
 Vysypala mísu na zem pod pruhem a rozdělila kamínky na dvě hromádky. Pak z nich skládala řady. Světlé do řad nalevo, tmavé napravo, po čtyřech, jak se skládají tečky. Nespěchala. Lidé se naklonili dopředu a ti vzadu vstali. Nikdo nemluvil. Senu se díval na její ruce, jak berou kamínek po kamínku. Myslel na svou mísu kamínků ve Třetí, na řady, které se směrem dolů zkracovaly.
 
+![Ve sněmovní síni skládá Eki pod svítícím pruhem světlé valounky a tmavé pazourky do řad po čtyřech, celá síň se naklání dopředu a vpředu leží Tobe na nosítkách](obrazky/kap18_hlasovani.webp)
+
 Tyhle řady rostly. Obě. Chvíli to vypadalo, že rostou stejně.
 
 Pak tmavým došel dech. Pár kamínků ještě zbylo, pak už jen jeden, a pak žádný. Světlé řady šly ještě kus dál. Ne o moc. Zbytek by se vešel do dvou dlaní.

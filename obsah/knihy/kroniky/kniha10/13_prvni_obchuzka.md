@@ -186,6 +186,8 @@ Nolu se dívala na pruh.
 
 Nolu mlčela. Edru sundal dlaň a pruh zhasl. Vzal Nolu za ruku. Otočil jí dlaň nahoru a položil na ni svůj ukazováček. A pomalu, jako se kreslí dítěti do písku, jí do dlaně nakreslil znak.
 
+![Edru a Nolu klečí u ohně na terase nad studnou a Edru jí ukazovákem kreslí do dlaně znak](obrazky/kap13_znak_do_dlane.webp)
+
 Krátký tah. Oblouk. Ještě jeden tah, přes něj.
 
 „Znáš ho?“ zeptal se.

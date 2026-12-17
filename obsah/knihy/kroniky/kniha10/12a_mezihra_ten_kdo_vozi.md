@@ -208,6 +208,8 @@ Ide chvíli stála. Pak si stoupla vedle ní a začala zametat větví. Moc jí 
 
 Kousek od včerejší pukliny se Ahle zastavila a ukázala dolů. Ide si klekla. V tenké škvíře, kde se držel prach, stál stonek jako vlas a na něm dva lesklé lístky, menší než nehet.
 
+![Na prázdné šedé plotně za svítání ukazuje stará Ahle s koštětem dolů a malá Ide klečí u pukliny se semenáčkem v prstech](obrazky/kap12a_zametani.webp)
+
 „Tohle,“ řekla Ahle. „Až to uvidíš, vytáhni to hned. Dokud je to malé.“
 
 „Proč?“

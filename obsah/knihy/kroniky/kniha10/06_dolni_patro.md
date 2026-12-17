@@ -140,6 +140,8 @@ Pelo položil prsty na nejspodnější čáry. Byly mělké a uhlazené, tolik l
 
 „Odtud dolů,“ řekl Pelo a ukázal z nejvyšší čáry přes ústí po schodech až dolů k hladině studny, tak hluboko, že na to bylo potřeba sklonit hlavu, „už nikdo nic nevyryl.“
 
+![Pelo u ústí dolního patra ve stěně studny sahá na nejvyšší čáru Jevina žebříku, Nabi klečí vedle něj a hladina leží hluboko dole](obrazky/kap06_jevin_zebrik.webp)
+
 „Proč?“
 
 Pelo pokrčil rameny.

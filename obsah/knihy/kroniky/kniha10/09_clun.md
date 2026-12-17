@@ -106,6 +106,8 @@ A Rasi, malý, nesl z lesa kmínek na rameni, sám, a ani se nezadýchal.
 
 Lusa stála v člunu. Bosá, v půl zad černá od uhlí, s ulitou v ruce. Viděla ho první.
 
+![Na mýtině u vyvráceného vlnovce stojí Lusa v doutnajícím vydlabaném člunu, kolem pracuje šest mladých a Rasi nese kmen, zatímco je Edru pozoruje z okraje](obrazky/kap09_clun.webp)
+
 Narovnala se. Ostatní se po ní otočili, pak po něm, a pak se všichni zastavili, jako se zastaví malí, když vstoupí do vody vysoký.
 
 „Chtěla jsem ti ho ukázat,“ řekla Lusa. „Až bude plavat.“

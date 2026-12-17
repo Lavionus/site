@@ -66,6 +66,8 @@ Avo se zastavil vedle Ity. Taky mhouřil oči. Byl vyšší než Tarem i než Da
 
 Tarem si ho prohlížel. Imra ten pohled znala. Takhle se v První dívali na nový pruh nebo na zrno, které přišlo z mělčiny, aby se dalo poznat, jestli je dobré na setí. Dlouhé ruce. Dlouhé prsty. Velké oči. Úzká ramena, úzký hrudník. Tarem si ho prohlédl celého a nijak to neskrýval.
 
+![U řady bílých kamenů stojí bělovlasý Tarem s holí, Imra a Dauro a za kameny proti nim vysoká bělovlasá Ita a ještě vyšší Avo, oba mhouří oči do slunce](obrazky/kap04_tarem.webp)
+
 „Je vám v noci chladno?“ zeptal se.
 
 Avo se na něj díval.

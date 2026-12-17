@@ -8,6 +8,8 @@ Stáli v síni u teplé vody, ráno, kdy tam ještě nikdo nebyl, a Lomi mu nabr
 
 Edru třel. Tuk se ve vodě srážel do šedých chomáčků a odplouval, a s ním odcházelo černo. Ne všechno. Pod nehty zůstalo, v rýhách kolem kloubů. Ale dlaně byly zase dlaně. Růžové, odřené, jeho.
 
+![Lomi drží Edrua za zápěstí a v teplé vodě mu smývá lojem a pískem saze z dlaní, vedle stojí kamenná miska s lojem](obrazky/kap18_myti_rukou.webp)
+
 Obracel je před sebou.
 
 „Ty sis je nechtěl umýt,“ řekl Lomi.

@@ -36,6 +36,8 @@ Odešel. Imra seděla dál.
 
 Teď už byla tma a lidé spali. Pod převisy dohasínaly ohně. Měsíc stál nad rovinou, skoro celý, a díval se do díry, a voda dole mu svit vracela, daleko pod okrajem. A na provazech, které visely k hladině, byl vidět tmavý pruh, kde byly mokré. Na každém stejně vysoko. Na dlaň nad hladinou.
 
+![Měsíční noc nad modrou dírou: Imra sedí na okraji plošiny, Tarem jí holí ukazuje na provazy visící k hladině a pod převisy dohasínají ohně spáčů](obrazky/kap12_noc_dira.webp)
+
 Večer byla voda výš. Teď byla níž. A nikdo z ní celou noc nebral.
 
 Imra se dívala na ty tmavé pruhy a myslela na značky v Druhé. *Vždycky jen dolů.* Takhle rychle? Za jeden večer?

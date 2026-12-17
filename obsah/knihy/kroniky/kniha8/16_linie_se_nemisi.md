@@ -118,6 +118,8 @@ Senu si sedl na zem vedle nosítek.
 
 Noc byla jasná. Nad lesem stály hvězdy a z propasti stoupal teplý vzduch. Byl cítit kouřem z výklenků a vodou z hloubky. Kolem v suché trávě cvrčci. Tisíce, všude, jedno velké cvrkání, které se ozývalo odevšad a nikde.
 
+![Hvězdná noc na okraji propasti První: Tobe leží na nosítkách zabalený do kožešin, Senu sedí nad ním a dole ve stěnách propasti svítí ohně výklenků](obrazky/kap16_okraj_propasti.webp)
+
 „Slyšíš je?“ zeptal se Tobe.
 
 „Cvrčky?“

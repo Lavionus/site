@@ -70,6 +70,8 @@ Edru se díval na tu krátkou řadu světla. Byla dlouhá jako jeho nehet. Možn
 
 Zvedla válec, s námahou, oběma rukama, a vložila ho do písaře. Edru nejdřív nepochopil jak. Písař neměl žádný otvor. Pak uviděl, že se hřbet písaře pod válcem prohnul. Ne jako kůže. Jako voda, do které se pomalu položí kámen. Válec do něj zapadl a písař ho držel.
 
+![Umírající Abet leží v suché síni na kožešinách s válcem v písaři na klíně, Edru klečí vedle ní, ve stěně je otevřený zazděný výklenek a u vchodu spí Pita](obrazky/kap02_valec_abet.webp)
+
 Pruh se změnil. Teď ukazoval něco jiného. Dlouhou řadu, tak hustou, že ji Edru nedokázal rozeznat po jednotlivých tazích, jen jako proužek světla s tmavými místy.
 
 „Vrstvy,“ řekla Abet. „Válec se píše po vrstvách, jedna pod druhou. Jako když se do skály ukládá kámen. Kolik jich je, nevím přesně. Hodně. Víc, než kolik je teček na všech pruzích Čtvrté.“ Ukázala hubeným prstem. „Tady je začátek. Vidíš?“

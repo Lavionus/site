@@ -228,6 +228,8 @@ Ruka přišla po stěně.
 
 Ilwe ji neslyšela. Uviděla ji až ve chvíli, kdy se zastavila na kraji oblázkového břehu. Byla to ruka, která nosí. Možná ta od Kořenové studny, možná jiná. Sešla po holé skále mezi hnízdy z bláta, ptáci kolem ní vylétli a křičeli. Teď stála na oblázcích, dlouhá jako dva muži, se všemi těmi nohami, a nehýbala se.
 
+![Ptačí studna v ranní páře: Ilwe stojí po pás ve vodě s dlaněmi na hrudi Kesy a Farua, lidé na svahu ztuhli a na oblázkovém břehu nehybně stojí ruka, která nosí, hladká a bledá na mnoha nohách](obrazky/kap04_ptaci_studna.webp)
+
 Nic neudělala. Jen tam stála.
 
 A muži ve vodě se jeden po druhém přestali hýbat. Ilwe to cítila pod dlaněmi. Kesovo srdce, Faruovo srdce, pomaleji, pomaleji. Kdosi za Kesou vyšel z vody, pak další. Faruovi kamarádi couvli. Nikdo nic neřekl. Jako když dítě dělá něco, co nesmí, a pak se otočí a uvidí, že u zástěny stojí matka. A přitom ruka neměla oči. Ani se nedívala.

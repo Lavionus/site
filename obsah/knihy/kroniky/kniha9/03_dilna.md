@@ -142,6 +142,8 @@ Zastavili se každý na své straně. Mezi nimi kámen, bílý, po kolena. Pak s
 
 Sedli si. Dauro na cestu, Avo do trávy na druhé straně, oba zády ke kameni, takže se o něj opírali každý z jedné strany a dívali se každý jinam. Takhle sedávali jako kluci. Imra je nachytala mockrát. Nikdy jí nepřišlo, že by tím porušovali něco, co je napsané.
 
+![Dauro na cestě a Avo v trávě sedí zády o týž hraniční kámen, Dauro rozhazuje rukama, Avo se dívá do nebe a Imra je pozoruje zpoza keře](obrazky/kap03_bratri.webp)
+
 Mluvili. Imra je neslyšela. Viděla jen Daurovy ruce. Dauro mluvil rukama, odmalička, jako jeho otec. Rozevřel je, jako by ukazoval něco širokého. Ukázal nahoru, nad stromy. Pak zase rozevřel ruce, ještě víc.
 
 Avo seděl bez hnutí. Hlavu měl zakloněnou o kámen a díval se do nebe.

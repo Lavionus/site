@@ -170,6 +170,8 @@ Avo otevřel pěst. Oba kamínky. Světlý a tmavý. Na dlani mu ležely vedle s
 
 Nepustil je do mísy. Sklonil se a položil je na zem vedle ní. Oba. Světlý a tmavý, vedle sebe, na bílý písek, který byl kdysi moře.
 
+![Vedle velké vápencové mísy leží na bílém písku světlý a tmavý kamínek, nad nimi se se skloněnou hlavou narovnává Avo, u mísy stojí Hila a sedí stará čtenářka](obrazky/kap11_misa.webp)
+
 Vrátil se na své místo.
 
 Nikdo je nezvedl.

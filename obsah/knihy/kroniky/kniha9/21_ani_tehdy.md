@@ -64,6 +64,8 @@ Wado se nepohnul.
 
 Wado se podíval na oštěp ve své ruce, jako by nevěděl, jak se tam vzal. Zabodl ho do země vedle kamene. Hrotem dolů. Pustil ho. Oštěp tam zůstal stát a chvěl se.
 
+![Noc novu pod Mléčnou dráhou: na hřebeni u kamenů stojí lidé z První s hořícími větvemi, bělovlasý Tarem bez ohně a oštěp zabodnutý do země, pod nimi čeká linie s vaky a Avo vpředu](obrazky/kap21_hreben.webp)
+
 Brin vedle Ava sundal ruku z nože.
 
 *

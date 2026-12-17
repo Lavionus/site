@@ -48,6 +48,8 @@ Varre se na něj podívala. Pak se podívala na stěnu.
 
 „Čtyřicet let,“ řekla. „Co by sis myslel.“
 
+![Varre a Edru sedí v nízké síni u svítící stěny jádra s dlaněmi na pruhu, u země prosvítá žhavá záře a ve vchodu stojí Tesu](obrazky/kap07_varre_jadro.webp)
+
 *
 
 Archiv byl o patro výš, nad síní jádra. Vedla k němu chodba, rovná a dlouhá, a celou její délkou běžely po obou stranách pruhy. Nízko, ve výšce pasu, jeden vedle druhého, tisíce znaků. A za chodbou síň, kulatá, se stěnami, které byly samý pruh, od podlahy až ke stropu, tak hustě, že nebylo vidět kámen.

@@ -163,3 +163,5 @@ Imra stála a dívala se nahoru, do světlíku, odkud padal.
 Pak natáhla ruku. Dlaní nahoru.
 
 Déšť jí padal do dlaně. Studený, jako voda ve studni pod Druhou. Přetekl jí mezi prsty a stekl po kameni dolů, k hladině, a nikdo mu neříkal kudy.
+
+![Prvním světlíkem padá do Druhé déšť na terasy a zahrady, děti stojí v dešti s otevřenými ústy a stará bělovlasá Imra nastavuje dešti dlaň](obrazky/kap23_dest.webp)

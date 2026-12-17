@@ -118,6 +118,8 @@ Chtěla jiné tělo. Kratší, ano. Ale širší. Těžší kostí a silnější
 
 Nakreslila to a dívala se na to celou noc. Hrudník jako sud, ramena široká, paže krátké, nohy pevné. Hlava velká, aby se do ní vešly oči. Oči velké a světlé jako voda ve stínu.
 
+![Iwa ve výklenku u kahanu kreslí uhlem na světlou kůži nižší, těžší postavu se sudovitým hrudníkem z boku a zepředu](obrazky/kap17_kresba_tvar.webp)
+
 Bylo to krásné. Iwa to věděla a nestyděla se za to. Nebylo to krásné jako tvář dívky nebo jako pole na mělčině. Bylo to krásné jako ruka, která drží přesně to, co má držet.
 
 *

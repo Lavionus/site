@@ -186,6 +186,8 @@ Položil válec na svah.
 
 Šikmo, podél svahu, jak ležel kámen pod převisem. Horní konec, ten se značkami, nahoru, ke stěně. Spodní k vodě. Pelo ho tam položil pomalu, aby nenarazil, a pak ho chvíli nepouštěl. Držel ho rukama a cítil, jak sedí. Na kameni. Pevně. Nehýbal se.
 
+![Pelo klečí v temné síni pod převisem a klade válec šikmo na svah nad černou hladinou, opodál stojí zlomený krápník](obrazky/kap20_ticho.webp)
+
 Pak sáhl dolů, ke spodnímu konci. Prsty šly po kameni dál, šikmo dolů, a za šířku dlaně, možná dvě, narazily na vodu.
 
 K vodě. Ne do ní.

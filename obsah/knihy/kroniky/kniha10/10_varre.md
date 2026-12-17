@@ -30,6 +30,8 @@ Uri se nehýbal.
 
 Uri ukázal šest prstů. Pak, protože to tak dělali dole, řekl: „Šestka.“
 
+![Na Esině terase v dešti sedí promoklá Varre s miskou u ohně, malý Uri jí ukazuje šest prstů a Edru se dívá ze schodů](obrazky/kap10_varre_uri.webp)
+
 Varre se na něj dívala. Edru stál na schodech pod terasou a viděl její obličej. Neměnil se. Jen hleděla, dlouho, jako když se čte řádek, který člověk zná zpaměti, a stejně ho čte znovu.
 
 „Kde spíš?“ zeptala se.

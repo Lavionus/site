@@ -168,6 +168,8 @@ Ve Třetí se píseň té, která zůstala, zpívala nad narozenými a nad mrtv�
 
 Kameny ležely přes ústí dolní chodby, tak jak je Duni s Kodem položili. Na jedné straně stála Třetí. Na druhé seděla Ama, s Gelou v náručí na Rutině vlně, opřená o stěnu, s hlavou nakloněnou kvůli stropu. Mezi nimi řada valounků, každý jako hlava.
 
+![Ama sedí v ústí dolní chodby za řadou valounků s Gelou na vlně a zpívá a Třetí na druhé straně kamenů zpívá píseň s ní](obrazky/kap22_pisen_pres_kameny.webp)
+
 Kdo měl začít, to nikdo nevěděl. Začínal Tobe. Vždycky. Senu se rozhlédl a viděl, že se všichni dívají na něj, a pak viděl, že se všichni dívají na Eki, a Eki se dívala na Amu.
 
 Ama zvedla hlavu. Začala zpívat. Potichu, skoro jen pro dítě.

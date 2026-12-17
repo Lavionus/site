@@ -158,6 +158,8 @@ Owa přestala plést.
 
 Neřekla to nahlas. Nemusela. Voda nesla hlas po celé síni.
 
+![Nolu sedí na kraji teplé vody s nohama ve vodě a mluví, stará Owa s bílým copem přestala plést a malí na lavicích i Lomi v ústí chodby mlčky poslouchají](obrazky/kap08_nolu_ctu.webp)
+
 „Pruhy. Okruhy. Sama.“ Nedívala se na Owu. Dívala se na vodu, na kamínky na dně. „Od dětství. Naučila jsem se to po nocích. Nejdřív tvary. Pak co dělají, než se něco stane. Třetí čerpadlo kašle. Čtenář to neslyšel, tak jsem mu to řekla. A on to zapsal.“
 
 Nikdo nic neřekl.

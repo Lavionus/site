@@ -298,6 +298,8 @@ Edru kývl.
 
 Uri se pustil Noliny ruky a natáhl dlaň nad studnu, do deště, a hleděl, jak se mu do ní sbírá voda. Když jí měl plnou, nevylil ji. Držel ji. Opatrně, aby nic neukápnulo.
 
+![Edru a Nolu sedí v prvním dešti na kraji tiché studny a malý Uri natahuje nad vodu dlaň s nachytaným deštěm](obrazky/kap21_prvni_dest.webp)
+
 „Co s tím?“ zeptal se.
 
 „Pohlídej to,“ řekl Edru.

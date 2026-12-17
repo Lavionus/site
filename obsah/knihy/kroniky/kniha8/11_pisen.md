@@ -242,6 +242,8 @@ Jednu.
 
 Dívala se na ni. Malou, černou, trochu rozmazanou, protože uhlík byl ještě teplý. Tečka. Jedno dítě. První dítě těch, kdo zůstali. Nikdo jí neřekl, že ho má zapsat. Ruka, která učí, se na něj neptala. Ruka se ptala jen na věk, a Asu ještě žádný věk neměl.
 
+![Večer pod převisem dělá Ilwe uhlíkem na holou zakouřenou skálu krátkou čáru a jednu tečku, u ohně spí novorozený Asu a Udu se dívá](obrazky/kap11_cara_tecka.webp)
+
 Kdyby tu byla Miu, řekla by, že je to málo. Ilwe by jí řekla, že každý řádek začíná jednou tečkou.
 
 Udu se za ní pohnula. Nespala. Dívala se na skálu a na čáru a na tečku, a Ilwe čekala, že řekne to, co jí říkala, když jako malá plakala nad tečkami.

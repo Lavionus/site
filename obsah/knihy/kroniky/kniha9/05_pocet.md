@@ -142,6 +142,8 @@ Zastavila se u kamene, kde stávala vždycky. Postavila kahan na zem vedle sebe.
 
 Avo stál za tím stromem. Tři kroky od kruhu světla. Viděl ji celou, každý vlas, který se jí uvolnil z uzlu, i šmouhu od uhlíku na hřbetu ruky, kterou si nesmyla. Viděl, že plakala. Možná cestou nahoru. Možná dole u pruhu.
 
+![Za soumraku stojí uplakaná Imra u hraničního kamene s kahanem na zemi a tři kroky za kruhem světla se za stromem skrývá Avo](obrazky/kap05_kahan.webp)
+
 „Avo, vím, že tam jsi.“
 
 Nevěděla to. Doufala. Kdyby to věděla, dívala by se na něj. Dívala se o kus vedle, na kmen jiného stromu.

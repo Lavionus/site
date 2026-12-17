@@ -1,5 +1,5 @@
 /* Vygenerováno: node tools/verze.mjs – neupravovat ručně. Stránka: [verze, datum poslední změny] */
-var VERZE_WEBU = 'v1153';
+var VERZE_WEBU = 'v1154';
 var VERZE_STRANEK = {"obsah/AI_prednaska.html":[10,"2026-12-15"],
 "obsah/AI_prednaska2.html":[3,"2026-12-15"],
 "obsah/AI_prednaska3.html":[3,"2026-12-15"],

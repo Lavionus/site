@@ -28,6 +28,8 @@ Dlouho o tom mluvili, jak to bude. Nakonec nemluvili o ničem. Imra mu jen řekl
 
 Avo zvedl dlaň z kamene. Podíval se na ni, jako by na ní něco zůstalo. Pak si přitáhl kolem ramen kůži, kterou mu Imra dala, protože prý tam, kam letí, fouká, a překročil kámen.
 
+![Za svítání překračuje Avo rohový kámen ohrady a sahá do trávy, Imra a Kaber stojí u kamene, linie hledí podél kamenů a na mýtině čeká hladký oblý tvar toho, kdo vozí](obrazky/kap08_rohovy_kamen.webp)
+
 Udělal to jedním krokem. Dlouhou nohou přes nízký kámen, jako se překračuje kořen. Na druhé straně se zastavil a díval se dolů, na své nohy v trávě.
 
 Bylo ticho. Linie za kameny nezpívala. Ani lidé z Druhé na kraji lesa nemluvili.

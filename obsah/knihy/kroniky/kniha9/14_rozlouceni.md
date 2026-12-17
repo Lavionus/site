@@ -232,6 +232,8 @@ Muži. Ranní píseň. Tu, kterou Avo slyšel každé ráno, co si pamatoval. Je
 
 Avo přecházel poslední. Položil dlaň na kámen. Na tu stranu bez znaku. Pak ho překročil.
 
+![Za soumraku přecházejí lidé linie s vaky a kůžemi přes rohový kámen, v čele vysoký muž s rukou na kameni, a Kaber s Imrou, která drží kamenný kahan, se dívají](obrazky/kap14_odchod.webp)
+
 Imra zvedla kahan a vydala se po stezce k První. Linie šla za ní. Avo poslední. Před sebou viděl všechno. Stezku, kořeny, záda Maru, malé světlo kahanu, kymácející se mezi stromy.
 
 Píseň za nimi nekončila. Slyšel ji ještě dlouho. Nejdřív celou, pak slabší, pak jen jeden hlas, pak další, který se přidal, když první došel do půlky. Pak už ji slyšel jen on.

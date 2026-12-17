@@ -4,6 +4,8 @@ Kamennou desku před teplou místností nechal Senu poprvé za život otevřenou
 
 Celý život ji každé ráno odsouval a zase zavíral. Jeho učitel to dělal stejně a učitel jeho učitele taky. Odsunout, podívat se, položit dlaň na pruh u vchodu, zavřít. Nikdo nevěděl proč. Teď deska stála opřená o stěnu síně a z otvoru za ní šlo do tmy měkké světlo barvy vody za poledne. Senu seděl na zemi u vchodu.
 
+![Z otevřené teplé místnosti vedle opřené kamenné desky jde měkké světlo, ven vychází mladá žena a Senu se slepým Tobem čekají u vchodu](obrazky/kap19_tepla_mistnost.webp)
+
 Dovnitř nechodil. Tam byla Iwa.
 
 Ženy přicházely jedna po druhé, šest dní za sebou. Senu je vítal u vchodu a Iwa je uvnitř přebírala. Co se tam dělo, Senu celé neviděl. Viděl ženu, jak vchází. Deska za ní nezapadla, protože ji nikdo nezavíral. Pak bylo ticho. Ne prázdné, plné, jako u kolébky. A po chvíli, někdy dlouhé, žena vyšla a byla bledá nebo klidná nebo obojí a šla nahoru spát.

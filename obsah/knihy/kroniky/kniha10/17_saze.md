@@ -204,6 +204,8 @@ Podržel ji tam. Dlouho. Edru slyšel, jak Lomi dýchá. Pak ruku zvedl.
 
 V černém zůstala dlaň.
 
+![V chodbě mrtvých zůstala v začerněném prázdném výklenku první světlá dlaň, Lomi zvedá ruku od kamene a za ním stojí Nolu s černýma rukama a Edru](obrazky/kap17_prvni_dlan.webp)
+
 Světlá. Pět prstů, roztažených. Celá, ostrá, s rýhami, s kloubem palce. Kámen tam, kde ruka ležela, prosvítal bílý, a kolem ní černo. Lomiho dlaň byla teď černá uprostřed. Vzal si z První, co se dalo vzít.
 
 Lomi se na ni díval.

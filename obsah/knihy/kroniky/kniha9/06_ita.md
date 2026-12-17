@@ -42,6 +42,8 @@ Ve tmě se něco pohnulo. Pak se tam, kde musela být Itina ruka, rozsvítila dv
 
 Ita držela brouka mezi nimi. Imra uviděla její tvář, zelenou a bledou, staré vrásky, které v tom světle vypadaly jako rýhy ve skále, a oči. Ita brouka nepotřebovala. Držela ho pro Imru.
 
+![Noc pod kořeny fíkovníku: stará Ita drží v dlani svítícího brouka, jehož zelené světlo jí osvětluje tvář, a naproti sedí Imra s koleny u brady](obrazky/kap06_svetlonos.webp)
+
 „Tak,“ řekla Ita. „Teď mě vidíš.“
 
 *

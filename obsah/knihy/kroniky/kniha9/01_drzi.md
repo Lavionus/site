@@ -94,6 +94,8 @@ Když se nad korunami vlnovců rozbřesklo, Sumi se vzbudila a holčička se pop
 
 Imra u toho klečela, jak se to v Druhé u dětí linie dělalo odjakživa. Ita jí uvolnila místo u Suminy hlavy. Ostatní ženy přešly blíž. Teď už je Imra viděla, v šedém ranním světle, které nemělo barvu. Stály kolem převisu, vysoké a štíhlé, s dlouhými krky a dlouhými prsty, s velkýma tmavýma očima, a dívaly se na ni. Na ni, ne na dítě.
 
+![Šedé svítání pod převisem: Sumi kojí novorozenou holčičku, u její hlavy klečí Imra s kamenným kahanem, vedle sedí bělovlasá Ita a kolem stojí vysoké štíhlé ženy linie](obrazky/kap01_lija.webp)
+
 Holčička sála. Tiše, pravidelně, jako by to dělala odjakživa. Ruce měla dlouhé a prsty na nich ještě vrásčité od vody, ve které devět měsíců plavala.
 
 „Lija,“ řekla Imra.

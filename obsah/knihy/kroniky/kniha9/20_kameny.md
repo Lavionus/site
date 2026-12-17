@@ -186,6 +186,8 @@ Na nejbližším dubu pod hřebenem seděl pták. Velký jako holub, hnědorůž
 
 Pták slétl z dubu na zem, kousek od kamene, u kterého Avo stál. Rozhrabal zobákem listí, rychle, na jednom místě, a vytáhl z hlíny žalud. Podržel ho v drápech a rozklovl. Odskákal pár kroků a hrabal znovu, ale tam nic nebylo. Odletěl s půlkou žaludu zpátky na dub.
 
+![Avo stojí ve větru na hřebeni mezi nově položenými hraničními kameny a hledí na holý dubový les až k zasněžené hoře, u jeho nohou vyhrabává sojka žalud a za ním nese Dauro další kámen](obrazky/kap20_sojka.webp)
+
 „Sojka,“ řekl Dauro za ním. Přišel s kamenem v náručí, a položil ho, a narovnal se. „Wado jí tak říká. Když padaly, zahrabala jich stovky. Teď je hledá.“
 
 „A pak je najde?“

@@ -76,6 +76,8 @@ Avo zvedl ruku a natáhl ji k ní. Hřbetem nahoru.
 
 Žena se ho dotkla. Prstem, rudým, mokrým, studeným. Přejela mu po hřbetu ruky jednou čarou, od kotníků prstů k zápěstí. Krátce. Pak ruku stáhla.
 
+![Za měsíčního svitu u pramene kreslí šedivějící žena s jizvou z lidí s těžkým čelem Avovi prstem rudou čáru okrem přes hřbet ruky, vedle stojí holčička s rudě natřeným kolenem a na kameni leží rudá kaše a tmavý kámen](obrazky/kap18_ruda_cara.webp)
+
 Avo se díval na rudou čáru na své kůži. V měsíci byla skoro černá.
 
 Žena vstala. Řekla holčičce něco krátkého. Holčička vstala taky, a kulhala, ale šla. Za nimi vyšli z tmy ostatní. Muži, druhá žena. Klekli si k prameni, jeden po druhém, a pili z dlaní. Na Ava se nedívali. Avo se nedíval na ně. Díval se na vodu.

@@ -248,6 +248,8 @@ Imra se otočila poslední. Za ní, na samém okraji stínu, kde se nikdo neposa
 
 A vstal. Vstával dlouho, jak vstávají všichni z linie, celou svou výškou, až byl pod nízkým převisem vyšší než všichni ostatní a musel sklonit hlavu, aby se nedotkl kamene.
 
+![Sněm pod nízkým převisem u díry: uprostřed sedícího davu stojí v prázdném kruhu Avo se skloněnou hlavou, aby nenarazil do skály, a všichni k němu vzhlížejí](obrazky/kap10_snem.webp)
+
 Nikdo nikdy neviděl svěřence stát na sněmu.
 
 Imra neřekla nic. Tohle už nebylo její.

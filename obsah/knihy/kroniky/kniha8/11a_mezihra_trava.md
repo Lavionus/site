@@ -42,6 +42,8 @@ A pamatovala si trs v ruce.
 
 Chytila ho u kořene, oběma rukama, jak se to dělalo. Ne za stébla, ta by se utrhla a kořen by zůstal. Za kořen, hluboko v puklině, kde byla hlína vlhká a studená. Trs se nechtěl pustit. Kořeny měl zapuštěné do skály, do každé škvíry, a Šemi cítila, jak se drží, jak se zarývá. Táhla. Pomalu, aby nerozlámala kořeny. Trs povolil kousek. Pak další.
 
+![Šemi visí na šňůře uvázané kolem rozštípnutého balvanu pod hranou útesu nad mělkým mořem a vytrhává z pukliny poslední zralý trs trávy](obrazky/kap11a_trs_utes.webp)
+
 Pak vyjel celý. S hlínou a s kořeny, bílými a tenkými jako vlasy, s kamínky, které se do nich zapletly.
 
 Šemi ho držela proti nebi. Klasy se jí kývaly nad hlavou. Pak ho opatrně, celý, strčila do vaku a vak stáhla řemenem tak pevně, že se nemohl otevřít, a teprve potom začala lézt nahoru.

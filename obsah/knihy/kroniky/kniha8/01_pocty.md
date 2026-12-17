@@ -30,6 +30,8 @@ Ilwe to přečetla a chvíli mlčela.
 
 Ilwe se zasmála, potichu, aby nevzbudila Taba. Miu se urazila, ale jen na chvíli. Pak se zeptala, jestli je to velké číslo. Ilwe řekla, že je, že je větší než všichni lidé u Kořenové studny i s dětmi a se starými. Miu kývla, jako by to čekala, a smetla všechno dlaní, aby mohla začít znovu.
 
+![Šedé ráno pod převisem u Kořenové studny: Miu kreslí prstem do popela tečky a čáry, Ilwe ji pozoruje z kožešin a podél kořenů starého stromu se do studny vrací hejno netopýrů](obrazky/kap01_popel_netopyri.webp)
+
 *
 
 Kořenová studna se jmenovala podle stromu.

@@ -154,6 +154,8 @@ Otřela si pravou dlaň o kůži na stehně, dočista, jak to šlo. Pak ji přil
 
 Přitiskla. Celou vahou, co jí zbyla. Prsty roztažené, jak to dělal Lomi, palec stranou. Cítila pod dlaní kámen, studený, a v kameni nic. Žádné chvění. Žádný zvuk. Jen kámen, a pod ním tma, a na dně tmy voda.
 
+![Stará Nolu na římse pod začouzeným stropem tiskne dlaň mezi světlé otisky malých, Pita jí svítí loučí a pod nimi se otvírá tma s vodou](obrazky/kap22_dlan_zive.webp)
+
 Podržela ji tam. Dlouho. Pak ruku zvedla.
 
 V černém zůstala dlaň.

@@ -4,6 +4,8 @@ Ten, kdo vozí, přiletěl nad les k večeru, den před sněmem, a nikdo se ani 
 
 Senu se otočil. Seděl s Tobem na skalní plotně u První, kde nosiči složili nosítka, a díval se, jak se stín přes korunami stromů zvětšuje. Ten, kdo vozí, nedělal žádný zvuk. Jen vítr, který šel před ním a ohýbal trávu na mýtině do kruhu, a pak náhlé ticho, když dosedl. Byl veliký a hladký a barvy kamene po dešti. Ve Třetí ho Senu viděl párkrát za život, když vezl nemocného z mělčiny. Pokaždé si myslel, že mu na něm něco vadí, a nikdy nepřišel na to co. Teprve teď, po čtyřiceti letech, mu to došlo. Ten, kdo vozí, neměl předek ani zadek. Nebylo poznat, odkud přiletěl a kam se dívá.
 
+![Na mýtině stojí ten, kdo vozí, hladký oblý tvar barvy kamene po dešti, Ruta jde s otevřenou náručí k Senuovi a stařec Tobe sedí na nosítkách na skalní plotně](obrazky/kap15_ten_kdo_vozi.webp)
+
 Z jeho boku se otevřel otvor a vyšli lidé z mělčiny. Byli opálení do tmava, s vlasy vybělenými od slunce a soli. Nesli vaky a stočené kůže a jeden z nich nesl v náručí mládě vlnáče, dlouhonohé a dlouhokrké, které se z letu ještě třáslo.
 
 Ruta šla první. Poznal ji podle chůze, rozkročené a houpavé, jako by pořád stála na rozhoupaném kameni. Rozhlédla se, uviděla Senua a zamířila k němu přes mýtinu.

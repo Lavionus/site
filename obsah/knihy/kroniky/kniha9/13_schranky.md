@@ -164,6 +164,8 @@ Hebe se na ni podívala jako na žačku, která se zeptala na něco, co měla v�
 
 Dlouho seděly mlčky. Dole v propasti se něco pohnulo v páře, pták, netopýr. Zvuk jádra se nezměnil. Nikdy se neměnil.
 
+![Hebe loupe hlízy na okraji kruhové propasti První, ze které stoupá pára do modrého šera, a naproti ní mlčky sedí Imra](obrazky/kap13_hebe.webp)
+
 „Proč jsi je nezahodila?“ zeptala se Imra. „Ty tři. Když je sněm zakázal.“
 
 „Protože by je zahodila já,“ řekla. „Tímhle.“ Zvedla ruce a zase je položila do klína. „Zákaz byl zkoušet. Ne držet. Tak jsem si to řekla před třiceti lety. Abych je nemusela zahodit. Byla jsem mladá a moje učitelka zrovna umřela a já jsem dostala celé to dole do rukou. A první, co po mně sněm chtěl, bylo, abych tři linie, které tu ležely sto let, nechala umřít.“ Pokrčila rameny. „Nenechala. Nikdo se neptal.“

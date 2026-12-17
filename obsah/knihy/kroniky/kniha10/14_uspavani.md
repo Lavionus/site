@@ -202,6 +202,8 @@ Jeden ze čtenářů První si sundal dlaň ze stěny, aby si otřel pot z čela
 
 „Dlaň,“ řekla Varre. Neotevřela oči.
 
+![Sedm čtenářů tiskne dlaně na zářící stěnu jádra a Varre stojí se zavřenýma očima, v popředí klečí Tesu nad kůžemi s postupem a ve dveřích se krčí malí](obrazky/kap14_uspavani.webp)
+
 Čtenář dlaň vrátil. Nikdo jiný už ji nesundal.
 
 Teplo se měnilo taky. Kámen pod nohama, který byl vždycky teplý jako kůže, chladl. Pomalu, rovnoměrně. Edru to cítil přes chodidla. Vzduch v síni, těžký a teplý, začal být lehčí.

@@ -72,6 +72,8 @@ Ošer se tam zastavil. Kaber a ostatní šli dál, ke stínu pod převisem, kde 
 
 Kluk se podíval na Ava, pak na Ošera. Svlékl se a slezl po žebříku dolů, rychle, jako by po něm běhal od narození. Dole na římse se narovnal, podíval se nahoru, jestli se dívají, a skočil po nohách do vody.
 
+![Modrá díra na bílé mělčině: z plošiny visí k hluboké hladině provazy s vaky a vede žebřík z kmenů, chlapec skáče do vody a z okraje se dívají Ošer s holí, Avo a Imra, za nimi vlnáči](obrazky/kap09_modra_dira.webp)
+
 Imra se naklonila nad okraj. Voda se zavřela a uklidnila. Pod hladinou viděla kluka jako bledou skvrnu, jak klesá. Pak už ho neviděla.
 
 „Vidím ho,“ řekl Avo vedle ní. „Je hluboko. Je tam… voda se tam třese. Jako vzduch nad ohněm. Jako tady nad zemí.“

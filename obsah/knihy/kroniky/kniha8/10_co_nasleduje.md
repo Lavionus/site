@@ -10,6 +10,8 @@ Když Kesu položili do jámy, Ilwe otevřela Udin váček. Byl v něm okr, rud�
 
 Ilwe nabrala okr do dlaně a rozsypala ho Kesovi po prsou a po tváři. Byl rudý jako krev, která ještě nezaschla. Nako se na to díval a pak si vzal z váčku taky a rozsypal ho Kesovi na ruce. Na dlaně, které se tolik držely.
 
+![Na kopečku nad prázdnou plání sype Ilwe z koženého váčku rudý okr na mrtvého Kesu, Nako mu ho sype na dlaně a kolem stojí Tabo a muži z pláně s oštěpy](obrazky/kap10_okr_kesa.webp)
+
 Pak přikládali kameny.
 
 Tabo kašlal do kamenů. Nako přikládal jedním ramenem, druhé měl pořád stažené a ruku přitisknutou k tělu. Když položili poslední kámen, Nako se narovnal a podíval se po pláni, tam, kam se díval Kesa. Dlouho. Jedním okem.

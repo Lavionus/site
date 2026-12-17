@@ -182,6 +182,8 @@ Pak dítě otevřelo oči.
 
 Byly velké. Tak velké, že to na tom malém obličeji vypadalo, jako by se dívalo z díry. Světlé. Ne modré, ne hnědé, šedé jako voda ve stínu. V síni u vody bylo šero. Pruh nad rukou svítil a světlo z něj padalo bokem. Každé dítě, které Senu viděl narodit, v tomhle šeru mhouřilo a mrkalo a krčilo obličej.
 
+![Novorozená Gela s rudým chmýřím leží Amě na hrudi a velkýma šedýma očima se dívá matce do tváře, Senu drží stranou kahan a Bewa u vody pláče](obrazky/kap21_gela_oci.webp)
+
 Tohle ne. Dítě mělo oči otevřené dokořán a dívalo se. Rovně. Na Amu.
 
 „Kahan,“ řekla Bewa tiše, od vody. „Senu. Dej ten kahan pryč.“

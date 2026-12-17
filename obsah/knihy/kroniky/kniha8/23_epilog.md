@@ -158,6 +158,8 @@ Jedna do ní ťukla. Holka sebou škubla. Pak další. A pak se rozesmála.
 
 Smála se nahlas a celým tělem, s dírou po zubu a s rukama nahoře, a smích šel přes kameny a nahoru po stěnách studny jako kdysi Amin řev, jen obráceně. Gela se zasmála taky. Iwa vedle Senua se nesmála. Jen se dívala.
 
+![Večer u kamenů v ústí chodby: Gela leží opřená o loket, její dcera se smíchem a se zdviženýma rukama brodí vodou a starý Senu s Iwou se dívají ze své strany](obrazky/kap23_smich_u_vody.webp)
+
 „Tohle chtěla Lamu,“ řekla Iwa potichu. „Když jsem se jí tenkrát ptala, co si přeje. Ať se smějí. Řekla, že to mi pruh neudělá.“
 
 Neudělal. A smály se.

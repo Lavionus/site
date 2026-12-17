@@ -86,6 +86,8 @@ Nolu se otočila. Matka stála za ní, opřená o stěnu, s rukama zkříženým
 
 „Záře je na mracích,“ řekla Owa. „Ne na zemi. Kdyby to bylo blízko, viděla bys oheň. Vidíš jen to, co mraky vrátí.“ Dívala se na západ. „Je to daleko. Dva dny. Víc.“
 
+![Lidé Čtvrté stojí v noci na kraji studny a hledí na rudou záři nízko nad lesem na západě, Nolu se ohlíží a Owa s bílým copem se opírá o skálu](obrazky/kap16_zare.webp)
+
 Esa se na ni dívala. Uri se jí držel za ruku a mlčel.
 
 „Co tam hoří?“ zeptal se někdo.

@@ -328,6 +328,8 @@ Avo ji ještě nikdy neslyšel se takhle smát. Nahlas, s hlavou zakloněnou, s 
 
 Za ní to zkusil Brin. Pak děti. Pak celá linie stála v dešti na mýtině za velkou vodou a dýchala do chladu a dívala se na vlastní dech.
 
+![Studený déšť v Levantě: linie stojí pod holými duby mezi žaludy a dívá se na vlastní bílý dech, Maru se směje, Avo se dlaní opírá o dub a za nimi se klepou lidé v kožešinách](obrazky/kap16_dech.webp)
+
 Lidé z První se na ně dívali a klepali se.
 
 *

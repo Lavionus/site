@@ -206,6 +206,8 @@ Tabo se na ni díval přes ten kámen a usmíval se. Byl to jeho úsměv, ten op
 
 Ilwe překročila mezeru a vzala ho za ruku. Miu přeskočila za ní, snožmo, jako se skáče přes potok.
 
+![Před hladkou skálou velké síně stojí tisíce lidí rozdělených pruhem holého kamene, Ilwe ho překračuje k usmívajícímu se Tabovi, Miu za ní skáče snožmo a vedle Taba stojí Udu o holi](obrazky/kap03_mezera.webp)
+
 Bylo to snadné. Byly to dva kroky.
 
 Kolem nich se lidé začali hýbat, rozcházet, volat na sebe. Mezera se ztrácela pod nohama. Ale Ilwe ji ještě dlouho viděla, i když už tam nebyla.

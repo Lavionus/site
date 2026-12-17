@@ -118,6 +118,8 @@ Edru stál na břehu po kolena ve vodě.
 
 Člun šel nejdřív rovně od břehu, pomalu, proti vlnám. Pak, když dojel k té čáře, kde zelená voda přecházela v tmavou, se stočil. Na sever. Nikdo nevesloval jinak. Proud ho vzal a člun najednou jel rychle, rychleji, než by člověk šel, podél břehu na sever, malý a tmavý na tmavé vodě.
 
+![Edru stojí za úsvitu v mělké vodě a s Rasim se dívá za člunem, který na tmavé čáře proudu stáčí na sever](obrazky/kap12_pasat.webp)
+
 Edru šel po břehu za ním. Běžel. Pak přestal, protože člun byl rychlejší.
 
 Sledoval ho, dokud byl vidět. Pak, když už vidět nebyl, se díval na místo, kde byl naposled.

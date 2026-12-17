@@ -128,6 +128,8 @@ Avo viděl, jak sestřenice natáhla ruku přes kořen, naslepo, do tmy na druh�
 
 Seděli tak, každý na své straně kořene, s rukama spojenýma nahoře na dřevě. Nikdo jim nic neřekl.
 
+![Pod obřím holým vlnovcem s bílými nočními květy a netopýry sedí linie rozdělená na dvě strany kmene, muž a žena se drží za ruce přes kořen a stranou klečí ve tmě Imra](obrazky/kap07_vlnovec.webp)
+
 Avo odvrátil oči.
 
 Když se přestali zvedat, Avo je spočítal.

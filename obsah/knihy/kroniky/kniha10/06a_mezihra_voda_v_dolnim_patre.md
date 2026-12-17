@@ -218,6 +218,8 @@ Sanu počítala dál. Pak ho zvedla.
 
 Vynořil se s tváří lesklou vodou. Zamrkal. Ústa měl zavřená a chvíli se nedělo nic. Pak vydechl nosem, pomalu, kousek po kousku, až se mu hrudníček propadl. A teprve potom se nadechl.
 
+![Za šedého úsvitu sedí Sanu po pás v kouřící studni s malým Kawem v náručí a Jeva klečí na schodu těsně u ní](obrazky/kap06a_kawe.webp)
+
 Byl to dlouhý nádech. Tak dlouhý, že Sanu bezděky zadržela dech s ním. Hrudník se mu zvedal a zvedal, víc, než by Sanu u tak malého těla čekala, a ještě chvíli se nevracel. Pak vydechl, pomalu, celý. A po něm zůstala chvíle ticha, než přišel další nádech, stejně dlouhý, stejně klidný. Ne rychlé lapání. Ne mělký dech zvířete po běhu, který slyšela tři dny a tři noci přes celou síň.
 
 Takhle se nadechl, až když se vynořil zpod hladiny. Celé tři dny dýchal jako člověk, kterým nebyl. Teprve teď dýchal jako on.

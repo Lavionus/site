@@ -104,6 +104,8 @@ Pruh se změnil. Imra neviděla jak. Jen že znaky zhasly a místo nich se rozsv
 
 Pak ji zvedly. Obě. Imra z jedné strany, Hebe z druhé. Byla těžší, než vypadala, a teplá v náručí. Odnesly ji do zadní části výklenku, kde ležely jiné schránky, staré, se zhaslými pruhy pod tenkou bílou kůrou, a položily ji mezi ně.
 
+![Na římse u jádra v páře a bílém sintru odnášejí Imra a Hebe společně hladkou světlou schránku do výklenku k ostatním a dva mladí lidé to mlčky sledují](obrazky/kap15_jadro.webp)
+
 Hebini lidé na kraji římsy se dívali a nic neřekli.
 
 U sedmé položila dlaň na pruh ona. Hebe dala svou dlaň na její. Imřiny prsty byly pod Hebinými, a Imra cítila, jak se obě třesou, a nevěděla, čí ruka se třese víc.

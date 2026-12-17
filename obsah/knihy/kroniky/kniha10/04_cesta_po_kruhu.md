@@ -130,6 +130,8 @@ Lusa se naklonila přes okraj. Kuro taky.
 
 Dole bylo vidět celé kostry. Velké zvíře s drápy delšími než lidská ruka, svinuté na boku, jako by tam usnulo. Pod ním a vedle něj další, menší a starší, napůl zarostlé bílou kůrou ze skály. Lebka koně. Žebra něčeho, co mohlo být cokoli.
 
+![Lusa a Kuro se v soumraku naklánějí nad propadlou studnou s kostrou drápouna a koňskou lebkou, Edru dřepí na okraji a Nolu stojí obrácená k lesu](obrazky/kap04_propadla_studna.webp)
+
 „Drápoun,“ řekl Kuro.
 
 „Jak se tam dostal?“ zeptala se Lusa.

@@ -70,6 +70,8 @@ Sloni přišli přes pláň, jeden za druhým. Pět, šest, osm. Byli menší, n
 
 Pak stará samice začala kopat. Hrabala předníma nohama, pomalu, jako když žena kypří zem na poli, a pak se do jámy opřela klem a chobotem vyhazovala písek za sebe. Ostatní stáli kolem a čekali. Malé slůně se tlačilo mezi nohama dospělých a kňučelo. Na dně jámy se zaleskla voda. Stará samice ji chvíli nechala, ať se vyčeří. Ilwe to viděla. Stála a čekala, přesně jako předtím Udu, a pak teprve ponořila chobot.
 
+![V rudé hliněné Pánvi kopou sloni se stočenými kly jámy k vodě a Udu, Ilwe a Miu je pozorují schované za keři na okraji](obrazky/kap05_panev_sloni.webp)
+
 Pili dlouho. Pak jeden po druhém odešli přes pláň, kudy přišli, a slůně běželo za nimi a zakopávalo.
 
 Miu vydechla, jako by celou dobu nedýchala.

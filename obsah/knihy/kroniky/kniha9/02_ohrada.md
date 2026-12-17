@@ -32,6 +32,8 @@ Avo sledoval, jak pijí.
 
 Na druhé straně tůně se pásl pancéřník. Byl velký jako balvan a hýbal se tak pomalu, že kdo by se nedíval pozorně, myslel by si, že je to balvan. Ocas měl obalený kostěnými kroužky. Jednou za čas pohnul hlavou a utrhl trs trávy.
 
+![Před svítáním podkládá Avo nakloněný bílý hraniční kámen a za kameny pijí u tůně v rudé hlíně sloni se stočenými kly, zatímco se na druhém břehu pase pancéřník](obrazky/kap02_sloni.webp)
+
 Za Avovými zády, v ohradě, začali zpívat.
 
 Byla to ranní píseň. Zpívali ji muži linie, každý ze svého stromu, a nezačínali naráz. Jeden začal a druhý se přidal, až když první došel do půlky, a třetí, až když druhý došel do půlky. Píseň tak šla lesem jako vlna a nikdy nekončila všude najednou. Lidé ji nikdy neslyšeli. Spali.

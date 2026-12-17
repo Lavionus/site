@@ -216,6 +216,8 @@ Pelo je viděl. V té vodě, v tom světle. Velké a tmavé. Nemhouřily. Díval
 
 Oyo zvedla dítě. Pomalu, jen obličej nad hladinu. Dítě chvíli leželo, oči otevřené, ústa zavřená. Pak vydechlo. Nosem. Pomalu, dlouho, kousek po kousku, až se mu malá hruď propadla.
 
+![V síni u vody stojí Oyo po prsa ve vodě opřená o Pela, nad hladinu vystupuje jen tvář novorozené Isu, Nolu čeká s rukama ve vodě a Edru drží lampu](obrazky/kap11_porod.webp)
+
 A pak se nadechlo. Jednou. Dlouze.
 
 A dlouho nic.

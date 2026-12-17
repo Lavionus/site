@@ -316,6 +316,8 @@ A pruh zhasl.
 
 Ne pohasl, jako když se sundá dlaň. Zhasl. Edru měl dlaň pořád na písaři a pruh byl tmavý, celý, od kraje do kraje, a nerozsvítil se. Pod jeho dlaní písař chladl. Pomalu, jako chladne kámen, když od něj odejde slunce. Jako by v něm ten, kdo tam spal, vydechl a už se nenadechl.
 
+![Edru sedí v Abetině síni s písařem a válcem na klíně a prst nechává na zhaslém pruhu, naproti mlčky čeká Nolu a mezi nimi hoří kamenná lampa](obrazky/kap19_posledni_tah.webp)
+
 Edru dlaň nesundal.
 
 Seděl. Nolu seděla.

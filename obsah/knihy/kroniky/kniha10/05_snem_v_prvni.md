@@ -100,6 +100,8 @@ U stěn stáli malí. Tak to bylo vždycky. Nosili vodu, rozdávali placky, odn�
 
 Varre vstala a šla k nízkému pruhu. Položila na něj dlaň. Protokol se rozsvítil, znak za znakem, celý, a Varre ho říkala nahlas, zpaměti, jako ho znal každý, kdo seděl v té síni. Pruh svítil jen pro kontrolu. Ruku na něm měla, ale nedívala se na něj.
 
+![V síni sněmu pod mléčným pruhem stojí Varre s dlaní na pruhu protokolu, vedle ní píše Tesu, na lavicích sedí šediví vysocí a u vchodu stojí Nolu s vakem vody](obrazky/kap05_snem.webp)
+
 *Svěřenec se opatruje.*
 
 *Kdo na světě zůstává, odpovídá za svěřence. Za jejich život. Za jejich místo. Za jejich počet.*

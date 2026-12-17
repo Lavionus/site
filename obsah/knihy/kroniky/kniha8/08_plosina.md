@@ -78,6 +78,8 @@ A za můrami přiletěli netopýři.
 
 Ilwe je poznala podle letu. Tak létali jen netopýři, trhaně, sem a tam, jako by je něco tahalo na neviditelných šňůrkách. Proletovali tím oblakem můr a oblak se trhal a zase zavíral. Desítky. Stovky. Přiletěli od lesa, od studní, ze všech děr v kruhu studní, a lovili ve světle lodi, jako by tu byla celý život.
 
+![Noc na plošině: obrovská hladká šedá loď jako kopec svítí kolem otvoru tenkými pruhy, nad ní víří můry a netopýři, kolem stojí kruh rukou jako sloupy, venku hoří ohně a v popředí stojí Udu o holi](obrazky/kap08_mury_kruh.webp)
+
 „To jsou naši!“ vykřikla Miu. „Mami, to jsou naši netopýři! Od kořene!“
 
 „Možná.“

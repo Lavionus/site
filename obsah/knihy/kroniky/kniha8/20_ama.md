@@ -102,6 +102,8 @@ Pak si Ama zavolala Iwu.
 
 Seděly na posledním schodu nad hladinou, nohy ve vodě. Ama měla břicho opřené o kolena a dýchala krátce, protože jí dítě tlačilo pod žebra. Voda byla teplá. Shora padalo šedé světlo, protože bylo zataženo, a sloup v poledne nepřijde.
 
+![Těhotná Ama a Iwa sedí na posledním schodu nad vodou ve studni, nohy ve vodě, a shora padá šedé světlo zataženého dne](obrazky/kap20_posledni_schod.webp)
+
 „Řekni mi, jaký bude,“ řekla Ama.
 
 „Viděla jsi kresbu.“

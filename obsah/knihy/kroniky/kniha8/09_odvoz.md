@@ -212,6 +212,8 @@ Ilwe zvedla ruku a mávala taky.
 
 Vedle ní mával Tabo. Kus dál u kruhu stála Udu, opřená o hůl oběma rukama, a nemávala. Stála, jak řekla, že bude stát. Ilwe viděla její tvář. Udu se dívala na malou postavu na kameni a ani jednou nehnula rukou. Jen stála. Jako ta žena na břehu jezera před sto lety, která voněla rybami a kterou nikdo z nich neviděl.
 
+![Za úsvitu se malá Miu na prázdném hladkém kameni mezi Denou a Faruem otáčí a mává ke svým, Ilwe a Tabo jí mávají a Udu vedle nich jen stojí o holi](obrazky/kap09_miu_mava.webp)
+
 Miu se otočila a běžela za Denou a Faruem a chytila je za ruce. A pak už ji Ilwe neviděla, protože vešli do světla v otvoru a nebyli.
 
 *

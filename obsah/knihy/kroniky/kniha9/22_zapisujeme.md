@@ -294,6 +294,8 @@ Bel přistoupila a podepsala se. Pak Joha. Pak Huri, a Hila, a Rasa, která psal
 
 Dvanáct znaků pod jednou větou.
 
+![V jeskynní síni sněmu stojí skupina lidí různého věku u tlumeně svítícího pruhu s řádky drobných teček a mladá žena se ho dotýká rukou](obrazky/kap22_podpisy.webp)
+
 Pruh svítil. V síni sněmu bylo ticho, jen ze studny pod okrajem bylo slyšet, jak kape voda.
 
 „Nic to nezmění,“ řekla znovu Hila. Tišeji.

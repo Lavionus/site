@@ -78,6 +78,8 @@ Senu je četl. Učil se je číst dvacet let a pořád jich znal jen část. Ty,
 
 Dítě v prohlubni dýchalo snadněji. Ruka to uměla. Uměla zahřát, uměla dech na chvíli usnadnit. Uměla zahojit ránu, zastavit horečku a srovnat kost, když ji člověk přinesl včas. Tohle uměla jen podržet. Ten pruh se znaky mluvil o tom, co nespraví. A dokud dítě leželo v prohlubni, dýchalo. Až by z ní vyšlo, přestalo by.
 
+![V síni Třetí nad vodou leží šedá novorozená holčička v hladké prohlubni zarostlé do skály, nad ní mléčně svítí pruh s drobnými znaky a Senu a Ama klečí vedle](obrazky/kap12_ruka_prohlubne.webp)
+
 S Kiru to trvalo tři sucha. Ruka ji držela tři sucha, kdykoli bylo zle. Kiru věděla, kde prohlubeň je, a když jí bylo zle, ukazovala tam sama. Poslední sucho ukázala a Senu ji tam položil. Pak čekali. Lamu nahoře, on dole, každý s ní půl noci. Na konci zhasl pruh dřív než ona.
 
 Za Senuem stála Ama. Vylezla po schodech sama, krvácela a Bewa ji podpírala.

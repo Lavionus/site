@@ -122,6 +122,8 @@ Pelo nevydechl hned. Ležel na hladině tváří k Edruovi, oči otevřené, a v
 
 Vylezl na kámen. Byl o hlavu menší než Edru, dvakrát tak široký a v ramenou těžký, ale ta tíha nebyla jako u malých. U malých byla v kostech. Pelova byla pod kůží, hladká a měkká, a voda po ní stékala, jako by se jí nechtěla dotknout. Mezi prsty mu prosvítaly tenké blány. Zvedl ruku a položil si otevřenou dlaň přes ústa a nos. Tak se zdravili nosiči. Pak dlaň sundal a promluvil, protože na suchu se mluví.
 
+![V síni s vodní podlahou sedí Edru a Nolu na schodech u kamenné lampy a nosič Pelo se vynořuje z černé vody s dlaní přes ústa a nos](obrazky/kap01_pelo_sin.webp)
+
 „Čtenáři.“ Hlas měl po ponoru drsný, jako by se mu nějaké slovo zadrhlo v krku. „Učednice.“
 
 „Jsi studený,“ řekl Edru.

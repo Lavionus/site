@@ -12,6 +12,8 @@ Vzala do ruky jednu uvolněnou destičku. Byla lehčí, než čekala. Na rubu m�
 
 Nikdo to tak neudělal. Vyrostlo to. Všechno, co pancéřník věděl o tom, jak postavit krunýř, nosil v sobě, v každé té destičce. Tak jako semeno ví, jak se staví strom.
 
+![Iwa dřepí v suché trávě u prázdného krunýře pancéřníka a prohlíží si jednu šestihrannou destičku z jeho mozaiky](obrazky/kap14_krunyr.webp)
+
 Destičku si dala do vaku. Pak šla dál.
 
 *

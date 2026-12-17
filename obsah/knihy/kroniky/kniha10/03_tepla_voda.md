@@ -74,6 +74,8 @@ Děti vykřikly. Pita ne. Pita jen otevřela pusu.
 
 „Oheň, který si kámen zapamatoval,“ řekl Lomi. Lil dál, pomalu, a míchal dlouhou holí. Pára mu stoupala do obličeje. Zavřel oči a míchal naslepo. „Dali jsme mu oheň. Teď nám ho vrací.“
 
+![Lomi se zavřenýma očima lije vodu do hasicí jámy a míchá holí, z vápna se valí pára a Nolu s dětmi malých stojí opodál](obrazky/kap03_vapno.webp)
+
 Nolu stála a cítila na tváři horko z jámy. Bylo divné. Teplá voda hřála odjakživa a nikdo nevěděl proč, a to bylo v pořádku. Tohle hřálo, protože to někdo udělal. Lomi kámen pálil, kámen si oheň schoval, a když na něj sáhla voda, vydal ho. Dalo se to spočítat. Kolik dřeva, kolik dní. Kolik vody.
 
 Když pára opadla, bylo na dně jámy bílé těsto. Hladké, husté, teplé. Lomi do něj strčil prst a hned ho vytáhl a otřel o kůži zástěry.

@@ -52,6 +52,8 @@ Kima se na ni podívala a Ilwe uhnula očima.
 
 Ruka přišla, když slunce sahalo do koruny stromu nad Kořenovou studnou. Šla po stezce, tiše, na třech tenkých nohách, a nikam nespěchala. Ilwe vystoupila doprostřed stezky. Ruka se zastavila na krok od ní. Byla vyšší, než si Ilwe pamatovala. Z takové blízkosti ji neviděla od dětství.
 
+![Na stezce holým suchým lesem stojí Ilwe s Kimou, která prosebně otevírá dlaně, před rukou, která učí, vysokým hladkým tvarem barvy kosti na třech tenkých volavčích nohách](obrazky/kap06_stezka_otazka.webp)
+
 „Chceme se zeptat,“ řekla Ilwe.
 
 Ruka čekala.

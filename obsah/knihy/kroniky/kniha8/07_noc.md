@@ -12,6 +12,8 @@ Odnikud. Nefoukal z jedné strany jako vítr. Šel od východu jako vlna a strom
 
 Zvuk nepřišel žádný. To bylo nejhorší. Taková věc, a ticho.
 
+![Ilwe se drží skály na kraji Kořenové studny, vítr rozhoupává kořeny starého stromu, ze studny vylétají netopýři a nebe nad lesem je bílé od přistávající lodi](obrazky/kap07_svetlo_nad_lesem.webp)
+
 Světlo kleslo za les na východě a nebe tam zůstalo bílé, pak šedé, pak tmavé. Vítr ustal. Stromy dosvištěly a ztichly. Netopýři kroužili nad studnou a nevěděli, jestli se mají vrátit.
 
 Pod převisem se lidé budili. Ilwe slyšela hlasy, pláč dítěte, někdo volal jméno. Tabo vyšel ven a postavil se vedle ní. Díval se na východ.
