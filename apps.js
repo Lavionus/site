@@ -527,7 +527,15 @@ const KATALOG_SEKCE = [
           "partneři",
           "vklad",
           "spoluvlastnictví",
-          "kdo kolik platí"
+          "kdo kolik platí",
+          "vypořádání",
+          "rozchod",
+          "prodej nemovitosti",
+          "hledání cíle",
+          "mimořádná splátka",
+          "fixace",
+          "změna sazby",
+          "umořovací plán"
         ]
       },
       {
@@ -3700,10 +3708,10 @@ const KATALOG_SEKCE = [
       },
       {
         "soubor": "obsah/klinek_mobil.html",
-        "nazev": "📲 Klínek pod mobil",
-        "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon ležící na stole",
+        "nazev": "📲 Klínek pod mobil a tablet",
+        "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon či tablet na stole",
         "stav": "vyvoj",
-        "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "3D tisk", "STL", "3MF", "generátor"]
+        "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "iPad", "podložka pod tablet", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/vymackavac_tuby.html",
@@ -5552,6 +5560,14 @@ const KATALOG_SEKCE = [
         "stav": "vyvoj",
         "jen_cs": true,
         "tagy": ["atlas", "bestiář", "Kroniky vyhnanství", "postavy", "mapa", "časová osa", "slovníček", "pojmy", "draci", "elfové", "upíři", "vlkodlaci", "trpaslíci", "jednorožci", "obři", "kentauři", "harpyje", "fantasy", "bez spoilerů", "encyklopedie"]
+      },
+      {
+        "soubor": "obsah/kroniky_komiksy.html",
+        "nazev": "💬 Komiksy",
+        "popis": "Obrazové příběhy ze světa Kronik vyhnanství, po stránkách i panelech",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["komiks", "komix", "komiksy", "obrazový příběh", "Kroniky vyhnanství", "Poslední řada", "drak", "drakyně", "draci", "hnízdo", "zlato", "doba ledová", "Chebsko", "Mlýnec", "fantasy", "čtení"]
       }
     ]
   },

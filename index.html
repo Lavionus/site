@@ -39,6 +39,24 @@
       align-items: center;
     }
 
+    /* Ilustrace barevného tématu ve volném místě hlavičky mezi nadpisem
+       a tlačítky (assets/temata/<id>.webp z lokálního SD, obrázek nastavuje
+       zobrazTema). Okraje se rozplývají do hlavičky, na úzkém displeji se skryje. */
+    .hlavicka-obraz {
+      flex: 1 1 0;
+      min-width: 0;
+      align-self: stretch;
+      margin: -12px 24px;
+      background: center / cover no-repeat;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+      opacity: 0.8;
+      pointer-events: none;
+      transition: background-image 0.3s ease;
+    }
+    :root[data-theme="light"] .hlavicka-obraz { opacity: 0.9; }
+    @media (max-width: 768px) { .hlavicka-obraz { display: none; } }
+
     .hlavicka-left {
       display: flex;
       align-items: center;
@@ -622,7 +640,31 @@
     }
 
     /* Volba jazyka – nabídka se generuje z rejstříku i18n/jazyky.js */
-    .jazyk-wrap { position: relative; }
+    .jazyk-wrap, .tema-wrap { position: relative; }
+    /* tmavý pískovec – měsíc v liště do teplého tónu */
+    :root[data-theme="piskovec"] #btnTema .ikona-lista { filter: sepia(1) saturate(2.2) hue-rotate(-8deg); }
+    .tema-predel { border: none; border-top: 1px solid var(--border); margin: 4px 6px; }
+    .tema-skupina { padding: 4px 10px 2px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+    #temaMenu { max-height: calc(100vh - 80px); overflow-y: auto; }
+    .tema-sloupce { display: flex; gap: 4px; }
+    .tema-sloupec { min-width: 190px; }
+    .tema-sloupec + .tema-sloupec { border-left: 1px solid var(--border); padding-left: 4px; }
+    .ovladani .tema-sloupec button { white-space: nowrap; }
+    @media (max-width: 600px) {
+      .tema-sloupce { flex-direction: column; }
+      .tema-sloupec + .tema-sloupec { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 4px; }
+    }
+    #btnTemaPozadi::after { content: ''; }
+    #btnTemaPozadi[aria-checked="true"]::after { content: ' ✓'; color: var(--accent); }
+    /* kolečko s pozadím a akcentem tématu */
+    .tema-vzorek {
+      display: inline-block;
+      width: 14px; height: 14px;
+      margin-right: 8px;
+      vertical-align: -2px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+    }
     .jazyk-menu {
       position: absolute;
       right: 0;
@@ -1171,11 +1213,15 @@
         <button type="button" id="hamburger" class="hamburger" aria-label="Otevřít menu" aria-expanded="false" aria-controls="hlavniMenu">☰</button>
         <h1>Webový systém</h1>
       </div>
+      <div class="hlavicka-obraz" id="hlavickaObraz" aria-hidden="true"></div>
       <div class="ovladani">
         <span id="stavAplikace" class="stav-stitek" hidden></span>
         <button type="button" id="btnHledat" title="Hledat stránku (Ctrl+K)" aria-label="Hledat stránku"><img class="ikona-lista" src="assets/lista/hledat.webp" alt="" draggable="false"></button>
         <button type="button" id="btnDomu" title="Úvodní přehled" aria-label="Úvodní přehled"><img class="ikona-lista" src="assets/lista/domu.webp" alt="" draggable="false"></button>
-        <button type="button" id="btnTema" title="Přepnout světlý / tmavý režim" aria-label="Přepnout světlý / tmavý režim"><img class="ikona-lista" src="assets/lista/mesic.webp" alt="" draggable="false"></button>
+        <span class="tema-wrap" id="temaWrap">
+          <button type="button" id="btnTema" title="Barevné téma" aria-label="Barevné téma" aria-haspopup="menu" aria-expanded="false" aria-controls="temaMenu"><img class="ikona-lista" src="assets/lista/mesic.webp" alt="" draggable="false"></button>
+          <div class="jazyk-menu" id="temaMenu" role="menu" hidden></div>
+        </span>
         <span class="jazyk-wrap" id="jazykWrap" data-i18n="ne" hidden>
           <button type="button" id="btnJazyk" title="Jazyk / Language" aria-haspopup="menu" aria-expanded="false" aria-controls="jazykMenu"></button>
           <div class="jazyk-menu" id="jazykMenu" role="menu" hidden></div>
@@ -1812,23 +1858,88 @@
     const btnTema = document.getElementById('btnTema');
     const themeColor = document.querySelector('meta[name="theme-color"]');
 
+    // Seznam témat i jejich použití je v theme.js (WEBAPP_TEMATA), barvy v common.css.
+    const TEMATA = window.WEBAPP_TEMATA;
+    const temaWrap = document.getElementById('temaWrap');
+    const temaMenu = document.getElementById('temaMenu');
+    const aktualniTema = () => TEMATA.aktualni();
+    // dva sloupce: vlevo Tmavá + Světlá, vpravo Sci-fi a fantasy (na úzkém displeji pod sebou)
+    const SLOUPEC_SKUPINY = { tmava: 0, svetla: 0, scifi: 1 };
+    const sloupce = Object.assign(document.createElement('div'), { className: 'tema-sloupce' });
+    const sloupec = [0, 1].map(() => sloupce.appendChild(Object.assign(document.createElement('div'), { className: 'tema-sloupec' })));
+    temaMenu.appendChild(sloupce);
+    let skupina = null;
+    for (const t of TEMATA.seznam) {
+      const cil = sloupec[SLOUPEC_SKUPINY[t.skupina] ?? 0];
+      if (t.skupina !== skupina) {   // nadpis skupiny (Tmavá / Světlá / Sci-fi a fantasy)
+        if (cil.childElementCount) cil.appendChild(Object.assign(document.createElement('hr'), { className: 'tema-predel' }));
+        skupina = t.skupina;
+        cil.appendChild(Object.assign(document.createElement('div'), { className: 'tema-skupina', textContent: TEMATA.skupiny[skupina] }));
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitemradio');
+      b.dataset.tema = t.id;
+      const vz = document.createElement('span');
+      vz.className = 'tema-vzorek';
+      vz.style.background = `linear-gradient(135deg, ${t.vzorek[0]} 50%, ${t.vzorek[1]} 50%)`;
+      b.append(vz, t.ikona + ' ' + t.nazev);
+      cil.appendChild(b);
+    }
+    // vypínač decentního obrázku na pozadí plochy (theme.js + common.css)
+    const KEY_POZADI = 'webapp_theme_pozadi';
+    temaMenu.appendChild(Object.assign(document.createElement('hr'), { className: 'tema-predel' }));
+    const btnPozadi = document.createElement('button');
+    btnPozadi.type = 'button';
+    btnPozadi.setAttribute('role', 'menuitemcheckbox');
+    btnPozadi.id = 'btnTemaPozadi';
+    btnPozadi.textContent = '🖼️ Obrázek na pozadí plochy';
+    temaMenu.appendChild(btnPozadi);
+    const pozadiZapnuto = () => document.documentElement.hasAttribute('data-pozadi');
+    const zobrazPozadi = () => btnPozadi.setAttribute('aria-checked', pozadiZapnuto());
+    zobrazPozadi();
+    btnPozadi.addEventListener('click', e => {
+      e.stopPropagation();   // nabídka zůstane otevřená, ať je změna hned vidět
+      const zap = !pozadiZapnuto();
+      TEMATA.pouzijPozadi(zap);
+      uloz(localStorage, KEY_POZADI, zap ? 'ano' : 'ne');
+      Zalozky.posliVsem({ pozadi: zap });
+      zobrazPozadi();
+    });
+    const otevriTemata = ano => {
+      temaMenu.hidden = !ano;
+      btnTema.setAttribute('aria-expanded', ano);
+    };
+
     function zobrazTema() {
-      const light = document.documentElement.dataset.theme === 'light';
-      btnTema.querySelector('img').src = 'assets/lista/' + (light ? 'slunce' : 'mesic') + '.webp';
-      btnTema.title = light ? 'Přepnout na tmavý režim' : 'Přepnout na světlý režim';
-      if (themeColor) themeColor.content = light ? '#ffffff' : '#2d2d2d';
+      const tema = aktualniTema();
+      btnTema.querySelector('img').src = 'assets/lista/' + (TEMATA.najdi(tema).svetle ? 'slunce' : 'mesic') + '.webp';
+      for (const b of temaMenu.querySelectorAll('[data-tema]'))
+        b.setAttribute('aria-checked', b.dataset.tema === tema);
+      if (themeColor) themeColor.content = TEMATA.najdi(tema).lista;
+      const t = TEMATA.najdi(tema);
+      document.getElementById('hlavickaObraz').style.backgroundImage =
+        t.obraz ? `url("assets/temata/${t.id}.webp")` : 'none';
     }
     zobrazTema();
 
-    btnTema.addEventListener('click', () => {
-      const light = document.documentElement.dataset.theme !== 'light';
-      if (light) document.documentElement.dataset.theme = 'light';
-      else delete document.documentElement.dataset.theme;
-      uloz(localStorage, KEY_TEMA, light ? 'light' : 'dark');
+    function nastavTema(tema) {
+      TEMATA.pouzij(tema);
+      uloz(localStorage, KEY_TEMA, tema);
       // storage událost se ve stejné záložce nespouští -> iframům to řekneme přímo
-      Zalozky.posliVsem({ tema: light ? 'light' : 'dark' });
+      Zalozky.posliVsem({ tema });
       zobrazTema();
+    }
+
+    btnTema.addEventListener('click', () => otevriTemata(temaMenu.hidden));
+    temaMenu.addEventListener('click', e => {
+      const b = e.target.closest('[data-tema]');
+      if (!b) return;
+      otevriTemata(false);
+      if (b.dataset.tema !== aktualniTema()) nastavTema(b.dataset.tema);
     });
+    document.addEventListener('click', e => { if (!temaWrap.contains(e.target)) otevriTemata(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') otevriTemata(false); });
 
     /* ---- Kategorie v rozbalovací nabídce ---- */
     const polozkySkupin = [];

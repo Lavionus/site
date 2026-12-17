@@ -1,4 +1,4 @@
-/* Klínek pod mobil – jádro generátoru (bez DOM a bez three.js, spustitelné v node).
+/* Klínek pod mobil a tablet – jádro generátoru (bez DOM a bez three.js, spustitelné v node).
    Telefon leží na stole a je podepřený, displej skloněný k uživateli. Druhy dílu:
    klínek pod horní část (spodní hrana telefonu na stole, volitelně zadní hrana proti sjetí dozadu),
    rampa se zarážkou (celý telefon na šikmé ploše, výřez a žlab pro konektor, kapsa na bezdrátovou nabíječku),
@@ -19,7 +19,7 @@
   const AKTUALIZACE = '12/2026';
 
   /* ---------------- databáze (typické – ověřit měřením) ---------------- */
-  /** Telefony a malé tablety: délka × šířka × tloušťka (mm, bez obalu), hmotnost (g).
+  /** Telefony, tablety a čtečky: délka × šířka × tloušťka (mm, bez obalu), hmotnost (g).
       kam = fotomodul při pohledu na displej (horní hrana nahoře): [od horní hrany, od boku, délka podél telefonu,
       šířka napříč, kolik vyčnívá nad záda, strana vlevo/stred/vpravo] – hrubě odhadnuté, VŽDY ověřit měřením; null = bez fotoaparátu. */
   const TELEFONY = [
@@ -42,11 +42,24 @@
     { id: 'pixel8a', nazev: 'Google Pixel 8a', d: 152.1, s: 72.7, t: 8.9, m: 188, sk: 'Google', kam: [12, 0, 15, 72.7, 1.6, 'stred'] },
     { id: 'x14', nazev: 'Xiaomi 14', d: 152.8, s: 71.5, t: 8.2, m: 193, sk: 'Xiaomi', kam: [6, 6, 40, 40, 3, 'vpravo'] },
     { id: 'rn13', nazev: 'Xiaomi Redmi Note 13', d: 162.2, s: 75.6, t: 8, m: 188, sk: 'Xiaomi', kam: [7, 7, 42, 22, 2, 'vpravo'] },
-    { id: 'ipadmini', nazev: 'iPad mini (6./7. gen.)', d: 195.4, s: 134.8, t: 6.3, m: 293, sk: 'Tablety a čtečky', kam: [5, 5, 10, 10, 0.8, 'vpravo'] },
-    { id: 'tabA9', nazev: 'Samsung Galaxy Tab A9', d: 211, s: 124.7, t: 8, m: 332, sk: 'Tablety a čtečky', kam: [6, 6, 9, 9, 0, 'vpravo'] },
-    { id: 'kindlepw', nazev: 'Kindle Paperwhite (2024)', d: 176.7, s: 127.6, t: 7.8, m: 211, sk: 'Tablety a čtečky', kam: null },
-    { id: 'kindle', nazev: 'Kindle (2024)', d: 157.8, s: 108.6, t: 8, m: 158, sk: 'Tablety a čtečky', kam: null },
-    { id: 'koboclara', nazev: 'Kobo Clara BW', d: 159.7, s: 112.1, t: 9.2, m: 174, sk: 'Tablety a čtečky', kam: null },
+    { id: 'ipadmini', nazev: 'iPad mini (6./7. gen.)', d: 195.4, s: 134.8, t: 6.3, m: 293, sk: 'Tablety', kam: [5, 5, 10, 10, 0.8, 'vpravo'] },
+    { id: 'ipad', nazev: 'iPad 10,9″ / 11″ (10./11. gen.)', d: 248.6, s: 179.5, t: 7, m: 477, sk: 'Tablety', kam: [6, 6, 11, 11, 1, 'vpravo'] },
+    { id: 'ipadair11', nazev: 'iPad Air 11″ (M2/M3)', d: 247.6, s: 178.5, t: 6.1, m: 462, sk: 'Tablety', kam: [6, 6, 12, 12, 1, 'vpravo'] },
+    { id: 'ipadair13', nazev: 'iPad Air 13″ (M2/M3)', d: 280.6, s: 214.9, t: 6.1, m: 617, sk: 'Tablety', kam: [6, 6, 12, 12, 1, 'vpravo'] },
+    { id: 'ipadpro11', nazev: 'iPad Pro 11″ (M4)', d: 249.7, s: 177.5, t: 5.3, m: 444, sk: 'Tablety', kam: [6, 6, 26, 14, 1.3, 'vpravo'] },
+    { id: 'ipadpro13', nazev: 'iPad Pro 13″ (M4)', d: 281.6, s: 215.5, t: 5.1, m: 579, sk: 'Tablety', kam: [6, 6, 26, 14, 1.3, 'vpravo'] },
+    { id: 'tabA9', nazev: 'Samsung Galaxy Tab A9', d: 211, s: 124.7, t: 8, m: 332, sk: 'Tablety', kam: [6, 6, 9, 9, 0, 'vpravo'] },
+    { id: 'tabA9plus', nazev: 'Samsung Galaxy Tab A9+', d: 257.1, s: 168.7, t: 6.9, m: 480, sk: 'Tablety', kam: [7, 7, 10, 10, 0.5, 'vpravo'] },
+    { id: 'tabS9', nazev: 'Samsung Galaxy Tab S9 / S9 FE', d: 254.3, s: 165.8, t: 6.5, m: 523, sk: 'Tablety', kam: [8, 8, 24, 11, 0.8, 'vpravo'] },
+    { id: 'tabS10plus', nazev: 'Samsung Galaxy Tab S10+', d: 285.4, s: 185.4, t: 5.6, m: 571, sk: 'Tablety', kam: [8, 8, 24, 11, 0.8, 'vpravo'] },
+    { id: 'tabS10ultra', nazev: 'Samsung Galaxy Tab S10 Ultra', d: 326.4, s: 208.6, t: 5.4, m: 718, sk: 'Tablety', kam: [8, 8, 24, 11, 0.8, 'vpravo'] },
+    { id: 'xpad', nazev: 'Xiaomi Pad 6 / 7', d: 253.9, s: 165.2, t: 6.5, m: 490, sk: 'Tablety', kam: [8, 8, 22, 22, 1.2, 'vpravo'] },
+    { id: 'lenovom11', nazev: 'Lenovo Tab M11', d: 255.3, s: 166.3, t: 7.2, m: 465, sk: 'Tablety', kam: [7, 7, 10, 10, 0.5, 'vpravo'] },
+    { id: 'kindlepw', nazev: 'Kindle Paperwhite (2024)', d: 176.7, s: 127.6, t: 7.8, m: 211, sk: 'Čtečky', kam: null },
+    { id: 'kindle', nazev: 'Kindle (2024)', d: 157.8, s: 108.6, t: 8, m: 158, sk: 'Čtečky', kam: null },
+    { id: 'koboclara', nazev: 'Kobo Clara BW', d: 159.7, s: 112.1, t: 9.2, m: 174, sk: 'Čtečky', kam: null },
+    { id: 'kindlescribe', nazev: 'Kindle Scribe', d: 230, s: 196, t: 5.8, m: 433, sk: 'Čtečky', kam: null },
+    { id: 'remarkable2', nazev: 'reMarkable 2', d: 246.9, s: 187.8, t: 4.7, m: 404, sk: 'Čtečky', kam: null },
   ];
   /** Konektory kabelu: tělo (šířka × tloušťka × délka i s ohybovou ochranou), úhlový 90° – délka od telefonu po ohyb. */
   const KONEKTORY = {
@@ -123,13 +136,13 @@
     diry: 'kapka',
   };
   const MEZE = {
-    'telefon.delka': [40, 320], 'telefon.sirka': [30, 250], 'telefon.tloustka': [4, 25], 'telefon.hmotnost': [30, 900], 'telefon.obal': [0, 5],
+    'telefon.delka': [40, 360], 'telefon.sirka': [30, 260], 'telefon.tloustka': [4, 25], 'telefon.hmotnost': [30, 1500], 'telefon.obal': [0, 8],
     'geom.uhel': [3, 45], 'geom.vyska': [2, 150], 'geom.podepreni': [45, 100], 'geom.hloubka': [8, 250], 'geom.hmin': [1.2, 25], 'geom.zarH': [1, 15], 'geom.zarT': [2, 20],
-    'geom.delkaRampy': [20, 320], 'geom.zarazkaRoh': [4, 80], 'geom.prstR': [6, 30], 'geom.prstHl': [2, 15], 'geom.prstPoloha': [15, 85],
+    'geom.delkaRampy': [20, 360], 'geom.zarazkaRoh': [4, 80], 'geom.prstR': [6, 30], 'geom.prstHl': [2, 15], 'geom.prstPoloha': [15, 85],
     'tisk.vypln': [0, 100], 'tisk.steny': [1, 10, 1],
     'kamera.u': [0, 200], 'kamera.v': [0, 250], 'kamera.a': [3, 200], 'kamera.b': [3, 250], 'kamera.h': [0, 10], 'kamera.vule': [0, 5], 'kamera.vuleH': [0.2, 3], 'geom.podRampou': [1.5, 30], 'geom.stopH': [1.5, 25], 'geom.stopT': [2, 40],
     'geom.velikost': [0, 120], 'geom.stupenD': [6, 60], 'geom.stupenR': [1.5, 20],
-    'sirka.W': [8, 300], 'sirka.podlozka': [8, 80], 'sirka.prickaH': [2, 20], 'sirka.prickaD': [4, 40],
+    'sirka.W': [8, 370], 'sirka.podlozka': [8, 80], 'sirka.prickaH': [2, 20], 'sirka.prickaD': [4, 40],
     'tvar.zaobleni': [0, 10], 'tvar.zkoseni': [0, 2],
     'vypln.okraj': [1.2, 20], 'vypln.kuze': [1.2, 20], 'vypln.bunka': [5, 60], 'vypln.zebro': [1.2, 10], 'vypln.zaobleni': [0, 10], 'vypln.seed': [1, 99999, 1], 'vypln.relaxace': [0, 10, 1],
     'kabel.konW': [3, 30], 'kabel.konT': [2, 15], 'kabel.konL': [5, 60], 'kabel.uhlL': [4, 30], 'kabel.d': [1.5, 12], 'kabel.posun': [-150, 150], 'kabel.vule': [0, 2],
@@ -153,6 +166,13 @@
     'tisk.material': Object.keys(MATERIALY), 'tisk.poloha': Object.keys(NAZVY.poloha),
   };
 
+  /** Hmotnost i s obalem: telefon +25 g, tablet (od 250 g) pouzdro zhruba +35 % (typické – ověřit vážením). */
+  const hmotnostSObalem = (m, obal) => (obal > 0 ? m + (m >= 250 ? Math.round(0.35 * m) : 25) : m);
+  /** Telefon předvolby z databáze (s obalem 1,5 mm). */
+  function tablet(id, orientace) {
+    const t = TELEFONY.find(x => x.id === id);
+    return { model: id, delka: t.d, sirka: t.s, tloustka: t.t, hmotnost: hmotnostSObalem(t.m, 1.5), obal: 1.5, orientace: orientace || 'vyska' };
+  }
   /** Předvolby: jen odchylky od výchozího projektu (telefon, tření, ergonomie a tisk zůstávají uživatelovy). */
   const P = (id, skupina, nazev, popis, p) => ({ id, skupina, nazev, popis, p });
   const PREDVOLBY = [
@@ -187,9 +207,23 @@
       { nazev: 'Stupně 10/15/20', druh: 'stupne', geom: { stupne: '10; 15; 20', stupenD: 14, stupenR: 3, zarT: 4 }, vypln: { vzor: 'voronoi', bunka: 10 }, text: { pouzit: true, vyska: 5 } }),
     P('stupne_video', 'Víc úhlů', 'Stupně na šířku pro video', 'telefon na šířku, stupně 15°, 25° a 35°',
       { nazev: 'Stupně pro video', druh: 'stupne', telefon: { orientace: 'sirka' }, geom: { stupne: '15; 25; 35', stupenD: 10, stupenR: 3, zarT: 4 }, sirka: { rezim: 'zadana', W: 100 }, vypln: { vzor: 'kosoctverce', bunka: 10 }, text: { pouzit: true, vyska: 5 } }),
-    P('tablet', 'Rampa', 'Mini tablet / čtečka', 'rampa 18° pro iPad mini, zarážka 6 mm, šestiúhelníky',
+    P('tablet', 'Tablet', 'Mini tablet / čtečka', 'rampa 18° pro iPad mini, zarážka 6 mm, šestiúhelníky',
       { nazev: 'Rampa pro mini tablet', druh: 'rampa', telefon: { model: 'ipadmini', delka: 195.4, sirka: 134.8, tloustka: 6.3, hmotnost: 293, obal: 1.5 },
         geom: { uhel: 18, podRampou: 4, stopH: 6, stopT: 5 }, sirka: { rezim: 'zadana', W: 110 }, vypln: { vzor: 'sestiuhelniky', bunka: 13 }, protiskluz: { nozicky: 4 } }),
+    P('tablet_cteni', 'Tablet', 'Tablet na čtení na výšku', 'klínek 20° přes celou šířku iPadu 10,9″, voronoi, nožičky',
+      { nazev: 'Tablet na čtení 20°', telefon: tablet('ipad'), geom: { uhel: 20, podepreni: 65, hloubka: 40, hmin: 3 }, vypln: { vzor: 'voronoi', bunka: 12 }, protiskluz: { nozicky: 4 } }),
+    P('tablet_kresleni', 'Tablet', 'Kreslení perem na šířku', 'dvě podložky 15° pod okraje tabletu na šířku – střed zůstane volný, každá se tiskne zvlášť',
+      { nazev: 'Tablet na kreslení 15°', telefon: tablet('ipadair11', 'sirka'), geom: { uhel: 15, podepreni: 70, hloubka: 42, hmin: 3 }, sirka: { rezim: 'dve', podlozka: 35, pricka: false },
+        vypln: { vzor: 'sestiuhelniky', bunka: 12 }, protiskluz: { nozicky: 4 } }),
+    P('tablet_psani', 'Tablet', 'Rampa pro tablet na psaní', 'nízká rampa 10° na šířku, kratší než tablet, aby se vešla na tiskárnu 220 × 220',
+      { nazev: 'Rampa pro tablet 10°', druh: 'rampa', telefon: tablet('ipadair11', 'sirka'), geom: { uhel: 10, rampaCela: false, delkaRampy: 150, podRampou: 4, stopH: 4, stopT: 5 },
+        sirka: { rezim: 'zadana', W: 200 }, vypln: { vzor: 'sestiuhelniky', bunka: 13 }, protiskluz: { nozicky: 4 } }),
+    P('tablet_video', 'Tablet', 'Tablet na video – stupně', 'dvě stupňovité podložky 20°, 30° a 40° pod tablet na šířku',
+      { nazev: 'Stupně pro tablet', druh: 'stupne', telefon: tablet('tabS9', 'sirka'), geom: { stupne: '20; 30; 40', stupenD: 12, stupenR: 3, zarT: 4 }, sirka: { rezim: 'dve', podlozka: 30, pricka: false },
+        vypln: { vzor: 'kosoctverce', bunka: 12 }, text: { pouzit: true, vyska: 6 } }),
+    P('tablet_velky', 'Tablet', 'Velký tablet 13″', 'dvě podložky 18° pro iPad Pro 13″ na výšku, větší nožičky – vejdou se na běžnou tiskárnu',
+      { nazev: 'Velký tablet 18°', telefon: tablet('ipadpro13'), geom: { uhel: 18, podepreni: 65, hloubka: 45, hmin: 3 }, sirka: { rezim: 'dve', podlozka: 40, pricka: false },
+        vypln: { vzor: 'voronoi', bunka: 12 }, protiskluz: { nozicky: 4, nD: 12.7, nT: 3.5, nH: 2.4 } }),
   ];
 
   const kopie = G.kopie;
@@ -731,9 +765,29 @@
     if (p.text.pouzit && p.text.vyska < 4) pridej('info', ['text.vyska'], 'Písmo menší než 4 mm bude na tisku hůř čitelné.');
     // tisk – rozměry na podložce
     const rozm = rozmeryTisku(p, o);
-    if (rozm.some(r => r.x > p.tisk.plochaX + 1e-6 || r.y > p.tisk.plochaY + 1e-6 || r.z > p.tisk.plochaZ + 1e-6)) pridej('chyba', ['tisk.plochaX', 'tisk.poloha'], `Díl ${rozm.map(r => `${fmt(r.x, 0)} × ${fmt(r.y, 0)} × ${fmt(r.z, 0)}`).join(', ')} mm se nevejde na tiskárnu.`);
+    if (rozm.some(r => r.x > p.tisk.plochaX + 1e-6 || r.y > p.tisk.plochaY + 1e-6 || r.z > p.tisk.plochaZ + 1e-6)) pridej('chyba', ['tisk.plochaX', 'tisk.poloha', 'sirka.rezim', 'geom.delkaRampy'], `Díl ${rozm.map(r => `${fmt(r.x, 0)} × ${fmt(r.y, 0)} × ${fmt(r.z, 0)}`).join(', ')} mm se nevejde na tiskárnu.`, { navrhy: navrhyNaTiskarnu(p, o, rozm) });
     if (o.rezim === 'dve' && !o.pricka) pridej('info', ['sirka.pricka'], 'Dvě samostatné podložky – tisknou se jako dva díly.');
     return H;
+  }
+  /** Díl větší než tisková plocha (typicky tablet): dvě podložky pod okraje, užší díl, kratší rampa, bez příčky.
+      Opravy každou variantu přepočítají – nabídne se jen ta, po které se díl opravdu vejde. */
+  function navrhyNaTiskarnu(p, o, rozm) {
+    const t = p.tisk, N = [], r0 = rozm[0];
+    const bok = o.poloha === 'bok', sirMax = Math.floor((bok ? t.plochaZ : t.plochaY) - 2);
+    const prilisSiroky = rozm.some(r => (bok ? r.z > t.plochaZ : r.y > t.plochaY));
+    if (prilisSiroky && p.druh !== 'otocny') {
+      if (o.rezim !== 'dve') N.push({ text: 'dvě podložky pod okraje', zmeny: { 'sirka.rezim': 'dve', 'sirka.pricka': false, 'sirka.podlozka': Math.max(16, Math.min(40, Math.floor((o.Wt - 12) / 4))) } });
+      else if (o.pricka) N.push({ text: 'podložky bez příčky (dva díly)', zmeny: { 'sirka.pricka': false } });
+    }
+    if (prilisSiroky && o.rezim !== 'dve') N.push({ text: `šířka dílu ${sirMax} mm`, zmeny: { 'sirka.rezim': 'zadana', 'sirka.W': Math.min(sirMax, Math.floor(o.Wt)) } });
+    const kratsi = p.druh === 'rampa' && r0.x > t.plochaX ? { 'geom.rampaCela': false, 'geom.delkaRampy': Math.floor(o.Lr - (r0.x - t.plochaX + 2) / Math.cos(o.alfa || 0)) } : null;
+    if (kratsi) N.push({ text: 'kratší rampa', zmeny: kratsi });
+    if (kratsi && prilisSiroky) {
+      const z = kratsi;
+      N.push({ text: 'kratší rampa, dvě podložky', zmeny: Object.assign({ 'sirka.rezim': 'dve', 'sirka.pricka': false, 'sirka.podlozka': Math.max(16, Math.min(40, Math.floor((o.Wt - 12) / 4))) }, z) });
+      N.push({ text: `kratší a užší rampa (${sirMax} mm)`, zmeny: Object.assign({ 'sirka.rezim': 'zadana', 'sirka.W': sirMax }, z) });
+    }
+    return N;
   }
   /** Přibližné rozměry dílu v tiskové poloze (bez sražení). */
   function rozmeryTisku(p, o) {
@@ -800,7 +854,7 @@
 
   const API = {
     AKTUALIZACE, TELEFONY, KONEKTORY, NABIJECKY, NOZICKY, MATERIALY, TRENI, NAZVY, VYCHOZI, MEZE, VYCTY, PREDVOLBY,
-    normalizuj, predvolba, odhadSlicer, seznamUhlu, textUhlu, telefon, poloha, odvozene, kontroly, rozmeryTisku, kusovnik, popis, ulozProjekt, nactiProjekt,
+    normalizuj, predvolba, hmotnostSObalem, odhadSlicer, seznamUhlu, textUhlu, telefon, poloha, odvozene, kontroly, rozmeryTisku, kusovnik, popis, ulozProjekt, nactiProjekt,
     otocnyPolygon, otocnyPoloha, kamera, kameraZDb, textCary, textSirka, plochaPoly, orizni, otoc, horniZ,
     kopie, vezmi: G.vezmi, poloz: G.poloz, fmt, rad, deg, obal: G.obal,
   };

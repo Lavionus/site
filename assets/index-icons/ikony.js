@@ -637,6 +637,7 @@ const KATALOG_IKONY = {
   "obsah/kroniky.html": "pages/page-kroniky",
   "obsah/kniha_povidky_kronik.html": "pages/page-kniha_povidky_kronik",
   "obsah/kroniky_atlas.html": "pages/page-kroniky_atlas",
+  "obsah/kroniky_komiksy.html": "pages/page-kroniky_komiksy",
   "obsah/kniha_ai_svet.html": "pages/page-kniha_ai_svet",
   "obsah/ai_svet_atlas.html": "pages/page-ai_svet_atlas",
   "obsah/prednasky.html": "pages/page-prednasky",

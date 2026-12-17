@@ -674,5 +674,4 @@ I18N.seznam('en', [
   'pantograf/sablona': ['cookieCutter', 'harmonograf', 'knihari', 'nuzkovy_zvedak', 'ohyb_dratu', 'pantograf', 'stukove_sablony', 'teselace', 'texturovaci_valecky'],
   'povrch3d/vzory': ['povrch3d', 'texturovaci_valecky'],
   'stencil/jadro': ['papirove_zalozky', 'stencil'],
-  'forecast-ikony': ['forecast', 'forecast2'],
 });

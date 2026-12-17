@@ -65,7 +65,7 @@
   }
   $('f_db').addEventListener('change', e => {
     const t = KLIN.TELEFONY.find(x => x.id === e.target.value);
-    app.zmen(q => { q.telefon.model = e.target.value; if (t) { Object.assign(q.telefon, { delka: t.d, sirka: t.s, tloustka: t.t, hmotnost: t.m + (q.telefon.obal > 0 ? 25 : 0) }); Object.assign(q.kamera, KLIN.kameraZDb(t)); } });
+    app.zmen(q => { q.telefon.model = e.target.value; if (t) { Object.assign(q.telefon, { delka: t.d, sirka: t.s, tloustka: t.t, hmotnost: KLIN.hmotnostSObalem(t.m, q.telefon.obal) }); Object.assign(q.kamera, KLIN.kameraZDb(t)); } });
     app.naplnFormular();
   });
   $('f_ndb').addEventListener('change', e => {
