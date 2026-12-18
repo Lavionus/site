@@ -92,6 +92,32 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     });
   };
 
+  /** Stejnoměrné zvětšení/zmenšení uzlů k× kolem bodu stred (poměry i vzájemné rozestupy zůstanou).
+      Jde i u natočených těles (nestejnoměrné by je zkosilo). Zamčené se nemění. Parametry tvarů v mm (tloušťka
+      stěny, poloměr zaoblení) zůstávají – stejně jako při změně rozměru jednoho tělesa úchytem nebo číslem. */
+  M.zmenMeritkoUzlu = function (dok, ids, k, stred) {
+    if (!(k > 0) || !isFinite(k)) return dok;
+    const volne = zamcene(dok, ids);
+    // meze rozměru (0,01 až 10000 mm) platí pro celý výběr najednou – jinak by se ořízla jen část a poměry se rozbily
+    for (const u of volne) k = Math.min(Math.max(k, 0.01 / Math.min(...u.rozmer)), 10000 / Math.max(...u.rozmer));
+    if (!(k > 0) || Math.abs(k - 1) < 1e-12) return dok;
+    const z9 = x => Math.round(x * 1e9) / 1e9;
+    return M.upravUzly(dok, volne.map(u => u.id), u => {
+      const z = { rozmer: u.rozmer.map(r => z9(Math.max(0.01, r * k))), poloha: u.poloha.map((p, i) => z9(stred[i] + (p - stred[i]) * k)) };
+      return u.druh === 'skica' ? M.zapecMeritkoSkici(M.normalizujUzel(Object.assign({}, u, z))) : z;
+    });
+  };
+
+  /** Zrcadlená kopie: originály zůstanou, kopie se zrcadlí přes rovinu kolmou k ose `osa` v souřadnici `kde`
+      (stěna obálky výběru = kopie sedí hned vedle, souměrně). Zamčené se nekopírují. Vrací {dok, kopie}. */
+  M.zrcadliKopii = function (dok, ids, osa, kde) {
+    const volne = zamcene(dok, ids).map(u => u.id);
+    if (!volne.length) return { dok, kopie: [] };
+    const r = M.duplikujUzly(dok, volne), st = [0, 0, 0];
+    st[osa] = kde;
+    return { dok: M.zrcadliUzly(r.dok, r.kopie, osa, st), kopie: r.kopie };
+  };
+
   /** Zarovnání uzlů na společnou obálku: kde = 'min' | 'stred' | 'max'. */
   /** Šum z float32 vrcholů (relativně ~1e-7): hodnota těsně u násobku desetitisíciny mm se na něj dorovná,
       jiné hodnoty zůstanou (na 1e-9). */
@@ -284,7 +310,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const zaklad = [0, 1, 2].map(i => Math.max(0.01, zaokr(ob.max[i] - ob.min[i])));
     const g = M.normalizujUzel({
       druh: 'skupina', nazev: volby.nazev || M.dalsiNazev(dok, 'skupina'),
-      deti: vybrane.map(u => Object.assign({}, u, { poloha: u.poloha.map((x, i) => zaokr(x - c[i])) })),
+      deti: vybrane.map(u => Object.assign({}, bezVzorcuRamu(u, false), { poloha: u.poloha.map((x, i) => zaokr(x - c[i])) })),
       zaklad, rozmer: zaklad, poloha: c, rotace: [0, 0, 0],
       role: plne.length ? 'teleso' : 'dira',
       barva: (plne[0] || vybrane[0]).barva, barevne: !!volby.barevne, operace: volby.operace || 'sjednoceni',
@@ -298,6 +324,25 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return { dok: Object.assign({}, dok, { uzly }), id: g.id };
   };
 
+  /** Uzel přenesený do jiné soustavy (do skupiny, ze skupiny, při otevření a zavření skupiny): vzorce polohy
+      a natočení by počítaly v jiných souřadnicích – vzorec se zruší, hodnota zůstane; iRozmery = i vzorce rozměrů
+      (díl změnil velikost měřítkem skupiny). */
+  function bezVzorcuRamu(u, iRozmery) {
+    if (!u.vzorce) return u;
+    const vz = {};
+    let zbylo = 0, pryc = 0;
+    for (const [k, x] of Object.entries(u.vzorce)) {
+      if (/^(poloha\.|spodek$|rotace\.)/.test(k) || (iRozmery && /^(rozmer\.|odv\.)/.test(k))) pryc++;
+      else { vz[k] = x; zbylo++; }
+    }
+    if (!pryc) return u;
+    const n = Object.assign({}, u);
+    if (zbylo) n.vzorce = vz; else delete n.vzorce;
+    return n;
+  }
+  /** Kolik vzorců polohy a natočení uzly mají (pro hlášku, že po zavření skupiny přestaly platit). */
+  M.pocetVzorcuPolohy = uzly => uzly.reduce((n, u) => n + (u.vzorce ? Object.keys(u.vzorce).filter(k => /^(poloha\.|spodek$|rotace\.)/.test(k)).length : 0), 0);
+
   /** Uzel s maticí W (svět ← přirozené souřadnice) převedený na polohu,
       rotaci, zrcadlo a rozměr. Přesné, když W nemá zkosení (měřítko skupiny
       podél os dítěte); jinak nejbližší pravoúhlé přiblížení. */
@@ -306,11 +351,30 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     W.decompose(p, q, s);
     const k = [Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)];
     const zaklad = M.maZaklad(d) ? d.zaklad : d.rozmer;
-    return M.normalizujUzel(Object.assign({}, d, {
+    return M.normalizujUzel(Object.assign({}, bezVzorcuRamu(d, k.some(x => Math.abs(x - 1) > 1e-9)), {
       poloha: p.toArray().map(x => zaokr(x, 1e6)),
       rotace: M.rotaceZQuat(q),
       zrcadlo: [s.x < 0, s.y < 0, s.z < 0],
       rozmer: zaklad.map((r, i) => zaokr(r * k[i], 1e6)),
+    }));
+  }
+
+  /** Matice, která jednotkovou krychli převede na kvádr uzlu (poloha · rotace · zrcadlo · rozměr). Na rozdíl
+      od M.maticeUzlu nese i velikost tvarů bez základu (kvádr, válec…), takže se podle ní dá porovnávat. */
+  function plnaMatice(u) {
+    const z = u.zrcadlo || [], r = u.rozmer;
+    return new THREE.Matrix4().compose(new V(...u.poloha), M.quatUzlu(u), new V(r[0] * (z[0] ? -1 : 1), r[1] * (z[1] ? -1 : 1), r[2] * (z[2] ? -1 : 1)));
+  }
+  /** Uzel d s polohou, natočením, zrcadlem a rozměrem podle plné matice P (zkosení se zahodí – těleso ho neumí). */
+  function uzelZPlne(d, P) {
+    const p = new V(), q = new THREE.Quaternion(), s = new V();
+    P.decompose(p, q, s);
+    const rozmer = [Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)].map(x => Math.max(0.01, zaokr(x, 1e6)));
+    return M.normalizujUzel(Object.assign({}, bezVzorcuRamu(d, rozmer.some((x, i) => Math.abs(x - d.rozmer[i]) > 1e-6)), {
+      poloha: p.toArray().map(x => zaokr(x, 1e6)),
+      rotace: M.rotaceZQuat(q),
+      zrcadlo: [s.x < 0, s.y < 0, s.z < 0],
+      rozmer,
     }));
   }
 
@@ -332,6 +396,189 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
     }
     return { dok: nove.length ? Object.assign({}, dok, { uzly }) : dok, ids: nove };
+  };
+
+  // ------------------------------------------------------------ úprava uvnitř skupiny
+  /* Skupina „otevřená“ k úpravě: její díly jsou dočasně uzly nejvyšší úrovně (ve světě), takže na ně fungují
+     úchyty, inspektor, zarovnání i všechny příkazy. Stav nese dokument sám (dok.uvnitr), proto jím Zpět/Znovu
+     prochází bez zvláštní péče:
+       dok.uvnitr = { skupina (původní uzel), puvodni: {id dítěte → {nat, svet}}, venku: [id těles mimo], rodic }
+     Co není ve `venku`, patří do skupiny (i tělesa přidaná během úpravy). Při zavření se díly převedou zpět do
+     souřadnic skupiny; nedotčený díl se vrátí přesně původní (i u roztažené skupiny s natočeným dílem, kde je
+     převod ven a zpět jen přibližný). Do souboru a úložiště jde vždy zavřený dokument (M.dokZavreny). */
+  const idVenku = new WeakMap();
+  /** Set id těles mimo otevřenou skupinu (prázdný, když žádná otevřená není). */
+  M.venkuSkupiny = function (dok) {
+    const uv = dok && dok.uvnitr;
+    if (!uv) return PRAZDNY;
+    let s = idVenku.get(uv);
+    if (!s) { s = new Set(uv.venku); idVenku.set(uv, s); }
+    return s;
+  };
+  const PRAZDNY = new Set();
+  /** Je těleso mimo právě upravovanou skupinu (zešedlé, nejde vybrat)? */
+  M.jeVenku = (dok, id) => M.venkuSkupiny(dok).has(id);
+  /** Uzly, se kterými jde pracovat: uvnitř otevřené skupiny jen její díly, jinak všechny. */
+  M.uzlyUvnitr = dok => dok.uvnitr ? dok.uzly.filter(u => !M.venkuSkupiny(dok).has(u.id)) : dok.uzly;
+  /** Cesta otevřených skupin od vnější k vnitřní: [{id, nazev}]. */
+  M.cestaSkupin = function (dok) {
+    const c = [];
+    for (let uv = dok && dok.uvnitr; uv; uv = uv.rodic) c.unshift({ id: uv.skupina.id, nazev: uv.skupina.nazev });
+    return c;
+  };
+  /** Proč skupinu nejde otevřít (text), nebo '' když to jde. */
+  M.procNejdeOtevrit = function (dok, id) {
+    const g = M.najdiUzel(dok, id);
+    if (!g || g.druh !== 'skupina') return 'To není skupina.';
+    if (g.zamceno) return 'Skupina je zamčená – nejdřív ji odemkni.';
+    if (g.skryto) return 'Skupina je skrytá.';
+    if (M.jeVenku(dok, id)) return 'Těleso je mimo právě upravovanou skupinu.';
+    if (g.promenne && g.promenne.length) return 'Parametrický díl se upravuje svými proměnnými v inspektoru. Jednotlivé části zpřístupní Zrušit seskupení.';
+    return '';
+  };
+  /** Otevře skupinu k úpravě: díly ve světě místo skupiny. Vrací nový dokument, nebo null. */
+  M.dokOtevriSkupinu = function (dok, id) {
+    if (M.procNejdeOtevrit(dok, id)) return null;
+    const g = M.najdiUzel(dok, id), G = M.maticeUzlu(g), puvodni = {}, uzly = [];
+    for (const u of dok.uzly) {
+      if (u !== g) { uzly.push(u); continue; }
+      for (const d of g.deti) {
+        // role dílů zůstává (i u skupiny-díry: uvnitř je vidět, co je těleso a co díra)
+        const n = uzelZMatice(d, G.clone().multiply(M.maticeUzlu(d)));
+        puvodni[d.id] = { nat: d, svet: n };
+        uzly.push(n);
+      }
+    }
+    const venku = dok.uzly.filter(u => u !== g).map(u => u.id);
+    return Object.assign({}, dok, { uzly, uvnitr: { skupina: g, puvodni, venku, rodic: dok.uvnitr || null } });
+  };
+  /** Zavře naposledy otevřenou skupinu: díly zpět do skupiny se stejným id, názvem, operací, měřítkem i úpravou.
+      Skupina bez dílů zanikne. Vrací nový dokument (bez otevřené skupiny = tentýž). */
+  M.dokZavriSkupinu = function (dok) {
+    const uv = dok.uvnitr;
+    if (!uv) return dok;
+    const venku = M.venkuSkupiny(dok), g = uv.skupina;
+    const zbytek = Object.assign({}, dok);
+    if (uv.rodic) zbytek.uvnitr = uv.rodic; else delete zbytek.uvnitr;
+    const dily = dok.uzly.filter(u => !venku.has(u.id));
+    if (!dily.length) { zbytek.uzly = dok.uzly.slice(); return zbytek; }
+    const vloz = nova => {
+      const uzly = [];
+      let vlozeno = false;
+      for (const u of dok.uzly) {
+        if (venku.has(u.id)) { uzly.push(u); continue; }
+        if (!vlozeno) { uzly.push(nova); vlozeno = true; }
+      }
+      zbytek.uzly = uzly;
+      return zbytek;
+    };
+    // nic se nezměnilo (jen nahlédnutí dovnitř): přesně tatáž skupina – žádné zaokrouhlení, žádný nový výpočet
+    if (dily.length === g.deti.length && dily.every((u, i) => { const p = uv.puvodni[u.id]; return p && p.svet === u && p.nat === g.deti[i]; })) return vloz(g);
+    const G = M.maticeUzlu(g);
+    // díl ve skupině není skrytý ani zamčený (skupina se chová jako jedno těleso)
+    const odkryj = n => n.skryto || n.zamceno ? M.normalizujUzel(Object.assign({}, n, { skryto: false, zamceno: false })) : n;
+    const nedotceny = u => { const p = uv.puvodni[u.id]; return p && p.svet === u ? p : null; };
+    /* Kam má díl ve světě patřit (matice jednotkové krychle → kvádr dílu). Díl, který ve skupině byl, se vrací
+       přes rozdíl proti stavu při otevření: jen posunutý díl roztažené skupiny si tak nechá i zkosení, které
+       samostatné těleso neumí. */
+    const cile = dily.map(u => {
+      const p = uv.puvodni[u.id];
+      if (!p) return plnaMatice(u);
+      const Gn = G.clone().multiply(plnaMatice(p.nat));
+      return p.svet === u ? Gn : plnaMatice(u).multiply(plnaMatice(p.svet).invert()).multiply(Gn);
+    });
+    const odchylka = (Gs, n, W) => { const e = Gs.clone().multiply(plnaMatice(n)).elements, f = W.elements; let m = 0; for (let i = 0; i < 15; i++) m = Math.max(m, Math.abs(e[i] - f[i])); return m; };
+    const preved = (zakl, Gs, presne) => {
+      const inv = Gs.clone().invert();
+      let chyba = 0;
+      const deti = dily.map((u, i) => {
+        const p = presne && nedotceny(u);
+        if (p) return p.nat;
+        const n = odkryj(uzelZPlne(u, inv.clone().multiply(cile[i])));
+        chyba = Math.max(chyba, odchylka(Gs, n, cile[i]));
+        return n;
+      });
+      return { zakl, deti, chyba };
+    };
+    let v = preved(g, G, true);
+    // roztažená skupina (měřítko nestejné v osách) neumí díl natočený vůči svým osám bez zkosení: když převod
+    // nesedí, měřítko se zapeče do dílů (skupina dostane měřítko 1) – tělesa zůstanou ve světě, jak je uživatel postavil
+    const km = M.meritkoUzlu(g);
+    if (v.chyba > 1e-3 && Math.max(...km) - Math.min(...km) > 1e-9 * Math.max(...km)) {
+      const g1 = zapecOcct(Object.assign({}, g, { rozmer: g.zaklad.slice() }), km), G1 = M.maticeUzlu(g1), inv1 = G1.clone().invert(), invG = G.clone().invert();
+      let chyba = 0;
+      const deti = dily.map((u, i) => {
+        const n = odkryj(uzelZPlne(u, inv1.clone().multiply(cile[i]))), e = odchylka(G1, n, cile[i]);
+        if (e > 1e-3 && uv.puvodni[u.id]) {
+          // díl, který zkosený už byl (natočený v roztažené skupině) a teď se neotočil: zkosení mu zůstane
+          // v pomocné podskupině s původním měřítkem – zapečení se ho tím nedotkne
+          const p = nedotceny(u), m = p ? p.nat : odkryj(uzelZPlne(u, invG.clone().multiply(cile[i])));
+          const obal = obalMeritkem(m, km), e2 = odchylka(G1.clone().multiply(M.maticeUzlu(obal)), obal.deti[0], cile[i]);
+          if (e2 < e * 0.5) { chyba = Math.max(chyba, e2); return obal; }
+        }
+        chyba = Math.max(chyba, e);
+        return n;
+      });
+      if (chyba < v.chyba * 0.5) v = { zakl: g1, deti, chyba };
+    }
+    const deti = v.deti;
+    let gz = v.zakl;
+    // role skupiny se mění, jen když se změnilo složení: zbyly jen díry (plné díly smazané) = díra, jako při
+    // seskupení; přibyl první plný díl = těleso. Jinak platí, co uživatel skupině nastavil.
+    const melaPlne = g.deti.some(d => d.role !== 'dira'), maPlne = deti.some(d => d.role !== 'dira');
+    const role = melaPlne === maPlne ? g.role : maPlne ? 'teleso' : 'dira';
+    if (role !== gz.role) gz = Object.assign({}, gz, { role });
+    // pole (řada, kruh…): „Upravit pole“ bere první díly jako originály – po přidání, smazání nebo přeřazení dílů neplatí
+    if (gz.pole && !(deti.length === g.deti.length && deti.every((d, i) => d.id === g.deti[i].id))) { gz = Object.assign({}, gz); delete gz.pole; }
+    return vloz(M.prestavSkupinu(gz, deti));
+  };
+  /** Podskupina s jedním dílem a měřítkem km kolem počátku nadřazené soustavy (díl se v ní zkosí stejně jako
+      v roztažené skupině, ze které pochází). */
+  function obalMeritkem(n, km) {
+    const ob = M.obalkaVice([n]), c = ob.stred.map(x => zaokr(x, 1e6));
+    const zaklad = [0, 1, 2].map(i => Math.max(0.01, zaokr(ob.max[i] - ob.min[i], 1e6)));
+    return M.normalizujUzel({
+      druh: 'skupina', nazev: n.nazev, deti: [Object.assign({}, n, { poloha: n.poloha.map((x, i) => zaokr(x - c[i], 1e6)) })],
+      zaklad, rozmer: zaklad.map((z, i) => z * km[i]), poloha: c.map((x, i) => zaokr(x * km[i], 1e6)), rotace: [0, 0, 0],
+      role: n.role, barva: n.barva, operace: 'sjednoceni',
+    });
+  }
+  /** Skupina se zapečeným měřítkem km: body přesné úpravy (hrany, plochy) jsou v souřadnicích skupiny před
+      měřítkem – přenést je do nových (délka rovné hrany z konců, normála plochy inverzní transpozicí). */
+  function zapecOcct(g, km) {
+    const o = g.occt;
+    if (!o || o.operace === 'odsazeni' || !((o.hrany && o.hrany.length) || (o.plochy && o.plochy.length))) return g;
+    const krat = b => b ? b.map((x, i) => zaokr(x * km[i], 1e6)) : b;
+    const prumer = Math.cbrt(Math.abs(km[0] * km[1] * km[2]));
+    return Object.assign({}, g, { occt: Object.assign({}, o, {
+      hrany: (o.hrany || []).map(h => {
+        const n = Object.assign({}, h, { stred: krat(h.stred) }, h.bod ? { bod: krat(h.bod) } : {}, h.konce ? { konce: h.konce.map(krat) } : {});
+        n.delka = n.konce && n.konce.length === 2 ? zaokr(Math.hypot(...n.konce[0].map((x, i) => x - n.konce[1][i])), 1e6) : zaokr((h.delka || 0) * prumer, 1e6);
+        return n;
+      }),
+      plochy: (o.plochy || []).map(f => {
+        const nn = f.normala.map((x, i) => x / km[i]), l = Math.hypot(...nn) || 1;
+        return Object.assign({}, f, { stred: krat(f.stred), normala: nn.map(x => x / l) });
+      }),
+    }) });
+  }
+  /** Dokument se všemi otevřenými skupinami zavřenými (pro uložení, export, výkres). */
+  M.dokZavreny = function (dok) {
+    let d = dok;
+    for (let i = 0; d && d.uvnitr && i < 64; i++) d = M.dokZavriSkupinu(d);
+    // poznámky přichycené k dílům jdou se skupinou (při ukládání mimo M.zmenDokument by zůstaly viset na dílu)
+    return d !== dok && M.srovnejPoznamky ? M.srovnejPoznamky(dok, d) : d;
+  };
+  /** Cesta skupin k uzlu id ve stromu dokumentu: [id skupin od vnější…], nebo null (uzel není / je nahoře = []). */
+  M.cestaKUzlu = function (dok, id) {
+    const hledej = (uzly, cesta) => {
+      for (const u of uzly) {
+        if (u.id === id) return cesta;
+        if (u.deti) { const c = hledej(u.deti, cesta.concat(u.id)); if (c) return c; }
+      }
+      return null;
+    };
+    return hledej(dok.uzly, []);
   };
 
   if (typeof module !== 'undefined') module.exports = M;

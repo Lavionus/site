@@ -203,7 +203,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       else if (e.button === 1) druh = 'posun';
       if (!druh) return;
       e.preventDefault();
-      tah = { druh, x: e.clientX, y: e.clientY, id: e.pointerId };
+      tah = { druh, x: e.clientX, y: e.clientY, id: e.pointerId, x0: e.clientX, y0: e.clientY, tlacitko: e.button, ujeto: 0, naPlatne: e.target === el };
       el.setPointerCapture(e.pointerId);
       el.classList.add(druh === 'otoc' ? 'tah-otoc' : 'tah-posun');
     }
@@ -213,13 +213,18 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (!tah || e.pointerId !== tah.id) return;
       const dx = e.clientX - tah.x, dy = e.clientY - tah.y;
       tah.x = e.clientX; tah.y = e.clientY;
+      tah.ujeto = Math.max(tah.ujeto, Math.hypot(e.clientX - tah.x0, e.clientY - tah.y0));
+      if (tah.ujeto <= 4 && tah.tlacitko === 2) return;       // chvění ruky při pravém kliku pohledem nehne
       if (tah.druh === 'otoc') kamera.otoc(dx, dy, S.stredOtaceni()); else kamera.posun(dx, dy);
       M.prekresli();
     });
     function konecTahu(e) {
       if (!tah || e.pointerId !== tah.id) return;
+      // pravé tlačítko bez tažení = kontextová nabídka (ui/skupina.js); zrušený tah ne
+      const klik = e.type === 'pointerup' && tah.tlacitko === 2 && tah.ujeto <= 4 && tah.naPlatne ? { x: e.clientX, y: e.clientY } : null;
       tah = null;
       konecPravehoTahu = performance.now();
+      if (klik) M.vysli('pravyKlik', klik);
       el.classList.remove('tah-otoc', 'tah-posun');
     }
     el.addEventListener('pointerup', konecTahu);

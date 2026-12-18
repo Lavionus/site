@@ -50,7 +50,7 @@
     el.dataset.i18n = 'ne';
     el.textContent = 'v' + v[0];
     el.title = v[1];
-    el.style.cssText = 'font-size:.5em;font-weight:400;opacity:.65;margin-left:.5em;vertical-align:baseline;align-self:baseline;letter-spacing:0;cursor:help';
+    el.style.cssText = 'font-size:.5em;font-weight:400;opacity:.7;margin-left:.5em;vertical-align:baseline;align-self:baseline;letter-spacing:0;cursor:help';
     // hned za text nadpisu (před podtitulek nebo tlačítko v nadpisu), ne až na konec
     // (první text s písmeny – samotné emoji před názvem bývá zvlášť)
     const prvniText = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT, { acceptNode: n => /\p{L}/u.test(n.textContent) ? 1 : 3 }).nextNode();
@@ -120,7 +120,7 @@
         font:700 9px/1 var(--font, -apple-system, 'Segoe UI', Roboto, sans-serif);
         letter-spacing:.05em;text-transform:uppercase;padding:2px 5px;border-radius:6px;
         border:1px solid currentColor;color:${barvy[stav.id] || 'inherit'};
-        background:var(--bg, #1a1a1a);opacity:.9`;
+        background:var(--bg, #1a1a1a);opacity:.95`;   // .9 dávalo ve světlém tématu kontrast štítku Beta jen 4,4:1
       document.body.appendChild(el);
     };
     let jeKatalog = true;

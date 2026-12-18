@@ -956,7 +956,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const r = S.renderer.domElement.getBoundingClientRect();
       const z = S.telesa.zasah(e.clientX - r.left, e.clientY - r.top);
       const u = z && M.najdiUzel(M.app.dok, z.id);
-      if (u && u.druh === 'skica' && !u.zamceno) M.otevriSkicar(u.id);
+      if (u && u.druh === 'skica' && !u.zamceno && !M.jeVenku(M.app.dok, u.id)) M.otevriSkicar(u.id);
     });
     new ResizeObserver(() => { if (okno.open) vykresli(); }).observe(svg);
     // pro testy: souřadnice skici → px plátna a zápis změny

@@ -250,7 +250,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     /** Sítě uzlů, které OCCT samo nepostaví (skici, díly) – spočítá je manifold. */
     async function sitePro(u, site = {}) {
-      if (u.druh === 'skupina') { for (const d of u.deti) await sitePro(d, site); return site; }
+      if (u.druh === 'skupina') {
+        // konvexní obal: celá skupina (bez své přesné úpravy) jako síť z manifoldu
+        if (u.operace === 'obal') {
+          const bez = Object.assign({}, u, { occt: null }), klic = M.klicBooleanu(bez);
+          if (!site[klic]) { const r = await pozadejSOcct(bez, 'sit'); site[klic] = { poz: r.poz, idx: r.idx }; }
+          return site;
+        }
+        for (const d of u.deti) await sitePro(d, site);
+        return site;
+      }
       if (M.maPrirozene(u)) {
         const klic = M.klicGeometrie(u);
         if (!site[klic]) { const r = await pozadej(u, 'sit'); site[klic] = { poz: r.poz, idx: r.idx }; }

@@ -151,12 +151,12 @@
     }
     .upozorneni a { color: var(--accent); }
 
+    /* prázdný stav: tichý řádek místo velkého rámečku – první obrazovka patří obsahu */
     .prazdne {
+      grid-column: 1 / -1;
       color: var(--text-faint);
-      font-size: 0.85rem;
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
+      font-size: 0.8rem;
+      padding: 2px 0;
     }
 
     .tip {
@@ -427,7 +427,7 @@
 
   <header class="uvod">
     <h1>👋 Vítejte</h1>
-    <p>Vyberte aplikaci v menu vlevo, nebo začněte jednou z dlaždic níže.</p>
+    <p>Vyberte aplikaci v menu, nebo začněte jednou z dlaždic níže.</p>
     <div class="statistika" id="statistika"></div>
     <div class="hledani-radek">
       <input type="search" class="hledani" id="hledani" placeholder="🔍 Hledat aplikaci…" autocomplete="off" aria-label="Hledat aplikaci">
@@ -451,7 +451,7 @@
     <div class="dlazdice" id="podobne"></div>
   </section>
 
-  <section class="tip-sekce">
+  <section class="tip-sekce" id="tipSekce">
     <h2>💡 Tip na vyzkoušení</h2>
     <div class="tip" id="tip"></div>
   </section>
@@ -484,7 +484,7 @@
     <div class="dlazdice" id="zapomenute"></div>
   </section>
 
-  <section>
+  <section id="nedavneSekce" hidden>
     <h2>🕘 Naposledy otevřené</h2>
     <div class="dlazdice" id="nedavne"></div>
   </section>
@@ -496,7 +496,7 @@
     <div class="dlazdice" id="neobjevene"></div>
   </section>
 
-  <section>
+  <section id="kategorieSekce">
     <h2>🧭 Kategorie</h2>
     <div class="kategorie" id="kategorie"></div>
   </section>
@@ -865,8 +865,14 @@
       const casto = nejcastejsi();
       document.getElementById('castoSekce').hidden = !casto.length;
       naplnDlazdice('casto', casto, '');
-      naplnDlazdice('nedavne', nactiJson(KEY_NEDAVNE),
-        'Historie je prázdná – otevřete první aplikaci z menu.');
+      const nedavne = nactiJson(KEY_NEDAVNE).filter(f => podleSouboru.has(f));
+      document.getElementById('nedavneSekce').hidden = !nedavne.length;
+      naplnDlazdice('nedavne', nedavne, '');
+      // nový návštěvník (nic neotevřel ani neoblíbil): kategorie hned pod tip, ne až na konec stránky
+      const novacek = !nedavne.length && !nactiJson(KEY_OBLIBENE).some(f => podleSouboru.has(f));
+      const kategorieSekce = document.getElementById('kategorieSekce');
+      if (novacek) document.getElementById('tipSekce').after(kategorieSekce);
+      else document.getElementById('neobjeveneSekce').after(kategorieSekce);
       ukazPokracovat();
       ukazPodobne();
       const zap = zapomenute();
@@ -1024,8 +1030,9 @@
       const st = stitek(p);
       if (st) b.appendChild(st);
       const sub = document.createElement('span');
+      // k čemu stránka je (pole `popis` z katalogu); hledací slova jen když popis chybí
       const tagy = tagyJazyka(p.soubor).length ? tagyJazyka(p.soubor) : p.tagy || [];
-      sub.textContent = tagy.join(' · ') || 'Vyzkoušejte dnešní náhodně vybranou aplikaci.';
+      sub.textContent = (p.popis && preloz(p.popis)) || tagy.join(' · ') || 'Vyzkoušejte dnešní náhodně vybranou aplikaci.';
       tt.append(b, sub);
       el.replaceChildren(symbol(IKONY?.stranky[p.soubor], emoji), tt);
       if (dalsi) el.appendChild(dalsi);

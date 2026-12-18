@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1154';
+const CACHE = PREFIX + 'v1163';
 const JADRO = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const JADRO = [
   './assets/lista/rozbalit.webp',
   './assets/lista/sbalit.webp',
   './common.css',
+  './lista.css',
   './theme.js',
   './podpis.js',
   './verze.js',
@@ -203,6 +204,7 @@ const MAGNAT = [
 const MODELAR = [
   './obsah/modelar-licence.html',
   './obsah/modelar.html',
+  './obsah/gen3d/predavka.js',          // předání do Sochařské dílny (Soubor → Dosochat)
   './obsah/fonty/LiberationSans-Bold.ttf',
   // písma štítku a textu (offline i bez předchozího použití, ~1 MB)
   './obsah/fonty/BebasNeue-Regular.ttf',
@@ -287,6 +289,11 @@ const MODELAR = [
   './obsah/modelar/ui/tazeni.js',
   './obsah/modelar/ui/rychleKoty.js',
   './obsah/modelar/ui/magnet.js',
+  './obsah/modelar/ui/skupina.js',
+  './obsah/modelar/jadro/prurez.js',
+  './obsah/modelar/ui/prurez.js',
+  './obsah/modelar/jadro/oprava.js',
+  './obsah/modelar/ui/oprava.js',
   './obsah/modelar/assets/icons-cad/ui/magnet.webp',
   './obsah/modelar/ui/ikony.js',
   './obsah/modelar/assets/icons-cad/ui/add-shape.webp',
@@ -374,6 +381,7 @@ const MODELAR = [
   './obsah/modelar/assets/icons-cad/ui/workspace-theme.webp',
   './obsah/modelar/assets/icons-cad/ui/wrap-svg.webp',
   './obsah/modelar/jadro/soubory/export.js',
+  './obsah/modelar/jadro/soubory/glb.js',
   './obsah/modelar/jadro/soubory/obj.js',
   './obsah/modelar/jadro/soubory/projekt.js',
   './obsah/modelar/jadro/soubory/stl.js',

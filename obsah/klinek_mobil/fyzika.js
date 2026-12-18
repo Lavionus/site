@@ -28,7 +28,8 @@
     if (o.chyba) return { ergo: null, polohy, hlaseni: H };
     const L = o.L, T = o.T, G = o.m * g0;
     const mu = K.TRENI, obal = p.treni.obal, stul = p.treni.stul;
-    const muZada = mu.zada[obal][p.druh === 'klinek' || p.druh === 'rampa' ? p.protiskluz.povrch : (p.protiskluz.povrch === 'tpu' ? 'hladky' : p.protiskluz.povrch)];
+    // drážkovaná plocha a TPU vložka se u vlastního profilu nedělají – záda leží na hladkém tisku
+    const muZada = mu.zada[obal][p.druh === 'vlastni' ? 'hladky' : p.druh === 'klinek' || p.druh === 'rampa' ? p.protiskluz.povrch : (p.protiskluz.povrch === 'tpu' ? 'hladky' : p.protiskluz.povrch)];
     const muHrana = mu.hrana[obal][stul];
     const muDil = mu.dil[o.noz ? 'guma' : 'tisk'][stul];
     // hmotnost dílu: z modelu, jinak z plochy profilu × šířka × 1,25 g/cm³ × 60 % (výplň tisku)
@@ -45,11 +46,12 @@
       const zSpodni = c.C ? c.C[1] : 0;
       r.hc = zSpodni + (L / 2) * sa + T * ca;
       if (c.opora === 'rampa') {
-        const sKon = Math.min(L, o.Lr), xKon = sKon * ca;
+        const Lr = c.Lr !== undefined ? c.Lr : o.Lr;   // vlastní profil: délka stěny od zarážky
+        const sKon = Math.min(L, Lr), xKon = sKon * ca;
         r.rezerva = xKon - xT;
         r.prevrz = r.rezerva < 0;
         r.klouzani = { potreba: Math.tan(a), muZada, drziZarazka: true };
-        r.Fklep = L > o.Lr + 1 ? G * Math.max(0, xKon - xT) / (L - o.Lr) : Infinity;
+        r.Fklep = L > Lr + 1 ? G * Math.max(0, xKon - xT) / (L - Lr) : Infinity;
         r.posunDilu = 0;
         polohy.push(r);
         continue;
@@ -88,6 +90,8 @@
     // hlášení
     polohy.forEach((r, i) => {
       const u = fmt(r.uhel, r.uhel % 1 ? 1 : 0);
+      // vlastní profil: poloha na dvou hranách vzniká i mimoděk (přes vršek zarážky…) – hlásí se, jen když je zvolená
+      if (o.konfig[i].zpusob === 'hrany' && i !== iK) return;
       if (r.prevrz) pridej('chyba', ['geom.podepreni', 'geom.delkaRampy', 'geom.velikost'], r.rezerva < 0 ? `Při ${u}° je těžiště telefonu ${fmt(-r.rezerva, 0)} mm za koncem opory – telefon se překlopí dozadu.` : `Při ${u}° je opora skoro pod těžištěm – telefon se překlopí dozadu.`,
         { navrhy: p.druh === 'klinek' ? [{ text: '', zmeny: { 'geom.podepreni': Math.min(100, Math.ceil(p.geom.podepreni + 10)) } }] : p.druh === 'rampa' ? [{ text: '', zmeny: { 'geom.delkaRampy': Math.ceil(L * 0.65) } }] : [] });
       if (r.klouze && !r.prevrz) {

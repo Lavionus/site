@@ -31,7 +31,7 @@
     .hlavicka {
       background-color: var(--bg-elevated);
       color: var(--text);
-      padding: 12px 20px;
+      padding: 8px 20px;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
       display: flex;
@@ -41,7 +41,10 @@
 
     /* Ilustrace barevného tématu ve volném místě hlavičky mezi nadpisem
        a tlačítky (assets/temata/<id>.webp z lokálního SD, obrázek nastavuje
-       zobrazTema). Okraje se rozplývají do hlavičky, na úzkém displeji se skryje. */
+       zobrazTema). Okraje se rozplývají do hlavičky. Když volné místo nestačí
+       (tablet, telefon), přidá skript hlavičce třídu .obraz-pod a obrázek
+       se roztáhne pod celou hlavičku jako slabší podklad – tlačítka mají plné
+       pozadí, nadpis vlevo zůstává na barvě hlavičky (maska + stín písma). */
     .hlavicka-obraz {
       flex: 1 1 0;
       min-width: 0;
@@ -55,13 +58,28 @@
       transition: background-image 0.3s ease;
     }
     :root[data-theme="light"] .hlavicka-obraz { opacity: 0.9; }
-    @media (max-width: 768px) { .hlavicka-obraz { display: none; } }
+    /* isolation drží podklad (z-index: -1) uvnitř hlavičky; z-index zvedá celou
+       hlavičku nad pracovní plochu – jinak by se nabídky témat a jazyků
+       (uzavřené ve vrstvě hlavičky) kreslily pod záložkami a rámem stránky. */
+    .hlavicka { position: relative; isolation: isolate; z-index: 40; }
+    .hlavicka.obraz-pod .hlavicka-obraz {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      z-index: -1;
+      opacity: 0.55;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 60%);
+      mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 60%);
+    }
+    :root[data-theme="light"] .hlavicka.obraz-pod .hlavicka-obraz { opacity: 0.6; }
+    .hlavicka.obraz-pod h1 { text-shadow: 0 0 6px var(--bg-elevated), 0 0 2px var(--bg-elevated); }
 
     .hlavicka-left {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
+      position: relative;   /* kotva bubliny „menu je schované tady“ */
     }
 
     .hlavicka h1 {
@@ -95,6 +113,77 @@
       color: var(--on-accent, #fff);
       border-color: var(--accent);
     }
+
+    /* Po skrytí panelu s menu (počítač): ☰ zapulzuje a bublina pod ním řekne,
+       kam menu zmizelo. Trvale ho připomíná proužek » u levého okraje (.menu-ousko). */
+    .hamburger.upozorni {
+      border-color: var(--accent);
+      color: var(--text);
+      animation: hamburger-puls 0.9s ease-out 3;
+    }
+    @keyframes hamburger-puls {
+      from { box-shadow: 0 0 0 0 var(--accent); }
+      to { box-shadow: 0 0 0 12px transparent; }
+    }
+    .menu-napoveda {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 12px);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background-color: var(--accent);
+      color: var(--on-accent, #fff);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+      pointer-events: none;
+      animation: menu-napoveda 5s ease forwards;
+    }
+    .menu-napoveda::before {   /* šipka k ☰ */
+      content: '';
+      position: absolute;
+      left: 14px;
+      top: -6px;
+      border: 6px solid transparent;
+      border-top: 0;
+      border-bottom-color: var(--accent);
+    }
+    @keyframes menu-napoveda {
+      0% { opacity: 0; transform: translateY(-6px); }
+      8%, 88% { opacity: 1; transform: none; }
+      100% { opacity: 0; }
+    }
+    .menu-ousko {
+      display: none;
+      flex: none;
+      width: 16px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: none;
+      border-right: 1px solid var(--border-strong);
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .menu-ousko:hover,
+    .menu-ousko:focus-visible {
+      background-color: var(--accent);
+      color: var(--on-accent, #fff);
+      outline: none;
+    }
+    .menu-ousko.upozorni { animation: ousko-blik 0.9s ease-in-out 3; }
+    @keyframes ousko-blik { 50% { background-color: var(--accent); color: var(--on-accent, #fff); } }
+    @media (prefers-reduced-motion: reduce) {
+      .hamburger.upozorni, .menu-ousko.upozorni { animation: none; }
+      .menu-napoveda { animation-name: menu-napoveda-klid; }
+    }
+    @keyframes menu-napoveda-klid { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
 
     /* Tmavé pozadí pod vysunutým menu */
     .menu-overlay {
@@ -136,9 +225,25 @@
       padding: 6px 10px;
       background-color: var(--bg-panel);
       border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
     }
+    /* rozbalit / sbalit celý strom menu (dřív v hlavičce) */
+    .menu-nastroj {
+      flex: none;
+      width: 34px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background-color: var(--bg-control);
+      cursor: pointer;
+    }
+    .menu-nastroj:hover { border-color: var(--accent); }
     .menu-skryt {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 6px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -153,9 +258,12 @@
       .menu { transition: margin-left 0.2s ease, visibility 0.2s; }
       body.menu-skryte .menu { margin-left: -270px; visibility: hidden; }
       body.menu-skryte .hamburger { display: inline-flex; }
+      body.menu-skryte .menu-ousko { display: flex; }
     }
     @media (max-width: 1024px) {
-      .menu-pata { display: none; }
+      /* vysouvací menu se neskrývá tlačítkem – zůstane jen rozbalit / sbalit */
+      .menu-skryt { display: none; }
+      .menu-pata { justify-content: flex-end; min-height: 42px; }
     }
     @media (prefers-reduced-motion: reduce) { .menu { transition: none; } }
 
@@ -223,13 +331,34 @@
     .skupiny-wrap {
       position: relative;
       padding: 0 10px 10px 10px;
+      display: flex;
+      gap: 6px;
     }
+    /* typ výstupu (3D model, k tisku, kalkulačka…) – průřezově přes kategorie */
+    .typ-filtr {
+      flex: 1 1 0;
+      min-width: 0;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 7px 6px;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    .typ-filtr:hover { color: var(--text); border-color: var(--border-strong); }
+    .typ-filtr:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .typ-filtr.aktivni { color: var(--text); border-color: var(--accent); }
 
     .skupiny-toggle {
       display: flex;
       align-items: center;
       gap: 8px;
-      width: 100%;
+      flex: 1 1 0;
+      min-width: 0;
       background-color: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -615,7 +744,8 @@
     }
 
     /* ikony lišty – arch z Codexu rozřezaný tools/lista_ikony/rez.py (64 px WebP) */
-    .ovladani button .ikona-lista {
+    .ovladani button .ikona-lista,
+    .menu-nastroj .ikona-lista {
       width: 18px;
       height: 18px;
       margin: -3px 0;
@@ -695,8 +825,33 @@
     .sekce.skryto { display: none; }
     .sekce li.skryto { display: none; }
 
+    /* Telefon: v hlavičce zůstane hledání, domů a „⋯“; ostatní tlačítka jsou
+       ve vysunutém panelu pod hlavičkou (na širším displeji je obal průhledný). */
+    #btnDalsi { display: none; font-weight: 700; letter-spacing: 1px; }
+    .ovladani-dalsi { display: contents; }
     @media (max-width: 768px) {
-      .ovladani .jen-desktop { display: none; }
+      .hlavicka { padding: 8px 12px; }
+      .ovladani { flex-wrap: nowrap; flex-shrink: 0; gap: 6px; }
+      #btnDalsi { display: inline-block; }
+      .ovladani-dalsi {
+        display: none;
+        position: absolute;
+        right: 8px;
+        top: calc(100% + 4px);
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        max-width: calc(100vw - 16px);
+        padding: 8px;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+      .ovladani-dalsi.otevreno { display: flex; }
+      /* nabídky témat a jazyků se kotví k panelu, ne k tlačítku – vejdou se na šířku */
+      .ovladani-dalsi .tema-wrap, .ovladani-dalsi .jazyk-wrap { position: static; }
+      .ovladani-dalsi .jazyk-menu { max-width: calc(100vw - 16px); }
     }
 
     /* Drobečková navigace nad aplikací: Hlavní stránka › kategorie › podkategorie › stránka */
@@ -736,7 +891,7 @@
       color: var(--text);
       font-weight: 600;
     }
-    .drobky .oddelovac { color: var(--text-faint); }
+    .drobky .oddelovac { color: var(--text-faint); font-size: 1.15em; line-height: 1; padding: 0 3px; }
     /* „🔗 Podobné“ na konci drobečků – otevře paletu s příbuznými stránkami */
     .drobky .drobky-podobne {
       margin-left: auto;
@@ -903,11 +1058,45 @@
     .zalozky {
       display: flex;
       align-items: flex-end;
+      flex-wrap: wrap;   /* druhý řádek = drobečky (viz níže) */
       flex-shrink: 0;
       position: relative;
       background-color: var(--bg);
       border-bottom: 1px solid var(--border);
       padding-right: 4px;
+    }
+    /* Drobečky bydlí v liště záložek (skript je tam přesune): na úzkém okně
+       jako druhý řádek pod záložkami, na širokém ve stejném řádku – stránka
+       tím získá řádek výšky navíc. */
+    .zalozky > .drobky {
+      order: 3;
+      flex: 0 0 calc(100% + 4px);   /* i přes pravé odsazení lišty */
+      margin-right: -4px;
+      border-bottom: none;
+    }
+    @media (min-width: 1200px) {
+      .zalozky { flex-wrap: nowrap; }
+      .zalozky > .z-pas { flex: 0 1 auto; }
+      .zalozky > .drobky {
+        order: 0;
+        flex: 1 1 300px;
+        min-width: 0;
+        align-self: center;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        overflow: hidden;
+        margin-right: 0;
+        padding: 0 6px 0 14px;
+        background: none;
+      }
+      .zalozky > .drobky > * { flex-shrink: 0; }
+      .zalozky > .drobky > a,
+      .zalozky > .drobky > .aktualni {
+        flex-shrink: 1;
+        min-width: 1.8em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
     .z-pas {
       display: flex;
@@ -1218,20 +1407,21 @@
         <span id="stavAplikace" class="stav-stitek" hidden></span>
         <button type="button" id="btnHledat" title="Hledat stránku (Ctrl+K)" aria-label="Hledat stránku"><img class="ikona-lista" src="assets/lista/hledat.webp" alt="" draggable="false"></button>
         <button type="button" id="btnDomu" title="Úvodní přehled" aria-label="Úvodní přehled"><img class="ikona-lista" src="assets/lista/domu.webp" alt="" draggable="false"></button>
-        <span class="tema-wrap" id="temaWrap">
-          <button type="button" id="btnTema" title="Barevné téma" aria-label="Barevné téma" aria-haspopup="menu" aria-expanded="false" aria-controls="temaMenu"><img class="ikona-lista" src="assets/lista/mesic.webp" alt="" draggable="false"></button>
-          <div class="jazyk-menu" id="temaMenu" role="menu" hidden></div>
-        </span>
-        <span class="jazyk-wrap" id="jazykWrap" data-i18n="ne" hidden>
-          <button type="button" id="btnJazyk" title="Jazyk / Language" aria-haspopup="menu" aria-expanded="false" aria-controls="jazykMenu"></button>
-          <div class="jazyk-menu" id="jazykMenu" role="menu" hidden></div>
-        </span>
-        <button type="button" id="btnInfo" title="O projektu – podmínky užívání a autorská práva" aria-label="O projektu – podmínky užívání a autorská práva"><img class="ikona-lista" src="assets/lista/info.webp" alt="" draggable="false"></button>
-        <button type="button" id="btnNastaveni" title="Nastavení – data uložená v prohlížeči" aria-label="Nastavení – data uložená v prohlížeči"><img class="ikona-lista" src="assets/lista/nastaveni.webp" alt="" draggable="false"></button>
-        <button type="button" id="btnNoveOkno" title="Otevřít aktuální aplikaci v novém okně" aria-label="Otevřít aktuální aplikaci v novém okně"><img class="ikona-lista" src="assets/lista/nove-okno.webp" alt="" draggable="false"></button>
-        <button type="button" id="btnCelaObrazovka" title="Celá obrazovka" aria-label="Celá obrazovka" aria-pressed="false" hidden><img class="ikona-lista" src="assets/lista/cela-obrazovka.webp" alt="" draggable="false"></button>
-        <button type="button" id="rozbalitVse" class="jen-desktop" title="Rozbalit vše"><img class="ikona-lista" src="assets/lista/rozbalit.webp" alt="" draggable="false"> Rozbalit</button>
-        <button type="button" id="sbalitVse" class="jen-desktop" title="Sbalit vše"><img class="ikona-lista" src="assets/lista/sbalit.webp" alt="" draggable="false"> Sbalit</button>
+        <button type="button" id="btnDalsi" title="Další tlačítka" aria-label="Další tlačítka" aria-haspopup="true" aria-expanded="false" aria-controls="ovladaniDalsi">⋯</button>
+        <div class="ovladani-dalsi" id="ovladaniDalsi">
+          <span class="tema-wrap" id="temaWrap">
+            <button type="button" id="btnTema" title="Barevné téma" aria-label="Barevné téma" aria-haspopup="menu" aria-expanded="false" aria-controls="temaMenu"><img class="ikona-lista" src="assets/lista/mesic.webp" alt="" draggable="false"></button>
+            <div class="jazyk-menu" id="temaMenu" role="menu" hidden></div>
+          </span>
+          <span class="jazyk-wrap" id="jazykWrap" data-i18n="ne" hidden>
+            <button type="button" id="btnJazyk" title="Jazyk / Language" aria-haspopup="menu" aria-expanded="false" aria-controls="jazykMenu"></button>
+            <div class="jazyk-menu" id="jazykMenu" role="menu" hidden></div>
+          </span>
+          <button type="button" id="btnInfo" title="O projektu – podmínky užívání a autorská práva" aria-label="O projektu – podmínky užívání a autorská práva"><img class="ikona-lista" src="assets/lista/info.webp" alt="" draggable="false"></button>
+          <button type="button" id="btnNastaveni" title="Nastavení – data uložená v prohlížeči" aria-label="Nastavení – data uložená v prohlížeči"><img class="ikona-lista" src="assets/lista/nastaveni.webp" alt="" draggable="false"></button>
+          <button type="button" id="btnNoveOkno" title="Otevřít aktuální aplikaci v novém okně" aria-label="Otevřít aktuální aplikaci v novém okně"><img class="ikona-lista" src="assets/lista/nove-okno.webp" alt="" draggable="false"></button>
+          <button type="button" id="btnCelaObrazovka" title="Celá obrazovka" aria-label="Celá obrazovka" aria-pressed="false" hidden><img class="ikona-lista" src="assets/lista/cela-obrazovka.webp" alt="" draggable="false"></button>
+        </div>
       </div>
     </header>
 
@@ -1250,6 +1440,7 @@
               <span id="skupinyToggleLabel">📂 Vše</span>
               <span class="sipka">▾</span>
             </button>
+            <select id="typFiltr" class="typ-filtr" title="Filtrovat podle typu výstupu" aria-label="Filtrovat podle typu výstupu"></select>
             <div class="skupiny" id="skupiny" role="listbox" aria-label="Kategorie aplikací"></div>
           </div>
           <div class="stavy-filtr" id="stavyFiltr" role="group" aria-label="Filtrovat podle stavu"></div>
@@ -1259,9 +1450,12 @@
         <p class="menu-pravni">Bez záruky, autor neodpovídá za škody. Web je duševním vlastnictvím autora.
           <a href="#obsah/about.html">Podmínky a O projektu</a></p>
         <div class="menu-pata">
-          <button type="button" class="menu-skryt" id="menuSkryt" title="Skrýt panel s menu – vrátí ho ☰ vlevo nahoře">« Skrýt menu</button>
+          <button type="button" class="menu-skryt" id="menuSkryt" title="Skrýt panel s menu – vrátí ho ☰ vlevo nahoře nebo proužek » u levého okraje">« Skrýt menu</button>
+          <button type="button" id="rozbalitVse" class="menu-nastroj" title="Rozbalit vše" aria-label="Rozbalit vše"><img class="ikona-lista" src="assets/lista/rozbalit.webp" alt="" draggable="false"></button>
+          <button type="button" id="sbalitVse" class="menu-nastroj" title="Sbalit vše" aria-label="Sbalit vše"><img class="ikona-lista" src="assets/lista/sbalit.webp" alt="" draggable="false"></button>
         </div>
       </nav>
+      <button type="button" class="menu-ousko" id="menuOusko" title="Zobrazit menu" aria-label="Zobrazit menu" aria-controls="hlavniMenu">»</button>
 
       <main class="pracovni-plocha">
         <div id="zalozky"></div>
@@ -1377,6 +1571,10 @@
     // index katalogu: soubor -> {nazev, tagy}
     const podleSouboru = new Map();
     KATALOG_SEKCE.forEach(s => s.polozky.forEach(p => podleSouboru.set(p.soubor, p)));
+    // typ výstupu stránky (3D model, k tisku, kalkulačka…) – odvozuje Hledani.typy z katalogu
+    const typyStranky = new Map();
+    KATALOG_SEKCE.forEach(s => s.polozky.forEach(p =>
+      typyStranky.set(p.soubor, Hledani.typy(p, { sekce: s.nazev, skupina: s.skupina }))));
     // skryté stránky (apps.js) se otevřou jen přesným odkazem – nejsou v menu, hledání ani paletě
     const skryteStranky = new Map((typeof KATALOG_SKRYTE !== 'undefined' ? KATALOG_SKRYTE : []).map(p => [p.soubor, p]));
     const polozkaStranky = f => podleSouboru.get(f) || skryteStranky.get(f);
@@ -1467,6 +1665,7 @@
         cz.title = 'Jen česky';
         a.appendChild(cz);
       }
+      li.dataset.typy = (typyStranky.get(p.soubor) || []).join(' ');
       const stav = stavPodleId.get(p.stav);
       if (stav) {
         li.dataset.stav = stav.id;
@@ -1911,6 +2110,21 @@
       btnTema.setAttribute('aria-expanded', ano);
     };
 
+    // Ilustrace v hlavičce: když mezi nadpisem a tlačítky nezbývá místo,
+    // přepne se pod celou hlavičku (třída .obraz-pod, viz CSS u .hlavicka-obraz).
+    const hlavickaObraz = document.getElementById('hlavickaObraz');
+    const hlavicka = hlavickaObraz.parentElement;
+    const OBRAZ_MIN_SIRKA = 160;
+    function umistiObrazHlavicky() {
+      const styl = getComputedStyle(hlavicka);
+      const vnitrek = hlavicka.clientWidth - parseFloat(styl.paddingLeft) - parseFloat(styl.paddingRight);
+      let obsazeno = 48;   // okraje obrázku (margin 0 24px)
+      for (const el of hlavicka.children) if (el !== hlavickaObraz) obsazeno += el.offsetWidth;
+      hlavicka.classList.toggle('obraz-pod', vnitrek - obsazeno < OBRAZ_MIN_SIRKA);
+    }
+    new ResizeObserver(umistiObrazHlavicky).observe(hlavicka);
+    for (const el of hlavicka.children) if (el !== hlavickaObraz) new ResizeObserver(umistiObrazHlavicky).observe(el);
+
     function zobrazTema() {
       const tema = aktualniTema();
       btnTema.querySelector('img').src = 'assets/lista/' + (TEMATA.najdi(tema).svetle ? 'slunce' : 'mesic') + '.webp';
@@ -1918,10 +2132,12 @@
         b.setAttribute('aria-checked', b.dataset.tema === tema);
       if (themeColor) themeColor.content = TEMATA.najdi(tema).lista;
       const t = TEMATA.najdi(tema);
-      document.getElementById('hlavickaObraz').style.backgroundImage =
+      hlavickaObraz.style.backgroundImage =
         t.obraz ? `url("assets/temata/${t.id}.webp")` : 'none';
     }
     zobrazTema();
+    // téma změněné jinudy (jiná záložka přes událost storage v theme.js) – překreslit lištu i obrázek
+    new MutationObserver(zobrazTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-paleta'] });
 
     function nastavTema(tema) {
       TEMATA.pouzij(tema);
@@ -2024,7 +2240,34 @@
     makeStavFiltr('vse', 'Vše', 'Všechny stavy');
     KATALOG_STAVY.forEach(s => makeStavFiltr(s.id, s.label, s.popis));
     updateStavState();
-    const vyhovujeStavu = li => aktivniStav === 'vse' || li.dataset.stav === aktivniStav;
+
+    /* ---- Filtr podle typu výstupu (napříč kategoriemi) ---- */
+    const KEY_TYP = 'webapp_typ_filtr';
+    const typFiltrEl = document.getElementById('typFiltr');
+    let aktivniTyp = precti(localStorage, KEY_TYP) || 'vse';
+    if (aktivniTyp !== 'vse' && !Hledani.TYPY.some(T => T.id === aktivniTyp)) aktivniTyp = 'vse';
+    {
+      const poctyTypu = new Map();
+      typyStranky.forEach(ids => ids.forEach(id => poctyTypu.set(id, (poctyTypu.get(id) || 0) + 1)));
+      const volba = (id, text) => {
+        const o = new Option(text, id);
+        o.dataset.i18n = 'ne';   // přeložené už je (preloz), počet v závorce by slovník nenašel
+        typFiltrEl.appendChild(o);
+      };
+      volba('vse', preloz('🏷️ Typ: vše'));
+      Hledani.TYPY.forEach(T => { if (poctyTypu.get(T.id)) volba(T.id, `${preloz(T.label)} (${poctyTypu.get(T.id)})`); });
+      typFiltrEl.value = aktivniTyp;
+      typFiltrEl.classList.toggle('aktivni', aktivniTyp !== 'vse');
+      typFiltrEl.addEventListener('change', () => {
+        aktivniTyp = typFiltrEl.value;
+        uloz(localStorage, KEY_TYP, aktivniTyp);
+        typFiltrEl.classList.toggle('aktivni', aktivniTyp !== 'vse');
+        aplikujFiltr();
+      });
+    }
+    // položka menu projde filtrem stavu i typu
+    const vyhovujeStavu = li => (aktivniStav === 'vse' || li.dataset.stav === aktivniStav)
+      && (aktivniTyp === 'vse' || li.dataset.typy.split(' ').includes(aktivniTyp));
 
     /* ---- Hledání (hlavička + menu) + filtr skupin ---- */
     const hledatMenu = document.getElementById('hledatMenu');
@@ -2356,11 +2599,51 @@
 
     /* ---- Skrytí panelu s menu na počítači (pamatuje si se) ---- */
     const KEY_MENU_SKRYTE = 'webapp_menu_skryte';
-    function nastavSkryteMenu(skryt) {
+    const menuOusko = document.getElementById('menuOusko');
+    let napovedaMenu = null, casUpozorneni = 0;
+    function zrusUpozorneniMenu() {
+      clearTimeout(casUpozorneni);
+      hamburger.classList.remove('upozorni');
+      menuOusko.classList.remove('upozorni');
+      if (napovedaMenu) { napovedaMenu.remove(); napovedaMenu = null; }
+    }
+    // po skrytí ukáže, kam menu zmizelo: ☰ a proužek » zapulzují, pod ☰ se na pár vteřin objeví bublina
+    function upozorniNaSkryteMenu() {
+      zrusUpozorneniMenu();
+      void hamburger.offsetWidth;   // nové spuštění animace
+      hamburger.classList.add('upozorni');
+      menuOusko.classList.add('upozorni');
+      napovedaMenu = document.createElement('div');
+      napovedaMenu.className = 'menu-napoveda';
+      napovedaMenu.setAttribute('role', 'status');
+      napovedaMenu.textContent = 'Menu je schované tady – vrátí ho ☰ nebo proužek » vlevo';
+      hamburger.parentElement.appendChild(napovedaMenu);
+      casUpozorneni = setTimeout(zrusUpozorneniMenu, 5000);
+    }
+    function nastavSkryteMenu(skryt, upozornit) {
       document.body.classList.toggle('menu-skryte', skryt);
       uloz(localStorage, KEY_MENU_SKRYTE, skryt ? '1' : '0');
+      if (skryt && upozornit) upozorniNaSkryteMenu(); else zrusUpozorneniMenu();
     }
-    document.getElementById('menuSkryt').addEventListener('click', () => nastavSkryteMenu(true));
+    document.getElementById('menuSkryt').addEventListener('click', () => nastavSkryteMenu(true, true));
+    menuOusko.addEventListener('click', () => nastavSkryteMenu(false));
+
+    /* ---- Telefon: méně používaná tlačítka hlavičky pod „⋯“ ---- */
+    const btnDalsi = document.getElementById('btnDalsi');
+    const ovladaniDalsi = document.getElementById('ovladaniDalsi');
+    function otevriDalsi(ano) {
+      ovladaniDalsi.classList.toggle('otevreno', ano);
+      btnDalsi.setAttribute('aria-expanded', String(ano));
+    }
+    btnDalsi.addEventListener('click', () => otevriDalsi(!ovladaniDalsi.classList.contains('otevreno')));
+    document.addEventListener('click', e => {
+      if (!ovladaniDalsi.contains(e.target) && !btnDalsi.contains(e.target)) otevriDalsi(false);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') otevriDalsi(false); });
+    window.addEventListener('blur', () => otevriDalsi(false));   // klepnutí do stránky v rámu
+    // tlačítka, která někam vedou, panel zavřou; téma a jazyk mají uvnitř vlastní nabídku
+    for (const id of ['btnInfo', 'btnNastaveni', 'btnNoveOkno', 'btnCelaObrazovka'])
+      document.getElementById(id).addEventListener('click', () => otevriDalsi(false));
     if (precti(localStorage, KEY_MENU_SKRYTE) === '1') document.body.classList.add('menu-skryte');
     menuOverlay.addEventListener('click', closeMenu);
     window.addEventListener('resize', () => {
@@ -2411,6 +2694,8 @@
         otevri(page, false);
       },
     });
+    // drobečky do lišty záložek (před tlačítko přehledu ▾) – rozložení řeší CSS u `.zalozky > .drobky`
+    document.getElementById('zalozky').insertBefore(drobkyEl, document.querySelector('#zalozky .z-prehled-btn'));
 
     /* ---- Start ---- */
     renderMenu();

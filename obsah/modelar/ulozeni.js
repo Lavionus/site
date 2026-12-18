@@ -69,11 +69,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };     // neuložené změny v téhle kartě (při souběhu se pak uloží jako kopie)
     function zaznam() {
       const p = M.app.projekt;
+      // rozdělaná úprava (náhled pole, tažení) se neukládá – jen potvrzený stav; skupina otevřená k úpravě
+      // dílů se ukládá zavřená (po návratu k projektu je model celý)
+      const dok = M.dokZavreny(M.app.uprava ? M.app.uprava.zaklad : M.app.dok);
       return {
         id: p.id, nazev: p.nazev, vytvoreno: p.vytvoreno, upraveno: Date.now(), karta: KARTA,
-        // rozdělaná úprava (náhled pole, tažení) se neukládá – jen potvrzený stav
-        dok: M.app.uprava ? M.app.uprava.zaklad : M.app.dok, deska: { sirka: S.deska.sirka, hloubka: S.deska.hloubka, krok: S.deska.krok },
-        kamera: S.kamera.stav(), pocet: (M.app.uprava ? M.app.uprava.zaklad : M.app.dok).uzly.length,
+        dok, deska: { sirka: S.deska.sirka, hloubka: S.deska.hloubka, krok: S.deska.krok },
+        kamera: S.kamera.stav(), pocet: dok.uzly.length,
       };
     }
 
@@ -85,7 +87,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (!db || !M.app.projekt) return Promise.resolve(false);
       const projekt0 = M.app.projekt;
       const ted = Date.now();
-      if (vynutitNahled || nahled.projekt !== projekt0.id || ted - nahled.cas > 20000 || !nahled.data) {
+      // při úpravě dílů skupiny je scéna zešedlá – náhled projektu se nechá ten poslední (je-li)
+      const sedy = !!M.app.dok.uvnitr && nahled.projekt === projekt0.id && !!nahled.data;
+      if (!sedy && (vynutitNahled || nahled.projekt !== projekt0.id || ted - nahled.cas > 20000 || !nahled.data)) {
         try { nahled = { projekt: projekt0.id, cas: ted, data: S.vytvorNahled(240, 180) }; } catch (e) { nahled = { projekt: projekt0.id, cas: ted, data: '' }; }
         // tělesa, která worker ještě počítá, v náhledu chybí – po dopočítání se uloží znovu
         nahledNeuplny = !!(S.telesa && S.telesa.info().ceka);

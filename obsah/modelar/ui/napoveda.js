@@ -79,6 +79,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
       Object.assign(bublina.style, { top: top + 'px', left: left + 'px' });
       $('pruvodceDalsi').focus();
+      // lišta se po posunu ještě může o pixel dva usadit (stín u okraje, zaokrouhlení): výřez pak srovnat podle cíle
+      if (videt(cil)) requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (krok < 0 || KROKY[krok] !== k) return;
+        const r2 = cil.getBoundingClientRect();
+        if (Math.abs(r2.left - r.left) > 0.5 || Math.abs(r2.top - r.top) > 0.5) ukaz();
+      }));
     }
     let fokusPred = null;
     function konec() {

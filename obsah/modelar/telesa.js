@@ -113,6 +113,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const matHrany = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 });
     const matHranyVyber = new THREE.LineBasicMaterial({ depthTest: true });
     const matHranyDira = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.7 });
+    // těleso mimo právě upravovanou skupinu: zešedlé, průsvitné, nejde vybrat
+    const matHranyVenku = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.22 });
+    function materialVenku() {
+      return new THREE.MeshStandardMaterial({
+        color: M.svetlaScena() ? 0x9aa3ad : 0x8b949e, roughness: 0.9, transparent: true, opacity: 0.28,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      });
+    }
     /* Zakryté hrany (za povrchem z pohledu kamery): světlejší čerchovaná čára. Kreslí se jen tam, kde je hrana
        za tím, co už je v hloubkovém bufferu (GreaterDepth); čára je posunutá o 0,3 % vzdálenosti ke kameře,
        ať viditelné hrany na povrchu neblikají. Vzor v pixelech obrazovky: čárka 8, mezera 3, tečka 2, mezera 3. */
@@ -196,7 +204,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       o.skryte.geometry = g.hrany;
     }
 
-    function aktualizuj(o, u, vybrany) {
+    function aktualizuj(o, u, vybrany, venku = false) {
       const klic = M.klicGeometrie(u);
       if (klic !== o.klic) {
         // dosud požadovaná, ale nezobrazená geometrie už není potřeba
@@ -206,12 +214,15 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         o.klic = klic;
         zobraz(o);
       }
-      if (!o.uzel || druhMaterialu(o.uzel) !== druhMaterialu(u)) {
+      const dm = venku ? 'venku' : druhMaterialu(u);
+      if (!o.uzel || o.druhMat !== dm) {
         o.mesh.material.dispose();
-        o.mesh.material = materialPro(u);
-      } else if (druhMaterialu(u) === 'barva' && o.uzel.barva !== u.barva) {
+        o.mesh.material = venku ? materialVenku() : materialPro(u);
+      } else if (dm === 'barva' && o.uzel.barva !== u.barva) {
         o.mesh.material.color.set(u.barva);
       }
+      o.druhMat = dm;
+      o.venku = venku;
       M.maticeUzlu(u, o.skupina.matrix);
       o.skupina.matrixWorldNeedsUpdate = true;
       o.skupina.visible = !u.skryto;
@@ -219,8 +230,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const k = M.meritkoUzlu(u);
       o.ram.scale.set(...u.rozmer.map((v, i) => (v + 0.02) / k[i]));
       o.ram.visible = vybrany;
-      o.hrany.material = vybrany ? matHranyVyber : (u.role === 'dira' ? matHranyDira : matHrany);
-      o.skryte.visible = skryteZapnute && u.role !== 'dira';          // díra je průhledná – její hrany jsou vidět celé
+      o.hrany.material = venku ? matHranyVenku : vybrany ? matHranyVyber : (u.role === 'dira' ? matHranyDira : matHrany);
+      o.skryte.visible = skryteZapnute && u.role !== 'dira' && !venku;          // díra je průhledná – její hrany jsou vidět celé
       o.uzel = u;
     }
 
@@ -296,14 +307,15 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const T = {
       /** Srovná scénu s dokumentem a výběrem. */
       sync() {
-        const dok = M.app.dok, vyber = new Set(M.app.vyber);
+        const dok = M.app.dok, vyber = new Set(M.app.vyber), venku = M.venkuSkupiny(dok);
         const ids = new Set();
         for (const u of dok.uzly) {
           ids.add(u.id);
           let o = objekty.get(u.id);
           if (!o) { o = vytvor(u); objekty.set(u.id, o); }
-          if (o.uzel !== u || o.vybrany !== vyber.has(u.id)) {
-            aktualizuj(o, u, vyber.has(u.id));
+          const v = venku.has(u.id);
+          if (o.uzel !== u || o.vybrany !== vyber.has(u.id) || !!o.venku !== v) {
+            aktualizuj(o, u, vyber.has(u.id), v);
             o.vybrany = vyber.has(u.id);
           }
         }
@@ -318,12 +330,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         M.prekresli();
       },
 
-      /** Těleso pod pixelem: {id, bod, normala} nebo null (skrytá se přeskočí). */
-      zasah(px, py) {
+      /** Těleso pod pixelem: {id, bod, normala} nebo null (skrytá se přeskočí).
+          volby.jenUvnitr = tělesa mimo upravovanou skupinu paprsek propustí (výběr a posun myší). */
+      zasah(px, py, volby = {}) {
         const ray = new THREE.Raycaster();
         ray.ray.copy(S.kamera.paprsek(px, py));
         const meshe = [];
-        for (const o of objekty.values()) if (o.skupina.visible) meshe.push(o.mesh);
+        for (const o of objekty.values()) if (o.skupina.visible && !(volby.jenUvnitr && o.venku)) meshe.push(o.mesh);
         S.model.updateMatrixWorld();
         const z = ray.intersectObjects(meshe, false)[0];
         if (!z) return null;
@@ -392,9 +405,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         matRam.color.set(M.svetlaScena() ? 0x111111 : 0xd8dce2);
         matHranyVyber.color.set(0x000000);
         matHranyDira.color.set(M.svetlaScena() ? 0x5d6672 : 0xc4ccd6);
+        matHranyVenku.color.set(M.svetlaScena() ? 0x5d6672 : 0xc4ccd6);
         matSkryte.uniforms.barva.value.set(M.svetlaScena() ? 0x6f7782 : 0xb8c0ca);
-        for (const o of objekty.values()) if (o.uzel && o.uzel.role === 'dira') {
-          o.mesh.material.dispose(); o.mesh.material = materialDiry();
+        for (const o of objekty.values()) if (o.uzel && (o.venku || o.uzel.role === 'dira')) {
+          o.mesh.material.dispose(); o.mesh.material = o.venku ? materialVenku() : materialDiry();
         }
         M.prekresli();
       },
@@ -497,7 +511,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     M.prepniSkryteHrany = function (zap = !skryteZapnute) {
       skryteZapnute = !!zap;
       try { localStorage.setItem('modelar_skryteHrany', skryteZapnute ? '1' : '0'); } catch (e) { /* bez úložiště */ }
-      for (const o of objekty.values()) o.skryte.visible = skryteZapnute && !!o.uzel && o.uzel.role !== 'dira';
+      for (const o of objekty.values()) o.skryte.visible = skryteZapnute && !!o.uzel && o.uzel.role !== 'dira' && !o.venku;
       document.querySelectorAll('[data-prikaz=skryteHrany]').forEach(b => b.setAttribute('aria-pressed', skryteZapnute ? 'true' : 'false'));
       M.prekresli();
     };

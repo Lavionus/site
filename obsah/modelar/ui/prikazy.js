@@ -21,7 +21,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       { id: 'vlozit', nazev: 'Vložit', klavesy: ['Ctrl+V'], akce: () => M.vloz(10), povoleno: () => !!M.app.schranka },
       { id: 'smazat', nazev: 'Smazat', klavesy: ['Delete', 'Backspace'], akce: M.smazVybrane, povoleno: volne },
       { id: 'vybratVse', nazev: 'Vybrat vše', klavesy: ['Ctrl+A'], akce: () => M.nastavVyber(M.app.dok.uzly.map(u => u.id)), povoleno: () => M.app.dok.uzly.length > 0 },
-      { id: 'zrusitVyber', nazev: 'Zrušit výběr', klavesy: ['Escape'], akce: () => M.nastavVyber([]), povoleno: vybrano },
+      // Esc: nejdřív zruší výběr, bez výběru zavře skupinu otevřenou k úpravě dílů
+      { id: 'zrusitVyber', nazev: 'Zrušit výběr (bez výběru: zavřít upravovanou skupinu)', klavesy: ['Escape'],
+        akce: () => M.app.vyber.length ? M.nastavVyber([]) : M.zavriSkupinu(), povoleno: () => vybrano() || !!M.app.dok.uvnitr },
       { id: 'magnet', nazev: 'Magnet – přisadit plochou na plochu (klikni na plochu tělesa, pak na cílovou)', klavesy: ['G'], povoleno: () => M.app.rezim === 'magnet' || M.app.rezim === 'magnet2' || M.app.dok.uzly.some(u => !u.skryto && !u.zamceno),
         akce: () => M.prepniMagnet() },
       { id: 'zameritStred', nazev: 'Vycentrovat pohled na výběr a otáčet kolem něj', klavesy: ['Num6'], povoleno: vybrano,
@@ -77,6 +79,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       { id: 'mereni', nazev: 'Měřit (vzdálenost, úhel, poloměr)', klavesy: ['R'], povoleno: () => true,
         akce: () => M.app.rezim === 'mereni' ? M.nastavRezim(null) : M.otevriMereni() },
       { id: 'rezPohledu', nazev: 'Řez pohledem (nahlédnout dovnitř)', klavesy: [], povoleno: () => true, akce: () => M.otevriRezPohledu() },
+      { id: 'prurez', nazev: 'Průřez tělesa → skica, SVG nebo DXF (obrys řezu)', klavesy: [], povoleno: () => !!M.otevriPrurez && M.app.dok.uzly.some(u => !u.skryto && u.role !== 'dira'), akce: () => M.otevriPrurez() },
       { id: 'poznamka', nazev: 'Poznámka nebo referenční bod (klikni do scény)', klavesy: ['N'], povoleno: () => true,
         akce: () => M.nastavRezim(M.app.rezim === 'poznamka' ? null : 'poznamka') },
       { id: 'poznamkySkryt', nazev: 'Ukázat / skrýt poznámky', klavesy: [], povoleno: () => M.poznamky(M.app.dok).length > 0, akce: () => M.prepniPoznamky() },
@@ -85,6 +88,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       { id: 'ulozitTvar', nazev: 'Uložit výběr jako vlastní tvar (Tvary → Moje tvary)', klavesy: [], povoleno: vybrano, akce: () => M.ulozitVlastniTvar() },
       { id: 'promenne', nazev: 'Proměnné projektu (vzorce v polích, např. D/2 + vule)', klavesy: [], povoleno: () => true, akce: () => M.otevriPromenne() },
       { id: 'sestava', nazev: 'Pohyblivá sestava – klouby, posuvy, kontrola srážek', klavesy: [], povoleno: () => true, akce: () => M.otevriSestavu() },
+      { id: 'opravitSit', nazev: 'Opravit síť importovaného modelu (díry, obrácené a zdvojené stěny)', klavesy: [], povoleno: () => !!M.opravSitUzlu && M.vybraneUzly().length === 1 && M.vybraneUzly()[0].druh === 'sit' && !M.vybraneUzly()[0].zamceno, akce: () => M.opravSitUzlu() },
       { id: 'zjednodusit', nazev: 'Zjednodušit síť importovaného modelu (méně trojúhelníků)', klavesy: [], povoleno: () => M.vybraneUzly().length === 1 && M.vybraneUzly()[0].druh === 'sit', akce: () => M.otevriZjednoduseni() },
       { id: 'obrazek', nazev: 'Uložit obrázek PNG (průhledné pozadí, pro dokumentaci)', klavesy: [], povoleno: () => true, akce: () => M.otevriObrazek() },
       { id: 'tazeni', nazev: 'Tažení profilu po dráze (vyber dvě skici: profil a dráhu)', klavesy: [], povoleno: () => M.vybraneVolne().length === 2 && M.vybraneVolne().every(u => u.druh === 'skica'), akce: () => M.otevriTazeni() },
@@ -116,10 +120,15 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       { id: 'rozmistit', nazev: 'Rozmístit tělesa na desce (vedle sebe pro tisk)', klavesy: [], povoleno: () => M.app.dok.uzly.some(u => !u.skryto && !u.zamceno), akce: () => M.rozmistitNaDesce() },
       { id: 'dira', nazev: 'Na díru', klavesy: ['H'], povoleno: volne, akce: () => M.upravVybrane({ role: 'dira' }, 'Na díru') },
       { id: 'teleso', nazev: 'Na těleso', klavesy: ['S'], povoleno: volne, akce: () => M.upravVybrane({ role: 'teleso' }, 'Na těleso') },
+      ...(M.prikazySkupiny ? M.prikazySkupiny(S) : []),
     ];
     ['X', 'Y', 'Z'].forEach((o, i) => P.push({
       id: 'zrcadlit' + o, nazev: 'Zrcadlit podle ' + o, klavesy: [], povoleno: volne,
       akce: () => M.provedNaVybranych((d, ids) => M.zrcadliUzly(d, ids, i, stredVyberu()), 'Zrcadlit ' + o),
+    }));
+    ['X', 'Y', 'Z'].forEach((o, i) => P.push({
+      id: 'zrcadlitKopie' + o, nazev: `Zrcadlená kopie podle ${o} (originál zůstane, kopie vedle něj; s bodem otáčení přes něj)`, klavesy: [], povoleno: volne,
+      akce: () => M.zrcadlenaKopie(i, 1),
     }));
     // stejné znění jako popisky tlačítek v nabídce Zarovnat
     const KDE = { min: ['vlevo', 'dopředu', 'dolů'], max: ['vpravo', 'dozadu', 'nahoru'] };
@@ -204,6 +213,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       // textová pole si klávesy nechají; přepínač, zaškrtávátko nebo tlačítko ne (fokus na volbě v panelu úprav
       // by jinak spolkl Ctrl+Z, i když panel slibuje „Ctrl+Z vrátí“)
       const textove = cil && ((cil.tagName === 'INPUT' && !['radio', 'checkbox', 'button', 'range', 'color'].includes(cil.type)) || cil.tagName === 'TEXTAREA' || cil.tagName === 'SELECT' || cil.isContentEditable);
+      // Ctrl+H / Ctrl+Shift+H patří Modeláři i v poli (jinak by prohlížeč otevřel svou historii)
+      if (textove && (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'h') e.preventDefault();
       if (textove) return;
       // na přepínači, posuvníku či zaškrtávátku projdou jen kombinace s Ctrl (Zpět/Znovu…) – Delete by smazal tělesa
       if (cil && cil.tagName === 'INPUT' && !(e.ctrlKey || e.metaKey)) return;
@@ -246,6 +257,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         M.provedNaVybranych((dok, ids) => M.posunUzly(dok, ids, d.toArray()), 'Posun šipkami', { sloucit: 'sipky' });
         return;
       }
+      // Enter a klávesa nabídky na tlačítku, odkazu či v seznamu patří jim (stisk tlačítka), ne příkazům scény
+      if ((e.key === 'Enter' || e.key === 'ContextMenu' || e.key === 'F10') && cil && cil !== document.body && cil !== S.renderer.domElement
+        && cil.closest && cil.closest('button, a, summary, [role], [tabindex], dialog, #seznam, .panel')) return;
       const p = mapa.get(zapis(e));
       if (!p) return;
       if (e.altKey) return;

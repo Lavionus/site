@@ -237,7 +237,13 @@
       plocha.classList.toggle('na-vysku', !!jediny && jediny.h > jediny.w);
       for (const radek of st.radky) {
         const r = el('div', 'radek');
-        for (const panel of radek) r.append(prvekPanelu(panel, poz.s));
+        // písmo podle šířky stránky, ne panelu: --k = kolikrát je stránka širší než panel (poloviční panel → 2)
+        const soucet = radek.reduce((a, p) => a + p.w / p.h, 0);
+        for (const panel of radek) {
+          const f = prvekPanelu(panel, poz.s);
+          f.style.setProperty('--k', (soucet / (panel.w / panel.h)).toFixed(3));
+          r.append(f);
+        }
         plocha.append(r);
       }
       if (poz.s === k.stranky.length - 1) ctecka.append(konec());

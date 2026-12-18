@@ -16,7 +16,7 @@
 
   /** Pole, která popisují skutečnost (telefon, oči, stůl, tiskárna) – obecné hledání je neměnní. */
   const NEMENIT = new Set(['nazev', 'druh', 'telefon.model', 'telefon.delka', 'telefon.sirka', 'telefon.tloustka', 'telefon.hmotnost', 'telefon.obal', 'telefon.orientace',
-    'geom.zadani', 'geom.uhly', 'geom.stupne', 'text.obsah', 'ergo.oci', 'ergo.vzdalenost', 'treni.obal', 'treni.stul', 'nahled.poloha',
+    'geom.zadani', 'geom.uhly', 'geom.stupne', 'geom.profil', 'text.obsah', 'ergo.oci', 'ergo.vzdalenost', 'treni.obal', 'treni.stul', 'nahled.poloha',
     'tisk.plochaX', 'tisk.plochaY', 'tisk.plochaZ', 'tisk.kusu', 'tisk.uhel', 'tisk.stopa', 'tisk.material', 'kabel.d', 'kabel.typ', 'nabijecka.model',
     'nabijecka.D', 'nabijecka.tl', 'nabijecka.Dvnitr', 'protiskluz.nD', 'protiskluz.nT', 'vypln.seed', 'geom.uhel']);
   /** Rozměry skutečných věcí – smí se měnit, ale až po ostatních variantách. */

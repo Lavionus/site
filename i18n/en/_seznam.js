@@ -668,7 +668,6 @@ I18N.seznam('en', [
   'pruzne/jadro': ['klipy_sacky', 'pruzne'],
   'dozy_zavit/jadro': ['dozy_zavit', 'klipy_sacky'],
   'ozubena_kola/jadro': ['ozubena_kola', 'prevodovka'],
-  'papercraft/jadro': ['papercraft', 'sliceform'],
   'kardan/nahled': ['harmonograf', 'kardan', 'nuzkovy_zvedak', 'pantograf'],
   'pantograf/pismo': ['harmonograf', 'klinek_mobil', 'knihari', 'kombinacni_zamky', 'lakovaci_podpery', 'nuzkovy_zvedak', 'ohyb_dratu', 'pantograf', 'prvni_vrstva', 'sloup_krabice', 'stukove_sablony', 'teselace', 'texturovaci_valecky', 'vymackavac_tuby', 'zeton_vozik'],
   'pantograf/sablona': ['cookieCutter', 'harmonograf', 'knihari', 'nuzkovy_zvedak', 'ohyb_dratu', 'pantograf', 'stukove_sablony', 'teselace', 'texturovaci_valecky'],

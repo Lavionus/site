@@ -45,7 +45,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const vstup = document.createElement('input');
     vstup.type = 'file';
     vstup.multiple = true;
-    vstup.accept = '.modelar,.stl,.obj,.mtl,.3mf,.zip,.svg,.step,.stp';
+    vstup.accept = '.modelar,.stl,.obj,.mtl,.3mf,.glb,.gltf,.zip,.svg,.step,.stp';
     vstup.hidden = true;
     vstup.id = 'vstupSouboru';
     document.body.appendChild(vstup);
@@ -125,13 +125,15 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       M.nastavVyber(uzly.map(u => u.id));
       const troj = objekty.reduce((s, o) => s + o.sit.idx.length / 3, 0);
       // kontrola vodotěsnosti jen u menších sítí (u milionu trojúhelníků by zdržela o sekundy; booleany chybu stejně ohlásí)
-      const spatne = objekty.filter(o => o.sit.idx.length / 3 <= 500000 && !M.zkontrolujSit(o.sit).vodotesna).map(o => o.nazev);
+      const spatne = M.nabidniOpravu ? [] : objekty.filter(o => o.sit.idx.length / 3 <= 500000 && !M.zkontrolujSit(o.sit).vodotesna).map(o => o.nazev);
       Dialog.info(`Naimportováno: ${uzly.map(u => u.nazev).join(', ')} (${M.pocet(troj, 'trojúhelník', 'trojúhelníky', 'trojúhelníků').replace(/^\d+/, troj.toLocaleString('cs'))})`);
       if (meritko !== 1) Dialog.info(meritko < 1
         ? `Model byl větší než 10 m – nejspíš je v mikrometrech: zmenšen ${Math.round(1 / meritko).toLocaleString('cs')}× (rozměr uprav v inspektoru, kdyby nesedělo).`
         : `Model byl menší než 0,1 mm – nejspíš je v metrech: zvětšen ${Math.round(meritko).toLocaleString('cs')}× (rozměr uprav v inspektoru, kdyby nesedělo).`);
       if (spatne.length) Dialog.chyba(`Model ${spatne.join(', ')} není uzavřený (má díry v síti). Zobrazí se, ale ve skupině s dírami nemusí jít spočítat.`);
-      if (M.nabidniZjednoduseni) M.nabidniZjednoduseni(uzly);
+      // neuzavřený model: nabídnout opravu sítě (pak teprve zjednodušení – dva dotazy přes sebe by se pletly)
+      if (M.nabidniOpravu) M.nabidniOpravu(uzly).then(() => { if (M.nabidniZjednoduseni) M.nabidniZjednoduseni(uzly.map(u => M.najdiUzel(M.app.dok, u.id)).filter(Boolean)); });
+      else if (M.nabidniZjednoduseni) M.nabidniZjednoduseni(uzly);
     }
 
     // přetažení souborů na plochu
@@ -172,6 +174,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         : v.format === '3mf'
         ? '3MF nese názvy a barvy těles (i po trojúhelnících) – slicer je načte jako samostatné díly.'
         : v.format === 'stl' ? 'STL je jen tvar, bez barev. Nejrozšířenější formát pro tisk.'
+        : v.format === 'glb' ? 'GLB (binární glTF) pro Blender, prohlížeče 3D a web: tvar, názvy a barvy těles (i po trojúhelnících) v jednom souboru, v metrech s osou Y nahoru, jak formát žádá.'
         : v.format === 'step' ? 'STEP pro CAD programy: tvary, zaoblení a díry přesně (válec jako válec). Díly se závity a skici jdou jako síť trojúhelníků. Počítá přesné jádro (poprvé se načítá 22 MB).'
         : 'OBJ s barvami v souboru MTL – oba dostaneš v jednom ZIPu.';
       $('exportSloucit').disabled = v.format === 'step';
@@ -258,7 +261,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     // ------------------------------------------------------------ projekt do souboru
     M.ulozDoSouboru = async function (p = null) {
-      const zdroj = p || { nazev: M.app.projekt.nazev, dok: M.potvrzenyDok(), deska: { sirka: S.deska.sirka, hloubka: S.deska.hloubka, krok: S.deska.krok }, kamera: S.kamera.stav() };
+      const zdroj = p || { nazev: M.app.projekt.nazev, dok: M.dokZavreny(M.potvrzenyDok()), deska: { sirka: S.deska.sirka, hloubka: S.deska.hloubka, krok: S.deska.krok }, kamera: S.kamera.stav() };
       const data = await M.projekt.zapis(zdroj);
       M.stahniSoubor(data, M.jmenoSouboru(zdroj.nazev, M.projekt.PRIPONA), 'application/x-modelar');
     };
@@ -300,6 +303,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       exportovat: () => M.otevriExport(),
       // předání do Sochařské dílny (gen3d/predavka.js): vybraná (nebo všechna viditelná) tělesa sloučená do STL
       dosochat: async () => {
+        if (M.app.dok.uvnitr && M.zavriSkupinu) M.zavriSkupinu(true);      // rozpracovaná skupina se předá celá
         const uzly = M.telesaKExportu(M.potvrzenyDok(), M.app.vyber && M.app.vyber.length ? M.app.vyber : null);
         if (!uzly.length) return Dialog.info('Není co předat – v projektu není žádné viditelné těleso.');
         if (!window.G3D || !G3D.predej) return Dialog.chyba('Předávka mezi stránkami tu není k dispozici – exportujte STL a otevřete ho v Sochařské dílně.');
@@ -319,7 +323,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       { id: 'souborSablony', nazev: 'Nový projekt ze šablony (krabička, stojánek, jmenovka…)', klavesy: [], povoleno: () => true, akce: prikazy.sablony },
       { id: 'souborOtevrit', nazev: 'Otevřít / importovat soubor (Ctrl+O)', klavesy: [], povoleno: () => true, akce: prikazy.otevritSoubor },
       { id: 'souborUlozit', nazev: 'Uložit projekt do souboru .modelar', klavesy: [], povoleno: () => true, akce: prikazy.ulozitSoubor },
-      { id: 'souborExport', nazev: 'Exportovat STL, 3MF, OBJ, STEP (Ctrl+E)', klavesy: [], povoleno: () => true, akce: prikazy.exportovat },
+      { id: 'souborExport', nazev: 'Exportovat STL, 3MF, OBJ, GLB, STEP (Ctrl+E)', klavesy: [], povoleno: () => true, akce: prikazy.exportovat },
       { id: 'napoveda', nazev: 'Nápověda (F1)', klavesy: [], povoleno: () => true, akce: () => M.otevriNapovedu && M.otevriNapovedu() },
       { id: 'pruvodce', nazev: 'Průvodce pro začátečníky', klavesy: [], povoleno: () => true, akce: () => M.spustPruvodce && M.spustPruvodce() });
     document.addEventListener('click', e => {

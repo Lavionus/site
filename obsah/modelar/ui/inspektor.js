@@ -1,7 +1,7 @@
 /* Modelář 3D – inspektor vybraných těles (plovoucí karta nad plochou).
    Jedno těleso: název, rozměry, poloha (X, Y střed, Z spodek nad deskou),
    natočení, parametry tvaru, barva, těleso/díra, skrýt, zamknout, smazat.
-   Víc těles: společná barva, role, skrytí, zámek a smazání.
+   Víc těles: poloha a velikost výběru jako celku, společná barva, role, skrytí, zámek a smazání.
    Číselná pole berou desetinnou čárku i tečku, Enter nebo opuštění pole
    hodnotu potvrdí, šipky ↑/↓ mění o krok (se Shiftem o 10 kroků).
    Při změně dokumentu se obnoví jen pole, ve kterých uživatel zrovna nepíše. */
@@ -74,13 +74,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           const z = M.zdroje.get(u.zdroj);
           h += `<div class="skupina"><div class="nadpis">${z && z.format === 'skica' ? 'Těleso ze skici' : 'Importovaný model'}</div><div class="pozn">${z ? `${esc(z.nazev || '')} · ${M.pocet(z.idx.length / 3, 'trojúhelník', 'trojúhelníky', 'trojúhelníků').replace(/^\d+/, (z.idx.length / 3).toLocaleString('cs'))} · původně ${u.zaklad.map(x => M.mm(x)).join(' × ')} mm` : 'geometrie chybí'}</div>`
             + (z && z.paleta && z.paleta.length > 1 ? `<label class="zaskrt"><input type="checkbox" id="inspBarvySouboru"> Barvy ze souboru (${z.paleta.length})</label>` : '')
+            + (z && !z.step && M.zdrojJeUzavreny && M.zdrojJeUzavreny(u.zdroj) === false ? `<p class="dil-tip varovani-tazeni">⚠ Síť není uzavřená (díry, obrácené nebo zdvojené stěny) – ve skupině s dírami nemusí jít spočítat.</p>
+              <button type="button" class="tl siroke-tl" id="inspOpravit" title="Svaří vrcholy, sjednotí orientaci stěn, zacelí díry a vyhodí smetí; tvar ani velikost se nemění">🩹 Opravit síť</button>` : '')
             + (z && z.idx.length / 3 > 200 ? `<button type="button" class="tl siroke-tl" id="inspZjednodusit" title="Méně trojúhelníků – rychlejší práce, menší soubor">🔻 Zjednodušit síť…</button>` : '') + `</div>`;
         }
         if (u.druh === 'skupina') {
           h += `<div class="skupina"><div class="nadpis">Skupina <span class="pozn">(${M.pocet(u.deti.length, 'část', 'části', 'částí')})</span></div>
             <div class="role" role="group" aria-label="Operace skupiny">
               <button type="button" class="tl" data-operace="sjednoceni" title="Sjednocení plných částí, díry se odečtou">∪ Sjednocení</button>
-              <button type="button" class="tl" data-operace="prunik" title="Jen společná část plných částí">∩ Průnik</button></div>
+              <button type="button" class="tl" data-operace="prunik" title="Jen společná část plných částí">∩ Průnik</button>
+              <button type="button" class="tl" data-operace="obal" title="Konvexní obal plných částí – „napnutá blána“ kolem nich (plynulý přechod mezi tvary, zaoblené desky, kapky); díry se odečtou">⬡ Obal</button></div>
             <label class="zaskrt"><input type="checkbox" id="inspBarevne"> Barevná (zachovat barvy částí)</label></div>`;
           if (u.promenne && u.promenne.length) {
             h += `<div class="skupina"><div class="nadpis">Parametry dílu <span class="pozn">(z knihovny)</span></div>`
@@ -138,6 +141,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         }
       } else {
         h += `<div class="hlava"><strong>${uzly.length <= 4 ? 'Vybrána' : 'Vybráno'} ${M.pocet(uzly.length, 'těleso', 'tělesa', 'těles')}</strong></div>`;
+        // výběr jako celek: poloha a velikost společné obálky (posun všech najednou, zvětšení se zachováním poměrů)
+        skupinaPoli = 'Poloha výběru';
+        h += `<div class="skupina"><div class="nadpis">Poloha výběru <span class="pozn">(střed, Z = spodek)</span></div><div class="trojice">`
+          + OSY.map((o, i) => cislo(o, () => { const ob = obalkaVyberu(); return i === 2 ? ob.min[2] : ob.stred[i]; }, v => posunVyber(i, v))).join('')
+          + `</div></div>`;
+        skupinaPoli = 'Velikost výběru';
+        h += `<div class="skupina"><div class="nadpis">Velikost výběru <span class="pozn" title="Změna jednoho rozměru zvětší nebo zmenší všechna vybraná tělesa stejně – poměry i rozestupy zůstanou, spodek stojí">(poměry zůstanou)</span></div><div class="trojice">`
+          + OSY.map((o, i) => cislo(o, () => { const ob = obalkaVyberu(); return ob.max[i] - ob.min[i]; }, v => zvetsiVyber(i, v), { min: 0.01, max: 10000 })).join('')
+          + `</div></div>`;
+        skupinaPoli = '';
         // víc těles stejného druhu (dílky skládačky, šrouby…): společné parametry – změna platí pro všechna
         const druh = uzly[0].druh, td = uzly.every(x => x.druh === druh) && druh !== 'skica' && (M.TVARY[druh] || (M.DILY && M.DILY[druh]));
         if (td) {
@@ -289,7 +302,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         Dialog.info(`Protikolo ${Math.round(z)} zubů v osové vzdálenosti ${M.mm(m * (ted.param.zubu + Math.round(z)) / 2, 2)} mm, zuby zapadají (převod ${M.mm(Math.round(z) / ted.param.zubu, 3)}).`
           + (narazi ? ' Pozor: kolem kola není volné místo – protikolo se překrývá s jiným tělesem, posuň ho.' : ''));
       };
-      karta.querySelectorAll('[data-operace]').forEach(b => b.onclick = () => M.upravVybrane({ operace: b.dataset.operace }, b.dataset.operace === 'prunik' ? 'Průnik' : 'Sjednocení'));
+      karta.querySelectorAll('[data-operace]').forEach(b => b.onclick = () => M.upravVybrane({ operace: b.dataset.operace }, { prunik: 'Průnik', obal: 'Konvexní obal' }[b.dataset.operace] || 'Sjednocení'));
       const tlPole = karta.querySelector('#inspUpravitPole');
       if (tlPole) tlPole.onclick = () => M.upravPole(u.id);
       const tlOcct = karta.querySelector('#inspOcctUpravit');
@@ -297,6 +310,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         tlOcct.onclick = () => u.occt.operace === 'odsazeni' ? M.otevriOdsazeni() : M.otevriUpravuHran(u.occt.operace);
         karta.querySelector('#inspOcctOdebrat').onclick = () => M.odeberUpravu(u.id);
       }
+      const tlOpr = karta.querySelector('#inspOpravit');
+      if (tlOpr) tlOpr.onclick = () => M.opravSitUzlu(u.id);
       const tlZj = karta.querySelector('#inspZjednodusit');
       if (tlZj) tlZj.onclick = () => M.otevriZjednoduseni(u.id);
       const barvySouboru = karta.querySelector('#inspBarvySouboru');
@@ -443,6 +458,28 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const z = { rozmer, poloha: M.polohaSeSpodkem(Object.assign({}, u, { rozmer }), M.spodekUzlu(u)) };
         return u.druh === 'skica' ? M.zapecMeritkoSkici(M.normalizujUzel(Object.assign({}, u, z))) : z;
       }, 'Rozměr');
+    }
+    /** Obálka výběru jako celku – jen odemčená tělesa (zamčená se nehýbou), jinak všechna. */
+    let obalkaPamet = null;               // šest polí se ptá na tutéž obálku při každé změně dokumentu
+    function obalkaVyberu() {
+      if (obalkaPamet && obalkaPamet.dok === M.app.dok && obalkaPamet.vyber === M.app.vyber) return obalkaPamet.ob;
+      const volne = M.vybraneVolne(), ob = M.obalkaVice(volne.length ? volne : M.vybraneUzly());
+      // obálky natočených těles se měří ze sítě (float32): šum v sedmém řádu by se propsal do poloh
+      const z6 = a => a.map(x => Math.round(x * 1e6) / 1e6);
+      obalkaPamet = { dok: M.app.dok, vyber: M.app.vyber, ob: { min: z6(ob.min), max: z6(ob.max), stred: z6(ob.stred) } };
+      return obalkaPamet.ob;
+    }
+    function posunVyber(i, v) {
+      const ob = obalkaVyberu(), d = [0, 0, 0];
+      d[i] = Math.round((v - (i === 2 ? ob.min[2] : ob.stred[i])) * 1e6) / 1e6;
+      if (Math.abs(d[i]) < 1e-9) return;
+      M.provedNaVybranych((dok, ids) => M.posunUzly(dok, ids, d), 'Posun');
+    }
+    function zvetsiVyber(i, v) {
+      const ob = obalkaVyberu(), ted = ob.max[i] - ob.min[i];
+      if (!(ted > 1e-9)) return;
+      // stojí střed spodní stěny obálky – celek neodskočí z desky
+      M.provedNaVybranych((dok, ids) => M.zmenMeritkoUzlu(dok, ids, v / ted, [ob.stred[0], ob.stred[1], ob.min[2]]), 'Velikost výběru');
     }
     function zmenPolohu(i, v) {
       M.upravVybrane(u => {

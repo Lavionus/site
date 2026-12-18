@@ -293,13 +293,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         // velká síť (import STL, závit): těleso z trojúhelníků místo slučování rovinných ploch
         return { t: zRovinnychPlochNeboTrojuhelniky(s, u.nazev, proStep), z: S };
       }
-      const prohozene = prohozeneVrstvy(u, site, S);
+      // konvexní obal přesné jádro nepočítá: těleso ze sítě manifoldu (vypocty.js ji dodá pod klíčem skupiny
+      // bez úpravy), případná úprava hran / skořepina už běží přesně nad ním
+      const jeObal = u.operace === 'obal';
+      const prohozene = jeObal ? null : prohozeneVrstvy(u, site, S);
       if (prohozene) return prohozene;
       const obal = u.deti.length === 1;
       const stejne = S.every(x => Math.abs(x - S[0]) < 1e-6 * Math.max(1, S[0]));
       const plne = [], diry = [];
       let zbyva = S;                                   // měřítko, které výsledek skupiny ještě potřebuje
-      for (const d of u.deti) {
+      for (const d of jeObal ? [] : u.deti) {
         const sc = M.meritkoUzlu(d), zr = d.zrcadlo || [false, false, false];
         const nenatocene = !d.rotace || d.rotace.every(x => Math.abs(x) < 1e-9);
         const tuha = (poloha, z) => new THREE.Matrix4().compose(new THREE.Vector3(...poloha), M.quatUzlu(d),
@@ -325,7 +328,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         (d.role === 'dira' ? diry : plne).push(t);
       }
       let t;
-      if (!plne.length) { const v = vec32(diry); try { t = occ('sjednocení děr', () => k.fuseAll(v)); } finally { v.delete(); } }
+      if (jeObal) {
+        const s = site[M.klicBooleanu(Object.assign({}, u, { occt: null }))];
+        if (!s) throw new Error(`přesné těleso pro „${u.nazev}“ chybí (síť konvexního obalu nedodána)`);
+        t = zRovinnychPlochNeboTrojuhelniky(s, u.nazev, proStep);
+      } else if (!plne.length) { const v = vec32(diry); try { t = occ('sjednocení děr', () => k.fuseAll(v)); } finally { v.delete(); } }
       else {
         if (u.operace === 'prunik') { t = plne[0]; for (let i = 1; i < plne.length; i++) t = occ('průnik', () => k.common(t, plne[i])); }
         else if (plne.length === 1) t = plne[0];
@@ -334,7 +341,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
       // boolean nechá rozdělené plochy a nadbytečné hrany (švy na styku těles): sloučit, jinak
       // zaoblení a sražení na takové hraně selže („no suitable edges“) a výběr hran je zmatený
-      if (u.deti.length > 1) { try { t = k.unifySameDomain(t); } catch (e) { /* nechat jak je */ } }
+      if (u.deti.length > 1 && !jeObal) { try { t = k.unifySameDomain(t); } catch (e) { /* nechat jak je */ } }
       if (!u.occt) return { t, z: zbyva };
       // úprava ve skutečné velikosti (stěna 2 mm zůstane 2 mm i po roztažení): hrany a plochy úpravy jsou
       // v přirozených souřadnicích skupiny – do Diag(S)

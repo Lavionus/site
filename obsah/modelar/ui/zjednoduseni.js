@@ -36,7 +36,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Otevře okno pro uzel id (importovaný model); doporuceno = předvolený cíl. */
     M.otevriZjednoduseni = function (id = M.app.vyber[0], doporuceno = null) {
       const u = M.najdiUzel(M.app.dok, id);
-      if (!u || u.druh !== 'sit') { Dialog.chyba('Zjednodušit jde jen importovaný model (STL, OBJ, 3MF).'); return; }
+      if (!u || u.druh !== 'sit') { Dialog.chyba('Zjednodušit jde jen importovaný model (STL, OBJ, 3MF, GLB).'); return; }
       const z = M.zdroje.get(u.zdroj);
       if (!z) return;
       uzelId = id; puvodne = z.idx.length / 3;

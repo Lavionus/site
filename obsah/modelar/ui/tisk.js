@@ -30,6 +30,36 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       pamet.set(klic, v);
       return v;
     }
+    // povrch, těžiště a stabilita (závisí i na poloze a natočení) – jen pro panel
+    const pametHmoty = new Map();
+    function hmotaUzlu(u) {
+      const g = M.pocitaWorker(u) ? T.geometrieObjektu(u.id) : null;
+      if (g && (g.ceka || g.chyba)) return null;
+      const klic = u.id + '|' + M.klicGeometrie(u) + '|' + [u.rozmer, u.poloha, u.rotace, u.zrcadlo || []].join(';');
+      if (pametHmoty.has(klic)) return pametHmoty.get(klic);
+      const sit = T.svetovaSit(u.id);
+      if (!sit) return null;
+      const h = M.hmotneVlastnosti(sit);
+      h.objem = Math.abs(h.objem);
+      h.stabilita = M.stabilitaSite(sit, h.teziste);
+      if (pametHmoty.size > 300) pametHmoty.clear();
+      pametHmoty.set(klic, h);
+      return h;
+    }
+    /** Povrch a společné těžiště těles (vážené objemem) + tělesa, která sama nestojí. */
+    function hmota(uzly) {
+      let povrch = 0, V = 0, nestoji = [];
+      const t = [0, 0, 0];
+      for (const u of uzly) {
+        const h = hmotaUzlu(u);
+        if (!h) continue;
+        povrch += h.povrch; V += h.objem;
+        for (let k = 0; k < 3; k++) t[k] += h.teziste[k] * h.objem;
+        if (!h.stabilita.stoji) nestoji.push({ u, s: h.stabilita });
+      }
+      return { povrch, teziste: V > 1e-9 ? t.map(x => x / V) : null, nestoji };
+    }
+
     /** Tisknutelná tělesa: vybraná, nebo všechna (bez skrytých a samostatných děr). */
     const telesa = (sVyberem = true) => {
       const vyber = sVyberem ? M.vybraneUzly().filter(u => !u.skryto && u.role !== 'dira') : [];
@@ -50,7 +80,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       planovano = false;
       if (!stav) return;
       const s = souhrn();
-      if (!s.pocet) { stav.textContent = ''; stav.hidden = true; return; }
+      // při úpravě dílů skupiny bez výběru by se sčítaly díly zvlášť a bez odečtených děr – údaj se schová
+      if (!s.pocet || (M.app.dok.uvnitr && !s.vyber)) { stav.textContent = ''; stav.hidden = true; return; }
       stav.hidden = false;
       const kc = M.cenaTisku(s.hmotnost, nast.cena);
       stav.textContent = `⚖ ${s.ceka ? '≈' : ''}${cz(s.hmotnost, s.hmotnost < 10 ? 1 : 0)} g · ${cz(s.delka, 2)} m ${M.MATERIALY[nast.material].nazev.split(' ')[0]}${nast.cena > 0 ? ` · ${cz(kc, kc < 10 ? 2 : kc < 100 ? 1 : 0)} Kč` : ''}`;
@@ -200,16 +231,41 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     M.na('dokument', e => { if (podperyVrstva && (!e || !e.docasne) && klicTenkych() !== podperyKlic) { zrusPodpery(); const i = $('tiskPodperyInfo'); if (i) i.textContent = ''; } });
 
     // ------------------------------------------------------------ panel Kontrola tisku
+    // značka těžiště ve scéně (jen při otevřeném panelu): ⊕ a svislice dolů na desku
+    const NS = 'http://www.w3.org/2000/svg';
+    const svgTeziste = document.createElementNS(NS, 'svg');
+    svgTeziste.setAttribute('class', 'pivot-vrstva teziste-vrstva');
+    svgTeziste.setAttribute('aria-hidden', 'true');
+    if ($('plocha')) $('plocha').appendChild(svgTeziste);
+    let tezisteBod = null;
+    function kresliTeziste() {
+      svgTeziste.innerHTML = '';
+      const o = $('oknoTisk');
+      if (!tezisteBod || !o || !o.open) return;
+      const q = S.naObrazovku(new THREE.Vector3(...tezisteBod)), d = S.naObrazovku(new THREE.Vector3(tezisteBod[0], tezisteBod[1], 0));
+      if (!q) return;
+      const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); svgTeziste.appendChild(e); return e; };
+      if (d) { el('line', { x1: q[0], y1: q[1], x2: d[0], y2: d[1], class: 'teziste-svislice' }); el('circle', { cx: d[0], cy: d[1], r: 2.5, class: 'teziste-pata' }); }
+      el('circle', { cx: q[0], cy: q[1], r: 8, class: 'teziste-kruh' });
+      el('path', { d: `M${q[0] - 8},${q[1]} H${q[0] + 8} M${q[0]},${q[1] - 8} V${q[1] + 8}`, class: 'teziste-kriz' });
+      // šachovnice těžiště: dvě protilehlé čtvrtiny plné
+      el('path', { d: `M${q[0]},${q[1]} L${q[0]},${q[1] - 8} A8,8 0 0 1 ${q[0] + 8},${q[1]} Z M${q[0]},${q[1]} L${q[0]},${q[1] + 8} A8,8 0 0 1 ${q[0] - 8},${q[1]} Z`, class: 'teziste-ctvrt' });
+    }
+    M.na('kamera', () => { if (tezisteBod) kresliTeziste(); });
     const okno = $('oknoTisk');
     const deska = () => ({ sirka: S.deska.sirka, hloubka: S.deska.hloubka });
     const pametPrekryvu = new Map(), pametSlupek = new Map();
     function obnovPanel() {
       if (!okno || !okno.open) return;
       const s = souhrn(true);
+      const hm = hmota(telesa(!!nast.jenVyber).uzly);
+      tezisteBod = hm.teziste; kresliTeziste();
       $('tiskSouhrn').innerHTML = !s.pocet ? '<p class="poznamka">Na desce není nic k tisku.</p>' : `
         <table class="tisk-tab"><tbody>
           <tr><th>${s.vyber ? 'Výběr' : 'Celý model'}</th><td>${M.pocet(s.pocet, 'těleso', 'tělesa', 'těles')}${s.ceka ? ' (některá se ještě počítají)' : ''}</td></tr>
           <tr><th>Objem</th><td>${cz(s.objemCm3, 2)} cm³</td></tr>
+          <tr><th>Povrch</th><td>${cz(hm.povrch / 100, 1)} cm²</td></tr>
+          ${hm.teziste ? `<tr><th>Těžiště</th><td title="Těžiště plného tělesa ze stejnorodého materiálu; ve scéně ho ukazuje značka ⊕">X ${cz(hm.teziste[0], 1)} · Y ${cz(hm.teziste[1], 1)} · Z ${cz(hm.teziste[2], 1)} mm</td></tr>` : ''}
           <tr><th>Hmotnost</th><td><b>${cz(s.hmotnost, 1)} g</b> při výplni ${nast.vypln} % <span class="pozn">(plné ${cz(s.hmotnostPlna, 1)} g)</span></td></tr>
           ${s.delka ? `<tr><th>Filament</th><td>${cz(s.delka, 2)} m (⌀ ${cz(nast.prumer, 2)} mm)</td></tr>` : ''}
           ${nast.cena > 0 ? `<tr><th>Cena materiálu</th><td><b>${cz(M.cenaTisku(s.hmotnost, nast.cena), 2)} Kč</b> <span class="pozn">(cívka ${cz(nast.cena, 0)} Kč/kg)</span></td></tr>` : ''}
@@ -244,12 +300,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
       if (slupky.length) vsechny.push({ druh: 'slupka', ids: slupky, oprava: 'tenke',
         text: `${slupky.slice(0, 3).map(id => '„' + M.najdiUzel(M.app.dok, id).nazev + '“').join(', ')}${slupky.length > 3 ? ' …' : ''} – stěna s nulovou tloušťkou (slupka nebo zdvojená stěna, třeba po díře zarovnané s plochou); tiskárna ji nevytiskne.` });
+      // těleso na desce s těžištěm mimo podstavu se při tisku (nebo po něm) převrhne; bod a hranu hlásí převisy
+      for (const { u, s: st } of hm.nestoji)
+        if (Math.abs(st.spodek) < 0.05 && st.plocha >= 1 && st.rezerva < -0.5) vsechny.push({ druh: 'stabilita', ids: [u.id], oprava: 'orientace',
+          text: `„${u.nazev}“ má těžiště ${cz(-st.rezerva, 1)} mm mimo podstavu – bez podpěr se při tisku může převrhnout.` });
       const problemy = nast.jenVyber && vyb.size ? vsechny.filter(p => !p.ids || p.ids.some(id => vyb.has(id))) : vsechny;
       const chyby = T.info().chyby;
       const seznam = $('tiskProblemy');
       seznam.innerHTML = (problemy.length || chyby.length) ? problemy.map((p, i) => `<li class="problem-${p.druh}">
           <span>${esc(p.text)}</span>
-          <span class="tisk-akce"><button type="button" class="tl" data-vybrat="${i}">Vybrat</button>${p.oprava ? `<button type="button" class="tl hlavni-tl" data-opravit="${i}">${{ polozit: 'Položit na desku', dovnitr: 'Posunout na desku', rozmistit: 'Rozmístit', tenke: 'Ukázat' }[p.oprava]}</button>` : ''}</span>
+          <span class="tisk-akce"><button type="button" class="tl" data-vybrat="${i}">Vybrat</button>${p.oprava ? `<button type="button" class="tl hlavni-tl" data-opravit="${i}">${{ polozit: 'Položit na desku', dovnitr: 'Posunout na desku', rozmistit: 'Rozmístit', tenke: 'Ukázat', orientace: 'Nejlepší orientace' }[p.oprava]}</button>` : ''}</span>
         </li>`).join('') + chyby.slice(0, 3).map(c => `<li class="problem-chyba"><span>⚠ ${esc(c)}</span></li>`).join('')
         : '<li class="ok">✓ Žádné problémy – model je připravený k exportu.</li>';
       seznam._problemy = problemy;
@@ -276,6 +336,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       ['tiskMaterial', 'tiskPrumer', 'tiskVypln', 'tiskCena', 'tiskJenVyber'].forEach(id => $(id).addEventListener('change', zmena));
       $('tiskSeznamZavrit').onclick = () => okno.close();
       okno.addEventListener('cancel', e => { e.preventDefault(); okno.close(); });
+      okno.addEventListener('close', kresliTeziste);
       $('tiskPrevesy').onclick = () => M.prepniPrevesy();
       $('tiskPodpery').onclick = () => { if (podperyVrstva) { zrusPodpery(); $('tiskPodperyInfo').textContent = ''; } else M.spocitejPodpery(true); };
       $('tiskRozmistit').onclick = () => M.spustPrikaz('rozmistit');
@@ -294,6 +355,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (b.dataset.vybrat != null) { M.nastavVyber(p.ids); return; }
         if (p.oprava === 'rozmistit') { M.nastavVyber(p.ids); M.rozmistitNaDesce(); return; }
         if (p.oprava === 'tenke') { M.ukazTenkeSteny(0.05); return; }
+        if (p.oprava === 'orientace') { M.nastavVyber(p.ids); M.spustPrikaz('orientace'); return; }
         const dok = p.oprava === 'polozit' ? M.polozNaRovinu(M.app.dok, p.ids) : M.posunNaDesku(M.app.dok, p.ids, deska());
         M.zmenDokument(dok, p.oprava === 'polozit' ? 'Položit na desku' : 'Posunout na desku');
       });

@@ -12,6 +12,7 @@
      const ix = Hledani.index(polozky, p => ({ nazev, tagy, popis, sekce, skupina }));
      Hledani.hledej(ix, 'krabicka pant', { bonus: p => … })  → [{ p, skore }]
      Hledani.podobne(ix, p, 8)                               → [{ p, skore }]
+     Hledani.typy(p, { sekce, skupina })                     → ['3d', 'tisk'] (typ výstupu, viz TYPY)
    Jádro je bez DOM (testuje se v node: _test/hledani_test.js).
    ============================================================ */
 (function (globalni) {
@@ -186,8 +187,9 @@
   }
 
   /* ---------- podobné stránky ----------
-     Společné kmeny slov (tagy, název, popis) vážené vzácností v katalogu
-     + bonus za stejnou sekci a skupinu. */
+     Kosinová podobnost kmenů slov (tagy, název, popis) vážených vzácností
+     v katalogu + bonus za stejnou sekci a skupinu. Slabé shody se nevracejí
+     (PRAH_PODOBNOSTI) – seznam tak může být kratší než `kolik`. */
   const PODOBNOST_POLE = [['tagy', 1], ['nazev', 1.2], ['popis', 0.6]];
   function pripravPodobnost(ix) {
     if (ix.idf) return;
@@ -204,8 +206,17 @@
     });
     const n = ix.zaznamy.length;
     ix.idf = new Map([...df].map(([k, d]) => [k, d > n * 0.15 ? 0 : Math.log(n / d)]));
+    // délka vektoru stránky – stránka s desítkami slov se jinak „podobá“ všemu
+    ix.zaznamy.forEach(z => {
+      let s = 0;
+      z.kmeny.forEach((v, k) => { const w = ix.idf.get(k) * v; s += w * w; });
+      z.norma = Math.sqrt(s) || 1;
+    });
   }
 
+  // Pod tímhle skóre (kosinová podobnost 0–1 + bonus za sekci) už bývá shoda náhodná:
+  // změřeno nad katalogem 12/2026 – medián 6. nejpodobnější stránky je 0,125, čtvrtina jich nedosáhne 0,10.
+  const PRAH_PODOBNOSTI = 0.1;
   function podobne(ix, p, kolik = 8, moznosti = {}) {
     const i0 = ix.podlePolozky.get(p);
     if (i0 === undefined) return [];
@@ -216,32 +227,79 @@
     const kmeny0 = [...z0.kmeny];
     ix.zaznamy.forEach((z, i) => {
       if (i === i0 || (moznosti.vynech && moznosti.vynech(z.p))) return;
-      let s = 0;
+      let s = 0, shod = 0;
       for (const [k0, v0] of kmeny0) {
         const idf0 = ix.idf.get(k0);
         if (!idf0) continue;
         const v = z.kmeny.get(k0);
-        if (v) { s += idf0 * Math.min(v0, v); continue; }
+        if (v) { s += idf0 * idf0 * v0 * v; shod++; continue; }
         // kmen je začátkem druhého (navrhn… × navrhnet…, cep × cepov jen od 4 písmen)
         let nej = 0;
         if (k0.length >= 4) z.kmeny.forEach((v2, k) => {
           if (k.length >= 4 && (k.startsWith(k0) || k0.startsWith(k))) {
-            const w = Math.min(idf0, ix.idf.get(k) || 0) * Math.min(v0, v2) * 0.8;
+            const w = 0.8 * idf0 * (ix.idf.get(k) || 0) * v0 * v2;
             if (w > nej) nej = w;
           }
         });
         s += nej;
+        if (nej) shod++;
       }
       if (!s) return;
-      if (z.pole.sekce.join(' ') === sekce0) s += 2.5;
-      else if (z.pole.skupina.join(' ') === skupina0) s += 0.8;
-      vysl.push({ p: z.p, skore: s });
+      s /= z0.norma * z.norma;   // kosinová podobnost 0–1
+      const tazSekce = z.pole.sekce.join(' ') === sekce0;
+      const tazSkupina = z.pole.skupina.join(' ') === skupina0;
+      // jediné společné slovo mimo vlastní kategorii bývá náhoda (čtečka QR kódů × čtečka knih)
+      if (shod < 2 && !tazSekce && !tazSkupina) return;
+      if (tazSekce) s += 0.06;
+      else if (tazSkupina) s += 0.02;
+      vysl.push({ p: z.p, skore: s, shod });
     });
     vysl.sort((a, b) => b.skore - a.skore);
-    return vysl.slice(0, kolik);
+    // slabé shody na konci seznamu jsou vata – raději tři dobré než šest s náhodnými
+    const prah = moznosti.prah === undefined ? PRAH_PODOBNOSTI : moznosti.prah;
+    const nej = vysl.length ? vysl[0].skore : 0;
+    return vysl.filter(v => v.skore >= prah).slice(0, kolik);
   }
 
-  const Hledani = { norm, slova, kmen, shoda, vzdalenost, index, hledej, podobne, rozdelDotaz };
+  /* ---------- typ výstupu ----------
+     Průřezové třídění napříč kategoriemi: „co mi stránka dá“ (model k tisku,
+     PDF, kalkulačku, hru…). Typ se odvozuje z toho, co už v katalogu je
+     (tagy, název, popis, sekce, skupina), takže nová stránka se zařadí sama.
+     Když pravidla nesedí, rozhoduje pole `typ` v apps.js – jedno id nebo pole
+     id (prázdné pole = žádný typ). Stránka může mít víc typů i žádný.
+     Porovnává se bez diakritiky; tag musí sedět celý („3d tisk“ není „tisk“). */
+  const TYPY = [
+    { id: '3d', label: '🧊 3D model (STL)',
+      tagy: ['stl', '3mf', '3d tisk', 'step', 'obj'] },
+    { id: 'tisk', label: '🖨️ K tisku (PDF)', skupiny: ['formulare'],
+      tagy: ['pdf', 'pdf 1:1', 'tisk', 'tiskopis', 'sablona', 'sablony', 'k tisku', 'formular', 'a4', 'vytisknout', 'omalovanky', 'stitky'] },
+    { id: 'rez', label: '✂️ Vektory (SVG, DXF)',
+      tagy: ['dxf', 'svg', 'laser', 'plotr', 'cnc', 'rezny plan'] },
+    { id: 'kalk', label: '🧮 Kalkulačky a převody',
+      tagy: ['kalkulacka', 'kalkulace', 'vypocet', 'vypocty', 'prevod', 'prevodnik'],
+      nazev: /kalkula|vypocet|prevodnik|prepocet/, sekce: /kalkulack|vypocty/,
+      popis: /^(spocita|scita|prepocita|vypocita|dopocita|kolik )|kalkula|prepocet|vypocet/ },
+    { id: 'denik', label: '📓 Deníky a evidence', mimo: ['hry'],
+      tagy: ['denik', 'evidence', 'zaznamy', 'tracker'],
+      nazev: /denik|evidence|tracker|kniha (jizd|urazu)/, popis: /^(eviduje|zaznamenava|sleduje|zapisuje)|evidence/ },
+    { id: 'mapa', label: '🗺️ Mapy', mimo: ['hry'],
+      tagy: ['mapa', 'mapy', 'leaflet', 'gpx'], sekce: /mapy/ },
+    { id: 'vyuka', label: '🎓 Výuka a testy',
+      tagy: ['prednaska', 'vyuka', 'kviz', 'skoleni', 'testy'], nazev: /prednaska|kviz|vyuka|trenink/ },
+    { id: 'hra', label: '🎮 Hry', skupiny: ['hry'], tagy: ['hra'] },
+  ];
+  // p = položka katalogu, kde = { sekce: název sekce, skupina: id skupiny }
+  function typy(p, kde = {}) {
+    if (p.typ !== undefined) return [].concat(p.typ).filter(id => TYPY.some(T => T.id === id));
+    const tagy = new Set((p.tagy || []).map(norm));
+    const nazev = norm(p.nazev), popis = norm(p.popis), sekce = norm(kde.sekce), skupina = kde.skupina;
+    return TYPY.filter(T => !(T.mimo && T.mimo.includes(skupina)) && (
+      T.tagy.some(x => tagy.has(x)) || (T.skupiny && T.skupiny.includes(skupina)) ||
+      (T.nazev && T.nazev.test(nazev)) || (T.sekce && T.sekce.test(sekce)) || (T.popis && T.popis.test(popis))
+    )).map(T => T.id);
+  }
+
+  const Hledani = { norm, slova, kmen, shoda, vzdalenost, index, hledej, podobne, rozdelDotaz, TYPY, typy };
   globalni.Hledani = Hledani;
   if (typeof module !== 'undefined' && module.exports) module.exports = Hledani;
 })(typeof window !== 'undefined' ? window : globalThis);

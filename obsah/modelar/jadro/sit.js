@@ -84,6 +84,93 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return v / 6;
   };
 
+  /** Hmotné vlastnosti uzavřené sítě: objem, povrch a těžiště (stejnorodé těleso).
+      Těžiště = vážený průměr těžišť čtyřstěnů (počátek, a, b, c); u nulového objemu střed obálky. */
+  M.hmotneVlastnosti = function (s) {
+    const p = s.poz, t = s.idx;
+    let v6 = 0, povrch = 0, cx = 0, cy = 0, cz = 0;
+    // počítat vůči prvnímu vrcholu – u tělesa daleko od počátku se neztrácí přesnost
+    const ox = p[0] || 0, oy = p[1] || 0, oz = p[2] || 0;
+    for (let i = 0; i < t.length; i += 3) {
+      const a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3;
+      const ax = p[a] - ox, ay = p[a + 1] - oy, az = p[a + 2] - oz;
+      const bx = p[b] - ox, by = p[b + 1] - oy, bz = p[b + 2] - oz;
+      const qx = p[c] - ox, qy = p[c + 1] - oy, qz = p[c + 2] - oz;
+      const d = ax * (by * qz - bz * qy) - ay * (bx * qz - bz * qx) + az * (bx * qy - by * qx);
+      v6 += d;
+      cx += d * (ax + bx + qx); cy += d * (ay + by + qy); cz += d * (az + bz + qz);
+      const ux = bx - ax, uy = by - ay, uz = bz - az, wx = qx - ax, wy = qy - ay, wz = qz - az;
+      povrch += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+    }
+    let teziste;
+    if (Math.abs(v6) > 1e-9) teziste = [ox + cx / (4 * v6), oy + cy / (4 * v6), oz + cz / (4 * v6)];
+    else {
+      const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { if (p[i + k] < mn[k]) mn[k] = p[i + k]; if (p[i + k] > mx[k]) mx[k] = p[i + k]; }
+      teziste = p.length ? mn.map((x, k) => (x + mx[k]) / 2) : [0, 0, 0];
+    }
+    return { objem: v6 / 6, povrch, teziste };
+  };
+
+  /** Konvexní obal bodů v rovině [[x, y], …] (Andrewův monotónní řetěz), proti směru hodin. */
+  M.konvexniObal2D = function (body) {
+    const b = body.slice().sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    if (b.length < 3) return b;
+    const kr = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+    const dol = [], hor = [];
+    for (const p of b) { while (dol.length >= 2 && kr(dol[dol.length - 2], dol[dol.length - 1], p) <= 0) dol.pop(); dol.push(p); }
+    for (let i = b.length - 1; i >= 0; i--) { const p = b[i]; while (hor.length >= 2 && kr(hor[hor.length - 2], hor[hor.length - 1], p) <= 0) hor.pop(); hor.push(p); }
+    dol.pop(); hor.pop();
+    return dol.concat(hor);
+  };
+
+  /** Stojí těleso samo? Podstava = konvexní obal vrcholů do `tol` mm nad nejnižším bodem sítě;
+      těžiště promítnuté dolů má ležet uvnitř. Vrací { stoji, rezerva (mm; záporná = o kolik je těžiště
+      mimo podstavu), plocha (mm² podstavy), spodek }. */
+  M.stabilitaSite = function (s, teziste, tol = 0.05) {
+    const p = s.poz, ix = s.idx && s.idx.length ? s.idx : null, n = ix ? ix.length : p.length / 3;
+    // jen vrcholy, které patří trojúhelníkům (osamělý vrchol z importu by posunul spodek)
+    const vrch = j => (ix ? ix[j] : j) * 3;
+    let spodek = Infinity;
+    for (let j = 0; j < n; j++) { const z = p[vrch(j) + 2]; if (z < spodek) spodek = z; }
+    const body = [], videt = new Set();
+    for (let j = 0; j < n; j++) {
+      const i = vrch(j);
+      if (!(p[i + 2] <= spodek + tol)) continue;
+      const k = Math.round(p[i] * 1000) + ',' + Math.round(p[i + 1] * 1000);
+      if (!videt.has(k)) { videt.add(k); body.push([p[i], p[i + 1]]); }
+    }
+    const ob = M.konvexniObal2D(body);
+    let plocha = 0;
+    for (let i = 0; i < ob.length; i++) { const a = ob[i], b = ob[(i + 1) % ob.length]; plocha += a[0] * b[1] - a[1] * b[0]; }
+    plocha = Math.abs(plocha) / 2;
+    const t = teziste || M.hmotneVlastnosti(s).teziste;
+    // vzdálenost těžiště od hran podstavy (kladná uvnitř); bod/úsečka: záporná vzdálenost k nim
+    let rezerva;
+    const vzd = (a, b) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+      const u = l2 > 0 ? Math.max(0, Math.min(1, ((t[0] - a[0]) * dx + (t[1] - a[1]) * dy) / l2)) : 0;
+      return Math.hypot(t[0] - a[0] - u * dx, t[1] - a[1] - u * dy);
+    };
+    if (ob.length < 3 || plocha < 1e-6) {
+      rezerva = !ob.length ? -Infinity : -vzd(ob[0], ob[ob.length - 1]);
+    } else {
+      rezerva = Infinity;
+      for (let i = 0; i < ob.length; i++) {
+        const a = ob[i], b = ob[(i + 1) % ob.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+        if (l < 1e-9) continue;
+        rezerva = Math.min(rezerva, (dx * (t[1] - a[1]) - dy * (t[0] - a[0])) / l);   // obal je proti směru hodin: vlevo = uvnitř
+      }
+      // těžiště mimo podstavu: skutečná vzdálenost k jejímu obrysu (za rohem je dál než k přímkám hran)
+      if (rezerva < 0) {
+        let d = Infinity;
+        for (let i = 0; i < ob.length; i++) d = Math.min(d, vzd(ob[i], ob[(i + 1) % ob.length]));
+        rezerva = -d;
+      }
+    }
+    return { stoji: rezerva > 1e-6, rezerva, plocha, spodek };
+  };
+
   /** Otočí orientaci všech trojúhelníků (na místě). */
   M.otocOrientaci = function (s) {
     const t = s.idx;

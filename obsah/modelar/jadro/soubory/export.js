@@ -111,6 +111,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       data = await M.zip.zapis([{ nazev: j + '.obj', data: M.obj.zapis(objekty, hlavicka, j + '.mtl') }, { nazev: j + '.mtl', data: M.obj.mtl(objekty, hlavicka) }]);
       mime = 'application/zip'; pripona = '.zip';
     } else if (f === '3mf') { data = await M.trojmf.zapis(objekty); mime = 'model/3mf'; }
+    else if (f === 'glb') { data = M.glb.zapis(objekty, { nazev }); mime = 'model/gltf-binary'; }
     else throw new Error('neznámý formát ' + f);
     return { data, pripona, mime, objektu: objekty.length, trojuhelniku, barev: new Set(objekty.flatMap(o => o.paleta || [o.barva])).size };
   };
@@ -138,14 +139,17 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }
     if (pr === '3mf') return (await M.trojmf.cti(buf)).map((x, i, a) => ({ nazev: x.nazev || (a.length > 1 ? `${zaklad} ${i + 1}` : zaklad),
       sit: x.sit, barva: x.barva, barvyTroj: x.barvyTroj, paleta: x.paleta }));
+    // GLB (binární glTF 2.0) i textový .gltf s vloženými daty; pozná se i podle hlavičky
+    if (pr === 'glb' || pr === 'gltf' || (pr !== 'zip' && M.glb && M.glb.jeGlb(buf))) return M.glb.cti(buf).map((x, i, a) => ({ nazev: x.nazev || (a.length > 1 ? `${zaklad} ${i + 1}` : zaklad),
+      sit: x.sit, barva: x.barva, barvyTroj: x.barvyTroj, paleta: x.paleta }));
     if (pr === 'zip') {
       const soubory = await M.zip.cti(buf);
       const out = [];
-      for (const [n, data] of soubory) if (/\.(stl|obj|3mf)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n)) out.push(...await M.nactiGeometrii(n, data, soubory));
-      if (!out.length) throw new Error('v ZIPu není žádný model (STL, OBJ, 3MF)');
+      for (const [n, data] of soubory) if (/\.(stl|obj|3mf|glb)$/i.test(n) && !/(^|\/)__MACOSX\//.test(n)) out.push(...await M.nactiGeometrii(n, data, soubory));
+      if (!out.length) throw new Error('v ZIPu není žádný model (STL, OBJ, 3MF, GLB)');
       return out;
     }
-    throw new Error('neznámý formát souboru .' + pr + ' (umím STL, OBJ (+ MTL), 3MF, ZIP, STEP a .modelar)');
+    throw new Error('neznámý formát souboru .' + pr + ' (umím STL, OBJ (+ MTL), 3MF, GLB, ZIP, STEP a .modelar)');
   };
 
   /** Objekty z importu → nové uzly 'sit' (zdroje se zaregistrují). Společný

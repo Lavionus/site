@@ -3,7 +3,9 @@
    klínek pod horní část (spodní hrana telefonu na stole, volitelně zadní hrana proti sjetí dozadu),
    rampa se zarážkou (celý telefon na šikmé ploše, výřez a žlab pro konektor, kapsa na bezdrátovou nabíječku),
    víceúhlový otočný klín (průřez mnohoúhelník, každá dvojice protilehlých čel dává jiný úhel, čísla na čele),
-   stupňovitý klín (horní hrana telefonu se opře o stupeň, každý stupeň má svůj sklon).
+   stupňovitý klín (horní hrana telefonu se opře o stupeň, každý stupeň má svůj sklon),
+   vlastní profil (obrys zboku zadaný úseky „úhel×délka“ od přední spodní hrany; polohy zařízení se z něj dopočítají:
+   opřené o stěnu, v zarážce, horní hranou v zářezu – i z druhé strany dílu).
 
    Souřadnice „sestavy“ (mm): stůl z = 0, osa X od uživatele dozadu (spodní hrana telefonu vpředu), Y napříč přes šířku
    telefonu (díl souměrně kolem y = 0), Z nahoru. Profil dílu (pohled z boku) je mnohoúhelník v rovině (x, z),
@@ -90,11 +92,12 @@
     dil: { tisk: { drevo: 0.35, sklo: 0.25, kamen: 0.3, latka: 0.5 }, guma: { drevo: 0.8, sklo: 0.6, kamen: 0.7, latka: 0.9 } },
   };
   const NAZVY = {
-    druh: { klinek: 'Klínek pod horní část', rampa: 'Rampa se zarážkou', otocny: 'Víceúhlový otočný klín', stupne: 'Stupňovitý klín' },
-    druhKratce: { klinek: 'klínek', rampa: 'rampa', otocny: 'otočný klín', stupne: 'stupňovitý klín' },
+    druh: { klinek: 'Klínek pod horní část', rampa: 'Rampa se zarážkou', otocny: 'Víceúhlový otočný klín', stupne: 'Stupňovitý klín', vlastni: 'Vlastní profil' },
+    druhKratce: { klinek: 'klínek', rampa: 'rampa', otocny: 'otočný klín', stupne: 'stupňovitý klín', vlastni: 'vlastní profil' },
+    zpusob: { plocha: 'opřené o stěnu', hrany: 'opřené o dvě hrany', zarazka: 'v zarážce', zarez: 'horní hranou v zářezu' },
     orientace: { vyska: 'na výšku', sirka: 'na šířku' },
     zadani: { uhel: 'úhel → výška', vyska: 'výška → úhel' },
-    rezim: { cela: 'přes celou šířku telefonu', zadana: 'zadaná šířka', dve: 'dvě podložky' },
+    rezim: { auto: 'automaticky', cela: 'přes celou šířku telefonu', zadana: 'zadaná šířka', dve: 'dvě podložky' },
     vzor: { plny: 'plný', kruhy: 'kruhy', sestiuhelniky: 'šestiúhelníky', sterbiny: 'štěrbiny', kosoctverce: 'kosočtverce', trojuhelniky: 'trojúhelníky (příhrada)', voronoi: 'voronoi' },
     konektor: { zadny: 'žádný', rovny: 'rovný konektor – výřez v zarážce', uhlovy: 'úhlový konektor 90° – kanál do boku' },
     typKon: { usbc: 'USB-C', lightning: 'Lightning', microusb: 'micro-USB', vlastni: 'vlastní rozměr' },
@@ -119,9 +122,9 @@
     geom: {
       zadani: 'uhel', uhel: 15, vyska: 25, podepreni: 65, hloubka: 30, hmin: 2.5, zarazka: false, zarH: 3, zarT: 4,
       rampaCela: true, delkaRampy: 100, podRampou: 4, stopH: 5, stopT: 5, zarazkaTvar: 'cela', zarazkaRoh: 14, prst: true, prstR: 12, prstHl: 6, prstPoloha: 50,
-      uhly: '10; 15; 20', velikost: 0, stupne: '10; 15; 20', stupenD: 14, stupenR: 3,
+      uhly: '10; 15; 20', velikost: 0, stupne: '10; 15; 20', stupenD: 14, stupenR: 3, profil: '',
     },
-    sirka: { rezim: 'cela', W: 60, podlozka: 18, pricka: true, prickaH: 4, prickaD: 8 },
+    sirka: { rezim: 'auto', W: 60, podlozka: 18, pricka: true, prickaH: 4, prickaD: 8 },
     tvar: { zaobleni: 1.5, zkoseni: 0.6 },
     vypln: { vzor: 'voronoi', okraj: 3, kuze: 3, bunka: 10, zebro: 2.4, zaobleni: 1.2, seed: 7, relaxace: 6 },
     kabel: { konektor: 'zadny', typ: 'usbc', konW: 12.5, konT: 6.5, konL: 24, uhlL: 10, strana: 'vpravo', drazka: 'zadna', zacvak: false, spona: false,
@@ -151,7 +154,7 @@
     'protiskluz.nozicky': [0, 4, 1], 'protiskluz.nD': [4, 25], 'protiskluz.nT': [0.5, 6], 'protiskluz.nH': [0.3, 5], 'protiskluz.tpuTl': [0.8, 4], 'protiskluz.tpuVule': [0, 1],
     'text.vyska': [3, 20], 'text.hloubka': [0.2, 2],
     'ergo.oci': [50, 900], 'ergo.vzdalenost': [80, 1200],
-    'nahled.poloha': [1, 5, 1],
+    'nahled.poloha': [1, 8, 1],
     'tisk.uhel': [20, 75], 'tisk.kusu': [1, 20, 1], 'tisk.plochaX': [80, 1000], 'tisk.plochaY': [80, 1000], 'tisk.plochaZ': [50, 1000], 'tisk.stopa': [0.25, 1], 'tisk.krokKalibrace': [0.05, 0.5],
   };
   const VYCTY = {
@@ -207,23 +210,25 @@
       { nazev: 'Stupně 10/15/20', druh: 'stupne', geom: { stupne: '10; 15; 20', stupenD: 14, stupenR: 3, zarT: 4 }, vypln: { vzor: 'voronoi', bunka: 10 }, text: { pouzit: true, vyska: 5 } }),
     P('stupne_video', 'Víc úhlů', 'Stupně na šířku pro video', 'telefon na šířku, stupně 15°, 25° a 35°',
       { nazev: 'Stupně pro video', druh: 'stupne', telefon: { orientace: 'sirka' }, geom: { stupne: '15; 25; 35', stupenD: 10, stupenR: 3, zarT: 4 }, sirka: { rezim: 'zadana', W: 100 }, vypln: { vzor: 'kosoctverce', bunka: 10 }, text: { pouzit: true, vyska: 5 } }),
+    P('vl_sklony', 'Vlastní profil', 'Dva sklony posunutím', 'lomený klín: telefon těsně u dílu stojí ve 20°, o 33 mm dál leží v 15° – bez otáčení dílu',
+      { nazev: 'Dva sklony 20°/15°', druh: 'vlastni', geom: { profil: '90×3; 20×90; 15×20' }, vypln: { vzor: 'voronoi', bunka: 10 } }),
+    P('vl_stojanek', 'Vlastní profil', 'Stojánek 60° se zářezem', 'telefon stojí spodní hranou v zářezu a opírá se o vysokou stěnu – na video a hovory',
+      { nazev: 'Stojánek 60°', druh: 'vlastni', geom: { profil: '90×9; 0×4; -90×5; 0×13; 60×100; 0×4' }, vypln: { vzor: 'sestiuhelniky', bunka: 11 }, nahled: { poloha: 2 } }),
+    P('vl_zebra', 'Vlastní profil', 'Dvě žebra 15°', 'tenká deska se dvěma žebry – telefon leží na jejich hranách, málo materiálu',
+      { nazev: 'Dvě žebra 15°', druh: 'vlastni', geom: { profil: '90×8; 0×4; -90×5; 0×66; 90×23,76; 0×4' }, vypln: { vzor: 'plny' } }),
     P('tablet', 'Tablet', 'Mini tablet / čtečka', 'rampa 18° pro iPad mini, zarážka 6 mm, šestiúhelníky',
       { nazev: 'Rampa pro mini tablet', druh: 'rampa', telefon: { model: 'ipadmini', delka: 195.4, sirka: 134.8, tloustka: 6.3, hmotnost: 293, obal: 1.5 },
         geom: { uhel: 18, podRampou: 4, stopH: 6, stopT: 5 }, sirka: { rezim: 'zadana', W: 110 }, vypln: { vzor: 'sestiuhelniky', bunka: 13 }, protiskluz: { nozicky: 4 } }),
-    P('tablet_cteni', 'Tablet', 'Tablet na čtení na výšku', 'klínek 20° přes celou šířku iPadu 10,9″, voronoi, nožičky',
+    P('tablet_cteni', 'Tablet', 'Tablet na čtení na výšku', 'klínek 20° – dvě podložky spojené příčkou v jednom kuse, nožičky',
       { nazev: 'Tablet na čtení 20°', telefon: tablet('ipad'), geom: { uhel: 20, podepreni: 65, hloubka: 40, hmin: 3 }, vypln: { vzor: 'voronoi', bunka: 12 }, protiskluz: { nozicky: 4 } }),
-    P('tablet_kresleni', 'Tablet', 'Kreslení perem na šířku', 'dvě podložky 15° pod okraje tabletu na šířku – střed zůstane volný, každá se tiskne zvlášť',
-      { nazev: 'Tablet na kreslení 15°', telefon: tablet('ipadair11', 'sirka'), geom: { uhel: 15, podepreni: 70, hloubka: 42, hmin: 3 }, sirka: { rezim: 'dve', podlozka: 35, pricka: false },
-        vypln: { vzor: 'sestiuhelniky', bunka: 12 }, protiskluz: { nozicky: 4 } }),
-    P('tablet_psani', 'Tablet', 'Rampa pro tablet na psaní', 'nízká rampa 10° na šířku, kratší než tablet, aby se vešla na tiskárnu 220 × 220',
-      { nazev: 'Rampa pro tablet 10°', druh: 'rampa', telefon: tablet('ipadair11', 'sirka'), geom: { uhel: 10, rampaCela: false, delkaRampy: 150, podRampou: 4, stopH: 4, stopT: 5 },
-        sirka: { rezim: 'zadana', W: 200 }, vypln: { vzor: 'sestiuhelniky', bunka: 13 }, protiskluz: { nozicky: 4 } }),
-    P('tablet_video', 'Tablet', 'Tablet na video – stupně', 'dvě stupňovité podložky 20°, 30° a 40° pod tablet na šířku',
-      { nazev: 'Stupně pro tablet', druh: 'stupne', telefon: tablet('tabS9', 'sirka'), geom: { stupne: '20; 30; 40', stupenD: 12, stupenR: 3, zarT: 4 }, sirka: { rezim: 'dve', podlozka: 30, pricka: false },
-        vypln: { vzor: 'kosoctverce', bunka: 12 }, text: { pouzit: true, vyska: 6 } }),
-    P('tablet_velky', 'Tablet', 'Velký tablet 13″', 'dvě podložky 18° pro iPad Pro 13″ na výšku, větší nožičky – vejdou se na běžnou tiskárnu',
-      { nazev: 'Velký tablet 18°', telefon: tablet('ipadpro13'), geom: { uhel: 18, podepreni: 65, hloubka: 45, hmin: 3 }, sirka: { rezim: 'dve', podlozka: 40, pricka: false },
-        vypln: { vzor: 'voronoi', bunka: 12 }, protiskluz: { nozicky: 4, nD: 12.7, nT: 3.5, nH: 2.4 } }),
+    P('tablet_kresleni', 'Tablet', 'Kreslení perem na šířku', 'nízký klínek 15° pod tablet na šířku, podepřený až do 70 % – nepruží pod perem',
+      { nazev: 'Tablet na kreslení 15°', telefon: tablet('ipadair11', 'sirka'), geom: { uhel: 15, podepreni: 70, hloubka: 42, hmin: 3 }, vypln: { vzor: 'sestiuhelniky', bunka: 12 }, protiskluz: { nozicky: 4 } }),
+    P('tablet_psani', 'Tablet', 'Rampa pro tablet na psaní', 'nízká rampa 10° se zarážkou – dvě lyžiny spojené příčkou, tablet na šířku',
+      { nazev: 'Rampa pro tablet 10°', druh: 'rampa', telefon: tablet('ipadair11', 'sirka'), geom: { uhel: 10, podRampou: 4, stopH: 4, stopT: 5 }, vypln: { vzor: 'sestiuhelniky', bunka: 13 }, protiskluz: { nozicky: 4 } }),
+    P('tablet_video', 'Tablet', 'Tablet na video – stupně', 'stupně 20°, 30° a 40° pod tablet na šířku, obě strany spojené příčkou',
+      { nazev: 'Stupně pro tablet', druh: 'stupne', telefon: tablet('tabS9', 'sirka'), geom: { stupne: '20; 30; 40', stupenD: 12, stupenR: 3, zarT: 4 }, vypln: { vzor: 'kosoctverce', bunka: 12 }, text: { pouzit: true, vyska: 6 } }),
+    P('tablet_velky', 'Tablet', 'Velký tablet 13″', 'klínek 18° pro iPad Pro 13″ na výšku, větší nožičky – šířka se sama zkrátí na tiskárnu',
+      { nazev: 'Velký tablet 18°', telefon: tablet('ipadpro13'), geom: { uhel: 18, podepreni: 65, hloubka: 45, hmin: 3 }, vypln: { vzor: 'voronoi', bunka: 12 }, protiskluz: { nozicky: 4, nD: 12.7, nT: 3.5, nH: 2.4 } }),
   ];
 
   const kopie = G.kopie;
@@ -239,6 +244,7 @@
       const a = seznamUhlu(q.geom[c]).filter(Number.isFinite);
       q.geom[c] = a.length ? textUhlu(a.slice(0, 6)) : VYCHOZI.geom[c];
     }
+    q.geom.profil = textProfilu(ctiProfil(q.geom.profil));
     q.text.obsah = String(q.text.obsah).slice(0, 24);
     if (q.nabijecka.Dvnitr >= q.nabijecka.D) q.nabijecka.Dvnitr = Math.max(8, q.nabijecka.D - 6);
     return r;
@@ -284,6 +290,214 @@
     return z;
   }
 
+
+  /* ---------------- vlastní profil ---------------- */
+  const MAX_USEKU = 16, UHEL_MIN = 3, UHEL_MAX = 80, MAX_POLOH = 8;
+  const zaokr = (x, d) => { const k = 10 ** d; return Math.round(x * k) / k; };
+  /** Zápis profilu „úhel×délka; úhel×délka…“ → [{u, d}]: úhel ve stupních od stolu směrem dozadu (90 = kolmo nahoru,
+      záporný = dolů, nad 90 = zpět k uživateli), délka úseku v mm. Úseky jdou za sebou od přední spodní hrany dílu. */
+  function ctiProfil(t) {
+    const out = [];
+    for (const kus of String(t || '').split(/[;\n]+/)) {
+      const c = kus.trim().split(/\s*[×xX*]\s*|\s+/).filter(Boolean).map(G.ctiCislo);
+      if (c.length !== 2 || !c.every(Number.isFinite)) continue;
+      let u = ((c[0] + 180) % 360 + 360) % 360 - 180;
+      if (u === -180) u = 180;
+      const d = Math.min(400, c[1]);
+      if (!(d >= 0.05)) continue;
+      out.push({ u: zaokr(u, 2), d: zaokr(d, 2) });
+      if (out.length >= MAX_USEKU) break;
+    }
+    return out;
+  }
+  const textProfilu = a => a.map(s => `${fmt(s.u, 2)}×${fmt(s.d, 2)}`).join('; ');
+  /** Vrcholy lomené čáry profilu od [0, zD]. */
+  function bodyProfilu(useky, zD = 0) {
+    const V = [[0, zD]];
+    for (const s of useky) { const a = rad(s.u), q = V[V.length - 1]; V.push([zaokr(q[0] + s.d * Math.cos(a), 6), zaokr(q[1] + s.d * Math.sin(a), 6)]); }
+    return V;
+  }
+  /** Lomená čára → úseky (úhel na setiny stupně, délka na setiny mm). */
+  function usekyZBodu(V) {
+    const out = [];
+    for (let i = 1; i < V.length; i++) {
+      const dx = V[i][0] - V[i - 1][0], dz = V[i][1] - V[i - 1][1], d = Math.hypot(dx, dz);
+      if (d >= 0.05) out.push({ u: zaokr(deg(Math.atan2(dz, dx)), 2), d: zaokr(d, 2) });
+    }
+    return out;
+  }
+  /** Zápis profilu s délkami vynásobenými k (předvolba přepočtená na jinak dlouhé zařízení). */
+  const profilMeritko = (t, k) => textProfilu(ctiProfil(t).map(s => ({ u: s.u, d: zaokr(s.d * k, 1) })));
+  /** Tvar jiného druhu (klínek, rampa, stupně) se současnými parametry jako úseky vlastního profilu. → {useky} | {chyba} */
+  function profilZDruhu(p, druh) {
+    const q = kopie(p);
+    q.druh = druh || p.druh;
+    if (q.druh === 'vlastni' || q.druh === 'otocny') q.druh = 'klinek';
+    const o = odvozene(q);
+    if (o.chyba) return { chyba: o.chyba, chybaPole: o.chybaPole };
+    const x0 = o.P[0][0];
+    return { useky: usekyZBodu([o.P[0]].concat(o.P.slice(2).reverse()).map(b => [b[0] - x0, b[1]])) };
+  }
+  const orient = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  /** Protínají se (nebo dotýkají) úsečky ab a cd? */
+  function useckyKolize(a, b, c, d) {
+    const e = 1e-7, d1 = orient(c, d, a), d2 = orient(c, d, b), d3 = orient(a, b, c), d4 = orient(a, b, d);
+    if (((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e))) return true;
+    const na = (p, q, r) => Math.min(p[0], q[0]) - 1e-6 <= r[0] && r[0] <= Math.max(p[0], q[0]) + 1e-6 && Math.min(p[1], q[1]) - 1e-6 <= r[1] && r[1] <= Math.max(p[1], q[1]) + 1e-6;
+    return (Math.abs(d1) <= e && na(c, d, a)) || (Math.abs(d2) <= e && na(c, d, b)) || (Math.abs(d3) <= e && na(a, b, c)) || (Math.abs(d4) <= e && na(a, b, d));
+  }
+  /** Uzavřený obrys vlastního profilu: lomená čára V od [0, zD], z jejího konce svisle dolů na základnu a po ní zpět.
+      Prázdný zápis = klínek odvozený ze zařízení (auto). → {useky, V, P, us, auto, zkraceno} | {chyba, chybaPole, useky, V};
+      us[k] = číslo úseku hrany P[k]→P[k+1] (0 = základna a zadní čelo). */
+  function vlastniProfil(p, zD) {
+    let useky = ctiProfil(p.geom.profil), auto = false;
+    if (!useky.length) {
+      const r = profilZDruhu(p, 'klinek');
+      if (r.chyba) return { chyba: r.chyba, chybaPole: r.chybaPole };
+      useky = r.useky; auto = true;
+    }
+    const V = bodyProfilu(useky, zD), n = V.length - 1;
+    const ch = t => ({ chyba: t, chybaPole: ['geom.profil'], useky, V, auto });
+    let zkraceno = false;
+    // poslední úsek pod základnu: zkrátit na ni
+    if (V[n][1] < zD - 1e-6 && V[n - 1][1] > zD + 1e-6) {
+      const k = (V[n - 1][1] - zD) / (V[n - 1][1] - V[n][1]);
+      V[n] = [zaokr(V[n - 1][0] + k * (V[n][0] - V[n - 1][0]), 6), zD]; zkraceno = true;
+    }
+    for (let i = 1; i <= n; i++) {
+      if (V[i][1] < zD + (i < n ? 0.8 : -1e-6)) return ch(`Bod za úsekem ${i} je ${fmt(V[i][1] - zD, 1)} mm nad základnou – profil musí zůstat aspoň 0,8 mm nad ní (jen poslední úsek smí na základně skončit).`);
+    }
+    const xe = V[n][0];
+    if (xe < 8) return ch(`Profil končí ${fmt(xe, 1)} mm od začátku – základna (od prvního bodu po konec posledního úseku) musí mít aspoň 8 mm.`);
+    for (let i = 1; i < n; i++) {
+      if (V[i][0] < -0.05) return ch(`Bod za úsekem ${i} přesahuje ${fmt(-V[i][0], 1)} mm před základnu – díl musí stát celou spodní plochou na stole.`);
+      if (V[i][0] > xe + 0.05) return ch(`Bod za úsekem ${i} přesahuje ${fmt(V[i][0] - xe, 1)} mm za konec základny – ukončete profil dál vzadu.`);
+    }
+    const P = [V[0]], us = [0];
+    if (V[n][1] > zD + 1e-6) { P.push([xe, zD]); us.push(0); }
+    for (let i = n; i >= 1; i--) { P.push(V[i]); us.push(i); }
+    const m = P.length, jm = k => (us[k] ? `úsek ${us[k]}` : 'základna nebo zadní čelo');
+    if (m < 3) return ch('Profil potřebuje aspoň jeden úsek, který stoupá nad základnu.');
+    for (let i = 0; i < m; i++) {
+      const a = P[i], b = P[(i + 1) % m], c = P[(i + 2) % m];
+      const ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1];
+      if (ux * vx + uz * vz < -0.99985 * Math.hypot(ux, uz) * Math.hypot(vx, vz)) return ch(`Profil se vrací po sobě (${jm(i)} a ${jm((i + 1) % m)}) – stěna by neměla žádnou tloušťku. Vložte mezi ně krátký úsek.`);
+    }
+    for (let i = 0; i < m; i++) {
+      const a = P[i], b = P[(i + 1) % m];
+      for (let j = i + 2; j < m; j++) {
+        if (i === 0 && j === m - 1) continue;
+        if (useckyKolize(a, b, P[j], P[(j + 1) % m])) return ch(`Profil se kříží sám se sebou (${jm(i)} a ${jm(j)}).`);
+      }
+    }
+    if (plochaPoly(P) < 20) return ch('Profil nemá skoro žádnou plochu.');
+    return { useky, V, P, us, auto, zkraceno };
+  }
+  /** Polohy zařízení (zboku obdélník L × T) na obrysu P (proti směru hodin, stůl z = 0, uživatel na straně −x):
+      A) spodní hrana na stole, záda na stěně nebo na dvou hranách (hrana horního obalu profilu),
+      B) celé na stěně, spodní hranou v zarážce (zařízení sjede po stěně, až se čelem opře),
+      C) spodní hrana na stole, horní hrana zad v zářezu (koutě) profilu.
+      Každý návrh se ověří na vzorcích obrysu po 0,25 mm: nic nesmí být uvnitř zařízení, dotyk určuje oporu,
+      těžiště musí být před koncem opory. → {konfig, zamitnute: [{usek, uhel, duvod, s0}]} */
+  function polohyNaProfilu(P, us, L, T) {
+    const m = P.length, EPS = 0.06, KR = 0.25, S = [];
+    for (let i = 0; i < m; i++) {
+      const a = P[i], b = P[(i + 1) % m], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / KR));
+      for (let j = 0; j < k; j++) S.push(a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k);
+    }
+    const xMin = Math.min(...P.map(q => q[0])), aMin = rad(UHEL_MIN), aMax = rad(UHEL_MAX);
+    /** Zařízení se spodní zadní hranou v Q a sklonem al: kolize, rozsah dotyku zad s0…s1, zarážka pod čelem, stěna za horní hranou. */
+    const zkus = (Qx, Qz, al) => {
+      const ca = Math.cos(al), sa = Math.sin(al);
+      let kolize = false, s0 = Infinity, s1 = -Infinity, nK = 0, zar = 0, ris = false;
+      for (let i = 0; i < S.length; i += 2) {
+        const dx = S[i] - Qx, dz = S[i + 1] - Qz, t = dx * ca + dz * sa, nn = dz * ca - dx * sa;
+        if (nn > EPS && nn < T - EPS) {
+          if (t > 0.12 && t < L - 0.12) { kolize = true; break; }
+          if (t <= 0.12 && t >= -3 && nn > zar) zar = nn;
+          if (t >= L - 0.12 && t <= L + 3 && nn >= 1.5) ris = true;
+        } else if (nn >= -EPS && nn <= EPS && t >= -0.05 && t <= L + 0.05) { nK++; if (t < s0) s0 = t; if (t > s1) s1 = t; }
+      }
+      return { kolize, s0, s1, nK, zar, ris };
+    };
+    // těžiště před koncem opory; u opřeného zařízení navíc stejně přísně jako fyzika.js (výslednice opory ve 3/4 dotyku
+    // nesmí odlehčit spodní hranu ani při plném tření o stěnu) – jinak by Kontrola hlásila polohu, která se překlopí
+    const stabilni = (al, s0, s1, naStene) => {
+      const ca = Math.cos(al), xT = (L / 2) * ca - (T / 2) * Math.sin(al), sK = Math.min(s1, L);
+      return sK * ca >= xT + 1 && (naStene || (0.25 * Math.max(0, s0) + 0.75 * sK) * ca >= 1.02 * xT);
+    };
+    const lezi = r => r.nK >= 2 && Math.min(r.s1, L) - r.s0 >= 4;
+    const konfig = [], videno = new Set(), stav = new Map();
+    const pridej = (zpusob, Qx, Qz, al, r, usek) => {
+      const kl = `${Math.round(deg(al) * 20)}|${Math.round(Qx * 5)}|${Math.round(Qz * 5)}`;
+      if (videno.has(kl)) return;
+      videno.add(kl);
+      const s0 = Math.max(0, r.s0), s1 = Math.min(L, r.s1), sa = Math.sin(al), ca = Math.cos(al), naStole = zpusob !== 'zarazka';
+      const c = { uhel: deg(al), alfa: al, zpusob, opora: zpusob === 'zarazka' ? 'rampa' : zpusob === 'zarez' ? 'stupen' : 'plocha',
+        pivot: naStole ? Qx : null, s0, s1, vyska: Qz + s1 * sa, polozit: naStole ? xMin - Qx : 0, kontaktX: [Qx + s0 * ca, Qx + s1 * ca], usek: usek || 0 };
+      if (!naStole) { c.C = [Qx, Qz]; c.Lr = s1; }
+      konfig.push(c);
+      // úseky ležící v rovině zad jsou touto polohou využité
+      for (let k = 0; k < m; k++) {
+        if (!us[k]) continue;
+        const na = q => Math.abs((q[1] - Qz) * ca - (q[0] - Qx) * sa) <= EPS;
+        if (na(P[k]) && na(P[(k + 1) % m])) stav.set(us[k], '');
+      }
+    };
+    const zamitni = (usek, duvod, al, s0) => { if (usek && !stav.has(usek)) stav.set(usek, { usek, uhel: deg(al), duvod, s0 }); };
+    // A) hrany horního obalu
+    const H = [];
+    for (const q of P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+      while (H.length >= 2 && orient(H[H.length - 2], H[H.length - 1], q) >= -1e-9) H.pop();
+      H.push(q);
+    }
+    for (let i = 0; i + 1 < H.length; i++) {
+      const h1 = H[i], h2 = H[i + 1], al = Math.atan2(h2[1] - h1[1], h2[0] - h1[0]);
+      if (!(h2[0] - h1[0] > 1e-6) || al < aMin || al > aMax) continue;
+      const Qx = h1[0] - h1[1] / Math.tan(al), r = zkus(Qx, 0, al);
+      let usek = 0;
+      for (let k = 0; k < m; k++) if (P[k] === h2 && P[(k + 1) % m] === h1) usek = us[k];
+      if (r.kolize) zamitni(usek, 'kolize', al);
+      else if (!lezi(r) || r.s0 > L - 8) zamitni(usek, 'nedosahne', al, r.s0);
+      else if (!stabilni(al, r.s0, r.s1)) zamitni(usek, 'preklopi', al);
+      else pridej(usek ? 'plocha' : 'hrany', Qx, 0, al, r, usek);
+    }
+    // B) stěna se zarážkou dole (hrany obrácené nahoru běží v obrysu zezadu dopředu: a = dolní konec stěny)
+    for (let k = 0; k < m; k++) {
+      const b = P[k], a = P[(k + 1) % m], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
+      if (!us[k] || !(dx > 1e-6) || l < 4) continue;
+      const al = Math.atan2(dz, dx);
+      if (al < aMin || al > aMax) continue;
+      const ca = Math.cos(al), sa = Math.sin(al);
+      let sq = -Infinity;
+      for (let i = 0; i < S.length; i += 2) {
+        const ex = S[i] - a[0], ez = S[i + 1] - a[1], t = ex * ca + ez * sa, nn = ez * ca - ex * sa;
+        if (nn > EPS && nn < T - EPS && t < l - 1 && t > sq) sq = t;
+      }
+      if (sq > -Infinity) {
+        if (sq > -1 && sq < 0.15) sq = 0;
+        const Qx = a[0] + sq * ca, Qz = a[1] + sq * sa, r = Qz >= -0.01 ? zkus(Qx, Qz, al) : null;
+        if (r && !r.kolize && r.zar >= 1.5 && r.s0 <= 1 && lezi(r)) {
+          if (stabilni(al, r.s0, r.s1, true)) pridej('zarazka', Qx, Qz, al, r, us[k]); else zamitni(us[k], 'preklopi', al);
+          continue;
+        }
+      }
+      zamitni(us[k], 'kolize', al);
+    }
+    // C) horní hrana zad v koutě profilu
+    for (let k = 0; k < m; k++) {
+      const v = P[k];
+      if (!(v[1] > 1 && v[1] < L * Math.sin(aMax))) continue;
+      const al = Math.asin(v[1] / L);
+      if (al < aMin) continue;
+      const Qx = v[0] - L * Math.cos(al);
+      if (Qx > xMin - 1) continue;
+      const r = zkus(Qx, 0, al);
+      if (!r.kolize && r.ris && r.nK >= 1) pridej('zarez', Qx, 0, al, r, 0);
+    }
+    return { konfig, zamitnute: [...stav.values()].filter(Boolean) };
+  }
+
   /* ---------------- odvozená geometrie ---------------- */
   /** Rozměry telefonu ve směru sklonu (i s obalem): L podél sklonu, Wt napříč, T tloušťka, m kg. */
   function telefon(p) {
@@ -308,7 +522,26 @@
   /** Tisková poloha: auto = na boku, kromě dvou podložek spojených příčkou (ty spodkem dolů). */
   function poloha(p) {
     if (p.tisk.poloha !== 'auto') return p.tisk.poloha;
-    return p.sirka.rezim === 'dve' && p.sirka.pricka && p.druh !== 'otocny' ? 'zakladna' : 'bok';
+    const s = sirka(p);
+    return s.rezim === 'dve' && s.pricka && p.druh !== 'otocny' ? 'zakladna' : 'bok';
+  }
+  /** Šířka dílu po rozvinutí volby „automaticky“: {rezim cela/zadana/dve, W, podlozka, pricka, prickaH, prickaD, auto}.
+      Automaticky: do AUTO_CELA mm šířky zařízení jeden díl přes celou šířku (telefon i na šířku, malá čtečka); širší zařízení (tablet)
+      dostane dvě podložky spojené příčkou v jednom kuse – lehké, tisknou se naplocho a rozteč se zkrátí na tiskovou plochu.
+      Otočný hranol je vždy vcelku (nejvýš AUTO_OTOCNY mm), rampa s nabíječkou zůstává plná. */
+  const AUTO_CELA = 175, AUTO_OTOCNY = 150;
+  function sirka(p) {
+    const s = p.sirka, Wt = telefon(p).Wt, t = p.tisk;
+    if (s.rezim !== 'auto') {
+      const rez = p.druh === 'otocny' && s.rezim === 'dve' ? 'zadana' : s.rezim;
+      return { rezim: rez, W: rez === 'zadana' ? s.W : Wt, podlozka: s.podlozka, pricka: rez === 'dve' && s.pricka, prickaH: s.prickaH, prickaD: s.prickaD, auto: false };
+    }
+    const naBoku = Math.floor(t.plochaZ - 2), zaklad = { podlozka: s.podlozka, pricka: false, prickaH: s.prickaH, prickaD: s.prickaD, auto: true };
+    if (p.druh === 'otocny') { const W = Math.min(Wt, AUTO_OTOCNY, naBoku); return Object.assign(zaklad, W < Wt ? { rezim: 'zadana', W } : { rezim: 'cela', W: Wt }); }
+    const plna = p.druh === 'rampa' && p.nabijecka.typ !== 'zadna';
+    if (plna || (Wt <= AUTO_CELA && Wt <= naBoku)) { const W = Math.min(Wt, naBoku); return Object.assign(zaklad, W < Wt ? { rezim: 'zadana', W } : { rezim: 'cela', W: Wt }); }
+    const W = Math.min(Wt, Math.floor((t.poloha === 'bok' ? t.plochaZ : t.plochaY) - 4));
+    return Object.assign(zaklad, { rezim: 'dve', W, podlozka: Math.max(14, Math.min(32, Math.round(0.12 * W), Math.floor((W - 12) / 4))), pricka: true, prickaH: 5, prickaD: 10 });
   }
 
   /** Otočný klín: mnohoúhelník se 2n čely (tečný ke kružnici o poloměru R), dvojice protilehlých čel svírají úhel α_k. */
@@ -358,18 +591,29 @@
     return { theta, flip, dx, dz, poly, A: Aa, B: Bb, pivot: xp, s0: Aa[1] / sa, s1: Bb[1] / sa, vyska: Bb[1], polozit: -xp, dno: [b0, b1], prekryv, delkaCela: op.hrany[iNahore].l, delkaDna: hd.l };
   }
 
+  /** Proč zařízení na stěně (úseku vlastního profilu) neleží – věta pro Kontrolu. */
+  function textZamitnuti(z, L) {
+    // celé věty v jedné šabloně (překlad neumí vnořené ani prázdné parametry); „z druhé strany“ jede s číslem úseku
+    const uhel = fmt(z.uhel, 1), usek = z.usek + (z.flip ? ', z druhé strany' : ''), delka = fmt(L, 0);
+    if (z.duvod === 'preklopi') return `Stěna ${uhel}° (úsek ${usek}): zařízení by se na ní překlopilo dozadu – opora končí před jeho těžištěm. Prodlužte ji.`;
+    if (z.duvod === 'nedosahne') {
+      return Number.isFinite(z.s0) ? `Stěna ${uhel}° (úsek ${usek}): zařízení dlouhé ${delka} mm na ni ze stolu nedosáhne (stěna začíná ${fmt(z.s0, 0)} mm od jeho spodní hrany).`
+        : `Stěna ${uhel}° (úsek ${usek}): zařízení dlouhé ${delka} mm na ni ze stolu nedosáhne.`;
+    }
+    return `Stěna ${uhel}° (úsek ${usek}): zařízení na ni nedolehne – dřív se opře o jinou část profilu.`;
+  }
   /** Vše odvozené z parametrů (bez manifoldu): profil, polohy telefonu, prvky. o.chyba = zadání nejde postavit. */
   function odvozene(p) {
     const tf = telefon(p), g = p.geom, L = tf.L;
-    const o = { druh: p.druh, L, Wt: tf.Wt, T: tf.T, m: tf.m, poloha: poloha(p), konfig: [], chyba: '', info: [] };
+    const o = { druh: p.druh, L, Wt: tf.Wt, T: tf.T, m: tf.m, poloha: poloha(p), konfig: [], kapsy: [], kameraOpora: [], chyba: '', info: [] };
     // šířka a podložky
-    const rez = p.druh === 'otocny' && p.sirka.rezim === 'dve' ? 'zadana' : p.sirka.rezim;
+    const sir = o.sir = sirka(p), rez = sir.rezim;
     if (rez === 'dve') {
-      const w = p.sirka.podlozka;
-      o.W = tf.Wt; o.pady = [[-tf.Wt / 2, -tf.Wt / 2 + w], [tf.Wt / 2 - w, tf.Wt / 2]];
-      o.pricka = p.sirka.pricka;
+      const w = sir.podlozka;
+      o.W = sir.W; o.pady = [[-sir.W / 2, -sir.W / 2 + w], [sir.W / 2 - w, sir.W / 2]];
+      o.pricka = sir.pricka;
     } else {
-      o.W = rez === 'zadana' ? p.sirka.W : tf.Wt;
+      o.W = sir.W;
       o.pady = [[-o.W / 2, o.W / 2]];
       o.pricka = false;
     }
@@ -417,17 +661,22 @@
       o.konfig.push({ uhel: o.uhel, alfa: a, pivot: 0, s0: o.kontakt.s0, s1: o.kontakt.s1, vyska: E[1] + pod, polozit: x0, kontaktX: [x0, xE], opora: g.zarazka ? 'hrana' : 'plocha' });
       o.hMin = h0 - zD;
     } else if (p.druh === 'rampa') {
-      const Lr = g.rampaCela ? L : g.delkaRampy;
-      let a = rad(g.uhel);
-      if (g.zadani === 'vyska') {
-        const dh = g.vyska - g.podRampou - zD;
-        if (dh <= 0 || dh >= Lr) { o.chyba = `Výšku ${fmt(g.vyska)} mm nelze s rampou dlouhou ${fmt(Lr)} mm a podstavou ${fmt(g.podRampou)} mm dosáhnout.`; o.chybaPole = ['geom.vyska', 'geom.delkaRampy']; return o; }
-        a = Math.asin(dh / Lr);
+      const uhl = p.kabel.konektor === 'uhlovy';
+      const stopT = uhl ? Math.max(g.stopT, p.kabel.uhlL + p.kabel.d + 2 * p.kabel.vule + 2.5) : g.stopT;
+      let Lr = g.rampaCela ? L : g.delkaRampy, a = rad(g.uhel);
+      const dh = g.vyska - g.podRampou - zD;
+      for (let kolo = 0; kolo < 4; kolo++) {
+        if (g.zadani === 'vyska') {
+          if (dh <= 0 || dh >= Lr) { o.chyba = `Výšku ${fmt(g.vyska)} mm nelze s rampou dlouhou ${fmt(Lr)} mm a podstavou ${fmt(g.podRampou)} mm dosáhnout.`; o.chybaPole = ['geom.vyska', 'geom.delkaRampy']; return o; }
+          a = Math.asin(dh / Lr);
+        }
+        // rampa „přes celou délku“ delší než tisková plocha (tablet) se sama zkrátí – zařízení pak přečnívá
+        const vejde = (p.tisk.plochaX - 1 - (g.stopH + o.dTop) * Math.sin(a) - stopT * Math.cos(a)) / Math.cos(a);
+        if (!g.rampaCela || vejde >= Lr - 1e-9 || vejde < 20) break;
+        Lr = Math.floor(vejde); o.rampaZkracena = true;
       }
       const ca = Math.cos(a), sa = Math.sin(a), n = [-sa, ca], t = [ca, sa];
       o.alfa = a; o.uhel = deg(a);
-      const uhl = p.kabel.konektor === 'uhlovy';
-      const stopT = uhl ? Math.max(g.stopT, p.kabel.uhlL + p.kabel.d + 2 * p.kabel.vule + 2.5) : g.stopT;
       o.stopT = stopT; o.stopTZvetseno = stopT > g.stopT + 1e-9;
       const zb = zD + g.podRampou;
       const Cp = [g.stopH * sa + stopT * ca, zb];        // roh zarážky – sem dosedne spodní hrana telefonu (rovina telefonu)
@@ -489,6 +738,31 @@
       for (const s of st) o.konfig.push({ uhel: s.uhel, alfa: s.alfa, pivot: s.pivot, s0: (s.a - s.pivot) / Math.cos(s.alfa), s1: L, vyska: s.hB, polozit: -s.pivot, kontaktX: [s.a, s.b], opora: 'stupen' });
       o.alfa = st[0].alfa; o.uhel = st[0].uhel;
       o.hMin = st[0].hA - zD;
+    } else if (p.druh === 'vlastni') {
+      const vp = vlastniProfil(p, zD);
+      o.useky = vp.useky; o.V = vp.V; o.profilAuto = !!vp.auto;
+      if (vp.chyba) { o.chyba = vp.chyba; o.chybaPole = vp.chybaPole; return o; }
+      o.P = vp.P; o.us = vp.us; o.profilZkracen = vp.zkraceno; o.horni = null;
+      o.x0 = 0; o.x1 = vp.V[vp.V.length - 1][0]; o.vyska = Math.max(...vp.P.map(q => q[1])); o.hloubka = o.x1;
+      // polohy zepředu a z druhé strany (díl otočený o 180° kolem svislice: x → x0 + x1 − x)
+      const m = vp.P.length, dx = o.x0 + o.x1;
+      const r1 = polohyNaProfilu(vp.P, vp.us, L, tf.T);
+      const r2 = polohyNaProfilu(vp.P.map(q => [dx - q[0], q[1]]).reverse(), vp.us.map((_, j) => vp.us[((m - 2 - j) % m + m) % m]), L, tf.T);
+      for (const c of r2.konfig) Object.assign(c, { theta: 0, flip: true, dx, dz: 0 });
+      const vse = r1.konfig.concat(r2.konfig).sort((a, b) => (a.flip ? 1 : 0) - (b.flip ? 1 : 0) || a.uhel - b.uhel);
+      o.polohVse = vse.length; o.konfig = vse.slice(0, MAX_POLOH);
+      // krátké stěny (vršek zarážky, čelo) se nehlásí – na těch zařízení ležet nemá
+      o.zamitnute = r1.zamitnute.concat(r2.zamitnute.map(z => Object.assign(z, { flip: true }))).filter(z => vp.useky[z.usek - 1].d >= 10).sort((a, b) => a.usek - b.usek);
+      if (!o.konfig.length) {
+        const z = o.zamitnute[0];
+        const proc = z ? textZamitnuti(z, L) : `Potřebuje stěnu se sklonem ${UHEL_MIN}–${UHEL_MAX}°, o kterou se ze stolu opře až za svou polovinou.`;
+        o.chyba = `Na tomto profilu zařízení nikde nedrží. ${proc}`;
+        o.chybaPole = ['geom.profil']; return o;
+      }
+      o.alfa = o.konfig[0].alfa; o.uhel = o.konfig[0].uhel;
+      let hm = Infinity;
+      for (let x = Math.min(1.5, o.x1 / 2); x <= o.x1 - 1.5; x += 1) hm = Math.min(hm, horniZ(vp.P, x) - zD);
+      o.hMin = Number.isFinite(hm) ? Math.max(0, hm) : 0;
     } else {   // otočný
       const uh = seznamUhlu(g.uhly);
       if (uh.length < 2 || uh.length > 4 || uh.some(x => !Number.isFinite(x) || x < 3 || x > 40)) {
@@ -542,6 +816,11 @@
       o.hMin = 2 * R; o.roz = roz;
     }
 
+    // automatická příčka roste s dílem: vysoké stupně pod tabletem nesmí držet jen proužek u země
+    if (sir.auto && o.pricka) {
+      sir.prickaH = Math.max(5, Math.min(24, Math.round(0.2 * o.vyska)));
+      sir.prickaD = Math.max(8, Math.min(14, Math.round(0.3 * o.hloubka)));
+    }
     /* ----- fotoaparát: kde fotomodul leží na opoře → kapsa (pro každou polohu telefonu) ----- */
     o.kamera = kamera(p);
     o.kapsy = []; o.kameraOpora = [];
@@ -645,6 +924,7 @@
       if (g.stopH > o.T - 0.8) pridej('varovani', ['geom.stopH'], `Zarážka ${fmt(g.stopH, 1)} mm je skoro tak vysoká jako telefon s obalem (${fmt(o.T, 1)} mm) – zakryje spodní okraj displeje.`, { navrhy: [{ text: '', zmeny: { 'geom.stopH': Math.round(o.T * 0.55 * 2) / 2 } }] });
       if (g.stopH < 0.35 * o.T) pridej('varovani', ['geom.stopH'], `Zarážka ${fmt(g.stopH, 1)} mm je nízká proti tloušťce telefonu ${fmt(o.T, 1)} mm – telefon ji může přeskočit.`, { navrhy: [{ text: '', zmeny: { 'geom.stopH': Math.round(o.T * 0.55 * 2) / 2 } }] });
       if (o.Lr > L + 15) pridej('info', ['geom.delkaRampy'], `Rampa je o ${fmt(o.Lr - L, 0)} mm delší než telefon.`);
+      if (o.rampaZkracena) pridej('info', ['geom.rampaCela', 'tisk.plochaX'], `Rampa je zkrácená na ${fmt(o.Lr, 0)} mm, aby se vešla na tiskárnu – zařízení přečnívá ${fmt(L - o.Lr, 0)} mm.`);
       if (o.stopTZvetseno) pridej('info', ['geom.stopT'], `Zarážka je kvůli úhlovému konektoru zesílená na ${fmt(o.stopT, 1)} mm.`);
     }
     if (p.druh === 'stupne') {
@@ -667,6 +947,12 @@
         if (c.delkaCela < 8) pridej('varovani', ['geom.uhly', 'geom.velikost'], `Čelo pro úhel ${fmt(c.uhel, 0)}° je dlouhé jen ${fmt(c.delkaCela, 1)} mm – telefon leží skoro na hraně.`);
       }
       if (p.sirka.rezim === 'dve') pridej('info', ['sirka.rezim'], 'Otočný klín se dělá vcelku – dvě podložky se u něj nepoužijí.');
+    }
+    if (p.druh === 'vlastni') {
+      if (o.profilAuto) pridej('info', ['geom.profil'], 'Profil je zatím klínek odvozený ze zařízení – upravte úseky v tabulce nebo táhněte body v náčrtu.');
+      if (o.profilZkracen) pridej('info', ['geom.profil'], 'Poslední úsek profilu končí na základně – zbytek pod ní se nepoužije.');
+      for (const z of o.zamitnute) pridej('info', ['geom.profil'], textZamitnuti(z, L));
+      if (o.polohVse > o.konfig.length) pridej('info', ['geom.profil'], `Profil dává ${o.polohVse} poloh zařízení – ukazuje se prvních ${o.konfig.length}.`);
     }
     // fotoaparát
     const km = p.kamera;
@@ -705,10 +991,13 @@
     }
     // šířka
     if (o.rezim === 'dve') {
-      if (2 * p.sirka.podlozka > o.Wt - 10) pridej('chyba', ['sirka.podlozka'], `Dvě podložky po ${fmt(p.sirka.podlozka)} mm se na šířku telefonu ${fmt(o.Wt, 0)} mm nevejdou s mezerou.`, { navrhy: [{ text: '', zmeny: { 'sirka.podlozka': Math.floor((o.Wt - 12) / 4) } }] });
-      if (o.pricka && p.sirka.prickaD > o.hloubka - 4) pridej('varovani', ['sirka.prickaD'], 'Příčka je hlubší než klínek.');
+      if (2 * o.sir.podlozka > o.W - 10) pridej('chyba', ['sirka.podlozka'], `Dvě podložky po ${fmt(o.sir.podlozka)} mm se na šířku telefonu ${fmt(o.W, 0)} mm nevejdou s mezerou.`, { navrhy: [{ text: '', zmeny: { 'sirka.podlozka': Math.floor((o.W - 12) / 4) } }] });
+      if (o.pricka && !o.sir.auto && o.sir.prickaD > o.hloubka - 4) pridej('varovani', ['sirka.prickaD'], 'Příčka je hlubší než klínek.');
     }
-    if (o.rezim === 'zadana' && p.sirka.W > o.Wt + 20 && p.druh !== 'otocny') pridej('info', ['sirka.W'], `Klínek je o ${fmt(p.sirka.W - o.Wt, 0)} mm širší než telefon.`);
+    if (o.sir.auto && o.W < o.Wt - 1 && p.druh !== 'otocny') pridej('info', ['sirka.rezim', 'tisk.plochaY'], o.rezim === 'dve'
+      ? `Šířka automaticky: dvě podložky po ${fmt(o.sir.podlozka)} mm spojené příčkou, celkem ${fmt(o.W, 0)} mm podle tiskárny – zařízení přesahuje ${fmt((o.Wt - o.W) / 2, 0)} mm na každé straně.`
+      : `Šířka automaticky: díl ${fmt(o.W, 0)} mm podle tiskárny – zařízení přesahuje ${fmt((o.Wt - o.W) / 2, 0)} mm na každé straně.`);
+    if (o.rezim === 'zadana' && !o.sir.auto && p.sirka.W > o.Wt + 20 && p.druh !== 'otocny') pridej('info', ['sirka.W'], `Klínek je o ${fmt(p.sirka.W - o.Wt, 0)} mm širší než telefon.`);
     // výplň
     const v = p.vypln, plny = v.vzor === 'plny';
     if (!plny) {
@@ -775,6 +1064,7 @@
     const t = p.tisk, N = [], r0 = rozm[0];
     const bok = o.poloha === 'bok', sirMax = Math.floor((bok ? t.plochaZ : t.plochaY) - 2);
     const prilisSiroky = rozm.some(r => (bok ? r.z > t.plochaZ : r.y > t.plochaY));
+    if (!o.sir.auto) N.push({ text: 'šířka automaticky podle tiskárny', zmeny: { 'sirka.rezim': 'auto' } });
     if (prilisSiroky && p.druh !== 'otocny') {
       if (o.rezim !== 'dve') N.push({ text: 'dvě podložky pod okraje', zmeny: { 'sirka.rezim': 'dve', 'sirka.pricka': false, 'sirka.podlozka': Math.max(16, Math.min(40, Math.floor((o.Wt - 12) / 4))) } });
       else if (o.pricka) N.push({ text: 'podložky bez příčky (dva díly)', zmeny: { 'sirka.pricka': false } });
@@ -845,7 +1135,8 @@
   }
   function popis(p) {
     const o = odvozene(p), N = NAZVY;
-    const u = p.druh === 'otocny' ? seznamUhlu(p.geom.uhly).map(x => fmt(x, 0) + '°').join('/') : p.druh === 'stupne' ? seznamUhlu(p.geom.stupne).map(x => fmt(x, 0) + '°').join('/') : o.uhel ? fmt(o.uhel, 1) + '°' : '';
+    const u = p.druh === 'otocny' ? seznamUhlu(p.geom.uhly).map(x => fmt(x, 0) + '°').join('/') : p.druh === 'stupne' ? seznamUhlu(p.geom.stupne).map(x => fmt(x, 0) + '°').join('/')
+      : p.druh === 'vlastni' ? (o.konfig || []).map(x => fmt(x.uhel, 1) + '°').join('/') : o.uhel ? fmt(o.uhel, 1) + '°' : '';
     return `${N.druh[p.druh]} · ${u} · ${N.vzor[p.vypln.vzor]}${o.vyska ? ` · výška ${fmt(o.vyska, 0)} mm` : ''}`;
   }
   const TYP = 'klinek_mobil';
@@ -854,7 +1145,8 @@
 
   const API = {
     AKTUALIZACE, TELEFONY, KONEKTORY, NABIJECKY, NOZICKY, MATERIALY, TRENI, NAZVY, VYCHOZI, MEZE, VYCTY, PREDVOLBY,
-    normalizuj, predvolba, hmotnostSObalem, odhadSlicer, seznamUhlu, textUhlu, telefon, poloha, odvozene, kontroly, rozmeryTisku, kusovnik, popis, ulozProjekt, nactiProjekt,
+    normalizuj, predvolba, hmotnostSObalem, sirka, AUTO_CELA, odhadSlicer, seznamUhlu, textUhlu, telefon, poloha, odvozene, kontroly, rozmeryTisku, kusovnik, popis, ulozProjekt, nactiProjekt,
+    ctiProfil, textProfilu, bodyProfilu, usekyZBodu, profilMeritko, profilZDruhu, vlastniProfil, polohyNaProfilu, textZamitnuti, UHEL_MIN, UHEL_MAX,
     otocnyPolygon, otocnyPoloha, kamera, kameraZDb, textCary, textSirka, plochaPoly, orizni, otoc, horniZ,
     kopie, vezmi: G.vezmi, poloz: G.poloz, fmt, rad, deg, obal: G.obal,
   };

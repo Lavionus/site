@@ -1,7 +1,7 @@
 /* Modelář 3D – booleovské operace skupin přes manifold-3d (bez DOM).
    Běží ve workeru, v hlavním vlákně (záloha) i v node testech; dostane
    načtený modul manifoldu (await Module(); w.setup()).
-   Skupina: výsledek = sjednocení (nebo průnik) plných dětí − sjednocení děr;
+   Skupina: výsledek = sjednocení (nebo průnik, nebo konvexní obal) plných dětí − sjednocení děr;
    skupina samých děr = jejich sjednocení (a sama je díra). Vnořené skupiny
    se počítají rekurzivně ve svých přirozených souřadnicích a vloží se
    s maticí (včetně měřítka rozmer/zaklad). Výsledek je vždy vodotěsný.
@@ -159,7 +159,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         let m;
         if (!plne.length) m = Manifold.union(diry);
         else {
-          const zaklad = g.operace === 'prunik' ? Manifold.intersection(plne) : Manifold.union(plne);
+          let zaklad;
+          if (g.operace === 'obal') {
+            // konvexní obal plných částí: nová síť bez původu – vlastní id a barva první plné části
+            const h = Manifold.hull(plne);
+            zaklad = h.asOriginal(); h.delete();
+            barvy.set(zaklad.originalID(), (g.deti.find(d => d.role !== 'dira') || g).barva);
+          } else zaklad = g.operace === 'prunik' ? Manifold.intersection(plne) : Manifold.union(plne);
           if (diry.length) {
             const d = Manifold.union(diry);
             m = zaklad.subtract(d);
@@ -182,6 +188,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       return { poz, idx: new Uint32Array(mesh.triVerts) };
     }
 
+    /** Barva konvexního obalu barevné skupiny: první plné části (stejně ho barví zobrazení). */
+    const barvaObalu = g => (g.deti.find(d => d.role !== 'dira') || g).barva;
     /** Plné části skupiny podle barev (přirozené souřadnice): Map barva → Manifold (patří volajícímu).
         Barevná vnořená skupina se rozloží rekurzivně, ostatní děti jsou jednou barvou. */
     function castiPodleBarev(g) {
@@ -196,12 +204,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         for (const d of g.deti) {
           if (d.role === 'dira') continue;
           const mat = Array.from(M.maticeUzlu(d).elements);
-          if (d.druh === 'skupina' && d.barevne) {
+          // konvexní obal je nové těleso (blána mezi díly) – po barvách dílů rozložit nejde, je celý jednou barvou
+          if (d.druh === 'skupina' && d.barevne && d.operace !== 'obal') {
             for (const [b, m] of castiPodleBarev(d)) { const t = m.transform(mat); m.delete(); pridej(b, t); }
           } else {
             const p = prirozena(d);
             const t = p.m.transform(mat); p.m.delete();
-            pridej(d.barva, t);
+            pridej(d.druh === 'skupina' && d.barevne ? barvaObalu(d) : d.barva, t);
           }
         }
       } catch (e) { for (const m of mapa.values()) m.delete(); throw e; }
@@ -213,9 +222,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         její plné části ∩ výsledek skupiny (díry i průnik už v něm jsou) − barvy dřív v pořadí dětí.
         Vrací [{barva, sit, objem}] v přirozených souřadnicích skupiny. */
     function vysledekPodleBarev(g) {
-      if (g.druh !== 'skupina' || !g.barevne) {
+      if (g.druh !== 'skupina' || !g.barevne || g.operace === 'obal') {
         const r = vysledekSkupiny(g);
-        return [{ barva: g.barva, sit: r.sit, objem: r.objem }];
+        return [{ barva: g.druh === 'skupina' && g.barevne ? barvaObalu(g) : g.barva, sit: r.sit, objem: r.objem }];
       }
       const celek = prirozena(g).m;
       let casti;

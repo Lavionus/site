@@ -192,7 +192,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         : M.app.rezim === 'kapsaNaPlose' ? 'Klikni na rovnou plochu tělesa – nakreslíš tvar kapsy nebo otvoru (Esc = zpět)'
         : M.app.rezim === 'struktura' ? 'Klikni na plochu tělesa (rovnou nebo plášť válce), na kterou se nanese struktura (Esc = zpět)'
         : M.app.rezim === 'pivot' ? 'Bod otáčení: klikni na puntík (roh, střed hrany či stěny), na stěnu tělesa nebo na desku (Esc = zpět)'
-        : M.app.rezim === 'zrcadleni' ? 'Zrcadlení: najeď na šipku (ukáže výsledek), klikni; Esc nebo klik vedle = konec'
+        : M.app.rezim === 'zrcadleni' ? 'Zrcadlení: najeď na šipku (ukáže výsledek), klikni; Alt + klik = zrcadlená kopie vedle; Esc nebo klik vedle = konec'
         : M.app.rezim === 'zarovnani' ? 'Zarovnání: najeď na puntík (ukáže výsledek), klikni; klik na vybrané těleso = vztažné; Esc = konec'
         : M.app.rezim === 'mereni' ? 'Měření: klikej na body těles nebo desky (Esc = konec)'
         : M.app.rezim === 'poznamka' ? 'Klikni, kam patří poznámka nebo referenční bod (Esc = zpět)'
@@ -240,6 +240,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     M.vytvorTazeni();
     M.vytvorRychleKoty(S);
     M.vytvorMagnet(S, S.telesa);
+    M.vytvorSkupinu(S, S.telesa);
+    if (M.vytvorPrurez) M.vytvorPrurez(S, S.telesa);
+    if (M.vytvorOpravu) M.vytvorOpravu();
     M.pouzijIkony();
     M.cekej('start', 'Otevírám projekt…', null, 0);
     U.start().finally(() => { M.hotovoCekani('start'); M.pripraveno = true; M.vysli('pripraveno'); M.pruvodceNaZacatku(); prevezmiPredavku(); });

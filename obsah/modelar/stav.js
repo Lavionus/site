@@ -84,7 +84,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
   // ------------------------------------------------------------ výběr
   M.nastavVyber = function (ids) {
-    const existuji = new Set(M.app.dok.uzly.filter(u => !u.skryto).map(u => u.id));
+    // uvnitř otevřené skupiny jdou vybrat jen její díly (tělesa mimo jsou zešedlá)
+    const venku = M.venkuSkupiny(M.app.dok);
+    const existuji = new Set(M.app.dok.uzly.filter(u => !u.skryto && !venku.has(u.id)).map(u => u.id));
     const novy = [...new Set(ids)].filter(id => existuji.has(id));
     if (novy.length === M.app.vyber.length && novy.every((id, i) => id === M.app.vyber[i])) return;
     M.app.vyber = novy;
@@ -247,6 +249,57 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return r.ids;
   };
 
+  // ------------------------------------------------------------ úprava uvnitř skupiny
+  /** Otevře skupinu k úpravě dílů (dvojklik). vyber = id dílu, který se má hned vybrat. Vrací true / false. */
+  M.otevriSkupinu = function (id, vyber = null) {
+    if (M.app.uprava && M.zrusNahledy) M.zrusNahledy();
+    if (M.app.uprava) return false;
+    const proc = M.procNejdeOtevrit(M.app.dok, id);
+    if (proc) { if (typeof Dialog !== 'undefined') Dialog.info(proc); return false; }
+    // rozdělaný režim klikání končí; panely počítající s celým modelem (tisk, sestava – drží id skupiny) se zavřou
+    if (M.app.rezim && M.nastavRezim) M.nastavRezim(null);
+    if (M.zavriPanely) M.zavriPanely(['oknoTisk', 'oknoSestavy']);
+    const g = M.najdiUzel(M.app.dok, id);
+    const dok = M.dokOtevriSkupinu(M.app.dok, id);
+    if (!dok) return false;
+    M.zmenDokument(dok, `Otevřít skupinu „${g.nazev}“`);
+    M.nastavVyber(vyber && dok.uzly.some(u => u.id === vyber) ? [vyber] : []);
+    return true;
+  };
+  /** Zavře otevřenou skupinu (Hotovo, Esc bez výběru) a vybere ji. vse = zavřít i nadřazené (výběr se zruší;
+      s vybrat = true zůstane vybraná nejvyšší z nich). Vrací true / false. */
+  M.zavriSkupinu = function (vse = false, vybrat = false) {
+    if (!M.app.dok.uvnitr) return false;
+    if (M.app.uprava && M.zrusNahledy) M.zrusNahledy();
+    if (M.app.uprava) return false;
+    if (M.app.rezim && M.nastavRezim) M.nastavRezim(null);
+    const g = M.app.dok.uvnitr.skupina, horni = M.cestaSkupin(M.app.dok)[0].id;
+    const dok = vse ? M.dokZavreny(M.app.dok) : M.dokZavriSkupinu(M.app.dok);
+    // zavřít vše: vnitřní skupina je po zavření uvnitř vnější, ne nahoře
+    const zustala = !!M.najdiVeStromu(dok, g.id);
+    const vzorcu = M.pocetVzorcuPolohy(M.uzlyUvnitr(M.app.dok));
+    M.zmenDokument(dok, zustala ? `Zavřít skupinu „${g.nazev}“` : `Zavřít skupinu „${g.nazev}“ (bez dílů – odstraněna)`);
+    M.nastavVyber(vse ? (vybrat && dok.uzly.some(u => u.id === horni) ? [horni] : []) : zustala ? [g.id] : []);
+    // vzorec polohy zadaný dílu při úpravě platil ve světě; ve skupině se poloha počítá od jejího středu
+    const gz = M.najdiVeStromu(dok, g.id);
+    if (vzorcu && gz && typeof Dialog !== 'undefined' && M.pocetVzorcuPolohy(gz.deti) < vzorcu)
+      Dialog.info('Vzorce polohy a natočení u dílů skupiny přestaly platit – ve skupině se poloha počítá od jejího středu. Hodnoty zůstaly, jak byly.');
+    return true;
+  };
+  /** Otevře skupiny po cestě k vnořenému dílu id a vybere ho (klik na díl ve stromu objektů). */
+  M.otevriKDilu = function (id) {
+    const cesta = M.cestaKUzlu(M.app.dok, id);
+    if (!cesta) return false;
+    // napřed ověřit celou cestu (zamčená, skrytá nebo parametrická skupina po cestě): jinak by vnější zůstaly otevřené
+    for (const gid of cesta) {
+      const g = M.najdiVeStromu(M.app.dok, gid), proc = g ? M.procNejdeOtevrit({ uzly: [g] }, gid) : 'To není skupina.';
+      if (proc) { if (typeof Dialog !== 'undefined') Dialog.info(proc); return false; }
+    }
+    for (const gid of cesta) if (!M.otevriSkupinu(gid)) return false;
+    M.nastavVyber([id]);
+    return true;
+  };
+
   // ------------------------------------------------------------ schránka (jen uvnitř aplikace)
   M.kopiruj = function () {
     const uzly = M.vybraneUzly();
@@ -277,6 +330,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     if (M.app.rezim && M.nastavRezim) M.nastavRezim(null);
     M.app.pivot = null;
     M.app.uprava = null;
+    M.app.izolace = null;
     M.app.dok = dok;
     M.app.vyber = [];
     M.app.duplikace = null;

@@ -2,7 +2,7 @@
 I18N.pridej('en', {
   'Přehled aplikací': 'App overview',
   '👋 Vítejte': '👋 Welcome',
-  'Vyberte aplikaci v menu vlevo, nebo začněte jednou z dlaždic níže.': 'Pick an app from the menu on the left, or start with one of the tiles below.',
+  'Vyberte aplikaci v menu, nebo začněte jednou z dlaždic níže.': 'Pick an app from the menu, or start with one of the tiles below.',
   'K dispozici je {n} aplikací v {g} kategoriích a {s} sekcích': '{n} apps in {g} categories and {s} sections',
   '🔍 Hledat aplikaci…': '🔍 Search apps…',
   'Hledat aplikaci': 'Search apps',

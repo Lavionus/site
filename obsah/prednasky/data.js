@@ -12,7 +12,7 @@ window.PREDNASKY_DATA = {
   CILOVKY: { vsichni: 'Pro všechny', mladez: 'Děti a mládež', seniori: 'Senioři', rodice: 'Rodiče a prarodiče', pokrocili: 'Mírně pokročilí' },
   POLOZKY: [
     { soubor: 'AI_prednaska.html', typ: 'prednaska', serie: 'ai', poradi: 1, emoji: '🤖',
-      nazev: 'Úvod do AI pro laiky', obr: 'AI_prednaska/Cortana.webp', slidy: 16, cviceni: 15, uroven: 1,
+      nazev: 'Úvod do AI pro laiky', obr: 'AI_prednaska/vys01.webp', slidy: 16, cviceni: 15, uroven: 1,
       cilovky: ['vsichni', 'seniori'], stav: 'březen 2026',
       popis: 'Co je AI, jak funguje, kde ji použít v běžném životě a na co si dát pozor. Končí společným zkoušením na telefonech.',
       temata: ['chatbot', 'prompt', 'halucinace', 'agenti'], navazuje: ['AI_prednaska2.html'] },

@@ -99,6 +99,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     if (typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches) document.body.classList.remove('panel-ukazany');
     if (!okno.open) okno.show();
   };
+  /** Zavře otevřené nemodální panely daných id (stejně jako Esc: přes cancel, panel si po sobě uklidí). */
+  M.zavriPanely = function (ids) {
+    if (typeof document === 'undefined') return;
+    for (const id of ids) {
+      const d = document.getElementById(id);
+      if (!d || !d.open) continue;
+      d.dispatchEvent(new Event('cancel', { cancelable: true }));
+      if (d.open) d.close();
+    }
+  };
   /** Skryje rozbalovací nabídku a srovná stav jejího tlačítka (aria-expanded). */
   M.zavriNabidku = function (n) {
     if (!n) return;

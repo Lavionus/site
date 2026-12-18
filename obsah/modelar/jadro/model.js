@@ -8,7 +8,7 @@
    Světová matice = posun(poloha) · rotace · zrcadlo.
    Skupina: druh 'skupina', deti: [uzly v lokálních souřadnicích skupiny],
    zaklad: [x, y, z] (přirozená velikost = obálka plných dětí, střed v 0),
-   operace: 'sjednoceni' | 'prunik', barevne: bool (zachovat barvy částí).
+   operace: 'sjednoceni' | 'prunik' | 'obal' (konvexní obal plných částí), barevne: bool (zachovat barvy částí).
    Její matice má navíc měřítko rozmer/zaklad, takže zvětšení skupiny
    nevyžaduje nový boolean – ten závisí jen na dětech a operaci.
    Importovaný model: druh 'sit', zdroj: id geometrie v registru M.zdroje
@@ -293,7 +293,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         ...extraUzlu(u),
         deti: u.deti.map(d => normalizovane.has(d) && !d.skryto && !d.zamceno ? d : M.normalizujUzel(Object.assign({}, d, { skryto: false, zamceno: false }))),
         zaklad,
-        operace: u.operace === 'prunik' ? 'prunik' : 'sjednoceni',
+        operace: u.operace === 'prunik' || u.operace === 'obal' ? u.operace : 'sjednoceni',
         barevne: !!u.barevne,
         occt: normalizujOcct(u.occt),
       };
@@ -383,6 +383,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     let max = 0;
     const re = new RegExp('^' + zaklad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' (\\d+)$');   // závorky v názvu („Pant (tisk v celku)“)
     for (const u of dok.uzly) { const m = re.exec(u.nazev); if (m) max = Math.max(max, +m[1]); }
+    // skupiny otevřené k úpravě dílů v seznamu nejsou – vnořená by jinak dostala stejné jméno jako ta kolem
+    for (let uv = dok.uvnitr; uv; uv = uv.rodic) { const m = re.exec(uv.skupina.nazev); if (m) max = Math.max(max, +m[1]); }
     return zaklad + ' ' + (max + 1);
   };
 

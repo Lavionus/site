@@ -64,7 +64,7 @@
     // profil v souřadnicích sestavy (otočný klín natočený do zvolené polohy)
     const profil0 = (meta.profil && meta.profil.length ? meta.profil : [o.P]);
     const doSest = q => {
-      if (p.druh !== 'otocny') return q;
+      if (c.theta === undefined) return q;
       const cs = Math.cos(c.theta), sn = Math.sin(c.theta);
       let x = q[0] * cs - q[1] * sn; const z = q[0] * sn + q[1] * cs;
       if (c.flip) x = -x;
@@ -111,7 +111,14 @@
       kota(P2(o.C[0], o.C[1]), P2(o.B[0], o.B[1]), -6, f(o.Lr, 0));
     }
     if (p.druh === 'stupne') for (const s of o.stupne) kota(P2(s.a, s.hA), P2(s.b, s.hB), -3, `${f(s.uhel, 0)}°`);
-    if (p.druh !== 'otocny') {
+    if (p.druh === 'vlastni') {   // úseky profilu: úhel od stolu a délka (krátké jen v tabulce vpravo)
+      o.useky.forEach((s, i) => {
+        let a = doSest(o.V[i]), b = doSest(o.V[i + 1]);
+        if (c.flip) [a, b] = [b, a];
+        if (s.d * m2 >= 9) kota(P2(a[0], a[1]), P2(b[0], b[1]), -3, `${f(c.flip ? -s.u : s.u, 1)}° × ${f(s.d, 1)}`);
+      });
+    }
+    if (p.druh !== 'otocny' && p.druh !== 'vlastni') {
       const zt = p.druh === 'rampa' ? o.C : [o.x0, o.h0];
       oblouk(P2(zt[0], zt[1]), 10, 0, o.alfa, `${f(o.uhel, 1)}°`);
       L([P2(zt[0], zt[1]), P2(zt[0] + 14 / m2, zt[1])], 0.13, false, 'c');
@@ -125,8 +132,10 @@
     if (p.druh === 'klinek') radky.push(['Úhel a opora', `${f(o.uhel, 1)}°, opora do ${f(o.kontakt.s1, 0)} mm (${f(o.kontakt.s1 / o.L * 100, 0)} % délky)${p.geom.zarazka ? ', zadní hrana' : ''}`]);
     if (p.druh === 'rampa') radky.push(['Úhel a rampa', `${f(o.uhel, 1)}°, rampa ${f(o.Lr, 0)} mm, zarážka ${f(p.geom.stopH, 1)} × ${f(o.stopT, 1)} mm`]);
     if (p.druh === 'otocny') radky.push(['Úhly', o.konfig.map(x => `${f(x.uhel, 0)}°`).join(' · ')]);
+    if (p.druh === 'vlastni') radky.push(['Profil (úhel × délka)', K.textProfilu(o.useky)]);
+    if (p.druh === 'vlastni') radky.push(['Polohy zařízení', o.konfig.map(x => `${f(x.uhel, 1)}°`).join(' · ')]);
     if (p.druh === 'stupne') radky.push(['Stupně', `${o.stupne.map(x => `${f(x.uhel, 0)}°`).join(' · ')}, hloubka ${f(p.geom.stupenD, 0)} mm`]);
-    radky.push(['Rozměr dílu', `${f(o.hloubka, 1)} × ${f(o.W, 1)} × ${f(o.vyska, 1)} mm${o.rezim === 'dve' ? ` (2 × ${f(p.sirka.podlozka)} mm)` : ''}`]);
+    radky.push(['Rozměr dílu', `${f(o.hloubka, 1)} × ${f(o.W, 1)} × ${f(o.vyska, 1)} mm${o.rezim === 'dve' ? ` (2 × ${f(o.sir.podlozka)} mm)` : ''}`]);
     radky.push(['Výplň', p.vypln.vzor === 'plny' ? N.vzor.plny : `${N.vzor[p.vypln.vzor]}, buňka ${f(p.vypln.bunka, 1)}, žebro ${f(p.vypln.zebro, 1)}, rám ${f(p.vypln.okraj, 1)} mm`]);
     if (o.kabel) radky.push(['Kabel', [o.kabel.kon ? t(N.konektor[o.kabel.kon.druh]) : '', o.kabel.podelna || o.kabel.pricna ? `drážka Ø ${f(2 * o.kabel.r, 1)}${o.kabel.zacvak ? `, ústí ${f(o.kabel.usti, 2)}` : ''}` : '', o.kabel.spona ? 'spona vzadu' : ''].filter(Boolean).join(', ')]);
     if (o.nab) radky.push(['Nabíječka', `${o.nab.typ === 'kruzek' ? 'kroužek' : 'kapsa'} Ø ${f(2 * o.nab.R, 1)} × ${f(o.nab.hl, 1)} mm, střed ${f(o.nab.s, 0)} mm od zarážky`]);
@@ -137,11 +146,11 @@
     for (const [a, b] of radky) { y += 5; T(154, y, a, 2.5); T(285, y, b, 2.3, 'r', 0, 62); L([[152, y + 1.3], [287, y + 1.3]], 0.12); }
     if (o.konfig.length > 1) {
       y += 9; T(154, y, 'Polohy', 3.2); y += 1.5;
-      y += 4.4; T(154, y, 'úhel', 2.2); T(185, y, 'výška opory', 2.2, 'r'); T(222, y, 'telefon před dílem', 2.2, 'r'); T(285, y, p.druh === 'otocny' ? 'opora (% délky)' : 'stupeň nad předchozím', 2.2, 'r');
+      y += 4.4; T(154, y, 'úhel', 2.2); T(185, y, 'výška opory', 2.2, 'r'); T(222, y, 'telefon před dílem', 2.2, 'r'); T(285, y, p.druh === 'otocny' ? 'opora (% délky)' : p.druh === 'vlastni' ? 'jak leží' : 'stupeň nad předchozím', 2.2, 'r');
       for (const [i, x] of o.konfig.entries()) {
         y += 4.4;
         T(154, y, `${f(x.uhel, 1)}°`, 2.5); T(185, y, `${f(x.vyska, 1)} mm`, 2.5, 'r'); T(222, y, `${f(x.polozit, 0)} mm`, 2.5, 'r');
-        T(285, y, p.druh === 'otocny' ? `${f(x.s0 / o.L * 100, 0)}–${f(Math.min(x.s1, o.L) / o.L * 100, 0)} %` : i ? `${f(o.stupne[i].stupen, 1)} mm` : '–', 2.5, 'r');
+        T(285, y, p.druh === 'otocny' ? `${f(x.s0 / o.L * 100, 0)}–${f(Math.min(x.s1, o.L) / o.L * 100, 0)} %` : p.druh === 'vlastni' ? `${K.NAZVY.zpusob[x.zpusob]}${x.flip ? ', z druhé strany' : ''}` : i ? `${f(o.stupne[i].stupen, 1)} mm` : '–', 2.5, 'r');
         L([[152, y + 1.2], [287, y + 1.2]], 0.12);
       }
     }

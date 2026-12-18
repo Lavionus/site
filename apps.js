@@ -3219,30 +3219,9 @@ const KATALOG_SEKCE = [
     ]
   },
   {
-    "nazev": "🖨️ 3D tisk – díly a přípravky",
+    "nazev": "🧰 Dílna a nářadí",
     "skupina": "3d",
     "polozky": [
-      {
-        "soubor": "obsah/krabicky.html",
-        "nazev": "📦 Krabičky pro elektroniku",
-        "popis": "Navrhne krabičku pro elektroniku s víkem, sloupky a otvory",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "CAD", "elektronika", "Arduino", "ESP32", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/panty.html",
-        "nazev": "🔩 Panty a klouby pro 3D tisk",
-        "popis": "Navrhněte panty, čepové, kulové a pružné klouby k tisku",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "CAD", "STL", "pant", "kloub", "FDM", "návrh", "strojírenství"]
-      },
-      {
-        "soubor": "obsah/krabicka_pant.html",
-        "nazev": "🗃️ Krabička s víčkem na pantu",
-        "popis": "Navrhne krabičku s víčkem na pantech a přihrádkami k tisku",
-        "stav": "beta",
-        "tagy": ["3D tisk", "CAD", "STL", "3MF", "krabička", "víčko", "pant", "čep", "zapínání", "chlopeň", "přihrádky", "organizér", "magnety", "generátor"]
-      },
       {
         "soubor": "obsah/drzaky_naradi.html",
         "nazev": "🧰 Držáky nářadí a Gridfinity",
@@ -3272,12 +3251,74 @@ const KATALOG_SEKCE = [
         "tagy": ["3D tisk", "STL", "elektro", "elektrikář", "odizolování", "stahovák", "kabel", "CYKY", "CY", "CYSY", "CYKYLo", "ulamovací nůž", "čepel", "generátor", "pružný kloub", "flexure", "kleště", "V-zářez", "AWG", "měrka průřezu", "podélný řez"]
       },
       {
-        "soubor": "obsah/s_hak.html",
-        "nazev": "🪝 S hák na trubky",
-        "popis": "Navrhne S hák na zavěšení mezi dvě trubky různých průměrů",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "S hák", "háček", "trubka", "tyč", "šatní tyč", "zacvaknutí", "průřez", "žebro", "prolnutí", "nosnost", "generátor", "CAD"]
+        "soubor": "obsah/uhelniky.html",
+        "nazev": "📐 Úhelníky a odsávání frézky",
+        "popis": "Navrhne úhelník s výztuhami a odsávací klín za frézu k tisku",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "úhelník", "vingl", "výztuha", "vruty", "zápustná hlava", "dřevo", "nábytek", "odsávání", "frézka", "stolní frézka", "pravítko", "hadice", "vysavač", "generátor"]
       },
+      {
+        "soubor": "obsah/cleat.html",
+        "nazev": "🪝 Háčky a úchyty na French cleat",
+        "popis": "Generuje háky, sedla a držáky nářadí na French cleat lištu",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "French cleat", "francouzská lišta", "nástěnná lišta", "úkos 45°", "hák", "háček", "heavy duty", "dvojitý hák", "kolík", "sedlo na hadici", "kolébka", "klip na tyč", "držák koštěte", "V-drážka", "držák hadru", "police", "stojánek", "šroubováky", "bity", "sada vrtáků", "kleště", "hřeben na kabely", "kapsa", "kelímky", "zásobník", "montážní deska", "suchý zip", "dílna", "nářadí", "rybina", "generátor"]
+      },
+      {
+        "soubor": "obsah/kopirovaci_krouzky.html",
+        "nazev": "⭕ Kopírovací kroužky a podložky",
+        "popis": "Navrhne kopírovací kroužky a podložky pro horní frézku",
+        "stav": "vyvoj",
+        "tagy": ["kopírovací kroužek", "horní frézka", "podložka", "sub-base", "patka", "šablona", "odsazení", "kružítko", "centrovací trn", "Porter-Cable", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/organizer_vrtaku.html",
+        "nazev": "🪛 Organizér vrtáků a bitů",
+        "popis": "Navrhne stojánek, kazetu nebo držák bitů s popisky velikostí",
+        "stav": "vyvoj",
+        "tagy": ["vrtáky", "bity", "závitníky", "ořechy", "organizér", "stojánek", "popisky", "Gridfinity", "French cleat", "dílna", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/lakovaci_podpery.html",
+        "nazev": "🖌️ Lakovací a sušicí podpěry",
+        "popis": "Navrhne hroty, stojánky a háčky pro lakování s výpočtem rozmístění",
+        "stav": "vyvoj",
+        "tagy": ["lakování", "natírání", "stříkání", "sušení", "podpěry", "hroty", "pyramidy", "stohovatelné", "hřeben", "otočný talíř", "figurky", "háček", "lišty", "průhyb", "Besselovy body", "šablona", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/knihari.html",
+        "nazev": "📚 Knihařské přípravky",
+        "popis": "Pomůcky pro ruční vazbu: kolébka a šablona stanic, lis, vodítko, kost",
+        "stav": "vyvoj",
+        "tagy": ["knihařství", "knižní vazba", "kolébka", "kettle stitch", "koptská vazba", "japonská vazba", "knižní lis", "bigování", "falcovací kost", "šablona", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/ohyb_dratu.html",
+        "nazev": "➰ Ohýbání drátu – přípravky",
+        "popis": "Navrhne přípravek na ohýbání drátu, šablonu 1:1 a tabulku ohybů",
+        "stav": "vyvoj",
+        "tagy": ["drát", "ohýbání", "ohýbačka", "přípravek", "jig", "kolíky", "šablona", "pružina", "navíjení", "S háček", "odpružení", "rozvinutá délka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/nuzkovy_zvedak.html",
+        "nazev": "🛗 Nůžkové zvedáky",
+        "popis": "Navrhne nůžkový zvedací stolek, výsuvné rameno nebo pár nůžek k tisku",
+        "stav": "vyvoj",
+        "tagy": ["nůžkový zvedák", "zvedací stolek", "lab jack", "nůžky", "scissor lift", "lazy tongs", "výsuvné rameno", "plošina", "závitová tyč", "mechanismus", "šablona", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/spojky.html",
+        "nazev": "🔗 Spojky profilů, trubek a latí",
+        "popis": "Navrhněte spojky hliníkových profilů, trubek a latí k tisku",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "spojka", "hliníkový profil", "2020", "3030", "4040", "T-matice", "úhelník", "vzpěra", "skrytý úhelník", "krytka drážky", "lišta", "trubka", "jäkl", "uzel", "kopule", "stan", "latě", "rám"]
+      }
+    ]
+  },
+  {
+    "nazev": "🌬️ Trubky a odsávání",
+    "skupina": "3d",
+    "polozky": [
       {
         "soubor": "obsah/tubeRed.html",
         "nazev": "🔧 Redukce trubek",
@@ -3312,140 +3353,6 @@ const KATALOG_SEKCE = [
         "popis": "Generuje stavitelnou článkovou hadici pro ostřik nebo odsávání",
         "stav": "vyvoj",
         "tagy": ["kloubová hadice", "článková hadice", "stavitelná hadice", "husí krk", "chladicí kapalina", "ostřik", "emulze", "olej", "ofuk", "vzduch", "odsávání", "tryska", "plochá tryska", "sací hubice", "koule", "jamka", "kloub", "zacvaknutí", "obráběcí stroj", "soustruh", "frézka", "CNC", "závit G", "rozbočka", "magnetická patka", "stavitelný držák", "kalibrace vůle", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/cookieCutter.html",
-        "nazev": "🍪 Vykrajovátka",
-        "popis": "Navrhněte vykrajovátka z předloh, písmen, obrázku i skládané sady",
-        "stav": "beta",
-        "tagy": ["vykrajovátka", "cukroví", "3d tisk", "pečení", "stl", "obj", "svg", "vánoce", "velikonoce", "perníčky", "monogram", "z obrázku", "šablona", "50 tvarů", "zvířátka", "srdíčko", "hvězda", "stromek", "skládané", "3d cukroví", "květ z vrstev", "stromeček z hvězd", "zasouvací", "sobík", "růže", "3mf", "pdf návod"]
-      },
-      {
-        "soubor": "obsah/soukoli_skladacka.html",
-        "nazev": "🧩 Skládačka soukolí",
-        "popis": "Skládá kola, hřebeny, řemeny a řetězy a počítá převody",
-        "stav": "beta",
-        "tagy": ["ozubená kola", "převod", "převodovka", "skládačka", "hřiště", "simulace", "převodový poměr", "řemen", "řetěz", "řemenice", "hřeben", "věnec", "vložené kolo", "hodinový převod", "otáčky", "moment", "kinematika"]
-      },
-      {
-        "soubor": "obsah/pevnost_tisku.html",
-        "nazev": "🧱 Pevnost výtisků (FDM)",
-        "popis": "Odhadne únosnost tištěného dílu v ohybu a tahu podle výplně",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "FDM", "pevnost", "nosník", "průhyb", "výpočet", "inženýrství", "materiály"]
-      },
-      {
-        "soubor": "obsah/filament_calc.html",
-        "nazev": "🧵 Spotřeba filamentu",
-        "popis": "Převede gramy na metry, spočítá zbytek na cívce i cenu výtisku",
-        "stav": "beta",
-        "tagy": [
-          "3d tisk",
-          "pla",
-          "petg",
-          "gramy na metry",
-          "zbytek na cívce",
-          "cena tisku",
-          "sklad cívek"
-        ]
-      },
-      {
-        "soubor": "obsah/kabely3d.html",
-        "nazev": "🔌 Kabelové průchodky a organizéry",
-        "popis": "Generuje průchodky do stolu, klipy a organizéry kabelů k tisku",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "kabely", "průchodka", "organizér", "hřebínek", "klip", "zacvaknutí", "PETG", "TPU"]
-      },
-      {
-        "soubor": "obsah/knofliky.html",
-        "nazev": "🎛️ Knoflíky a hlavice",
-        "popis": "Navrhněte knoflíky na potenciometr a hlavice na šrouby k tisku",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "knoflík", "potenciometr", "hlavice", "hvězdice", "matice", "šroub", "knopka", "kolečko", "generátor"]
-      },
-      {
-        "soubor": "obsah/stojany.html",
-        "nazev": "🎧 Stojany a držáky",
-        "popis": "Navrhněte stojan s moduly pro ovladač, telefon či sluchátka",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "stojan", "držák", "ovladač", "gamepad", "sluchátka", "háček", "pod stůl", "telefon", "tablet", "notebook", "konzole", "VR", "hodinky", "nabíječka", "MagSafe", "AirPods", "organizér", "odlehčení", "generátor"]
-      },
-      {
-        "soubor": "obsah/nozicky.html",
-        "nazev": "🪑 Nožičky, krytky a podložky",
-        "popis": "Generuje nožičky nábytku, krytky a podložky pod nohy k tisku",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "nožička", "pantofle", "krytka trubky", "záslepka", "klín", "podložka", "TPU", "nábytek"]
-      },
-      {
-        "soubor": "obsah/odmerky.html",
-        "nazev": "🥄 Odměrky do kuchyně",
-        "popis": "Navrhne odměrku s přesným objemem v ml, lžících nebo gramech",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "odměrka", "kuchyň", "lžíce", "lžička", "cup", "hrnek", "mouka", "objem", "stupnice", "generátor"]
-      },
-      {
-        "soubor": "obsah/pruzne.html",
-        "nazev": "🪢 Pružné mechanismy a živé panty",
-        "popis": "Generuje živé panty, bistabilní přepínače a pružné mechanismy",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "živý pant", "pružný mechanismus", "compliant", "bistabilní", "snap-fit", "spona", "pružina", "křížový kloub", "flexure", "paralelogram", "krabička", "generátor"]
-      },
-      {
-        "soubor": "obsah/spojky.html",
-        "nazev": "🔗 Spojky profilů, trubek a latí",
-        "popis": "Navrhněte spojky hliníkových profilů, trubek a latí k tisku",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "spojka", "hliníkový profil", "2020", "3030", "4040", "T-matice", "úhelník", "vzpěra", "skrytý úhelník", "krytka drážky", "lišta", "trubka", "jäkl", "uzel", "kopule", "stan", "latě", "rám"]
-      },
-      {
-        "soubor": "obsah/uhelniky.html",
-        "nazev": "📐 Úhelníky a odsávání frézky",
-        "popis": "Navrhne úhelník s výztuhami a odsávací klín za frézu k tisku",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "úhelník", "vingl", "výztuha", "vruty", "zápustná hlava", "dřevo", "nábytek", "odsávání", "frézka", "stolní frézka", "pravítko", "hadice", "vysavač", "generátor"]
-      },
-      {
-        "soubor": "obsah/bryle.html",
-        "nazev": "👓 Brýlové obroučky",
-        "popis": "Navrhne brýlové obroučky a stranice podle rozměrů skel",
-        "stav": "vyvoj",
-        "tagy": ["3D tisk", "STL", "3MF", "brýle", "obroučky", "generátor", "optika", "pant", "stranice", "most", "drážka pro sklo", "boxing", "obruba"]
-      },
-      {
-        "soubor": "obsah/kliky.html",
-        "nazev": "🚪 Kliky a knoby ke dveřím",
-        "popis": "Navrhněte dveřní kliku nebo knob s rozetou a štítem k tisku",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "klika", "kliky", "dveřní klika", "knob", "koule", "rozeta", "štít", "čtyřhran", "rozteč 72", "rozteč 90", "PZ", "BB", "WC", "trn", "kování", "dveře", "generátor"]
-      },
-      {
-        "soubor": "obsah/kolicky.html",
-        "nazev": "🧺 Kolíčky na prádlo",
-        "popis": "Navrhne kolíček na prádlo s pružinou ze starého kolíčku",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "kolíček", "kolíčky", "kolíček na prádlo", "prádlo", "šňůra", "pružina", "torzní pružina", "tlačná pružina", "tištěná pružina", "TPU", "oblouk", "smyčka", "třmen", "dřevěný kolíček", "plastový kolíček", "recyklace", "háček", "klip", "magnet", "skicář", "generátor"]
-      },
-      {
-        "soubor": "obsah/vesaky.html",
-        "nazev": "🧥 Věšáky se skrytými šrouby",
-        "popis": "Navrhne nástěnný věšák s úchytem, který skryje šrouby",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "věšák", "háček", "háčky", "věšák na bundy", "kabát", "ručník", "nástěnný věšák", "skryté šrouby", "rybina", "úchyt na zeď", "náhodný tvar", "generátor"]
-      },
-      {
-        "soubor": "obsah/cleat.html",
-        "nazev": "🪝 Háčky a úchyty na French cleat",
-        "popis": "Generuje háky, sedla a držáky nářadí na French cleat lištu",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "French cleat", "francouzská lišta", "nástěnná lišta", "úkos 45°", "hák", "háček", "heavy duty", "dvojitý hák", "kolík", "sedlo na hadici", "kolébka", "klip na tyč", "držák koštěte", "V-drážka", "držák hadru", "police", "stojánek", "šroubováky", "bity", "sada vrtáků", "kleště", "hřeben na kabely", "kapsa", "kelímky", "zásobník", "montážní deska", "suchý zip", "dílna", "nářadí", "rybina", "generátor"]
-      },
-      {
-        "soubor": "obsah/knob.html",
-        "nazev": "🔮 Knob – generátor tvarů",
-        "popis": "Tvarujte hlavu knobu ze semínka nebo skici a zvolte uchycení",
-        "stav": "beta",
-        "tagy": ["3D tisk", "STL", "3MF", "knob", "koule", "dveřní knoflík", "nábytkový knoflík", "generátor", "semínko", "skica", "krček", "zapuštění", "čtyřhran", "D-profil", "šroubek", "rozeta"]
       },
       {
         "soubor": "obsah/ibc.html",
@@ -3490,11 +3397,38 @@ const KATALOG_SEKCE = [
         "tagy": ["příchytka", "klip", "trubka", "hadice", "kabel", "omega", "objímka", "French cleat", "hliníkový profil", "držák hadice", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
-        "soubor": "obsah/kopirovaci_krouzky.html",
-        "nazev": "⭕ Kopírovací kroužky a podložky",
-        "popis": "Navrhne kopírovací kroužky a podložky pro horní frézku",
+        "soubor": "obsah/s_hak.html",
+        "nazev": "🪝 S hák na trubky",
+        "popis": "Navrhne S hák na zavěšení mezi dvě trubky různých průměrů",
         "stav": "vyvoj",
-        "tagy": ["kopírovací kroužek", "horní frézka", "podložka", "sub-base", "patka", "šablona", "odsazení", "kružítko", "centrovací trn", "Porter-Cable", "3D tisk", "STL", "3MF", "generátor"]
+        "tagy": ["3D tisk", "STL", "3MF", "S hák", "háček", "trubka", "tyč", "šatní tyč", "zacvaknutí", "průřez", "žebro", "prolnutí", "nosnost", "generátor", "CAD"]
+      }
+    ]
+  },
+  {
+    "nazev": "⚙️ Mechanismy a ovládání",
+    "skupina": "3d",
+    "polozky": [
+      {
+        "soubor": "obsah/panty.html",
+        "nazev": "🔩 Panty a klouby pro 3D tisk",
+        "popis": "Navrhněte panty, čepové, kulové a pružné klouby k tisku",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "CAD", "STL", "pant", "kloub", "FDM", "návrh", "strojírenství"]
+      },
+      {
+        "soubor": "obsah/soukoli_skladacka.html",
+        "nazev": "🧩 Skládačka soukolí",
+        "popis": "Skládá kola, hřebeny, řemeny a řetězy a počítá převody",
+        "stav": "beta",
+        "tagy": ["ozubená kola", "převod", "převodovka", "skládačka", "hřiště", "simulace", "převodový poměr", "řemen", "řetěz", "řemenice", "hřeben", "věnec", "vložené kolo", "hodinový převod", "otáčky", "moment", "kinematika"]
+      },
+      {
+        "soubor": "obsah/pruzne.html",
+        "nazev": "🪢 Pružné mechanismy a živé panty",
+        "popis": "Generuje živé panty, bistabilní přepínače a pružné mechanismy",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "STL", "3MF", "živý pant", "pružný mechanismus", "compliant", "bistabilní", "snap-fit", "spona", "pružina", "křížový kloub", "flexure", "paralelogram", "krabička", "generátor"]
       },
       {
         "soubor": "obsah/snek.html",
@@ -3502,97 +3436,6 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne šnek a šnekové kolo k tisku, spočítá samosvornost a účinnost",
         "stav": "vyvoj",
         "tagy": ["šnek", "šnekové kolo", "šnekový převod", "převodovka", "ozubení", "globoidní", "samosvorný", "převod", "ložisko", "608", "625", "výkres", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/kolecka.html",
-        "nazev": "🛼 Kolečka a pojezdy",
-        "popis": "Náhradní kolečka a pojezdy s ložisky, vidlicí nebo úchytem pro 3D tisk",
-        "stav": "vyvoj",
-        "tagy": ["kolečko", "kolo", "pojezd", "kladka", "ložisko", "608", "625", "V-slot", "vidlice", "otočné kolečko", "šuplík", "sprchové dveře", "posuvná vrata", "vozík", "TPU", "excentr", "Hertz", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/kliky_hridel.html",
-        "nazev": "☸️ Kliky a ruční kola na hřídel",
-        "popis": "Navrhne kliku, ruční kolo, rukojeť nebo páku na hřídel se stupnicí",
-        "stav": "vyvoj",
-        "tagy": ["klika", "ruční kolo", "rukojeť", "páka", "hřídel", "náboj", "stupnice", "posuv", "soustruh", "frézka", "naviják", "ventil", "pero", "stavěcí šroub", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/sita.html",
-        "nazev": "🧇 Síta a mřížky",
-        "popis": "Navrhne síta, sítka do odtoku a trychtýře i třídicí věž pro 3D tisk",
-        "stav": "vyvoj",
-        "tagy": ["síto", "sítko", "mřížka", "prosévání", "kompost", "písek", "mouka", "čaj", "odtok", "vpusť", "šachta", "trychtýř", "cedník", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/trychtyre.html",
-        "nazev": "🫗 Trychtýře a násypky na míru",
-        "popis": "Navrhne trychtýř přesně na hrdlo láhve, kanystru, sklenice nebo nádrže",
-        "stav": "vyvoj",
-        "tagy": ["trychtýř", "násypka", "nálevka", "hrdlo", "PET", "kanystr", "zavařování", "nádrž", "olej", "granulát", "odvzdušnění", "průtok", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/foto_uchyty.html",
-        "nazev": "🎥 Úchyty kamer a fotoaparátů",
-        "popis": "Složí úchyt kamery z článků: prsty, závit 1/4″, patka, klouby",
-        "stav": "vyvoj",
-        "tagy": ["úchyt kamery", "akční kamera", "držák kamery", "GoPro kompatibilní", "LEGO kompatibilní", "kostky", "stavebnice", "Technic", "prsty M5", "stativový závit", "1/4 palce", "3/8 palce", "studená patka", "kulový kloub", "objímka na řídítka", "přísavka", "magnetický držák", "držák telefonu", "klip na batoh", "adaptér", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/sluchatka.html",
-        "nazev": "👂 Nástavce na sluchátka a špunty",
-        "popis": "Bláznivé ozdoby do uší: prst, červ, paprička na pecky i špunty",
-        "stav": "vyvoj",
-        "tagy": ["sluchátka", "pecky", "špunty do uší", "ušní špička", "TPU", "ozdoba", "prst", "červ", "paprička", "chapadlo", "jednorožec", "mrkev", "kost", "kaktus", "ulita", "srdce", "svíčka", "tykadla", "legrace", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/civka_filamentu.html",
-        "nazev": "🪀 Držák a adaptér cívky filamentu",
-        "popis": "Redukce otvoru cívky, stojan s ložisky a vodítko filamentu pro tisk",
-        "stav": "vyvoj",
-        "tagy": ["cívka", "filament", "redukce", "adaptér", "držák cívky", "stojan", "ložisko", "608", "sušicí box", "vodítko", "PTFE", "kladka", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/zarazky_dveri.html",
-        "nazev": "🛑 Zarážky a aretace dveří a oken",
-        "popis": "Klín pod dveře, zarážka s magnetem a aretace okna nebo dvířek",
-        "stav": "vyvoj",
-        "tagy": ["zarážka", "dveře", "klín", "magnet", "neodym", "aretace", "okno", "ventilace", "hřeben", "doraz", "šuplík", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/organizer_vrtaku.html",
-        "nazev": "🪛 Organizér vrtáků a bitů",
-        "popis": "Navrhne stojánek, kazetu nebo držák bitů s popisky velikostí",
-        "stav": "vyvoj",
-        "tagy": ["vrtáky", "bity", "závitníky", "ořechy", "organizér", "stojánek", "popisky", "Gridfinity", "French cleat", "dílna", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/vanocni_ozdoby.html",
-        "nazev": "🎄 Vánoční ozdoby",
-        "popis": "Navrhne vločky, hvězdy, baňky a jmenovky na dárky pro tisk bez podpor",
-        "stav": "vyvoj",
-        "tagy": ["Vánoce", "ozdoby", "vločka", "hvězda", "baňka", "vázový režim", "jmenovka", "dárek", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/dozy_zavit.html",
-        "nazev": "🍯 Dózy a víčka se závitem",
-        "popis": "Navrhne šroubovací dózu, víčko na PET láhev či kanystr a vzorek závitu",
-        "stav": "vyvoj",
-        "tagy": ["dóza", "víčko", "závit", "šroubovací", "krabička", "kelímek", "PET láhev", "PCO 1881", "kanystr", "hrdlo", "zátka", "uzávěr", "O-kroužek", "těsnění", "kalibrace závitu", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/kvetinace.html",
-        "nazev": "🪴 Samozavlažovací květináče",
-        "popis": "Navrhne samozavlažovací květináč, vložku do obalu nebo podmisku",
-        "stav": "vyvoj",
-        "tagy": ["květináč", "samozavlažovací", "zásobník vody", "vložka do obalu", "podmiska", "knot", "vodoznak", "rostliny", "zahrada", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/klipy_sacky.html",
-        "nazev": "📎 Klipy na sáčky a uzávěry",
-        "popis": "Navrhne klip, lištu, výlevku s víčkem či kolíček na načaté sáčky",
-        "stav": "vyvoj",
-        "tagy": ["klip na sáčky", "svorka na sáček", "uzávěr sáčku", "zaklapávací klip", "čepový pant", "živý pant", "západka", "násuvná lišta", "výlevka", "sypací hrdlo", "šroubovací víčko", "kolíček", "C-klip", "magnet", "očko", "print-in-place", "kuchyně", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/prevodovka.html",
@@ -3609,11 +3452,218 @@ const KATALOG_SEKCE = [
         "tagy": ["kardan", "kardanový kloub", "křížový kloub", "univerzální kloub", "kloub", "vidlice", "kříž", "homokinetický", "dvojitý kardan", "print-in-place", "hřídel", "spojka", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
+        "soubor": "obsah/kolecka.html",
+        "nazev": "🛼 Kolečka a pojezdy",
+        "popis": "Náhradní kolečka a pojezdy s ložisky, vidlicí nebo úchytem pro 3D tisk",
+        "stav": "vyvoj",
+        "tagy": ["kolečko", "kolo", "pojezd", "kladka", "ložisko", "608", "625", "V-slot", "vidlice", "otočné kolečko", "šuplík", "sprchové dveře", "posuvná vrata", "vozík", "TPU", "excentr", "Hertz", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/kliky_hridel.html",
+        "nazev": "☸️ Kliky a ruční kola na hřídel",
+        "popis": "Navrhne kliku, ruční kolo, rukojeť nebo páku na hřídel se stupnicí",
+        "stav": "vyvoj",
+        "tagy": ["klika", "ruční kolo", "rukojeť", "páka", "hřídel", "náboj", "stupnice", "posuv", "soustruh", "frézka", "naviják", "ventil", "pero", "stavěcí šroub", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
         "soubor": "obsah/ovladaci_hlavice.html",
         "nazev": "✴️ Ovládací hlavice",
         "popis": "Hvězdicové, vroubkované a ergonomické hlavice pro matici nebo šroub",
         "stav": "vyvoj",
         "tagy": ["hlavice", "hvězdicová hlavice", "vroubkovaná hlavice", "upínací hlavice", "knoflík", "matice", "šroub", "zatavovací vložka", "přípravek", "DIN 6336", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/knofliky.html",
+        "nazev": "🎛️ Knoflíky a hlavice",
+        "popis": "Navrhněte knoflíky na potenciometr a hlavice na šrouby k tisku",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "knoflík", "potenciometr", "hlavice", "hvězdice", "matice", "šroub", "knopka", "kolečko", "generátor"]
+      },
+      {
+        "soubor": "obsah/knob.html",
+        "nazev": "🔮 Knob – generátor tvarů",
+        "popis": "Tvarujte hlavu knobu ze semínka nebo skici a zvolte uchycení",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "knob", "koule", "dveřní knoflík", "nábytkový knoflík", "generátor", "semínko", "skica", "krček", "zapuštění", "čtyřhran", "D-profil", "šroubek", "rozeta"]
+      },
+      {
+        "soubor": "obsah/kombinacni_zamky.html",
+        "nazev": "🔓 Kombinační zámky",
+        "popis": "Navrhne kotoučový zámek k tisku: kryptex, visací i zámek krabičky",
+        "stav": "vyvoj",
+        "tagy": ["kombinační zámek", "kryptex", "visací zámek", "kotouče", "kombinace", "tajná schránka", "hlavolam", "hračka", "3D tisk", "STL", "3MF", "generátor"]
+      }
+    ]
+  },
+  {
+    "nazev": "📦 Krabičky a držáky",
+    "skupina": "3d",
+    "polozky": [
+      {
+        "soubor": "obsah/krabicky.html",
+        "nazev": "📦 Krabičky pro elektroniku",
+        "popis": "Navrhne krabičku pro elektroniku s víkem, sloupky a otvory",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "CAD", "elektronika", "Arduino", "ESP32", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/krabicka_pant.html",
+        "nazev": "🗃️ Krabička s víčkem na pantu",
+        "popis": "Navrhne krabičku s víčkem na pantech a přihrádkami k tisku",
+        "stav": "beta",
+        "tagy": ["3D tisk", "CAD", "STL", "3MF", "krabička", "víčko", "pant", "čep", "zapínání", "chlopeň", "přihrádky", "organizér", "magnety", "generátor"]
+      },
+      {
+        "soubor": "obsah/dozy_zavit.html",
+        "nazev": "🍯 Dózy a víčka se závitem",
+        "popis": "Navrhne šroubovací dózu, víčko na PET láhev či kanystr a vzorek závitu",
+        "stav": "vyvoj",
+        "tagy": ["dóza", "víčko", "závit", "šroubovací", "krabička", "kelímek", "PET láhev", "PCO 1881", "kanystr", "hrdlo", "zátka", "uzávěr", "O-kroužek", "těsnění", "kalibrace závitu", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/kabely3d.html",
+        "nazev": "🔌 Kabelové průchodky a organizéry",
+        "popis": "Generuje průchodky do stolu, klipy a organizéry kabelů k tisku",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "STL", "3MF", "kabely", "průchodka", "organizér", "hřebínek", "klip", "zacvaknutí", "PETG", "TPU"]
+      },
+      {
+        "soubor": "obsah/stojany.html",
+        "nazev": "🎧 Stojany a držáky",
+        "popis": "Navrhněte stojan s moduly pro ovladač, telefon či sluchátka",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "STL", "3MF", "stojan", "držák", "ovladač", "gamepad", "sluchátka", "háček", "pod stůl", "telefon", "tablet", "notebook", "konzole", "VR", "hodinky", "nabíječka", "MagSafe", "AirPods", "organizér", "odlehčení", "generátor"]
+      },
+      {
+        "soubor": "obsah/klinek_mobil.html",
+        "nazev": "📲 Klínek pod mobil a tablet",
+        "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon či tablet na stole",
+        "stav": "vyvoj",
+        "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "iPad", "podložka pod tablet", "vlastní profil", "vlastní úhel", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/foto_uchyty.html",
+        "nazev": "🎥 Úchyty kamer a fotoaparátů",
+        "popis": "Složí úchyt kamery z článků: prsty, závit 1/4″, patka, klouby",
+        "stav": "vyvoj",
+        "tagy": ["úchyt kamery", "akční kamera", "držák kamery", "GoPro kompatibilní", "LEGO kompatibilní", "kostky", "stavebnice", "Technic", "prsty M5", "stativový závit", "1/4 palce", "3/8 palce", "studená patka", "kulový kloub", "objímka na řídítka", "přísavka", "magnetický držák", "držák telefonu", "klip na batoh", "adaptér", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/sloup_krabice.html",
+        "nazev": "🚏 Sloup → krabice",
+        "popis": "Podložka, objímka či klip pro krabici, kameru nebo lištu na sloup",
+        "stav": "vyvoj",
+        "tagy": ["sloup", "krabice", "elektroinstalace", "podložka", "objímka", "klip", "konzola", "redukce", "držák", "plot", "stožár", "jekl", "dřevěný sloup", "zábradlí", "hadicová spona", "stahovací páska", "U-třmen", "magnety", "VHB", "nýtovací matice", "DIN lišta", "VESA", "rychloupínání", "stříška", "kamera", "solární panel", "3D tisk", "STL", "3MF", "DXF", "generátor"]
+      },
+      {
+        "soubor": "obsah/vesaky.html",
+        "nazev": "🧥 Věšáky se skrytými šrouby",
+        "popis": "Navrhne nástěnný věšák s úchytem, který skryje šrouby",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "věšák", "háček", "háčky", "věšák na bundy", "kabát", "ručník", "nástěnný věšák", "skryté šrouby", "rybina", "úchyt na zeď", "náhodný tvar", "generátor"]
+      }
+    ]
+  },
+  {
+    "nazev": "🏠 Domácnost a kuchyně",
+    "skupina": "3d",
+    "polozky": [
+      {
+        "soubor": "obsah/cookieCutter.html",
+        "nazev": "🍪 Vykrajovátka",
+        "popis": "Navrhněte vykrajovátka z předloh, písmen, obrázku i skládané sady",
+        "stav": "beta",
+        "tagy": ["vykrajovátka", "cukroví", "3d tisk", "pečení", "stl", "obj", "svg", "vánoce", "velikonoce", "perníčky", "monogram", "z obrázku", "šablona", "50 tvarů", "zvířátka", "srdíčko", "hvězda", "stromek", "skládané", "3d cukroví", "květ z vrstev", "stromeček z hvězd", "zasouvací", "sobík", "růže", "3mf", "pdf návod"]
+      },
+      {
+        "soubor": "obsah/odmerky.html",
+        "nazev": "🥄 Odměrky do kuchyně",
+        "popis": "Navrhne odměrku s přesným objemem v ml, lžících nebo gramech",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "STL", "3MF", "odměrka", "kuchyň", "lžíce", "lžička", "cup", "hrnek", "mouka", "objem", "stupnice", "generátor"]
+      },
+      {
+        "soubor": "obsah/sita.html",
+        "nazev": "🧇 Síta a mřížky",
+        "popis": "Navrhne síta, sítka do odtoku a trychtýře i třídicí věž pro 3D tisk",
+        "stav": "vyvoj",
+        "tagy": ["síto", "sítko", "mřížka", "prosévání", "kompost", "písek", "mouka", "čaj", "odtok", "vpusť", "šachta", "trychtýř", "cedník", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/trychtyre.html",
+        "nazev": "🫗 Trychtýře a násypky na míru",
+        "popis": "Navrhne trychtýř přesně na hrdlo láhve, kanystru, sklenice nebo nádrže",
+        "stav": "vyvoj",
+        "tagy": ["trychtýř", "násypka", "nálevka", "hrdlo", "PET", "kanystr", "zavařování", "nádrž", "olej", "granulát", "odvzdušnění", "průtok", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/klipy_sacky.html",
+        "nazev": "📎 Klipy na sáčky a uzávěry",
+        "popis": "Navrhne klip, lištu, výlevku s víčkem či kolíček na načaté sáčky",
+        "stav": "vyvoj",
+        "tagy": ["klip na sáčky", "svorka na sáček", "uzávěr sáčku", "zaklapávací klip", "čepový pant", "živý pant", "západka", "násuvná lišta", "výlevka", "sypací hrdlo", "šroubovací víčko", "kolíček", "C-klip", "magnet", "očko", "print-in-place", "kuchyně", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/vymackavac_tuby.html",
+        "nazev": "🪥 Vymačkávač tuby",
+        "popis": "Navrhne sponu, navíjecí klíč nebo válečkový lis na vymáčknutí tuby",
+        "stav": "vyvoj",
+        "tagy": ["vymačkávač", "tuba", "zubní pasta", "krém", "olejové barvy", "spona", "navíjecí klíč", "válečkový lis", "úspora", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/kvetinace.html",
+        "nazev": "🪴 Samozavlažovací květináče",
+        "popis": "Navrhne samozavlažovací květináč, vložku do obalu nebo podmisku",
+        "stav": "vyvoj",
+        "tagy": ["květináč", "samozavlažovací", "zásobník vody", "vložka do obalu", "podmiska", "knot", "vodoznak", "rostliny", "zahrada", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/kolicky.html",
+        "nazev": "🧺 Kolíčky na prádlo",
+        "popis": "Navrhne kolíček na prádlo s pružinou ze starého kolíčku",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "kolíček", "kolíčky", "kolíček na prádlo", "prádlo", "šňůra", "pružina", "torzní pružina", "tlačná pružina", "tištěná pružina", "TPU", "oblouk", "smyčka", "třmen", "dřevěný kolíček", "plastový kolíček", "recyklace", "háček", "klip", "magnet", "skicář", "generátor"]
+      },
+      {
+        "soubor": "obsah/nozicky.html",
+        "nazev": "🪑 Nožičky, krytky a podložky",
+        "popis": "Generuje nožičky nábytku, krytky a podložky pod nohy k tisku",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "STL", "3MF", "nožička", "pantofle", "krytka trubky", "záslepka", "klín", "podložka", "TPU", "nábytek"]
+      },
+      {
+        "soubor": "obsah/kliky.html",
+        "nazev": "🚪 Kliky a knoby ke dveřím",
+        "popis": "Navrhněte dveřní kliku nebo knob s rozetou a štítem k tisku",
+        "stav": "beta",
+        "tagy": ["3D tisk", "STL", "3MF", "klika", "kliky", "dveřní klika", "knob", "koule", "rozeta", "štít", "čtyřhran", "rozteč 72", "rozteč 90", "PZ", "BB", "WC", "trn", "kování", "dveře", "generátor"]
+      },
+      {
+        "soubor": "obsah/zarazky_dveri.html",
+        "nazev": "🛑 Zarážky a aretace dveří a oken",
+        "popis": "Klín pod dveře, zarážka s magnetem a aretace okna nebo dvířek",
+        "stav": "vyvoj",
+        "tagy": ["zarážka", "dveře", "klín", "magnet", "neodym", "aretace", "okno", "ventilace", "hřeben", "doraz", "šuplík", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/zeton_vozik.html",
+        "nazev": "🛒 Žeton do nákupního vozíku",
+        "popis": "Navrhne žeton, klíč nebo pouzdro na minci do zámku nákupního vozíku",
+        "stav": "vyvoj",
+        "tagy": ["žeton", "nákupní vozík", "mince", "klíčenka", "vyjímatelný klíč", "karabinka", "euro", "koruna", "3D tisk", "STL", "3MF", "generátor"]
+      }
+    ]
+  },
+  {
+    "nazev": "🎨 Ozdoby a kreslení",
+    "skupina": "3d",
+    "polozky": [
+      {
+        "soubor": "obsah/vanocni_ozdoby.html",
+        "nazev": "🎄 Vánoční ozdoby",
+        "popis": "Navrhne vločky, hvězdy, baňky a jmenovky na dárky pro tisk bez podpor",
+        "stav": "vyvoj",
+        "tagy": ["Vánoce", "ozdoby", "vločka", "hvězda", "baňka", "vázový režim", "jmenovka", "dárek", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/neon_napisy.html",
@@ -3623,11 +3673,32 @@ const KATALOG_SEKCE = [
         "tagy": ["neon", "LED pásek", "světelný nápis", "Neon Flex", "reklama", "cedule", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
+        "soubor": "obsah/bryle.html",
+        "nazev": "👓 Brýlové obroučky",
+        "popis": "Navrhne brýlové obroučky a stranice podle rozměrů skel",
+        "stav": "vyvoj",
+        "tagy": ["3D tisk", "STL", "3MF", "brýle", "obroučky", "generátor", "optika", "pant", "stranice", "most", "drážka pro sklo", "boxing", "obruba"]
+      },
+      {
+        "soubor": "obsah/sluchatka.html",
+        "nazev": "👂 Nástavce na sluchátka a špunty",
+        "popis": "Bláznivé ozdoby do uší: prst, červ, paprička na pecky i špunty",
+        "stav": "vyvoj",
+        "tagy": ["sluchátka", "pecky", "špunty do uší", "ušní špička", "TPU", "ozdoba", "prst", "červ", "paprička", "chapadlo", "jednorožec", "mrkev", "kost", "kaktus", "ulita", "srdce", "svíčka", "tykadla", "legrace", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
         "soubor": "obsah/spirograf_kolecka.html",
         "nazev": "🏵️ Spirograf – ozubená kolečka",
         "popis": "Navrhne kolečka a prstence spirografu k tisku a nasimuluje obrazec",
         "stav": "vyvoj",
         "tagy": ["spirograf", "ozubená kolečka", "prstenec", "hypotrochoida", "epitrochoida", "kreslení", "obrazec", "ozubení", "evolventa", "modul", "hračka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/harmonograf.html",
+        "nazev": "♾️ Harmonograf a elipsograf",
+        "popis": "Navrhne kyvadlový harmonograf a elipsograf k tisku, simuluje obrazec",
+        "stav": "vyvoj",
+        "tagy": ["harmonograf", "elipsograf", "kyvadlo", "elipsa", "trammel", "Lissajous", "kreslicí stroj", "ložisko 608", "kardan", "obrazec", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/pantograf.html",
@@ -3644,55 +3715,6 @@ const KATALOG_SEKCE = [
         "tagy": ["křivítko", "pistole", "French curve", "parabola", "elipsa", "hyperbola", "spirála", "klotoida", "Bézier", "spline", "lodní křivítko", "elipsová šablona", "izometrie", "kružnicová šablona", "rýsování", "funkce", "křivost", "laser", "DXF", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
-        "soubor": "obsah/lakovaci_podpery.html",
-        "nazev": "🖌️ Lakovací a sušicí podpěry",
-        "popis": "Navrhne hroty, stojánky a háčky pro lakování s výpočtem rozmístění",
-        "stav": "vyvoj",
-        "tagy": ["lakování", "natírání", "stříkání", "sušení", "podpěry", "hroty", "pyramidy", "stohovatelné", "hřeben", "otočný talíř", "figurky", "háček", "lišty", "průhyb", "Besselovy body", "šablona", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/kombinacni_zamky.html",
-        "nazev": "🔓 Kombinační zámky",
-        "popis": "Navrhne kotoučový zámek k tisku: kryptex, visací i zámek krabičky",
-        "stav": "vyvoj",
-        "tagy": ["kombinační zámek", "kryptex", "visací zámek", "kotouče", "kombinace", "tajná schránka", "hlavolam", "hračka", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/knihari.html",
-        "nazev": "📚 Knihařské přípravky",
-        "popis": "Pomůcky pro ruční vazbu: kolébka a šablona stanic, lis, vodítko, kost",
-        "stav": "vyvoj",
-        "tagy": ["knihařství", "knižní vazba", "kolébka", "kettle stitch", "koptská vazba", "japonská vazba", "knižní lis", "bigování", "falcovací kost", "šablona", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/ohyb_dratu.html",
-        "nazev": "➰ Ohýbání drátu – přípravky",
-        "popis": "Navrhne přípravek na ohýbání drátu, šablonu 1:1 a tabulku ohybů",
-        "stav": "vyvoj",
-        "tagy": ["drát", "ohýbání", "ohýbačka", "přípravek", "jig", "kolíky", "šablona", "pružina", "navíjení", "S háček", "odpružení", "rozvinutá délka", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/nuzkovy_zvedak.html",
-        "nazev": "🛗 Nůžkové zvedáky",
-        "popis": "Navrhne nůžkový zvedací stolek, výsuvné rameno nebo pár nůžek k tisku",
-        "stav": "vyvoj",
-        "tagy": ["nůžkový zvedák", "zvedací stolek", "lab jack", "nůžky", "scissor lift", "lazy tongs", "výsuvné rameno", "plošina", "závitová tyč", "mechanismus", "šablona", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/texturovaci_valecky.html",
-        "nazev": "🏺 Texturovací válečky",
-        "popis": "Navrhne váleček s reliéfním vzorem na otiskování textury do hlíny",
-        "stav": "vyvoj",
-        "tagy": ["texturovací váleček", "keramika", "hlína", "textura", "reliéf", "vzor", "otisk", "fondán", "modelína", "váleček na těsto", "návlek", "razítko", "kolečko", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/harmonograf.html",
-        "nazev": "♾️ Harmonograf a elipsograf",
-        "popis": "Navrhne kyvadlový harmonograf a elipsograf k tisku, simuluje obrazec",
-        "stav": "vyvoj",
-        "tagy": ["harmonograf", "elipsograf", "kyvadlo", "elipsa", "trammel", "Lissajous", "kreslicí stroj", "ložisko 608", "kardan", "obrazec", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
         "soubor": "obsah/teselace.html",
         "nazev": "💠 Teselace – dílky vyplňující rovinu",
         "popis": "Navrhne dílky, které do sebe zapadnou a beze zbytku vyplní rovinu",
@@ -3700,26 +3722,18 @@ const KATALOG_SEKCE = [
         "tagy": ["teselace", "dláždění", "Escher", "skládačka", "puzzle", "Penrose", "einstein", "hat", "monotile", "archimedovské dláždění", "Cairo", "pentomina", "hexiamonda", "Voronoi", "podtácky", "magnety", "laser", "SVG", "DXF", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
-        "soubor": "obsah/sloup_krabice.html",
-        "nazev": "🚏 Sloup → krabice",
-        "popis": "Podložka, objímka či klip pro krabici, kameru nebo lištu na sloup",
+        "soubor": "obsah/texturovaci_valecky.html",
+        "nazev": "🏺 Texturovací válečky",
+        "popis": "Navrhne váleček s reliéfním vzorem na otiskování textury do hlíny",
         "stav": "vyvoj",
-        "tagy": ["sloup", "krabice", "elektroinstalace", "podložka", "objímka", "klip", "konzola", "redukce", "držák", "plot", "stožár", "jekl", "dřevěný sloup", "zábradlí", "hadicová spona", "stahovací páska", "U-třmen", "magnety", "VHB", "nýtovací matice", "DIN lišta", "VESA", "rychloupínání", "stříška", "kamera", "solární panel", "3D tisk", "STL", "3MF", "DXF", "generátor"]
-      },
-      {
-        "soubor": "obsah/klinek_mobil.html",
-        "nazev": "📲 Klínek pod mobil a tablet",
-        "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon či tablet na stole",
-        "stav": "vyvoj",
-        "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "iPad", "podložka pod tablet", "3D tisk", "STL", "3MF", "generátor"]
-      },
-      {
-        "soubor": "obsah/vymackavac_tuby.html",
-        "nazev": "🪥 Vymačkávač tuby",
-        "popis": "Navrhne sponu, navíjecí klíč nebo válečkový lis na vymáčknutí tuby",
-        "stav": "vyvoj",
-        "tagy": ["vymačkávač", "tuba", "zubní pasta", "krém", "olejové barvy", "spona", "navíjecí klíč", "válečkový lis", "úspora", "3D tisk", "STL", "3MF", "generátor"]
-      },
+        "tagy": ["texturovací váleček", "keramika", "hlína", "textura", "reliéf", "vzor", "otisk", "fondán", "modelína", "váleček na těsto", "návlek", "razítko", "kolečko", "3D tisk", "STL", "3MF", "generátor"]
+      }
+    ]
+  },
+  {
+    "nazev": "🧵 Tiskárna a filament",
+    "skupina": "3d",
+    "polozky": [
       {
         "soubor": "obsah/prvni_vrstva.html",
         "nazev": "🎯 Kalibrace první vrstvy",
@@ -3728,11 +3742,33 @@ const KATALOG_SEKCE = [
         "tagy": ["první vrstva", "kalibrace", "first layer", "Z offset", "mesh", "síťové vyrovnání", "Klipper", "Marlin", "sloní noha", "Live Z", "babystep", "vyrovnání podložky", "rovnání podložky", "bed leveling", "šrouby podložky", "mesh", "tisková podložka", "test tiskárny", "plochy", "had", "serpentina", "terč", "mřížka", "Prusa", "Ender", "Bambu", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
-        "soubor": "obsah/zeton_vozik.html",
-        "nazev": "🛒 Žeton do nákupního vozíku",
-        "popis": "Navrhne žeton, klíč nebo pouzdro na minci do zámku nákupního vozíku",
+        "soubor": "obsah/pevnost_tisku.html",
+        "nazev": "🧱 Pevnost výtisků (FDM)",
+        "popis": "Odhadne únosnost tištěného dílu v ohybu a tahu podle výplně",
         "stav": "vyvoj",
-        "tagy": ["žeton", "nákupní vozík", "mince", "klíčenka", "vyjímatelný klíč", "karabinka", "euro", "koruna", "3D tisk", "STL", "3MF", "generátor"]
+        "tagy": ["3D tisk", "FDM", "pevnost", "nosník", "průhyb", "výpočet", "inženýrství", "materiály"]
+      },
+      {
+        "soubor": "obsah/filament_calc.html",
+        "nazev": "🧵 Spotřeba filamentu",
+        "popis": "Převede gramy na metry, spočítá zbytek na cívce i cenu výtisku",
+        "stav": "beta",
+        "tagy": [
+          "3d tisk",
+          "pla",
+          "petg",
+          "gramy na metry",
+          "zbytek na cívce",
+          "cena tisku",
+          "sklad cívek"
+        ]
+      },
+      {
+        "soubor": "obsah/civka_filamentu.html",
+        "nazev": "🪀 Držák a adaptér cívky filamentu",
+        "popis": "Redukce otvoru cívky, stojan s ložisky a vodítko filamentu pro tisk",
+        "stav": "vyvoj",
+        "tagy": ["cívka", "filament", "redukce", "adaptér", "držák cívky", "stojan", "ložisko", "608", "sušicí box", "vodítko", "PTFE", "kladka", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },

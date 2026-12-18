@@ -3,7 +3,10 @@
    šipky – pro každou osu jedna, na straně obálky výběru přivrácené ke kameře. Najetí na
    šipku ukáže zrcadlený výsledek, klik ho provede (jeden krok Zpět) a režim
    zůstane, takže jde zrcadlit podle další osy. Esc nebo klik mimo šipky konec.
-   Zrcadlí se podle středu výběru, stejně jako v nabídce Zrcadlit. */
+   Zrcadlí se podle středu výběru, stejně jako v nabídce Zrcadlit.
+   Alt + klik na šipku (nebo nabídka Zrcadlit → Zrcadlená kopie): originál zůstane a přibude zrcadlená kopie
+   přes stěnu obálky na straně šipky – z poloviny dílu je souměrný celek. Je-li nastavený bod otáčení (P),
+   zrcadlí se kopie přes něj. */
 var MDL = globalThis.MDL = globalThis.MDL || {};
 (function (M) {
   'use strict';
@@ -50,6 +53,19 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (nahled != null && M.app.uprava) M.zrusUpravu();
       nahled = null;
     }
+    /** Zrcadlená kopie vybraných přes rovinu kolmou k ose: bod otáčení, jinak stěna obálky (strana ±1). */
+    M.zrcadlenaKopie = function (osa, strana = 1) {
+      if (M.app.uprava && M.zrusNahledy) M.zrusNahledy();
+      const uzly = M.vybraneVolne();
+      if (!uzly.length || M.app.uprava) return [];
+      const ob = M.obalkaVice(uzly);
+      const kde = M.app.pivot ? M.app.pivot[osa] : (strana < 0 ? ob.min[osa] : ob.max[osa]);
+      const r = M.zrcadliKopii(M.app.dok, uzly.map(u => u.id), osa, kde);
+      if (!r.kopie.length) return [];
+      M.zmenDokument(r.dok, 'Zrcadlená kopie ' + 'XYZ'[osa]);
+      M.nastavVyber(r.kopie);
+      return r.kopie;
+    };
 
     /** Dvojitá šipka (obrys) se středem c, ve směru jednotkového vektoru d na obrazovce. */
     function sipka(c, d, delka, sirka) {
@@ -85,7 +101,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           d = l > 1e-3 ? [d[0] / l, d[1] / l] : [0.7071, -0.7071];
           const g = el('g', { class: 'zrc' + (nahled === osa ? ' aktivni' : ''), 'data-osa': osa }, svg);
           el('path', { d: sipka(p, d, delka, sirka), fill: BARVY[osa], class: 'sipka-zrc' }, g);
-          el('title', {}, g).textContent = `Zrcadlit podle ${'XYZ'[osa]} (klik)`;
+          g.dataset.strana = strana;
+          el('title', {}, g).textContent = `Zrcadlit podle ${'XYZ'[osa]} (klik); Alt + klik = zrcadlená kopie vedle`;
         }
       }
     }
@@ -114,6 +131,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (e.button !== 0) return;
       // dotyk nemá najetí: rovnou provést
       if (document.activeElement && document.activeElement.matches('input, textarea')) document.activeElement.blur();
+      if (e.altKey) {
+        // Alt: originál nechat, zrcadlit kopii přes stěnu obálky na straně šipky
+        const g = e.target.closest('g.zrc');
+        zrusNahled();
+        M.zrcadlenaKopie(osa, +(g && g.dataset.strana) || 1);
+        poKliku = [e.clientX, e.clientY];
+        return;
+      }
       if (nahled !== osa) { zrusNahled(); zrcadli(osa, false); }
       zrcadli(osa, true);
       poKliku = [e.clientX, e.clientY];

@@ -29,7 +29,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       M.vysli('rezim', M.app.rezim);
       M.prekresli();
     };
+    // režimy, které kliknuté těleso mění: uvnitř otevřené skupiny nesmí sáhnout na těleso venku
+    // (nahradily by ho uzlem s novým id a ten by při zavření spadl do skupiny)
+    const MENI_TELESO = { plochou: 1, skicaNaPlose: 1, kapsaNaPlose: 1, vzorDer: 1, struktura: 1, textNaPlochu: 1, magnet: 1 };
     function klikVRezimu(zasah, px, py) {
+      if (zasah && MENI_TELESO[M.app.rezim] && M.jeVenku(M.app.dok, zasah.id)) { Dialog.info('Těleso je mimo právě upravovanou skupinu.'); return; }
       if (M.app.rezim === 'mereni' || M.app.rezim === 'poznamka') { M.klikDilna(zasah, px, py); return; }
       if (M.app.rezim === 'zarovnani') { M.klikZarovnani(zasah); return; }
       if (M.app.rezim === 'zrcadleni') { M.klikZrcadleni(zasah); return; }
@@ -134,7 +138,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     el.addEventListener('pointerdown', e => {
       if (e.button !== 0 || M.ovladaniBlokovano || M.gesto) return;
       const [px, py] = pixel(e);
-      const zasah = T.zasah(px, py);
+      // uvnitř otevřené skupiny se vybírají a posouvají jen její díly (režimy klikání berou všechna tělesa)
+      const zasah = T.zasah(px, py, { jenUvnitr: !M.app.rezim });
       // dotyk: tah prstem po prázdném místě otáčí pohledem (místo výběru obdélníkem)
       tah = { px, py, x: px, y: py, zasah, pridat: e.shiftKey || e.ctrlKey || e.metaKey, id: e.pointerId, druh: null, dotyk: e.pointerType === 'touch' };
       el.setPointerCapture(e.pointerId);
@@ -213,7 +218,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (planovano) return;
       requestAnimationFrame(() => {
         const b = kurzorBod; kurzorBod = null;
-        if (b && !tah) el.classList.toggle('nad-telesem', !!T.zasah(b[0], b[1]));
+        if (b && !tah) el.classList.toggle('nad-telesem', !!T.zasah(b[0], b[1], { jenUvnitr: !M.app.rezim }));
       });
     });
   };

@@ -1,5 +1,5 @@
 /* Knoflíky a hlavice – 3D náhled nad společnou scénou gen3d/scena.js (používá ho i stinitka).
-   nastav(dily, {tisk, novyPohled}) – díly {poz, idx, barva, barvy}; řez rovinou y = 0 ukáže kapsy a díry uvnitř;
+   nastav(dily, {tisk, novyPohled}) – díly {poz, idx, barva, barvy, kryti}; řez rovinou y = 0 ukáže kapsy a díry uvnitř;
    v tiskové poloze volitelně převisy barevně (stav.previsy, uhel z nastav({uhel})). */
 /* global THREE, G3D */
 (function () {
@@ -29,7 +29,9 @@
             mat.color.set(0xffffff); mat.vertexColors = true;
           }
         }
+        if (d.kryti != null && d.kryti < 1) { mat.transparent = true; mat.opacity = d.kryti; mat.depthWrite = false; }   // průsvitný díl (kontext sestavy), aby nezakryl to pod sebou
         const mesh = new THREE.Mesh(g, mat); mesh.userData.vlastniMat = true; mesh.userData.zakl = true;
+        if (mat.transparent) mesh.renderOrder = 2;
         s.skupina.add(mesh);
         const vn = new THREE.Mesh(g, s.matVnitrek); vn.visible = stav.rez; vn.userData.vnitrek = true; vn.userData.model = false;
         s.skupina.add(vn);

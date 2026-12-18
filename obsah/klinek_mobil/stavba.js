@@ -94,12 +94,25 @@
     const v = p.vypln, bok = o.poloha === 'bok', kapka = p.diry !== 'kruh';
     let prof = N.poly(o.P);
     const r = p.tvar.zaobleni;
-    if (r > 0.05) {
-      const z = N.kk(N.kk(prof.offset(-r, 'Round', 2, 24)).offset(r, 'Round', 2, 24));
+    let rPouzito = 0;
+    for (const rr of (p.druh === 'vlastni' ? [r, r / 2, r / 4] : [r])) {
+      if (!(rr > 0.05)) break;
+      const z = N.kk(N.kk(prof.offset(-rr, 'Round', 2, 24)).offset(rr, 'Round', 2, 24));
+      // vlastní profil: zaoblení (otevření o poloměr) by smazalo stěny tenčí než 2 r a zkrátilo ostré špičky – co po něm
+      // chybí, smí být jen tenké srpky v rozích (do 1,2 mm); jinak se zkusí menší poloměr
+      if (p.druh === 'vlastni') {
+        const zbytek = z.isEmpty() ? null : N.kk(N.kk(prof.subtract(z)).offset(-0.6, 'Round', 2, 12));
+        if (!zbytek || (!zbytek.isEmpty() && zbytek.area() > 0.05)) continue;
+        // úzký krček (údolí těsně nad základnou) nesmí zaoblení přetrhnout – díl musí zůstat z jednoho kusu
+        const kusu = cs => cs.decompose().map(c => (c.delete(), 1)).length;
+        if (kusu(z) > kusu(prof)) continue;
+      }
+      rPouzito = rr;
       if (!z.isEmpty() && z.area() > 0.6 * prof.area()) {
         // tisk spodkem dolů: spodní hrany nezaoblovat (zaoblení by viselo nad podložkou)
-        prof = o.poloha === 'bok' || p.druh === 'otocny' ? z : N.kk(z.add(N.kk(prof.intersect(N.obdelnik(-1e4, -1e4, 1e4, o.zDno + r + 0.01)))));
+        prof = o.poloha === 'bok' || p.druh === 'otocny' ? z : N.kk(z.add(N.kk(prof.intersect(N.obdelnik(-1e4, -1e4, 1e4, o.zDno + rr + 0.01)))));
       }
+      break;
     }
     // zóny, kde musí zůstat plný materiál (otvory se jim vyhnou o šířku okraje)
     const zony = [];
@@ -162,7 +175,8 @@
       const ca = Math.cos(a), sa = Math.sin(a), Q = (s2, nn) => [O[0] + ca * s2 - sa * nn, O[1] + sa * s2 + ca * nn];
       return N.poly([Q(s0, 0.5), Q(s1, 0.5), Q(s1, -d), Q(s0, -d)]);
     };
-    if (p.druh !== 'otocny') for (const kp of o.kapsy) zony.push(pas(kp.O, kp.alfa, kp.s0, kp.s1, kp.d));
+    // (poloha z druhé strany vlastního profilu: pás zrcadlit zpět do souřadnic profilu)
+    if (p.druh !== 'otocny') for (const kp of o.kapsy) zony.push(kp.c.flip ? N.kk(N.kk(pas(kp.O, kp.alfa, kp.s0, kp.s1, kp.d).mirror([1, 0])).translate([kp.c.dx, 0])) : pas(kp.O, kp.alfa, kp.s0, kp.s1, kp.d));
     if (o.prst) zony.push(pas([o.Cp[0], o.Cp[1]], o.alfa, o.prst.s - o.prst.R - 1, o.prst.s + o.prst.R + 1, o.prst.hl));
     // oblast pro otvory
     let diry = null, oblastCS = null;
@@ -174,7 +188,8 @@
       if (o.tpu) kuze = Math.max(kuze, o.tpu.hl + v.okraj);
       // otočný klín: kapsy jsou na různých čelech → silnější kůže všude (ostatní druhy chrání jen pás pod kapsou – viz zóny)
       if (o.kapsy.length && p.druh === 'otocny') kuze = Math.max(kuze, Math.max(...o.kapsy.map(k => k.d)) + v.okraj);
-      if (p.druh === 'otocny') R = N.kk(prof.offset(-Math.max(v.okraj, kuze), 'Round', 2, 24));
+      // otočný klín a vlastní profil: zařízení se může opírat o kteroukoli stěnu → kůže kolem dokola
+      if (p.druh === 'otocny' || p.druh === 'vlastni') R = N.kk(prof.offset(-Math.max(v.okraj, kuze), 'Round', 2, 24));
       else if (o.horni) R = N.kk(R.intersect(N.kk(podHornim(N, o.horni).offset(-kuze, 'Round', 2, 24))));
       if (p.druh === 'rampa') R = N.kk(R.intersect(N.obdelnik(o.C[0] + Math.max(kuze, v.okraj), -1000, 1e4, 1000)));
       // spodní pás (nožičky, podélná drážka)
@@ -183,7 +198,7 @@
       if (kb && kb.podelna) pas = Math.max(pas, kb.h);
       if (pas > 0) R = N.kk(R.intersect(N.obdelnik(-1e4, o.zDno + pas + v.okraj, 1e4, 1e4)));
       // příčka dvou podložek
-      if (o.pricka) R = N.kk(R.subtract(N.obdelnik(o.x1 - p.sirka.prickaD - v.okraj, -1000, 1e4, o.zDno + p.sirka.prickaH + v.okraj)));
+      if (o.pricka) R = N.kk(R.subtract(N.obdelnik(o.x1 - o.sir.prickaD - v.okraj, -1000, 1e4, o.zDno + o.sir.prickaH + v.okraj)));
       for (const z of zony) R = N.kk(R.subtract(N.kk(z.offset(zonaOkraj, 'Round', 2, 16))));
       if (!R.isEmpty() && R.area() > 4) {
         oblastCS = R;
@@ -242,7 +257,7 @@
     }
     const plny = prof;
     if (diry) prof = N.kk(prof.subtract(diry));
-    return { prof, plny, diry, oblast: oblastCS, stitky };
+    return { prof, plny, diry, oblast: oblastCS, stitky, zaobleni: rPouzito };
   }
   /** Vytažení profilu přes y0…y1 se sražením boků c (schody po ~0,2 mm). */
   function vytahni(N, cs, y0, y1, c, ostre) {
@@ -311,8 +326,8 @@
     }
     // kapsy fotoaparátu (v souřadnicích sestavy; otočný klín zpět do souřadnic profilu)
     for (const kp of o.kapsy) {
-      const c = kp.c, m = kapsaKamery(N, kp, bok, p.druh === 'otocny' && c.flip ? -1 : 1);
-      odeber.push(p.druh === 'otocny' ? zpetDoProfilu(N, m, c) : m);
+      const c = kp.c, natoceny = c.theta !== undefined, m = kapsaKamery(N, kp, bok, natoceny && c.flip ? -1 : 1);
+      odeber.push(natoceny ? zpetDoProfilu(N, m, c) : m);
     }
     // výřez na prst po stranách rampy: zářez do V s boky 45° (při tisku na boku bez stropu), hloubka hl pod rovinou telefonu
     if (o.prst) {
@@ -472,8 +487,8 @@
       const tela = o.pady.map(([ya, yb]) => prvky(N, p, o, K, vytahni(N, pr.prof, ya, yb, p.tvar.zkoseni, o.poloha !== 'bok'), ya, yb, pr));
       const tisk = (m, jm, naz, barva) => { const d = sit(kk, m, jm, naz, barva); sestava.push(d); return d; };
       if (o.pady.length > 1 && o.pricka) {
-        const prD = Math.min(p.sirka.prickaD, o.hloubka - 2);
-        const pricka = N.kvadr(o.x1 - prD, o.pady[0][1] - 1, o.zDno, o.x1, o.pady[1][0] + 1, o.zDno + p.sirka.prickaH);
+        const prD = Math.min(o.sir.prickaD, o.hloubka - 2);
+        const pricka = N.kvadr(o.x1 - prD, o.pady[0][1] - 1, o.zDno, o.x1, o.pady[1][0] + 1, o.zDno + o.sir.prickaH);
         const d = tisk(N.kk(N.M.union([...tela, pricka])), 'klin', nazevD, BARVY.dil);
         dily.push(doTisku(d, bok));
       } else if (o.pady.length > 1) {
@@ -507,18 +522,18 @@
       }
       // kontext: telefon v zvolené poloze, kabel, nabíječka, nožičky
       const iK = Math.min(o.konfig.length, Math.max(1, p.nahled.poloha)) - 1, c = o.konfig[iK];
-      const ctx = (m, jm, naz, barva) => { const d = sit(kk, m, jm, naz, barva); d.kontext = true; kontext.push(d); };
+      // sDilem = v souřadnicích dílu (kabel v drážce, nožičky) – v poloze z druhé strany se otočí s ním
+      const ctx = (m, jm, naz, barva, sDilem) => { const d = sit(kk, m, jm, naz, barva); d.kontext = true; d.sDilem = !!sDilem; kontext.push(d); };
       if (c) {
         const ph = telefonSit(N, kk, o, c);
         for (const d of ph) { d.kontext = true; kontext.push(d); }
       }
-      if (p.druh === 'otocny' && c) for (let i = 0; i < sestava.length; i++) sestava[i] = Object.assign(otocnyDoSestavy(sestava[i], c), { kontext: false });
       const kb = o.kabel;
       if (kb) {
         const rc = p.kabel.d / 2;
-        if (kb.podelna) ctx(N.vysunX(N.kruh(rc, kb.y, kb.zacvak ? o.zDno + kb.lem + kb.r : rc), o.x0 - 40, o.x1 + 40), 'kabel', 'Kabel', BARVY.kabel);
-        if (kb.pricna) ctx(N.vysunY(N.kruh(rc, kb.x, rc), -o.W / 2 - 30, o.W / 2 + 30), 'kabel', 'Kabel', BARVY.kabel);
-        if (kb.spona) ctx(N.vysunY(N.kruh(rc, o.x1 + kb.r + 0.2, o.zDno + kb.r + kb.spona.t), -o.W / 2 - 30, o.W / 2 + 30), 'kabel2', 'Kabel', BARVY.kabel);
+        if (kb.podelna) ctx(N.vysunX(N.kruh(rc, kb.y, kb.zacvak ? o.zDno + kb.lem + kb.r : rc), o.x0 - 40, o.x1 + 40), 'kabel', 'Kabel', BARVY.kabel, true);
+        if (kb.pricna) ctx(N.vysunY(N.kruh(rc, kb.x, rc), -o.W / 2 - 30, o.W / 2 + 30), 'kabel', 'Kabel', BARVY.kabel, true);
+        if (kb.spona) ctx(N.vysunY(N.kruh(rc, o.x1 + kb.r + 0.2, o.zDno + kb.r + kb.spona.t), -o.W / 2 - 30, o.W / 2 + 30), 'kabel2', 'Kabel', BARVY.kabel, true);
         if (kb.kon && c) {
           const k = kb.kon, ca = Math.cos(o.alfa), sa = Math.sin(o.alfa), O = [o.Cp[0], 0, o.Cp[1]];
           const kt = k.tl - 2 * p.kabel.vule, kw = k.w - 2 * p.kabel.vule;
@@ -532,14 +547,19 @@
         if (nb.typ === 'kruzek') cs = N.kk(cs.subtract(N.kruh(nb.Rv + 0.3, nb.s, 0)));
         ctx(N.vysunRam(cs, O, [ca, 0, sa], [0, 1, 0], [-sa, 0, ca], -nb.hl, -nb.hl + p.nabijecka.tl), 'nabijecka', nb.typ === 'kruzek' ? 'Magnetický kroužek' : 'Nabíječka', BARVY.nabijecka);
       }
-      for (const f of (p.druh === 'otocny' ? [] : o.nozicky)) ctx(N.vysunZ(N.kruh(f.r - 0.25, f.x, f.y), 0, p.protiskluz.nT), 'nozicka', 'Nožička', BARVY.nozicka);
+      for (const f of (p.druh === 'otocny' ? [] : o.nozicky)) ctx(N.vysunZ(N.kruh(f.r - 0.25, f.x, f.y), 0, p.protiskluz.nT), 'nozicka', 'Nožička', BARVY.nozicka, true);
+      // otočný klín a vlastní profil z druhé strany: díl (a co k němu patří) natočit do zvolené polohy
+      if (c && c.theta !== undefined) {
+        for (let i = 0; i < sestava.length; i++) sestava[i] = Object.assign(otocnyDoSestavy(sestava[i], c), { kontext: false });
+        for (let i = 0; i < kontext.length; i++) if (kontext[i].sDilem) kontext[i] = otocnyDoSestavy(kontext[i], c);
+      }
 
       // kalibrační vzorek drážky kabelu (zacvaknutí)
       const kalibrace = [];
       if (volby.kalibrace) kalibrace.push(...kalibracniVzorek(N, kk, p, K));
       const profilPolys = pr.prof.toPolygons().map(b => b.map(q => [q[0], q[1]]));
       const plnyPolys = pr.plny.toPolygons().map(b => b.map(q => [q[0], q[1]]));
-      return { dily, sestava: sestava.concat(kontext), kalibrace, profil: profilPolys, plny: plnyPolys, otvoru: pr.diry ? pr.diry.decompose().map(x => (x.delete(), 1)).length : 0, o, cas: Date.now() - t0 };
+      return { dily, sestava: sestava.concat(kontext), kalibrace, profil: profilPolys, plny: plnyPolys, zaobleni: pr.zaobleni, otvoru: pr.diry ? pr.diry.decompose().map(x => (x.delete(), 1)).length : 0, o, cas: Date.now() - t0 };
     } finally {
       for (const x of smaz) { try { x.delete(); } catch (e) { /* už uvolněno */ } }
     }
@@ -571,6 +591,9 @@
   /** Kontroly hotového modelu: těsná síť, jedno těleso, převisy v tiskové poloze. */
   function kontrolyModelu(p, model) {
     const H = [], f = (x, d) => G.fmt(x, d);
+    if (p.druh === 'vlastni' && p.tvar.zaobleni > 0.05 && model.zaobleni < p.tvar.zaobleni - 1e-9) {
+      H.push({ uroven: 'info', pole: ['tvar.zaobleni', 'geom.profil'], text: model.zaobleni > 0 ? `Zaoblení hran je zmenšené na ${f(model.zaobleni, 2)} mm – větší by smazalo tenkou stěnu profilu.` : 'Hrany profilu zůstaly ostré – zaoblení by smazalo tenkou stěnu profilu.' });
+    }
     for (const d of model.dily) {
       const k = KRAB.kontrolaSite(d.poz, d.idx);
       if (!k.uzavrena) H.push({ uroven: 'chyba', pole: [], text: `${d.nazev}: síť není uzavřená – export by sliceru vadil.` });

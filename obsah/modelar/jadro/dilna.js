@@ -140,7 +140,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (M.idOk(x.uzel) && Array.isArray(x.lokal) && x.lokal.length === 3 && x.lokal.every(v => typeof v === 'number' && isFinite(v))) {
           o.uzel = x.uzel; o.lokal = x.lokal.map(v => Math.round(v * 1e9) / 1e9);
           if (x.jedn) o.jedn = 1;
-        }
+        } else if (M.idOk(x.zpet)) o.zpet = x.zpet;      // dočasně volná: její skupina je otevřená k úpravě dílů
         return o;
       });
   };
@@ -185,10 +185,20 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       přichytí k tomu, co je teď na jejím místě (skupina, část); těleso smazané = poznámka zůstane na místě. */
   M.srovnejPoznamky = function (stary, novy) {
     const pozn = M.poznamky(novy);
-    if (!pozn.length || !pozn.some(p => p.uzel)) return novy;
+    if (!pozn.length || !pozn.some(p => p.uzel || p.zpet)) return novy;
     const stareIds = new Set(stary.uzly.map(u => u.id));
+    const otevrene = new Set();
+    for (let uv = novy.uvnitr; uv; uv = uv.rodic) otevrene.add(uv.skupina.id);
     let zmena = false;
     const out = pozn.map(p => {
+      if (!p.uzel && p.zpet) {
+        // poznámka skupiny, která byla otevřená: po zavření zpět ke skupině; skupina zanikla = volná natrvalo
+        const g = novy.uzly.find(x => x.id === p.zpet);
+        if (!g && otevrene.has(p.zpet)) return p;
+        zmena = true;
+        const q = Object.assign({}, p); delete q.zpet;
+        return g ? Object.assign(q, { uzel: g.id, lokal: doRamu(g, p.bod), jedn: 1 }) : q;
+      }
       if (!p.uzel) return p;
       const u1 = novy.uzly.find(x => x.id === p.uzel), u0 = stary.uzly.find(x => x.id === p.uzel);
       if (u1 && u0 === u1 && p.jedn) return p;                              // těleso beze změny
@@ -225,7 +235,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         }
       }
       zmena = true;
-      if (!cil) { const q = Object.assign({}, p, { bod: zaokr(svet) }); delete q.uzel; delete q.lokal; delete q.jedn; return q; }
+      if (!cil) {
+        const q = Object.assign({}, p, { bod: zaokr(svet) }); delete q.uzel; delete q.lokal; delete q.jedn;
+        if (otevrene.has(p.uzel)) q.zpet = p.uzel;        // skupina se jen otevřela k úpravě – po zavření se poznámka vrátí
+        return q;
+      }
       return Object.assign({}, p, { uzel: cil.id, lokal: doRamu(cil, svet), jedn: 1, bod: zaokr(svet) });
     });
     return zmena ? Object.assign({}, novy, { poznamky: out }) : novy;
