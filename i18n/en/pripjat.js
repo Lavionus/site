@@ -1,0 +1,23 @@
+// pripjat – en. Doplňuje _test/i18n_vytahni.py; null = zatím nepřeloženo.
+I18N.pridej('en', {
+  'Pripjať – opuštěná škola': 'Pripyat – abandoned school',
+  'PRIPJAŤ / ŠKOLA': 'PRIPYAT / SCHOOL',
+  'Plavecká hala': 'Swimming hall',
+  'Načítám školu…': 'Loading school…',
+  'Baterka (F)': 'Flashlight (F)',
+  'Baterka': 'Flashlight',
+  'Výška slunce': 'Sun elevation',
+  'Slunce': 'Sun',
+  'Ovládání': 'Controls',
+  'Celá obrazovka': 'Full screen',
+  'Průzkum školy': 'Explore the school',
+  'Choď pomocí WASD nebo šipek. Tažením se rozhlížej. Dvojklik zachytí myš, Esc ji uvolní. Shift zrychlí chůzi a F přepíná baterku.': 'Move with WASD or the arrow keys. Drag to look around. Double-click to capture the mouse and press Esc to release it. Hold Shift to run and press F to toggle the flashlight.',
+  'Na dotykové obrazovce se pohybuj levou páčkou a rozhlížej tažením vpravo.': 'On touchscreens use the left joystick to move and drag on the right to look around.',
+  'Do bazénu vedou schody. Dveřmi naproti oknům se dostaneš do chodby a tříd. Posuvníkem vyzkoušej, jak se mění stíny.': 'Take the stairs down into the pool. The doorway opposite the windows leads to the corridor and classrooms. Move the slider to change the shadows.',
+  'Zpět k bazénu': 'Return to the pool',
+  'Prohlídka potřebuje WebGL.': 'This tour requires WebGL.',
+  'Dno bazénu': 'Pool floor',
+  'Třída 101': 'Classroom 101',
+  'Třída 102': 'Classroom 102',
+  'Chodba': 'Corridor',
+});

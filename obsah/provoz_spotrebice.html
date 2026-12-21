@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💡 Co stojí provoz spotřebiče</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js"></script>
+<script src="provoz_spotrebice/jadro.js"></script>
+<style>
+/* barvy řad v grafech: provoz × pohotovostní režim, starý × nový (ověřeno na obou podkladech) */
+:root{ --rada1:#4f93ee; --rada2:#cf8f1f; }
+:root[data-theme="light"]{ --rada1:#2862bb; --rada2:#a06400; }
+
+body{background:var(--bg);color:var(--text);min-height:100vh;margin:0;padding:0;font-family:var(--font)}
+.container{max-width:1020px;margin:0 auto;padding:16px 14px 40px}
+.card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;min-width:0}
+h2{font-size:1.02rem;color:var(--accent);margin:0 0 14px}
+h3{font-size:.92rem;margin:0 0 10px;font-weight:600}
+label{display:block;font-size:.8rem;color:var(--text-faint);margin-bottom:5px}
+input,select{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:5px;color:var(--text);padding:8px;font-size:.93rem;font-family:inherit;box-sizing:border-box;min-width:0}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{background:var(--bg-control);color:var(--text);border:1px solid var(--border-strong);border-radius:5px;padding:8px 14px;cursor:pointer;font-size:.87rem;font-family:inherit}
+button:hover{background:var(--bg-hover)}
+button:disabled{opacity:.45;cursor:default}
+button.hlavni{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+button.hlavni:hover{background:var(--accent-hover)}
+button.smaz{border-color:var(--danger)}   /* červený jen rámeček: červený křížek na ploše tlačítka nemá kontrast 4,5:1 */
+a{color:var(--accent)}
+[hidden]{display:none!important}
+.jen-tisk{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+@media(max-width:760px){.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid,.grid3{grid-template-columns:1fr}}
+@media(max-width:380px){.grid4{grid-template-columns:1fr}}
+.pole{margin-bottom:12px;min-width:0}
+.dvoji{display:flex;gap:6px}
+.dvoji > *{min-width:0}
+.dvoji > select{flex:0 0 auto;width:auto;max-width:50%}
+.note{font-size:.8rem;color:var(--text-faint);margin:10px 0 0;line-height:1.55}
+.note b{color:var(--text-muted)}
+.mut{color:var(--text-muted)}
+.tlacitka{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.zaskrt{display:flex;align-items:center;gap:8px;font-size:.87rem;color:var(--text);margin:0;min-height:36px}
+.prepinac{display:inline-flex;border:1px solid var(--border-strong);border-radius:6px;overflow:hidden}
+.prepinac button{border:none;border-radius:0;padding:6px 12px}
+.prepinac button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff)}
+
+/* hlavička: lišta (základ v lista.css), záložky */
+.hlava{position:sticky;top:0;z-index:50}
+@media(max-height:520px){.hlava{position:static}}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;font-size:.84rem;white-space:nowrap;line-height:1.3}
+.tl:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover{background:var(--accent-hover)}
+.lista .vpravo{font-size:.76rem;color:var(--text-faint);white-space:nowrap;padding-left:8px;align-items:center}
+.lista .vpravo.zle{color:var(--danger)}
+@media(max-width:760px){.lista .txt{display:none}.lista .skup-nazev{display:none}.lista .skup{padding:2px 3px}}
+/* úzká lišta: nadpis se zkrátí třemi tečkami, tlačítka zůstanou vidět */
+.lista .skup-projekt{flex-shrink:1;min-width:110px;overflow:hidden}
+.lista .skup-projekt h1{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto;box-sizing:border-box}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.zalozky{display:flex;gap:2px;padding:0 8px;background:var(--bg-elevated);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.zalozky::-webkit-scrollbar{display:none}
+.zalozky button{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--text-muted);white-space:nowrap;flex-shrink:0}
+.zalozky button:hover{color:var(--text);background:var(--bg-hover)}
+.zalozky button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.zalozky .pocet{font-size:.72rem;background:var(--accent-soft);border-radius:9px;padding:0 6px;margin-left:4px}
+
+/* cena elektřiny */
+.cena-radek{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1.6fr);gap:13px;align-items:end}
+@media(max-width:620px){.cena-radek{grid-template-columns:1fr 1fr}.cena-radek .pole:last-child{grid-column:1/-1}}
+.orientacne{display:inline-block;font-size:.72rem;border:1px solid var(--warn);color:var(--text);border-radius:9px;padding:1px 8px;margin-left:6px;white-space:nowrap;font-weight:400}
+
+/* dlaždice s výsledky */
+.dlazdice{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.dl{border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-panel);padding:12px 14px;min-width:0}
+.dl .nad{font-size:.78rem;color:var(--text-faint)}
+.dl .cislo{font-size:1.3rem;font-weight:700;margin:2px 0 3px;overflow-wrap:anywhere}
+.dl .pod{font-size:.8rem;color:var(--text-muted);line-height:1.45}
+#poDlazdice{grid-template-columns:repeat(3,1fr)}
+@media(max-width:480px){.dlazdice,#poDlazdice{grid-template-columns:1fr 1fr;gap:8px}.dl{padding:9px 10px}.dl .cislo{font-size:1.12rem}}
+.dl.hlavni-dl{border-color:var(--accent);background:var(--accent-soft)}
+.dl.hlavni-dl .nad,.dl.hlavni-dl .pod{color:var(--text)}   /* na podbarvené dlaždici by ztlumený text neměl kontrast 4,5:1 */
+.priklady{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.priklady button{padding:5px 11px;border-radius:15px;font-size:.82rem}
+.priklady button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+
+/* hlášky a výsledek */
+.hlaska{border-radius:6px;padding:10px 12px;font-size:.86rem;margin-bottom:12px;line-height:1.5;border:1px solid var(--border-strong);background:var(--bg-panel)}
+.hlaska.varovani{border-color:var(--warn)}
+.hlaska.chyba{border-color:var(--danger)}
+.hlaska.info{background:var(--accent-soft)}
+.vysl{border:1px solid var(--accent);border-radius:var(--radius);padding:12px 14px;background:var(--accent-soft);margin-bottom:14px}
+.vysl.zle{border-color:var(--danger);background:var(--bg-panel)}
+.vysl.pozor{border-color:var(--warn);background:var(--bg-panel)}
+.vysl .veta{font-size:1.02rem;line-height:1.55;margin:0;font-weight:600}
+.vysl p{margin:6px 0 0;font-size:.86rem;line-height:1.55}
+.prazdno{font-size:.9rem;color:var(--text-muted);padding:18px 14px;text-align:center;border:1px dashed var(--border-strong);border-radius:var(--radius);margin-bottom:10px;line-height:1.6}
+.prazdno .tlacitka{justify-content:center;margin-top:10px}
+
+/* tabulky */
+.scroll{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bg-hover);white-space:nowrap}
+th{color:var(--text-muted);font-weight:600;font-size:.78rem}
+th.vlevo,td.vlevo{text-align:left}
+tfoot td{font-weight:700;border-top:1px solid var(--border-strong);border-bottom:none}
+#tabSpotrebice td.c-nazev{text-align:left;white-space:normal;min-width:170px}
+#tabSpotrebice td.c-nazev .jm{font-weight:600;overflow-wrap:anywhere}
+#tabSpotrebice .ks{font-size:.76rem;background:var(--accent-soft);border-radius:9px;padding:0 6px;margin-left:4px;white-space:nowrap}
+#tabSpotrebice .pod{font-size:.76rem;color:var(--text-faint);line-height:1.45;margin-top:2px}
+#tabSpotrebice td[data-popis]{font-weight:600}
+#tabSpotrebice td[data-popis] small{display:block;font-size:.76rem;font-weight:400;color:var(--text-faint);margin-top:2px}
+#tabSpotrebice tr.vyp td:not(.c-zap):not(.akce){opacity:.5}
+#tabSpotrebice td.c-zap{text-align:left;width:1%}
+#tabSpotrebice td.c-zap input{width:18px;height:18px;margin:0;vertical-align:middle}
+td.akce{white-space:nowrap;width:1%}
+td.akce button{padding:4px 9px;font-size:.84rem;margin-left:3px}
+.podil{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:110px}
+.podil .pruh{flex:1 1 60px;height:8px;background:var(--bg-input);border-radius:4px;overflow:hidden;min-width:40px}
+.podil .pruh i{display:block;height:100%;background:var(--rada1);border-radius:0 4px 4px 0}
+.podil .pct{min-width:3.2em;text-align:right}
+.radit{margin-left:auto;display:flex;align-items:center;gap:8px}
+.radit label{margin:0}
+.radit select{width:auto}
+/* telefon: součty po skupinách bez počtu kusů, měsíční částky a pruhu – ať se tabulka vejde */
+@media(max-width:560px){
+  #tabSkupiny th:nth-child(2),#tabSkupiny td:nth-child(2),#tabSkupiny th:nth-child(4),#tabSkupiny td:nth-child(4),#tabSkupiny .pruh{display:none}
+  #tabSkupiny .podil{min-width:0}
+  #tabSkupiny td.vlevo{white-space:normal}
+}
+/* telefon: řádky tabulky spotřebičů jako karty */
+@media(max-width:760px){
+  #tabSpotrebice thead{display:none}
+  #tabSpotrebice,#tabSpotrebice tbody,#tabSpotrebice tfoot{display:block}
+  #tabSpotrebice tr{display:grid;grid-template-columns:22px repeat(5,1fr);gap:4px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-panel);padding:10px;margin-bottom:8px;align-items:start}
+  #tabSpotrebice td{border:none;padding:2px 0;white-space:normal;text-align:left;min-width:0;width:auto}
+  #tabSpotrebice td.c-zap{grid-row:1;grid-column:1;padding-top:3px}
+  #tabSpotrebice td.c-nazev{grid-row:1;grid-column:2/-1;min-width:0}
+  #tabSpotrebice td[data-popis]{grid-column:span 2}
+  #tabSpotrebice td[data-popis]::before{content:attr(data-popis);display:block;font-size:.72rem;color:var(--text-faint);font-weight:400}
+  #tabSpotrebice td[data-popis] small{margin-top:0}
+  #tabSpotrebice td.c-podil{grid-column:1/-1}
+  #tabSpotrebice td.akce{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+  #tabSpotrebice td.akce button{margin:0;padding:7px 14px}
+  #tabSpotrebice tfoot tr{border-color:var(--border-strong)}
+  #tabSpotrebice tfoot td.prazdna{display:none}
+  .podil{justify-content:flex-start}
+}
+
+/* grafy */
+.graf{width:100%;min-width:0;position:relative}
+.graf svg{display:block;width:100%;height:auto;overflow:visible}
+.graf text{font-size:12px;fill:var(--text-muted);font-family:inherit}
+.graf text.silne{fill:var(--text);font-weight:600}
+.graf .mriz{stroke:var(--border);stroke-width:1}
+.graf .osa{stroke:var(--border-strong);stroke-width:1}
+.graf .r1{fill:var(--rada1)} .graf .r2{fill:var(--rada2)}
+.graf .c1{stroke:var(--rada1);fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.graf .c2{stroke:var(--rada2);fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.graf .b1{fill:var(--rada1);stroke:var(--bg-elevated);stroke-width:2} .graf .b2{fill:var(--rada2);stroke:var(--bg-elevated);stroke-width:2}
+.graf .zlom{stroke:var(--text-muted);stroke-width:1.5;stroke-dasharray:6 4}
+.graf .zasah{fill:transparent;cursor:default}
+.graf g.bod circle{opacity:0}
+.graf g.bod:hover circle{opacity:1}
+.graf g.radek:hover .r1,.graf g.radek:hover .r2,.graf g.sloupec:hover .r1,.graf g.sloupec:hover .r2{filter:brightness(1.18)}
+.legenda{display:flex;gap:16px;font-size:.8rem;color:var(--text-muted);flex-wrap:wrap;margin:8px 0 0}
+.legenda i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legenda i.l1{background:var(--rada1)} .legenda i.l2{background:var(--rada2)}
+.legenda i.cara{width:18px;height:0;border-top:2px dashed var(--text-muted);border-radius:0;vertical-align:3px}
+#bublina{position:fixed;z-index:80;pointer-events:none;background:var(--bg-panel);color:var(--text);border:1px solid var(--border-strong);border-radius:6px;box-shadow:var(--shadow);padding:6px 10px;font-size:.8rem;line-height:1.45;max-width:260px;white-space:pre-line}
+.r1,.r2,.podil .pruh i,.postup > div,.legenda i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* porovnání se skutečností */
+.postup{height:22px;border-radius:11px;background:var(--bg-input);border:1px solid var(--border);overflow:hidden}
+.postup > div{height:100%;background:var(--rada1);min-width:2px}
+.postup-popis{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--text-muted);margin:5px 0 12px;flex-wrap:wrap}
+
+/* tipy */
+.tip{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-left:4px solid var(--rada2);border-radius:var(--radius);background:var(--bg-panel);padding:10px 12px;margin-bottom:10px;font-size:.88rem;line-height:1.55}
+.tip .ik{font-size:1.2rem;line-height:1.2}
+.tip .telo{flex:1;min-width:0}
+.tip .telo p{margin:0}
+.tip .telo .mensi{font-size:.8rem;color:var(--text-muted);margin-top:4px}
+.tip .akce-tipu{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tip .akce-tipu button{padding:5px 11px;font-size:.82rem}
+.tip label.vrade{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:.82rem;color:var(--text-muted)}
+.tip label.vrade input{width:90px;padding:5px 7px}
+
+/* starý × nový */
+.dva{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.dva{grid-template-columns:1fr}}
+.panel{border:1px solid var(--border);border-top:3px solid var(--border-strong);border-radius:var(--radius);padding:14px;background:var(--bg-panel);min-width:0}
+.panel.p1{border-top-color:var(--rada1)} .panel.p2{border-top-color:var(--rada2)}
+.panel .vyjde{font-size:.88rem;margin:4px 0 0;padding-top:10px;border-top:1px solid var(--border)}
+.panel .vyjde b{font-size:1.1rem}
+details{margin-top:12px}
+details > summary{cursor:pointer;font-size:.86rem;color:var(--accent);padding:4px 0}
+.stitek-tridy{display:flex;gap:3px;margin:8px 0 12px;flex-wrap:wrap}
+.stitek-tridy span{flex:1 1 30px;text-align:center;font-weight:700;font-size:.82rem;padding:4px 0;border:1px solid var(--border-strong);border-radius:4px;background:var(--bg-panel);color:var(--text)}
+dl.pojmy{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:.84rem;margin:10px 0 0;line-height:1.5}
+dl.pojmy dt{font-weight:600;color:var(--text)}
+dl.pojmy dd{margin:0;color:var(--text-muted)}
+@media(max-width:480px){dl.pojmy{grid-template-columns:1fr;gap:2px}dl.pojmy dd{margin-bottom:8px}}
+.souvisi ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.souvisi li{border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-panel);padding:10px 12px;font-size:.84rem;line-height:1.5;color:var(--text-muted)}
+.souvisi a{font-weight:600;display:block;margin-bottom:2px}
+
+/* okno spotřebiče */
+dialog.okno{border:1px solid var(--border);border-radius:10px;padding:0;background:var(--bg-elevated);color:var(--text);width:min(680px,calc(100vw - 16px));max-width:none;max-height:calc(100vh - 16px);box-shadow:0 10px 40px rgba(0,0,0,.5);box-sizing:border-box}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+dialog.okno form{display:flex;flex-direction:column;max-height:calc(100vh - 18px)}
+.okno-hlava{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.okno-hlava h2{margin:0;flex:1}
+.okno-hlava button{padding:4px 10px}
+.okno-telo{padding:14px 16px;overflow-y:auto;flex:1;min-height:0}
+.okno-pata{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
+.okno-pata .nahled{flex:1 1 200px;font-size:.86rem;color:var(--text-muted);line-height:1.45;min-width:0}
+.okno-pata .nahled b{color:var(--text)}
+fieldset{border:1px solid var(--border);border-radius:var(--radius);padding:12px 12px 2px;margin:0 0 12px;min-width:0}
+legend{font-size:.8rem;color:var(--text-muted);padding:0 6px;font-weight:600}
+.naseptavac-obal{position:relative}
+.naseptavac{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:6px;box-shadow:var(--shadow);max-height:260px;overflow-y:auto;margin-top:2px}
+.naseptavac .sk{font-size:.7rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;padding:6px 10px 2px}
+.naseptavac button{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;background:none;border:none;border-radius:0;padding:7px 10px;font-size:.86rem}
+.naseptavac button small{color:var(--text-faint);white-space:nowrap}
+.naseptavac button:hover,.naseptavac button.akt{background:var(--accent-soft)}
+.mesice{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px}
+@media(max-width:480px){.mesice{grid-template-columns:repeat(4,1fr)}}
+.mesice label{display:flex;align-items:center;justify-content:center;gap:4px;margin:0;padding:6px 2px;border:1px solid var(--border);border-radius:5px;font-size:.8rem;color:var(--text);cursor:pointer;background:var(--bg-panel)}
+.mesice label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.mesice input{margin:0}
+.mini{padding:4px 10px;font-size:.8rem}
+
+/* tisk: jen přehled, světlé barvy, bez ovládacích prvků */
+body.tisk .hlava{position:static}
+body.tisk .jen-tisk{display:block}
+body.tisk .graf svg{width:680px;max-width:100%}
+@media print{
+  .lista .skup:not(.skup-projekt),.lista .vpravo,.zalozky,.nabidka,.jen-obrazovka,td.akce,th.akce,td.c-zap,th.c-zap,.akce-tipu,dialog,#bublina,.dlg-toasty,.souvisi,.prazdno .tlacitka,details > summary{display:none!important}
+  .jen-tisk{display:block}
+  .hlava{position:static}
+  .lista{border:none;padding:0 0 6px;background:none}
+  .container{max-width:none;padding:0}
+  .card,.dl,.tip,.panel,.vysl{break-inside:avoid}
+  .card{border-color:var(--border-strong)}
+  h2{break-after:avoid}
+  table{font-size:.74rem} th,td{padding:4px 5px}
+  #tabSpotrebice td.c-nazev{min-width:0}
+}
+</style>
+</head>
+<body>
+<header class="hlava">
+  <div class="lista" id="lista">
+    <div class="skup skup-projekt"><h1>💡 Co stojí provoz spotřebiče</h1></div>
+    <div class="skup" role="group" aria-label="Soubor"><span class="skup-nazev" aria-hidden="true">Soubor</span><div class="skup-tl">
+      <button class="tl" data-nabidka="nabSoubor" aria-haspopup="true" aria-expanded="false" title="Záloha, import, export do tabulky">📁<span class="txt"> Soubor</span> ▾</button>
+      <button class="tl" data-prikaz="tisk" title="Vytiskne přehled, který je právě vidět, bez ovládacích prvků">🖨<span class="txt"> Tisk</span></button>
+    </div></div>
+    <div class="skup" role="group" aria-label="Domácnost"><span class="skup-nazev" aria-hidden="true">Domácnost</span><div class="skup-tl">
+      <button class="tl hlavni-tl" data-prikaz="pridat" title="Přidat spotřebič do seznamu domácnosti">✚<span class="txt"> Přidat spotřebič</span></button>
+      <button class="tl" data-nabidka="nabDomacnost" aria-haspopup="true" aria-expanded="false" title="Ukázková domácnost, smazání seznamu">🏠<span class="txt"> Seznam</span> ▾</button>
+    </div></div>
+    <span class="vpravo" id="stavKratky" aria-live="polite"></span>
+  </div>
+  <div class="zalozky" role="tablist" id="zalozky">
+    <button role="tab" data-zal="rychly" aria-selected="true">Rychlý výpočet</button>
+    <button role="tab" data-zal="domacnost" aria-selected="false">Domácnost<span class="pocet" id="pocetSpotrebicu" hidden>0</span></button>
+    <button role="tab" data-zal="porovnani" aria-selected="false">Starý vs. nový</button>
+    <button role="tab" data-zal="napoveda" aria-selected="false">Nápověda</button>
+  </div>
+</header>
+
+<div id="nabSoubor" class="nabidka" hidden>
+  <button class="tl" data-prikaz="exportJson">💾 Uložit zálohu do souboru (JSON)</button>
+  <button class="tl" data-prikaz="importJson">📂 Načíst zálohu ze souboru (JSON)…</button>
+  <hr>
+  <button class="tl" data-prikaz="exportCsv">📤 Export přehledu do tabulky (CSV)</button>
+  <button class="tl" data-prikaz="tiskPrehled">🖨 Vytisknout přehled domácnosti</button>
+</div>
+<div id="nabDomacnost" class="nabidka" hidden>
+  <button class="tl" data-prikaz="pridat">✚ Přidat spotřebič…</button>
+  <button class="tl" data-prikaz="ukazka">✨ Vložit ukázkovou domácnost</button>
+  <hr>
+  <button class="tl" data-prikaz="smazVse">🗑 Smazat všechny spotřebiče…</button>
+  <button class="tl" data-prikaz="vychozi">↺ Vrátit všechno do výchozího stavu…</button>
+</div>
+<input type="file" id="souborJson" accept=".json,application/json" hidden aria-label="Soubor se zálohou">
+<div id="bublina" hidden></div>
+
+<div class="container">
+  <p class="jen-tisk note" id="tiskHlavicka" style="margin:0 0 12px"></p>
+
+  <!-- ===================== CENA ELEKTŘINY (společná všem výpočtům) ===================== -->
+  <div class="card jen-obrazovka" id="kartaCena">
+    <h2>Cena elektřiny <span class="orientacne">výchozí cena orientačně, stav k 12/2026</span></h2>
+    <div class="cena-radek">
+      <div class="pole"><label for="cenaVT" id="popisCenaVT">Cena za 1 kWh</label><input type="number" id="cenaVT" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="pole"><label for="mena">Měna</label><input type="text" id="mena" maxlength="6" list="meny" data-i18n="ne" autocomplete="off"></div>
+      <div class="pole"><label class="zaskrt" for="dvaTarify"><input type="checkbox" id="dvaTarify"> Mám dva tarify (vysoký a nízký)</label></div>
+    </div>
+    <datalist id="meny"><option value="Kč"><option value="€"><option value="zł"><option value="Ft"><option value="£"><option value="$"><option value="CHF"></datalist>
+    <div class="grid" id="poleNT" hidden>
+      <div class="pole"><label for="cenaNT">Cena za 1 kWh v nízkém tarifu (NT)</label><input type="number" id="cenaNT" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="pole"><label for="ntHodin">Nízký tarif platí hodin denně</label><input type="number" id="ntHodin" min="0" max="24" step="0.5" inputmode="decimal"></div>
+    </div>
+    <p class="note">Zadejte <b>celkovou cenu za 1 kWh včetně distribuce a daní</b>. Na ročním vyúčtování ji zjistíte tak, že sečtete všechny položky účtované za spotřebu
+      (silová elektřina, distribuce, systémové služby, daň z elektřiny – s DPH) a vydělíte je spotřebou v kWh.
+      Stálé měsíční platy (za jistič, za odběrné místo) se nepočítají – platíte je stejně, ať spotřebujete cokoli.</p>
+    <p class="note" id="pozTarify" hidden>U dvou tarifů zadejte u každého spotřebiče, jaká část jeho provozu připadá na nízký tarif. Pohotovostní režim běží celý den,
+      proto se mu nízký tarif počítá podle hodin, po které platí.</p>
+  </div>
+
+  <!-- ===================== RYCHLÝ VÝPOČET ===================== -->
+  <section class="zal" id="zal-rychly">
+    <div class="card">
+      <h2>Kolik stojí jedno zapnutí</h2>
+      <div class="priklady jen-obrazovka" id="rPriklady" role="group" aria-label="Příklady jedním klepnutím"></div>
+      <div class="grid3">
+        <div class="pole"><label for="rPrikon">Příkon</label>
+          <div class="dvoji"><input type="number" id="rPrikon" min="0" step="any" inputmode="decimal">
+            <select id="rJednotkaP" aria-label="Jednotka příkonu"><option value="W">W</option><option value="kW">kW</option></select></div></div>
+        <div class="pole"><label for="rDoba">Doba jednoho použití</label>
+          <div class="dvoji"><input type="number" id="rDoba" min="0" step="any" inputmode="decimal">
+            <select id="rJednotkaD" aria-label="Jednotka doby"><option value="min">minut</option><option value="h">hodin</option></select></div></div>
+        <div class="pole"><label for="rDenne">Kolikrát denně</label><input type="number" id="rDenne" min="0" step="any" inputmode="decimal"></div>
+      </div>
+      <div class="dlazdice" id="rVysledek" aria-live="polite"></div>
+      <p class="note" id="rPozn" hidden></p>
+      <p class="note" id="rVzorec"></p>
+      <div class="tlacitka jen-obrazovka" style="margin-top:12px"><button data-prikaz="rychlyDoSeznamu">✚ Přidat tenhle spotřebič do domácnosti</button></div>
+    </div>
+    <div class="card">
+      <h2>Kde vzít příkon</h2>
+      <p class="note" style="margin-top:0">Příkon ve wattech (W) je na výrobním štítku spotřebiče, v návodu nebo na adaptéru. Je to největší odběr – spotřebiče s termostatem
+        (trouba, žehlička, lednice, bojler, přímotop) ho berou jen část doby, kdy jsou zapnuté. U nich proto v záložce <b>Domácnost</b> zadejte i činitel využití,
+        nebo spotřebu rovnou změřte zásuvkovým wattmetrem. Příklady nahoře jsou orientační.</p>
+    </div>
+  </section>
+
+  <!-- ===================== DOMÁCNOST ===================== -->
+  <section class="zal" id="zal-domacnost" hidden>
+    <div class="card">
+      <h2>Spotřebiče v domácnosti</h2>
+      <div class="tlacitka jen-obrazovka" style="margin-bottom:12px">
+        <button class="hlavni" data-prikaz="pridat">✚ Přidat spotřebič</button>
+        <span class="radit"><label for="razeni">Řadit</label>
+        <select id="razeni">
+          <option value="naklady">podle nákladů</option>
+          <option value="nazev">podle názvu</option>
+          <option value="mistnost">podle místnosti</option>
+          <option value="zadani">jak byly zadány</option>
+        </select></span>
+      </div>
+      <div class="prazdno" id="prazdno" hidden>Seznam je zatím prázdný. Přidejte první spotřebič, nebo si vložte ukázkovou domácnost a čísla v ní přepište svými.
+        <div class="tlacitka"><button class="hlavni" data-prikaz="ukazka">✨ Vložit ukázkovou domácnost</button><button data-prikaz="pridat">✚ Přidat spotřebič</button></div>
+      </div>
+      <div id="seznamObal">
+        <table id="tabSpotrebice">
+          <thead><tr><th class="c-zap"><span aria-hidden="true">✓</span></th><th class="vlevo">Spotřebič</th><th>Za den</th><th>Za měsíc</th><th>Za rok</th><th>Podíl na nákladech</th><th class="akce"></th></tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <p class="note" id="pozSeznam">Hodnoty z katalogu jsou orientační – přepište je podle štítku, návodu nebo měření. Zaškrtávátko vlevo spotřebič dočasně vyřadí ze součtů (rychlé „co kdyby“ bez mazání).
+        Pod každou částkou je drobně spotřeba v kWh. „Za den“ a „za měsíc“ jsou průměry z celého roku: rok má 365 dní, měsíc je dvanáctina roku.</p>
+    </div>
+
+    <div id="vysledkyDomacnosti">
+      <div class="card">
+        <h2>Souhrn domácnosti</h2>
+        <div class="dlazdice" id="souhrn"></div>
+      </div>
+
+      <div class="card">
+        <h2>Největší žrouti</h2>
+        <div class="graf" id="grafZrouti"></div>
+        <div class="legenda"><span><i class="l1"></i>provoz</span><span><i class="l2"></i>pohotovostní režim</span></div>
+        <p class="note">Roční náklady jednotlivých spotřebičů. Přesná čísla jsou v tabulce nahoře.</p>
+      </div>
+
+      <div class="card">
+        <h2>Součty po skupinách</h2>
+        <div class="tlacitka jen-obrazovka" style="margin-bottom:10px">
+          <span class="prepinac" role="group" aria-label="Seskupit podle">
+            <button data-skupiny="mistnost" aria-pressed="true">Místnosti</button><button data-skupiny="kat" aria-pressed="false">Kategorie</button>
+          </span>
+        </div>
+        <div class="scroll"><table id="tabSkupiny">
+          <thead><tr><th class="vlevo" id="thSkupina">Místnost</th><th>Kusů</th><th>kWh za rok</th><th>Za měsíc</th><th>Za rok</th><th>Podíl</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Průběh během roku</h2>
+        <div class="graf" id="grafMesice"></div>
+        <div class="legenda"><span><i class="l1"></i>provoz</span><span><i class="l2"></i>pohotovostní režim</span></div>
+        <details id="detMesice"><summary>Ukázat čísla po měsících</summary>
+          <div class="scroll"><table id="tabMesice"><thead><tr><th class="vlevo">Měsíc</th><th>Dní</th><th>kWh</th><th>Náklady</th><th>Z toho pohotovostní režim</th></tr></thead><tbody></tbody></table></div>
+        </details>
+        <p class="note">Měsíce se liší počtem dní a hlavně sezónními spotřebiči (topení, klimatizace, bazén, vánoční osvětlení). Zálohy dodavateli jsou naproti tomu celý rok stejné.</p>
+      </div>
+
+      <div class="card">
+        <h2>Porovnání se skutečností</h2>
+        <div class="grid jen-obrazovka">
+          <div class="pole"><label for="skutecnost">Roční spotřeba podle vyúčtování (kWh)</label><input type="number" id="skutecnost" min="0" step="1" inputmode="decimal" placeholder="např. 3200"></div>
+        </div>
+        <div id="skutecnostVysledek"></div>
+      </div>
+
+      <div class="card">
+        <h2>Tipy podle vašich čísel</h2>
+        <div id="tipy"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STARÝ VS. NOVÝ ===================== -->
+  <section class="zal" id="zal-porovnani" hidden>
+    <div class="card">
+      <h2>Starý a nový spotřebič</h2>
+      <div class="dva">
+        <div class="panel p1">
+          <h3>Starý – ten, co máte</h3>
+          <div class="pole jen-obrazovka"><label for="stPrevzit">Převzít spotřebič ze seznamu domácnosti</label><select id="stPrevzit"></select></div>
+          <div id="stPole"></div>
+          <p class="vyjde">Spotřeba: <b id="stVyjde">–</b></p>
+        </div>
+        <div class="panel p2">
+          <h3>Nový – ten, co zvažujete</h3>
+          <div class="pole jen-obrazovka"><label for="noPrevzit">Převzít spotřebič ze seznamu domácnosti</label><select id="noPrevzit"></select></div>
+          <div id="noPole"></div>
+          <p class="vyjde">Spotřeba: <b id="noVyjde">–</b></p>
+        </div>
+      </div>
+      <p class="note">Nejjednodušší je roční spotřeba ze štítku obou spotřebičů. U starého bez štítku pomůže zásuvkový wattmetr – stačí měřit pár dní.
+        Oba spotřebiče se počítají při stejném užívání.</p>
+    </div>
+
+    <div class="card">
+      <h2>Pořízení a výhled</h2>
+      <div class="grid4">
+        <div class="pole"><label for="cenaNoveho">Cena nového (<span class="lmena" data-i18n="ne">Kč</span>)</label><input type="number" id="cenaNoveho" min="0" step="any" inputmode="decimal"></div>
+        <div class="pole"><label for="hodnotaStareho">Za kolik prodáte starý (<span class="lmena" data-i18n="ne">Kč</span>)</label><input type="number" id="hodnotaStareho" min="0" step="any" inputmode="decimal"></div>
+        <div class="pole"><label for="rust">Růst ceny elektřiny (% ročně)</label><input type="number" id="rust" min="-20" max="50" step="0.5" inputmode="decimal"></div>
+        <div class="pole"><label for="zivotnost">Životnost nového (roky)</label><input type="number" id="zivotnost" min="1" max="50" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="grid" id="polePoNT" hidden>
+        <div class="pole"><label for="poPodilNT">Podíl provozu v nízkém tarifu (%)</label><input type="number" id="poPodilNT" min="0" max="100" step="5" inputmode="decimal"></div>
+      </div>
+      <p class="note">Výkupní nebo zůstatková hodnota starého spotřebiče snižuje, kolik vás výměna opravdu stojí. Růst ceny elektřiny je váš odhad – nulou spočítáte návratnost při dnešní ceně.
+        Výchozí čísla (lednice 350 → 130 kWh ročně za 12 000 Kč) jsou jen příklad.</p>
+    </div>
+
+    <div class="card">
+      <h2>Vyplatí se výměna?</h2>
+      <div id="poVerdikt" aria-live="polite"></div>
+      <div class="dlazdice" id="poDlazdice"></div>
+      <h3 style="margin-top:18px">Náklady obou variant v čase</h3>
+      <div class="graf" id="grafNavratnost"></div>
+      <div class="legenda"><span><i class="l1"></i>nechat starý</span><span><i class="l2"></i>koupit nový</span><span id="legZlom"><i class="cara"></i>bod zlomu</span></div>
+      <details id="detRoky"><summary>Ukázat čísla po letech</summary>
+        <div class="scroll"><table id="tabRoky"><thead><tr><th class="vlevo">Rok</th><th>Cena za kWh</th><th>Starý za rok</th><th>Nový za rok</th><th>Starý celkem</th><th>Nový celkem</th><th>Rozdíl</th></tr></thead><tbody></tbody></table></div>
+      </details>
+      <p class="note">Čára nového začíná na pořizovací ceně a roste pomaleji. Kde se obě čáry protnou, výměna se zaplatila. Počítá se jen elektřina – opravy, voda
+        (u praček a myček) ani pohodlí v tom nejsou. A předpokládá se, že by starý spotřebič celou dobu vydržel; kdyby dosloužil dřív, kupovali byste nový tak jako tak.</p>
+    </div>
+
+    <div class="card">
+      <h2>Energetický štítek EU</h2>
+      <div class="stitek-tridy" data-i18n="ne" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+      <p class="note" style="margin-top:0">Od roku 2021 mají hlavní domácí spotřebiče (lednice a mrazáky, pračky, myčky, televize a monitory, světelné zdroje) štítek se stupnicí <b>A až G</b> bez plusů.
+        Stupnice je schválně přísná: i dobrý dnešní spotřebič bývá v třídě C až E a třída A je vzácná. U některých skupin výrobků se můžete ještě setkat se starší stupnicí A+++ až D –
+        třídy starého a nového štítku se nedají porovnávat písmeno proti písmenu. Hranice tříd se liší podle druhu výrobku, proto se vyplatí porovnávat přímo údaj o spotřebě:</p>
+      <dl class="pojmy">
+        <dt data-i18n="ne">kWh/annum</dt><dd>spotřeba za rok nepřetržitého provozu – lednice, mrazáky, vinotéky. Jde rovnou do výpočtu jako roční spotřeba.</dd>
+        <dt>kWh / 100 cyklů</dt><dd>spotřeba na sto cyklů úsporného (eco) programu – pračky, myčky, sušičky. Jiné programy a vyšší teploty berou víc.</dd>
+        <dt>kWh / 1000 h</dt><dd>spotřeba za tisíc hodin svícení nebo sledování – televize, monitory, žárovky. Číslo je zároveň průměrný příkon ve wattech.</dd>
+      </dl>
+      <h3 style="margin-top:16px">Přepočet údaje ze štítku na rok</h3>
+      <div class="grid3">
+        <div class="pole"><label for="stiTyp">Údaj na štítku</label>
+          <select id="stiTyp"><option value="rok">kWh za rok (kWh/annum)</option><option value="cykly100">kWh na 100 cyklů</option><option value="hod1000">kWh na 1000 hodin</option></select></div>
+        <div class="pole"><label for="stiHodnota">Hodnota ze štítku</label><input type="number" id="stiHodnota" min="0" step="any" inputmode="decimal" value="52"></div>
+        <div class="pole" id="poleStiUzivani"><label for="stiUzivani" id="popisStiUzivani">Cyklů týdně</label><input type="number" id="stiUzivani" min="0" step="any" inputmode="decimal" value="4"></div>
+      </div>
+      <p class="vyjde" style="font-size:.92rem;margin:0 0 10px" id="stiVysledek" aria-live="polite"></p>
+      <div class="tlacitka jen-obrazovka"><button data-prikaz="stitekStary">Použít pro starý spotřebič</button><button data-prikaz="stitekNovy">Použít pro nový spotřebič</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== NÁPOVĚDA ===================== -->
+  <section class="zal" id="zal-napoveda" hidden>
+    <div class="card">
+      <h2>Jak se počítá</h2>
+      <p class="note" style="margin-top:0"><b>Spotřeba</b> v kilowatthodinách = příkon v kilowattech × doba v hodinách. Spotřebič s příkonem 2 000 W tedy za půl hodiny spotřebuje 1 kWh.
+        <b>Náklady</b> = spotřeba × cena za kWh. Rok má ve výpočtu 365 dní, „za měsíc“ je dvanáctina roku; průběh během roku se počítá podle skutečného počtu dní v měsíci.</p>
+      <p class="note"><b>Způsoby zadání spotřeby</b></p>
+      <dl class="pojmy">
+        <dt>Příkon a doba provozu</dt><dd>pro spotřebiče, které berou pořád stejně: žárovka, televize, router, počítač. Dobu zadáte v hodinách denně a dnech v týdnu, nebo v hodinách týdně.</dd>
+        <dt>Spotřeba na cyklus</dt><dd>pračka, myčka, sušička, nabíjení kola nebo auta: kolik kWh vezme jeden cyklus a kolikrát týdně proběhne.</dd>
+        <dt>Roční spotřeba ze štítku</dt><dd>lednice a mrazák – číslo kWh/annum z energetického štítku platí pro celoroční provoz.</dd>
+        <dt>Změřeno wattmetrem</dt><dd>nejpřesnější: zásuvkový měřič ukáže, kolik kWh spotřebič vzal za dobu měření, a stránka to přepočítá na rok. Měřte aspoň jeden celý den, u pračky pár cyklů.</dd>
+        <dt>Příkon s termostatem</dt><dd>trouba, lednice, bojler, přímotop, klimatizace: plný příkon berou jen část zapnuté doby. Tu část udává <b>činitel využití</b> v procentech.</dd>
+      </dl>
+      <p class="note"><b>Činitel využití</b> říká, jakou část doby, kdy je spotřebič zapnutý, opravdu topí nebo chladí naplno. Orientačně: lednice 25–40 %, bojler 10–20 % (podle spotřeby teplé vody),
+        přímotop v zateplené místnosti 30–60 %, trouba a varná deska 40–60 %, žehlička kolem 50 %. Kdo má wattmetr, zjistí ho přesně: naměřené kWh ÷ (příkon v kW × doba měření v hodinách).</p>
+      <p class="note"><b>Pohotovostní režim</b> (standby) se počítá jen po dobu, kdy spotřebič neběží – nikdy se nepřekrývá s provozem. U roční spotřeby ze štítku a u měření wattmetrem
+        se nezadává, protože už je v naměřeném čísle. Jednotlivě jde o haléře, v součtu za celou domácnost a celý rok to bývají stovky.</p>
+      <p class="note"><b>Sezóna.</b> U topení, klimatizace nebo vánočního osvětlení zaškrtněte jen měsíce, kdy se používají. Provoz se počítá jen v nich. Pohotovostní režim běží mimo sezónu dál,
+        pokud nezvolíte, že spotřebič bývá mimo sezónu odpojený. Roční údaj ze štítku se při kratší sezóně úměrně zkrátí.</p>
+      <p class="note"><b>Dva tarify.</b> Kdo má nízký tarif (NT), zadá obě ceny a u každého spotřebiče podíl provozu v nízkém tarifu. Bojler spínaný hromadným dálkovým ovládáním má 100 %,
+        pračka puštěná kdykoli zhruba tolik, kolik hodin denně nízký tarif platí.</p>
+    </div>
+    <div class="card">
+      <h2>Data a soubory</h2>
+      <p class="note" style="margin-top:0">Všechno, co zadáte, zůstává jen ve vašem prohlížeči a ukládá se samo. <b>Záloha JSON</b> (nabídka Soubor) přenese seznam na jiný počítač nebo telefon.
+        <b>Export CSV</b> otevřete v Excelu nebo LibreOffice: oddělovač je středník, kódování UTF-8. <b>Tisk</b> vytiskne právě otevřený přehled bez ovládacích prvků.</p>
+      <p class="note">Výsledky jsou odhad: skutečná spotřeba závisí na tom, jak spotřebiče opravdu používáte, a příkony z katalogu jsou jen obvyklé hodnoty.
+        Výchozí cena elektřiny je orientační (stav k 12/2026) – přepište ji cenou ze svého vyúčtování.</p>
+    </div>
+  </section>
+
+  <!-- ===================== SOUVISÍ ===================== -->
+  <nav class="card souvisi" aria-labelledby="nadpisSouvisi">
+    <h2 id="nadpisSouvisi">Souvisí</h2>
+    <ul>
+      <li><a href="odecty.html" data-otevri="obsah/odecty.html">📟 Domácí odečty</a>Skutečná spotřeba z elektroměru po měsících, náklady a zálohy.</li>
+      <li><a href="tarif_spot.html" data-otevri="obsah/tarif_spot.html">⚡ Fixní, nebo spotový tarif?</a>Porovnání roční ceny elektřiny u fixní a spotové nabídky.</li>
+      <li><a href="offgrid_baterie.html" data-otevri="obsah/offgrid_baterie.html">🔋 Ostrovní systém</a>Návrh baterie, měniče a panelů podle spotřebičů.</li>
+    </ul>
+  </nav>
+</div>
+
+<!-- ===================== OKNO SPOTŘEBIČE ===================== -->
+<dialog class="okno" id="okno" aria-labelledby="oknoNadpis">
+  <form id="oknoForm" novalidate>
+    <div class="okno-hlava"><h2 id="oknoNadpis">Nový spotřebič</h2><button type="button" data-okno="zrus" aria-label="Zavřít" title="Zavřít">✕</button></div>
+    <div class="okno-telo">
+      <div id="oknoChyba"></div>
+      <div class="pole naseptavac-obal"><label for="spNazev">Název – začněte psát a vyberte z katalogu typických spotřebičů</label>
+        <input type="text" id="spNazev" maxlength="80" autocomplete="off" data-i18n="ne" role="combobox" aria-expanded="false" aria-controls="naseptavac" aria-autocomplete="list">
+        <div class="naseptavac" id="naseptavac" role="listbox" aria-label="Katalog typických spotřebičů" hidden></div>
+      </div>
+      <div class="grid3">
+        <div class="pole"><label for="spMistnost">Místnost (nepovinné)</label><input type="text" id="spMistnost" maxlength="40" list="mistnosti" autocomplete="off" data-i18n="ne"></div>
+        <div class="pole"><label for="spKat">Kategorie</label><select id="spKat"></select></div>
+        <div class="pole"><label for="spKusu">Počet kusů</label><input type="number" id="spKusu" min="1" max="999" step="1" inputmode="numeric"></div>
+      </div>
+      <datalist id="mistnosti"></datalist>
+
+      <fieldset><legend>Spotřeba</legend><div id="spPole"></div></fieldset>
+
+      <fieldset id="spStandbyObal"><legend>Pohotovostní režim (standby)</legend>
+        <div class="grid3">
+          <div class="pole"><label for="spStandbyW">Příkon v pohotovostním režimu (W)</label><input type="number" id="spStandbyW" min="0" step="any" inputmode="decimal"></div>
+          <div class="pole"><label for="spStandbyRezim">Jak dlouho</label>
+            <select id="spStandbyRezim"><option value="zbytek">celý zbytek dne</option><option value="hodiny">jen zadaný počet hodin</option></select></div>
+          <div class="pole" id="poleStandbyHod"><label for="spStandbyHod">Hodin denně v pohotovostním režimu</label><input type="number" id="spStandbyHod" min="0" max="24" step="any" inputmode="decimal"></div>
+        </div>
+        <p class="note" style="margin:0 0 12px" id="spStandbyPozn"></p>
+      </fieldset>
+
+      <fieldset><legend>Sezóna – měsíce, kdy se používá</legend>
+        <div class="mesice" id="spMesice"></div>
+        <div class="tlacitka" style="margin-bottom:12px">
+          <button type="button" class="mini" data-sezona="rok">Celý rok</button>
+          <button type="button" class="mini" data-sezona="topna">Topná sezóna (říjen–duben)</button>
+          <button type="button" class="mini" data-sezona="leto">Léto (červen–srpen)</button>
+        </div>
+        <div class="pole" id="poleMimoSezonu"><label for="spMimoSezonu">Mimo sezónu</label>
+          <select id="spMimoSezonu"><option value="standby">zůstává v zásuvce – pohotovostní režim běží dál</option><option value="odpojeno">je odpojený ze zásuvky</option></select></div>
+      </fieldset>
+
+      <div class="grid">
+        <div class="pole" id="polePodilNT"><label for="spPodilNT">Podíl provozu v nízkém tarifu (%)</label><input type="number" id="spPodilNT" min="0" max="100" step="5" inputmode="decimal"></div>
+        <div class="pole"><label for="spPozn">Poznámka (nepovinné)</label><input type="text" id="spPozn" maxlength="200" data-i18n="ne"></div>
+      </div>
+    </div>
+    <div class="okno-pata">
+      <div class="nahled" id="spNahled" aria-live="polite"></div>
+      <button type="button" data-okno="zrus">Zrušit</button>
+      <button type="submit" class="hlavni" id="spUlozit">Uložit</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="provoz_spotrebice/ui.js"></script>
+</body>
+</html>

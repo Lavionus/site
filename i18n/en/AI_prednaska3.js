@@ -9,7 +9,7 @@ I18N.pridej('en', {
   'Hotové šablony promptů pro domácnost, úřady, zahradu a zdraví. A cvičení „najdi chybu AI“.': 'Ready-made prompt templates for the home, paperwork, the garden and health. Plus a “spot the AI\'s mistake” exercise.',
   'Cíl: Odejít s pěti prompty, které zítra opravdu použijete.': 'Goal: Leave with five prompts you will actually use tomorrow.',
   '⬅ 1. díl: Úvod do AI': '⬅ Part 1: Introduction to AI',
-  '⬅ 2. díl: o půl roku dál': '⬅ Part 2: six months later',
+  '⬅ 2. díl: Svět AI – I': '⬅ Part 2: The World of AI – I',
   'Slovníček pojmů': 'Glossary of terms',
   'Workshop s notebooky': 'Workshop with laptops',
   'Šablona dobrého promptu': 'A good prompt template',

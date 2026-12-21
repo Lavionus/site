@@ -2987,6 +2987,13 @@ const KATALOG_SEKCE = [
         "tagy": ["elektřina", "spot", "spotová cena", "OTE", "fixace", "distribuční sazba", "ERÚ", "TDD", "energie", "cena elektřiny"]
       },
       {
+        "soubor": "obsah/provoz_spotrebice.html",
+        "nazev": "💡 Co stojí provoz spotřebiče",
+        "popis": "Spočítá, kolik stojí provoz spotřebičů, a porovná starý s novým",
+        "stav": "vyvoj",
+        "tagy": ["spotřeba", "elektřina", "příkon", "watt", "kWh", "standby", "pohotovostní režim", "energetický štítek", "návratnost", "domácnost", "účet za elektřinu", "wattmetr", "žrouti energie"]
+      },
+      {
         "soubor": "obsah/cable_sizing_calc.html",
         "nazev": "🔌 Dimenzování kabelu",
         "popis": "Spočítá úbytek napětí a doporučí průřez kabelu",
@@ -2997,6 +3004,13 @@ const KATALOG_SEKCE = [
           "úbytek napětí",
           "průřez"
         ]
+      },
+      {
+        "soubor": "obsah/pinouty.html",
+        "nazev": "📌 Pinouty konektorů",
+        "popis": "Zapojení vývodů běžných konektorů – USB, HDMI, RJ45, GPIO a další",
+        "stav": "vyvoj",
+        "tagy": ["pinout", "zapojení", "konektor", "vývody", "piny", "USB", "USB-C", "HDMI", "RJ45", "T568B", "RS-232", "jack", "XLR", "ATX", "GPIO", "Raspberry Pi", "Arduino", "OBD", "zásuvka přívěsu", "barvy vodičů"]
       },
       {
         "soubor": "obsah/ohm_calc.html",
@@ -3651,6 +3665,13 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne žeton, klíč nebo pouzdro na minci do zámku nákupního vozíku",
         "stav": "vyvoj",
         "tagy": ["žeton", "nákupní vozík", "mince", "klíčenka", "vyjímatelný klíč", "karabinka", "euro", "koruna", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/plnicka_kapsli.html",
+        "nazev": "💊 Plnička kapslí",
+        "popis": "Navrhne ruční plničku kapslí 000–5 s pěchovadlem a zavíracím lisem",
+        "stav": "vyvoj",
+        "tagy": ["kapsle", "plnička kapslí", "plnič kapslí", "léčivo", "bylinky", "doplňky stravy", "prášek", "dávka", "kalibrace", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -4360,6 +4381,13 @@ const KATALOG_SEKCE = [
         "tagy": ["dron", "simulátor", "let", "fpv", "kvadrokoptéra", "krajina", "3d", "focení", "závody", "letová škola", "vysílačka", "hra"]
       },
       {
+        "soubor": "obsah/pripjat.html",
+        "nazev": "🔦 Pripjať – opuštěná škola",
+        "popis": "Projdi 3D školu s prázdným bazénem a vyzkoušej světlo a stíny",
+        "stav": "vyvoj",
+        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka"]
+      },
+      {
         "soubor": "obsah/ostruvek.html",
         "nazev": "🏝️ Ostrůvek (three.js + Blender)",
         "popis": "3D procházka po ostrově, sbírej krystaly na čas",
@@ -4504,6 +4532,13 @@ const KATALOG_SEKCE = [
           "paměť",
           "karty"
         ]
+      },
+      {
+        "soubor": "obsah/postreh_karty.html",
+        "nazev": "👁️ Karty na postřeh",
+        "popis": "Vyrobí karty, kde mají každé dvě právě jeden společný symbol",
+        "stav": "vyvoj",
+        "tagy": ["postřeh", "karty", "společný symbol", "najdi dvojici", "hra k tisku", "vlastní obrázky", "karetní hra", "děti", "vystřihnout", "slovíčka", "projektivní rovina"]
       },
       {
         "soubor": "obsah/rock_paper_scissors.html",
@@ -5650,10 +5685,10 @@ const KATALOG_SEKCE = [
       },
       {
         "soubor": "obsah/AI_prednaska2.html",
-        "nazev": "🚀 Přednáška: AI o půl roku dál",
-        "popis": "Slidy o novinkách v AI: agenti, deepfaky a AI Act",
+        "nazev": "🚀 Přednáška: Svět AI – I",
+        "popis": "Novinky v AI: agenti, deepfaky, AI Act a oponentura reklamních slibů",
         "stav": "vyvoj",
-        "tagy": ["AI", "umělá inteligence", "přednáška", "pokračování", "novinky", "agenti", "deepfake", "AI Act", "Claude", "Gemini", "GPT", "pro laiky"]
+        "tagy": ["AI", "umělá inteligence", "přednáška", "pokračování", "novinky", "agenti", "deepfake", "AI Act", "Claude", "Gemini", "GPT", "pro laiky", "oponentura", "reklama", "doplňky stravy"]
       },
       {
         "soubor": "obsah/podvody.html",
@@ -5784,50 +5819,50 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/qr_prednaska.html",
         "nazev": "🔳 Přednáška: QR kódy naplno",
-        "popis": "Slidy a dílna: QR na web, platby, Wi-Fi, kontakty a jak nenaletět",
+        "popis": "Slidy a nápady: QR na web, platby, Wi-Fi, kontakty a jak nenaletět",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["přednáška", "workshop", "dílna", "QR kód", "QR platba", "SPAYD", "Wi-Fi QR", "vizitka", "vCard", "skenování", "čtečka QR", "quishing", "podvody", "parkovací automat", "palubenka", "eSIM", "dynamický QR kód", "oprava chyb", "mládež", "senioři", "rodiče"]
+        "tagy": ["přednáška", "QR kód", "QR platba", "SPAYD", "Wi-Fi QR", "vizitka", "vCard", "skenování", "čtečka QR", "quishing", "podvody", "parkovací automat", "palubenka", "eSIM", "dynamický QR kód", "oprava chyb", "mládež", "senioři", "rodiče"]
       },
       {
         "soubor": "obsah/pamet_prednaska.html",
         "nazev": "🧠 Přednáška: Telefon jako druhá paměť",
-        "popis": "Slidy a dílna: fotka místo poznámky, hledání ve fotkách, připomínky",
+        "popis": "Slidy a nápady: fotka místo poznámky, hledání ve fotkách, připomínky",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["přednáška", "workshop", "dílna", "paměť", "zapomínání", "fotky", "hledání ve fotkách", "Google Fotky", "účtenka", "záruka", "typový štítek", "parkování", "připomínky", "připomínka podle místa", "kalendář", "STK", "termíny", "poznámky", "nákupní seznam", "lokátor", "AirTag", "uzamčená složka", "senioři", "mládež", "kontrolní seznam"]
+        "tagy": ["přednáška", "paměť", "zapomínání", "fotky", "hledání ve fotkách", "Google Fotky", "účtenka", "záruka", "typový štítek", "parkování", "připomínky", "připomínka podle místa", "kalendář", "STK", "termíny", "poznámky", "nákupní seznam", "lokátor", "AirTag", "uzamčená složka", "senioři", "mládež", "kontrolní seznam"]
       },
       {
         "soubor": "obsah/doprava_prednaska.html",
         "nazev": "🚆 Přednáška: Doprava bez stresu",
-        "popis": "Slidy a dílna: spojení, zpoždění, jízdenky a parkování v telefonu",
+        "popis": "Slidy a nápady: spojení, zpoždění, jízdenky a parkování v telefonu",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["přednáška", "workshop", "dílna", "doprava", "spojení", "IDOS", "jízdní řád", "zpoždění vlaku", "poloha vlaku", "jízdenka v mobilu", "Můj vlak", "MHD", "parkování aplikací", "dálniční známka", "edalnice", "navigace", "kolony", "taxi", "sdílená kola", "palubní vstupenka", "sdílení polohy", "senioři", "mládež", "kontrolní seznam"]
+        "tagy": ["přednáška", "doprava", "spojení", "IDOS", "jízdní řád", "zpoždění vlaku", "poloha vlaku", "jízdenka v mobilu", "Můj vlak", "MHD", "parkování aplikací", "dálniční známka", "edalnice", "navigace", "kolony", "taxi", "sdílená kola", "palubní vstupenka", "sdílení polohy", "senioři", "mládež", "kontrolní seznam"]
       },
       {
         "soubor": "obsah/hlas_prednaska.html",
         "nazev": "🗣️ Přednáška: Mluv místo psaní",
-        "popis": "Dvě části s dílnou: mikrofon místo psaní a hlasový asistent",
+        "popis": "Dvě části: mikrofon místo psaní a hlasový asistent",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["přednáška", "workshop", "dílna", "soutěž", "hlas", "diktování", "hlasové zadávání", "Gboard", "hlasový asistent", "Gemini", "Siri", "WhatsApp", "Google Keep", "hlasová poznámka", "minutka", "budík", "připomínka", "předčítání", "přístupnost", "přepis řeči", "titulky", "nedoslýchaví", "hlasová zpráva", "senioři", "dyslexie", "stopky"]
+        "tagy": ["přednáška", "hlas", "diktování", "hlasové zadávání", "Gboard", "hlasový asistent", "Gemini", "Siri", "WhatsApp", "Google Keep", "hlasová poznámka", "minutka", "budík", "připomínka", "předčítání", "přístupnost", "přepis řeči", "titulky", "nedoslýchaví", "hlasová zpráva", "senioři", "dyslexie", "stopky"]
       },
       {
         "soubor": "obsah/klid_prednaska.html",
         "nazev": "🔕 Přednáška: Méně času na telefonu",
-        "popis": "Slidy a dílna: oznámení, režimy, spánek a limity – telefon jako sluha",
+        "popis": "Slidy a nápady: oznámení, režimy, spánek a limity – telefon jako sluha",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["přednáška", "workshop", "dílna", "čas u obrazovky", "digitální rovnováha", "závislost na mobilu", "oznámení", "nerušit", "soustředění", "režim spánku", "večerka", "stupně šedi", "časovač aplikací", "limity", "sociální sítě", "scrollování", "FOMO", "rodičovská kontrola", "rodina", "teenageři", "senioři", "kalkulačka času", "výzva"]
+        "tagy": ["přednáška", "čas u obrazovky", "digitální rovnováha", "závislost na mobilu", "oznámení", "nerušit", "soustředění", "režim spánku", "večerka", "stupně šedi", "časovač aplikací", "limity", "sociální sítě", "scrollování", "FOMO", "rodičovská kontrola", "rodina", "teenageři", "senioři", "kalkulačka času", "výzva"]
       },
       {
         "soubor": "obsah/platby_prednaska.html",
         "nazev": "📲 Přednáška: Platím telefonem",
-        "popis": "Slidy a dílna: Google Pay, Apple Pay a QR platba bezpečně",
+        "popis": "Slidy a nápady: Google Pay, Apple Pay a QR platba bezpečně",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["přednáška", "workshop", "dílna", "placení", "platba mobilem", "Google Pay", "Apple Pay", "Peněženka Google", "Apple Wallet", "hodinky", "NFC", "bezkontaktní platba", "token", "QR platba", "faktura", "terminál", "e-shop", "podvody", "kód z SMS", "falešný bankéř", "bazar", "peníze omylem", "ztracený telefon", "limity", "upozornění", "senioři", "teenageři", "simulátor"]
+        "tagy": ["přednáška", "placení", "platba mobilem", "Google Pay", "Apple Pay", "Peněženka Google", "Apple Wallet", "hodinky", "NFC", "bezkontaktní platba", "token", "QR platba", "faktura", "terminál", "e-shop", "podvody", "kód z SMS", "falešný bankéř", "bazar", "peníze omylem", "ztracený telefon", "limity", "upozornění", "senioři", "teenageři", "simulátor"]
       }
     ]
   },
