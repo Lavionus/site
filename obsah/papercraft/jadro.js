@@ -3,7 +3,8 @@
    Parsování OBJ(+MTL)/STL, sjednocení orientace stěn, zjednodušení (QEM),
    rozvinutí do roviny s kontrolou překryvů, ruční úpravy (rozpojit / spojit
    hranu, strana chlopně), chlopně, čísla spojů, rozmístění dílů na stránky
-   (natočení, ruční umístění), postup lepení a odhad papíru.
+   (natočení, ruční umístění), postup lepení a odhad papíru. Druhý pokus
+   o rozložení na archy dělá společné papir2d/archy.js (ARCHY).
    V prohlížeči window.PAPERCRAFT, v node require('./jadro.js').
 
    Souřadnice střihu: milimetry, osa y dolů (jako SVG/PDF). Stěna je na
@@ -11,10 +12,10 @@
    strana = vnějšek modelu, model se po slepení nezrcadlí.
    ============================================================ */
 (function (koren, tovarna) {
-  const API = tovarna();
+  const API = tovarna(typeof module !== 'undefined' && module.exports ? require('../papir2d/archy.js') : koren.ARCHY);
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else koren.PAPERCRAFT = API;
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (ARCHY) {
   'use strict';
 
   /* ---------------- vektorové utility ---------------- */
@@ -757,7 +758,7 @@
   function vychozi(o) {
     o = Object.assign({
       velikost: 80, chlopne: true, chlopenH: 7, chlopenTvar: 'lichobeznik', chlopenUhel: 45, chlopenStrana: 'auto',
-      cisla: true, cile: true, prahPlochy: 0.5, uhlyOhybu: false, ohybCary: 'plne', otacet: true, vypln: 'zadna',
+      cisla: true, cile: true, cislaChlopni: true, poradi: true, prahPlochy: 0.5, uhlyOhybu: false, ohybCary: 'plne', otacet: true, vypln: 'zadna',
       papir: { format: 'A4', orient: 'P', okraj: 10 },
     }, o || {});
     o.papir = papir(o.papir);
@@ -878,8 +879,21 @@
             const off = fsz * 0.9;
             const lx = mx + (c[0] - mx) / d * off, ly = my + (c[1] - my) / d * off;
             const cil = isls[1 - s];
-            const txt = (opt.cile && cil !== isl.idx) ? edgeNum + '→' + (cil + 1) : String(edgeNum);
-            isl.draw.labels.push({ x: lx, y: ly, text: txt, fs: fsz, join: edgeNum });
+            const cilTxt = (opt.cile && cil !== isl.idx) ? '→' + (cil + 1) : '';
+            const lb = { x: lx, y: ly, cil: cilTxt, fs: fsz, join: edgeNum };
+            if (opt.cislaChlopni && chosen && chosen.s === s) {   // číslo na chlopeň (po slepení zmizí), když se tam vejde
+              const o = chosen.t.obal, zub = opt.chlopenTvar === 'zubata', n = ven(rec);
+              const hh = Math.abs((o[1][0] - a[0]) * n[0] + (o[1][1] - a[1]) * n[1]) * (zub ? 0.45 : 1);
+              const L0 = dist2(a, b), L1 = dist2(o[1], o[2]), delka = String(edgeMap.size).length + cilTxt.length;   // číslo se ještě přečísluje – počítat s nejdelším
+              const plna = zub ? hh / 0.45 : hh;   // výška lichoběžníku (zuby začínají ve 45 %)
+              for (let f2 = 2.4; f2 >= 1.2; f2 -= 0.1) {
+                const v = Math.max(hh * 0.45, f2 * 0.45), horni = v + f2 * 0.4;
+                if (horni > hh || 0.6 * delka * f2 > L0 + (L1 - L0) * horni / plna) continue;
+                Object.assign(lb, { x: mx + n[0] * v, y: my + n[1] * v, fs: f2, osa: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI });
+                break;
+              }
+            }
+            isl.draw.labels.push(lb);
           }
         }
       } else {
@@ -890,6 +904,19 @@
         }
       }
     }
+
+    // čísla spojů podle pořadí lepení: 1, 2, 3… se lepí za sebou
+    const kroky = buildGuide({ islands, joins }), nova = new Map();
+    for (const k of kroky) for (const c of k.nums.concat(k.intra)) if (!nova.has(c)) nova.set(c, nova.size + 1);
+    for (const j of joins) j.num = nova.get(j.num);
+    joins.sort((a, b) => a.num - b.num);
+    for (const h of hrany.values()) if (h.typ === 'spoj') h.spoj = nova.get(h.spoj);
+    for (const isl of islands) {
+      for (const t of isl.draw.tabs) t.join = nova.get(t.join);
+      for (const c of isl.draw.cuts) if (c.join != null) c.join = nova.get(c.join);
+      for (const l of isl.draw.labels) { l.join = nova.get(l.join); l.text = l.join + l.cil; }
+    }
+    kroky.forEach((k, i) => { islands[k.isl].krok = i + 1; });
 
     // obal, natočení a meze dílů
     let plocha3D = 0, plocha2D = 0;
@@ -907,6 +934,7 @@
     }
     return {
       islands, joins, hrany, faceIsl, strom: st.rodic, pts2: st.pts2, V, T, normals, hlaseni,
+      kroky: kroky.map(k => Object.assign(k, { nums: k.nums.map(c => nova.get(c)).sort((a, b) => a - b), intra: k.intra.map(c => nova.get(c)).sort((a, b) => a - b) })),
       opt, name: mesh.name, sizeMM: opt.velikost, barvy: mesh.barvy || null,
       stats: {
         tris: T.length, islands: islands.length, cutEdges: edgeNum, plocha3D, plocha2D,
@@ -975,6 +1003,20 @@
       str.obsazeno.push([x, y, x + o.w, y + o.h]);
     }
     if (!pages.length) nova();
+    // druhý pokus: společné rozložení (ARCHY) s díly naležato i nastojato – použije se, jen když ušetří arch
+    if (ARCHY && auto.length === vysl.islands.length && !oversized.length && pages.length > 1) {
+      for (const lez of [false, true]) {
+        const pol = auto.map(isl => {
+          const v = [isl.autoU, isl.autoU + 90].map(u => ({ isl, u: u % 360, o: obdelnik(isl, u) })).filter(q => q.o.w <= P.availW + 1e-6 && q.o.h <= P.availH + 1e-6);
+          return vysl.opt.otacet && v.length > 1 && (v[0].o.w >= v[0].o.h) !== lez ? v[1] : v[0];
+        });
+        if (pol.some(q => !q)) continue;
+        const r = ARCHY.rozloz(pol.map(q => ({ w: q.o.w, h: q.o.h })), { w: P.w, h: P.h, okraj: M, mezera: MEZERA, otacet: false });
+        if (r.nevejde.length || r.archy.length >= pages.length) continue;
+        pages.length = 0;
+        for (const a of r.archy) pages.push({ placed: a.map(d => { const q = pol[d.i]; return { isl: q.isl, tx: d.x - q.o.bb[0], ty: d.y + POPISEK - q.o.bb[1], u: q.u }; }) });
+      }
+    }
     for (const p of pages) { p.placed.sort((a, b) => a.isl.idx - b.isl.idx); delete p.obsazeno; }
     pages.oversized = oversized.sort((a, b) => a - b);
     pages.papir = P;

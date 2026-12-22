@@ -456,17 +456,18 @@
   const esc = s => String(s).replace(/[<&"]/g, ch => ({ '<': '&lt;', '&': '&amp;', '"': '&quot;' }[ch]));
   function hlavicka(p, okraj, popis) {
     const w = p.sirka + 2 * okraj, h = p.vyska + 2 * okraj;
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${c3(w)}mm" height="${c3(h)}mm" viewBox="0 0 ${c3(w)} ${c3(h)}">\n<!-- ${esc(popis)} -->\n`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${c3(w)}mm" height="${c3(h)}mm" viewBox="0 0 ${c3(w)} ${c3(h)}">\n<!-- ${esc(popis)} -->\n`;
   }
   // velikost písma čísel v mm
   P.vyskaCisla = p => Math.max(2, Math.min(14, p.L0 * 0.28));
 
   // o = {barva, tloustka, cisla: bool, barvaCisel, okraj}
   P.svgRez = function (p, o) {
-    o = Object.assign({ barva: '#ff0000', tloustka: 0.01, cisla: false, barvaCisel: '#0000ff', okraj: 1 }, o || {});
+    o = Object.assign({ barva: '#ff0000', tloustka: 0.01, cisla: false, okraj: 1 }, o || {});
+    if (!o.barvaCisel) o.barvaCisel = /^#000/.test(o.barva) ? '#0000ff' : '#000000';   // řez a tisk nikdy stejnou barvou
     const m = (x, y) => [x + o.okraj, y + o.okraj], R = P.retezy(p);
     let s = hlavicka(p, o.okraj, `Puzzle ${p.kusy.length} dílků, ${c3(p.sirka)} × ${c3(p.vyska)} mm, 1:1 v mm; ${R.length} souvislých řezů, každá hrana jen jednou`);
-    s += `<g id="rez" fill="none" stroke="${o.barva}" stroke-width="${c3(o.tloustka)}" stroke-linecap="round" stroke-linejoin="round">\n`;
+    s += `<g id="REZ" inkscape:groupmode="layer" inkscape:label="REZ" fill="none" stroke="${o.barva}" stroke-width="${c3(o.tloustka)}" stroke-linecap="round" stroke-linejoin="round">\n`;
     for (const r of R) s += `<path d="${P.svgDRetez(p, r, m)}"/>\n`;
     s += '</g>\n';
     if (o.cisla) s += cislaSvg(p, (x, y) => m(x, y), o.barvaCisel);
@@ -474,17 +475,17 @@
   };
   function cislaSvg(p, m, barva) {
     const v = P.vyskaCisla(p);
-    let s = `<g id="cisla" fill="${barva}" font-family="Arial, Helvetica, sans-serif" font-size="${c3(v)}" text-anchor="middle" dominant-baseline="central">\n`;
+    let s = `<g id="TISK" inkscape:groupmode="layer" inkscape:label="TISK" fill="${barva}" font-family="Arial, Helvetica, sans-serif" font-size="${c3(v)}" text-anchor="middle" dominant-baseline="central">\n`;
     for (const k of p.kusy) { const q = m(k.stred[0], k.stred[1]); s += `<text x="${c3(q[0])}" y="${c3(q[1])}">${k.cislo}</text>\n`; }
     return s + '</g>\n';
   }
   // rub: zrcadlené rozmístění (čísla čitelná), obrys jen pro zarovnání
   P.svgRub = function (p, o) {
-    o = Object.assign({ barvaCisel: '#0000ff', barvaObrysu: '#00a000', okraj: 1 }, o || {});
+    o = Object.assign({ barvaCisel: '#000000', barvaObrysu: '#888888', okraj: 1 }, o || {});
     const m = (x, y) => [p.sirka - x + o.okraj, y + o.okraj];
-    let s = hlavicka(p, o.okraj, 'Rub puzzle – zrcadlené rozmístění čísel dílků (gravírovat/tisknout na zadní stranu), zelený obrys = jen zarovnání, neřezat');
+    let s = hlavicka(p, o.okraj, 'Rub puzzle – zrcadlené rozmístění čísel dílků (gravírovat/tisknout na zadní stranu), šedý obrys = jen zarovnání, neřezat');
     const obrys = P.retezy(p).filter(r => r.odkazy.every(([id]) => p.hrany[id].druh === 'okraj'));
-    s += `<g id="zarovnani" fill="none" stroke="${o.barvaObrysu}" stroke-width="0.1">\n`;
+    s += `<g id="POMOCNE" inkscape:groupmode="layer" inkscape:label="POMOCNE" fill="none" stroke="${o.barvaObrysu}" stroke-width="0.1">\n`;
     for (const r of obrys) s += `<path d="${P.svgDRetez(p, r, m)}"/>\n`;
     s += '</g>\n' + cislaSvg(p, m, o.barvaCisel);
     return s + '</svg>\n';
@@ -499,7 +500,7 @@
     q(0, 'ENDSEC');
     q(0, 'SECTION'); q(2, 'TABLES'); q(0, 'TABLE'); q(2, 'LAYER'); q(70, 2);
     q(0, 'LAYER'); q(2, 'REZ'); q(70, 0); q(62, 1); q(6, 'CONTINUOUS');
-    q(0, 'LAYER'); q(2, 'CISLA'); q(70, 0); q(62, 5); q(6, 'CONTINUOUS');
+    q(0, 'LAYER'); q(2, 'TISK'); q(70, 0); q(62, 7); q(6, 'CONTINUOUS');
     q(0, 'ENDTAB'); q(0, 'ENDSEC');
     q(0, 'SECTION'); q(2, 'ENTITIES');
     for (const ret of P.retezy(p)) {
@@ -513,7 +514,7 @@
       const v = P.vyskaCisla(p);
       for (const k of p.kusy) {
         const x = c3(k.stred[0]), y = c3(p.vyska - k.stred[1]);
-        q(0, 'TEXT'); q(8, 'CISLA'); q(10, x); q(20, y); q(30, 0); q(40, c3(v)); q(1, k.cislo); q(72, 1); q(11, x); q(21, y); q(31, 0); q(73, 2);
+        q(0, 'TEXT'); q(8, 'TISK'); q(10, x); q(20, y); q(30, 0); q(40, c3(v)); q(1, k.cislo); q(72, 1); q(11, x); q(21, y); q(31, 0); q(73, 2);
       }
     }
     q(0, 'ENDSEC'); q(0, 'EOF');

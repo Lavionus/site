@@ -5,6 +5,32 @@
   'use strict';
   const J = typeof module !== 'undefined' ? require('./jadro.js') : window.OrigamiJadro;
 
+  /* ---------- prostorové zakončení (3D náhled): (t, ohraničení hotového tvaru) → plošky [x, y dolů, výška] ---------- */
+  /** Krabička masu jako přesné tuhé plošky: stěny vstanou, rohy se složí dovnitř, cípy přejdou přes stěnu na dno.
+      Vrací i `papir` (rozvinuté body) – test jím ověřuje, že se nic nenatahuje. */
+  function masu3d(t) {
+    const h = Math.SQRT2 / 8, a = 2 * h, D = [], usek = (x, y) => Math.max(0, Math.min(1, (t - x) / (y - x))), fi = usek(0, 0.45) * Math.PI / 2 * 0.99999, psi = usek(0.45, 0.6), th = usek(0.6, 1) * Math.PI, tr = usek(0.75, 1) * Math.PI / 2, c = Math.cos(fi), s = Math.sin(fi);
+    const add = (papir, body, horni, z = 0, dx = 0, dy = 0) => { const P = papir.map(p => [0.5 + p[0], 0.5 + p[1]]); D.push({ papir: P, b: body.map(b => [0.5 + b[0] + dx, 0.5 + b[1] + dy, b[2] + z]), horni, nahoru: J.plocha(P) < 0, s: 0, f: { p: P }, m: null, poradi: 0 }); };
+    add([[-h, -h], [h, -h], [h, h], [-h, h]], [[-h, -h, 0], [h, -h, 0], [h, h, 0], [-h, h, 0]], true);
+    for (const k of [-1, 1]) { // levá a pravá stěna (dvojitá – cíp z blintzu leží uvnitř barvou nahoru)
+      const W = y => [k * (h + h * c), y, h * s]; add([[k * h, -h], [k * a, -h], [k * a, h], [k * h, h]], [[k * h, -h, 0], W(-h), W(h), [k * h, h, 0]], false, 0.002, -k * 0.003 * s); add([[k * h, -h], [k * a, -h], [k * a, h], [k * h, h]], [[k * h, -h, 0], W(-h), W(h), [k * h, h, 0]], true); add([[k * h, -h], [k * h, h], [0, 0]], [[k * h, -h, 0], [k * h, h, 0], [0, 0, 0]], false, 0.003);
+      // horní / dolní stěna, přeložený cíp a trojúhelník na dně
+      const T = x => [x, k * (h + h * c), h * s], v1 = [k * Math.cos(fi + th), Math.sin(fi + th)], E = x => { const q = T(x); return [x, q[1] + h * v1[0], q[2] + h * v1[1]]; }, q0 = E(0), spic = [0, q0[1] + h * k * Math.cos(fi + th - tr), q0[2] + h * Math.sin(fi + th - tr)];
+      add([[-h, k * h], [h, k * h], [h, k * a], [-h, k * a]], [[-h, k * h, 0], [h, k * h, 0], T(h), T(-h)], true); add([[-h, k * a], [h, k * a], [h, k * 3 * h], [-h, k * 3 * h]], [T(-h), T(h), E(h), E(-h)], true, 0.002, 0, -k * 0.006 * s); add([[-h, k * 3 * h], [h, k * 3 * h], [0, k * 4 * h]], [E(-h), E(h), spic], true, 0.005, 0, -k * 0.006 * s);
+      for (const m of [-1, 1]) { // roh: C na dně, W na boční stěně, R společný hřeben, S na horní stěně
+        const C = [m * h, k * h, 0], al = 1 / (1 + s * s), be = Math.sqrt(2 * s * s / (1 + s * s)), n = [-s * c, -s * c, c * c], nl = Math.hypot(...n), dg = [n[0] / nl, n[1] / nl, n[2] / nl], u = Math.PI / 4 * psi, d = psi ? [-Math.cos(Math.PI / 4 - u), -Math.sin(Math.PI / 4 - u), 0] : dg, L = [al * c + be * d[0], al * c + be * d[1], al * 2 * s + be * d[2]], R = [C[0] + m * h * L[0], C[1] + k * h * L[1], h * L[2]], Wb = [m * (h + h * c), k * h, h * s], S = T(m * h);
+        add([[m * h, k * h], [m * a, k * h], [m * a, k * a]], [C, Wb, R], true, 0, 0, -k * 0.002 * s); add([[m * h, k * h], [m * a, k * a], [m * h, k * a]], [C, R, S], true, 0, 0, -k * 0.003 * s); add([[m * h, k * a], [m * a, k * a], [m * h, k * 3 * h]], [S, R, E(m * h)], true, 0.001, 0, -k * 0.0045 * s);
+      }
+    }
+    return D;
+  }
+  /** Prostorová ploška bez zobrazení na papír; barva lícu míří ven z bodu st. */
+  function ven(b, st, horni = false) { const u = [0, 1, 2].map(i => b[1][i] - b[0][i]), v = [0, 1, 2].map(i => b[2][i] - b[0][i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], d = n[0] * (b[0][0] - st[0]) + n[1] * (b[0][1] - st[1]) + n[2] * (b[0][2] - st[2]); return { b, horni, nahoru: d < 0, s: 0, f: { p: [] }, m: null, poradi: 0 }; }
+  /** Vodní bomba: placatý čtverec se nafoukne do krychle. */
+  function bomba3d(t, o) { const a = 0.125, k = 0.03 + 0.97 * Math.sin(Math.PI / 2 * t), [x, y] = o.st, P = (i, j, l) => { const u = (i + j) * a * Math.SQRT1_2, w = (j - i) * a * Math.SQRT1_2; return [x + u * (1.42 - 0.42 * k), y + l * a * (1.2 - 0.2 * k), w * k]; }, S = []; for (const z of [-1, 1]) S.push([P(z, -1, -1), P(z, 1, -1), P(z, 1, 1), P(z, -1, 1)], [P(-1, z, -1), P(1, z, -1), P(1, z, 1), P(-1, z, 1)], [P(-1, -1, z), P(1, -1, z), P(1, 1, z), P(-1, 1, z)]); return S.map(b => ven(b, [x, y, 0])); }
+  /** Lodička: boky se rozestoupí a loďka stojí; plachta zůstane uprostřed. */
+  function lodicka3d(t, o) { const w = o.w / 2, H = o.h, d = 0.28 * o.w * Math.sin(Math.PI / 2 * t) + 0.004, x = o.st[0], y = o.y0, b = y + H, D = [], st = [x, y + H * 0.7, 0], fi = Math.PI / 2 * t, stoj = q => { const u = b - q[1]; return [q[0], b - H / 2 * (1 - Math.cos(fi)) - u * Math.cos(fi) + q[2] * Math.sin(fi), u * Math.sin(fi) + q[2] * Math.cos(fi)]; }; for (const k of [-1, 1]) { const A = [x - w, y + H * 0.42, 0], B2 = [x + w, y + H * 0.42, 0], M1 = [x - w * 0.35, y + H * 0.55, k * d], M2 = [x + w * 0.35, y + H * 0.55, k * d], K1 = [x - w * 0.5, b, k * d * 0.45], K2 = [x + w * 0.5, b, k * d * 0.45]; D.push(ven([A, M1, K1], st, true), ven([M1, M2, K2, K1], st, true), ven([M2, B2, K2], st, true), ven([[x - w * 0.5, y + H * 0.72, k * 0.003], [x + w * 0.5, y + H * 0.72, k * 0.003], [x, y, 0]], [x, y + H * 0.5, 0], true)); } D.push(ven([[x - w * 0.5, b, d * 0.45], [x + w * 0.5, b, d * 0.45], [x + w * 0.5, b, -d * 0.45], [x - w * 0.5, b, -d * 0.45]], st, true)); for (const m of [-1, 1]) D.push(ven([[x + m * w, y + H * 0.42, 0], [x + m * w * 0.5, b, d * 0.45], [x + m * w * 0.5, b, -d * 0.45]], st, true)); for (const q of D) q.b = q.b.map(stoj); return D; }
+
   /* ---------- pomocníci pro zápis kroků ---------- */
   const B = (x, y, s = 0) => st => J.bod(st, [x, y], s);
   const V = o => Object.assign({ op: 'prehyb', druh: 'udoli' }, o);
@@ -94,7 +120,7 @@
   pridej({
     id: 'poharek', nazev: 'Pohárek', emoji: '🥤', obtiznost: 1, papir: 'čtverec 15 × 15 cm a větší',
     popis: 'Klasický skládaný kelímek – opravdu udrží vodu. Ideální první model.',
-    listy: [{ rubNahoru: true }], uvod: [pootoc(45)], nahled3d: true,
+    listy: [{ rubNahoru: true }], uvod: [pootoc(45)],
     kroky: [
       V({ k: [B(1, 1), B(0, 0)], text: 'Barevnou stranou dolů, otočený jako kosočtverec. Přeložte napůl úhlopříčně – dolní roh k hornímu.' }),
       V({ cara: () => caraSmerem([1.2071, 0.5], [0.2929, -0.7071], [-0.2071, 0.5], [0.5, -0.2071]), strana: [1.2071, 0.5],
@@ -114,7 +140,7 @@
   pridej({
     id: 'vlastovka', nazev: 'Vlaštovka (šipka)', emoji: '✈️', obtiznost: 1, papir: 'A4',
     popis: 'Nejznámější papírové letadlo – rychlá štíhlá šipka.',
-    listy: [{ w: 1, h: A4H, rubNahoru: true }], nahled3d: true,
+    listy: [{ w: 1, h: A4H, rubNahoru: true }],
     kroky: [
       V({ cara: svisla(0.5), strana: [1, 0.5], rozlozit: true, text: 'List A4 na výšku. Přeložte napůl podélně a zase rozložte.' }),
       vice('Horní rohy přehněte ke středové rýze.',
@@ -146,7 +172,7 @@
   pridej({
     id: 'cepice', nazev: 'Čepice', emoji: '🎩', obtiznost: 1, papir: 'A4 nebo dvoustrana novin',
     popis: 'Malířská čepice z novin – stačí šest přehybů.',
-    listy: [{ w: 1, h: A4H, rubNahoru: false }], nahled3d: true,
+    listy: [{ w: 1, h: A4H, rubNahoru: false }],
     kroky: krokyCepice,
     hotovo: 'Hotovo – čepici rozevřete zespodu. Přečnívající rohy pruhu můžete zahnout dozadu.'
   });
@@ -154,7 +180,7 @@
   /* Lodička – pokračuje z čepice */
   const yH = A4H / 2, yP = A4H / 2 + 0.5; // vrchol a spodek čepice
   pridej({
-    id: 'lodicka', nazev: 'Lodička', emoji: '⛵', obtiznost: 2, papir: 'A4',
+    id: 'lodicka', konec3d: lodicka3d, nazev: 'Lodička', emoji: '⛵', obtiznost: 2, papir: 'A4',
     popis: 'Klasická lodička z čepice – dvakrát se rozevře a zmáčkne.',
     listy: [{ w: 1, h: A4H, rubNahoru: false }], vzor: false,
     kroky: krokyCepice.concat([
@@ -183,7 +209,7 @@
   pridej({
     id: 'tulipan', nazev: 'Tulipán', emoji: '🌷', obtiznost: 1, papir: 'čtverec 15 × 15 cm',
     popis: 'Jednoduchý květ tulipánu ze čtyř přehybů – i pro malé děti.',
-    listy: [{ rubNahoru: true }], uvod: [pootoc(45)], nahled3d: true,
+    listy: [{ rubNahoru: true }], uvod: [pootoc(45)],
     kroky: [
       V({ k: [B(0, 0), B(1, 1)], text: 'Barevnou stranou dolů jako kosočtverec. Horní roh přehněte k dolnímu – trojúhelník.' }),
       vice('Levý a pravý roh přehněte šikmo nahoru tak, aby cípy přečnívaly přes horní hranu.',
@@ -206,7 +232,7 @@
   pridej({
     id: 'kocka', nazev: 'Kočičí hlava', emoji: '🐱', obtiznost: 1, papir: 'čtverec 15 × 15 cm',
     popis: 'Kočičí hlavička se špičatýma ušima – stačí domalovat oči a fousky.',
-    listy: [{ rubNahoru: true }], uvod: [pootoc(45)], nahled3d: true,
+    listy: [{ rubNahoru: true }], uvod: [pootoc(45)],
     kroky: zakladHlavy.concat([
       usi(0.6, 'Cípy přehněte zpět nahoru a ven – budou z nich uši.'),
       H({ k: [[0.5, 0.5], [0.5, 0.62]], filtr: q => q[0] > 0.3 && q[0] < 0.7, text: 'Horní roh mezi ušima zahněte dozadu.' }),
@@ -219,7 +245,7 @@
   pridej({
     id: 'liska', nazev: 'Liščí hlava', emoji: '🦊', obtiznost: 1, papir: 'čtverec 15 × 15 cm (oranžový)',
     popis: 'Liščí hlava se špičatým čumákem a ušima do stran.',
-    listy: [{ rubNahoru: true }], uvod: [pootoc(45)], nahled3d: true,
+    listy: [{ rubNahoru: true }], uvod: [pootoc(45)],
     kroky: zakladHlavy.concat([
       usi(0.54, 'Cípy přehněte zpět nahoru a šikmo ven – uši.'),
       otoc()
@@ -231,7 +257,7 @@
   pridej({
     id: 'srdce', nazev: 'Srdce', emoji: '❤️', obtiznost: 1, papir: 'čtverec 15 × 15 cm (červený)',
     popis: 'Jednoduché srdíčko – na přání, jmenovky i do dopisu.',
-    listy: [{ rubNahoru: true }], uvod: [pootoc(45)], nahled3d: true,
+    listy: [{ rubNahoru: true }], uvod: [pootoc(45)],
     kroky: [
       V({ k: [B(0, 0), [0.5, 0.5]], text: 'Barevnou stranou dolů jako kosočtverec. Horní roh přehněte do středu.' }),
       V({ k: [B(1, 1), [0.5, (0.5 - S2 + 0.5) / 2]], text: 'Dolní roh přehněte nahoru až k horní hraně.' }),
@@ -248,7 +274,7 @@
   /* Krabička masu */
   const mx0 = 0.5 - S2 / 2, mx1 = 0.5 + S2 / 2; // čtverec po přeložení rohů a pootočení
   pridej({
-    id: 'masu', nazev: 'Krabička masu', emoji: '📦', obtiznost: 2, papir: 'čtverec 20 × 20 cm a větší (pevnější papír)',
+    id: 'masu', konec3d: masu3d, nazev: 'Krabička masu', emoji: '📦', obtiznost: 2, papir: 'čtverec 20 × 20 cm a větší (pevnější papír)',
     popis: 'Tradiční japonská krabička bez lepení. Ze dvou o něco různých čtverců složíte krabičku s víkem.',
     listy: [{ rubNahoru: true }],
     kroky: [
@@ -268,9 +294,9 @@
         const iso = (x, y, z) => [0.5 + (x - y) * 0.6, 0.65 + (x + y) * 0.32 - z * 0.75];
         const a = 0.5, h = 0.25;
         return [
-          { c: [iso(0, 0, 0), iso(a, 0, 0), iso(a, a, 0), iso(0, a, 0)], z: 0, lic: false },
-          { c: [iso(0, 0, 0), iso(a, 0, 0), iso(a, 0, h), iso(0, 0, h)], z: 1, lic: false },
-          { c: [iso(0, 0, 0), iso(0, a, 0), iso(0, a, h), iso(0, 0, h)], z: 1, lic: false },
+          { c: [iso(0, 0, 0), iso(a, 0, 0), iso(a, a, 0), iso(0, a, 0)], z: 0, lic: true },
+          { c: [iso(0, 0, 0), iso(a, 0, 0), iso(a, 0, h), iso(0, 0, h)], z: 1, lic: true },
+          { c: [iso(0, 0, 0), iso(0, a, 0), iso(0, a, h), iso(0, 0, h)], z: 1, lic: true },
           { c: [iso(a, 0, 0), iso(a, a, 0), iso(a, a, h), iso(a, 0, h)], z: 2, lic: true },
           { c: [iso(0, a, 0), iso(a, a, 0), iso(a, a, h), iso(0, a, h)], z: 2, lic: true }
         ];
@@ -283,7 +309,7 @@
   pridej({
     id: 'hvezdice', nazev: 'Hvězdice', emoji: '⭐', obtiznost: 1, papir: 'čtverec 15 × 15 cm',
     popis: 'Osmicípá dvoubarevná hvězdice z jednoho čtverce.',
-    listy: [{ rubNahoru: true }], nahled3d: true,
+    listy: [{ rubNahoru: true }],
     kroky: [
       vice('Barevnou stranou dolů. Přeložte obě úhlopříčky a rozložte.',
         V({ cara: [[0, 0], [1, 1]], strana: [1, 0], rozlozit: true }), V({ cara: [[1, 0], [0, 1]], strana: [0, 0], rozlozit: true })),
@@ -321,7 +347,7 @@
 
   /* Vodní bomba */
   pridej({
-    id: 'bomba', nazev: 'Vodní bomba', emoji: '🎈', obtiznost: 2, papir: 'čtverec 15 × 15 cm, tenký',
+    id: 'bomba', konec3d: bomba3d, nazev: 'Vodní bomba', emoji: '🎈', obtiznost: 2, papir: 'čtverec 15 × 15 cm, tenký',
     popis: 'Nafukovací kostka (balónek) – dá se do ní nalít voda.',
     listy: [{ rubNahoru: true }],
     kroky: [
@@ -413,7 +439,7 @@
   pridej({
     id: 'sonobe', nazev: 'Modul Sonobe', emoji: '🔷', obtiznost: 2, papir: 'čtverec 7,5 × 7,5 cm (z A4 jich vyjde víc)',
     popis: 'Základní modul modulárního origami – z 6 modulů krychle, z 12 hvězdný osmistěn, z 30 koule.',
-    listy: [{ rubNahoru: true }], nahled3d: true,
+    listy: [{ rubNahoru: true }],
     kroky: [
       V({ cara: svisla(0.5), strana: [1, 0.5], rozlozit: true, text: 'Barevnou stranou dolů. Přeložte napůl svisle a rozložte.' }),
       vice('Levou a pravou hranu přehněte ke středové rýze.', V({ cara: svisla(0.25), strana: [0, 0.5] }), V({ cara: svisla(0.75), strana: [1, 0.5] })),

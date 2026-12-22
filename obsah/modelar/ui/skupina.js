@@ -157,7 +157,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const v = M.vybraneUzly(), dok = M.app.dok;
       if (!v.length) return ['vlozit', 'tvary', '-', 'vybratVse', 'ukazatVse', 'izolovat', '-', 'zavritSkupinu', 'rovina', 'rovinaZrusit', 'mereni', '-', 'paleta'];
       const p = [];
-      if (v.length === 1 && v[0].druh === 'skupina') p.push('otevritSkupinu');
+      if (v.length === 1 && v[0].druh === 'skupina') p.push('otevritSkupinu', 'postup');
       if (v.length === 1 && v[0].druh === 'skica' && !v[0].zamceno) p.push('@skica');
       if (v.length === 1 && v[0].druh === 'sit' && !v[0].zamceno) p.push('opravitSit', 'zjednodusit');
       p.push('-', 'duplikovat', 'kopirovat', 'vlozit', '-', 'seskupit', 'rozdelit', 'teleso_dira', '-',

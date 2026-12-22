@@ -44,7 +44,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     /** Spustí výpočet geometrie skupiny / dílu ve workeru; výsledek (nebo chybu) zapíše do g. */
     function spust(gg, klic, uzel) {
-      M.spocitejSkupinu(uzel).then(d => {
+      const plati = () => geometrie.get(klic) === gg;      // mezikrok, který už nikdo neukazuje, se počítat nemusí
+      M.spocitejSkupinu(uzel, plati).then(d => {
+        if (!plati()) { if (uzel.druh === 'skupina') M.zapisVysledekSkupiny(klic, d.pozice); return; }
         gg.geom.setAttribute('position', new THREE.BufferAttribute(d.pozice, 3));
         gg.geom.setAttribute('normal', new THREE.BufferAttribute(d.normaly, 3));
         if (d.barvy) gg.geom.setAttribute('color', new THREE.BufferAttribute(d.barvy, 3));
@@ -54,6 +56,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (uzel.druh === 'skupina') M.zapisVysledekSkupiny(klic, d.pozice);
         T.hotovaGeometrie(klic);
       }, err => {
+        if (!plati()) return;
+        if (err.zastarale) { spust(gg, klic, uzel); return; }
         // zůstane náhled z plných dílů a stavový řádek ukáže chybu
         Object.assign(gg, { ceka: false, chyba: String(err.message || err), casChyby: Date.now() });
         naplnHrany(gg.hrany, gg.geom);

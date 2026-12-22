@@ -308,4 +308,9 @@ I18N.pridej('en', {
   'Líc a rub': 'Front and back',
   'Barevná a bílá strana papíru – barvy změníte v liště.': 'The coloured and the white side of the paper – change the colours in the toolbar.',
   'vlastní počet': 'custom number',
+  'Průběh skládání': 'Folding progress',
+  'Průběh skládání – tažením po celém postupu': 'Folding progress – drag through the whole sequence',
+  'přehraje vše.': 'plays everything.',
+  'ukáže skládání v prostoru – tažením ho otáčíte. Posuvníkem': 'shows the folding in space – drag to rotate it. With the slider',
+  'projedete celý postup vlastním tempem, dopředu i zpátky.': 'you go through the whole sequence at your own pace, forwards and backwards.',
 });

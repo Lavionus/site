@@ -389,9 +389,55 @@
     return sablona.includes('{url}') ? sablona.replace('{url}', encodeURIComponent(url)) : sablona + encodeURIComponent(url);
   }
 
+  /**
+   * Znaková sada stránky článku: hlavička Content-Type, jinak <meta charset> / http-equiv v prvních 4 kB, jinak UTF-8.
+   * (Proxy hlavičku často zahodí a pár starších webů pořád píše windows-1250.)
+   */
+  function znakovaSada(contentType, zacatek) {
+    const zHlavicky = /charset\s*=\s*["']?([\w-]+)/i.exec(contentType || '');
+    if (zHlavicky) return zHlavicky[1].toLowerCase();
+    const zMeta = /<meta[^>]+charset\s*=\s*["']?([\w-]+)/i.exec(zacatek || '');
+    return zMeta ? zMeta[1].toLowerCase() : 'utf-8';
+  }
+  /** HTML stránky z ArrayBufferu podle znakové sady; neznámý štítek = UTF-8. */
+  function dekodujHtml(buf, contentType) {
+    const bajty = new Uint8Array(buf);
+    let zacatek = '';
+    for (let i = 0; i < Math.min(bajty.length, 4096); i++) zacatek += String.fromCharCode(bajty[i]);
+    let sada = znakovaSada(contentType, zacatek);
+    if (sada === 'utf8') sada = 'utf-8';
+    try { return new TextDecoder(sada).decode(bajty); } catch (e) { return new TextDecoder('utf-8').decode(bajty); }
+  }
+  /**
+   * Je vytažený text víc než anotace z kanálu? Placené články a stránky, kde čtečka nenašla tělo, vrací
+   * jen úvod – pak nemá smysl tvářit se, že máme celý text.
+   */
+  function jenUvod(text, perex) {
+    const t = normalizuj(text).replace(/\s+/g, ' ').trim(), pr = normalizuj(perex).replace(/\s+/g, ' ').replace(/…$/, '').trim();
+    if (t.length < 350) return true;
+    return pr.length > 0 && t.length < pr.length * 1.6 && t.includes(pr.slice(0, 60));
+  }
+
+  /**
+   * Co místo článku přišlo: 'souhlas' = zeď souhlasu s cookies (MAFRA bez souhlasu pošle jen výzvu),
+   * 'predplatne' = placená zeď (Deník N/Denník N: úvod + „exkluzivním obsahem pro předplatitele“), jinak null.
+   * Obcházet se nic nesnaží – čtenář jen dostane poctivou zprávu, proč text chybí.
+   */
+  const ZED_SOUHLAS = /abyste mohli pokracovat, potrebujeme vedet, jakou formou|souhlas se zobrazovanim cilene reklamy|bez souhlasu s cookies|cookie wall/;
+  const ZED_PREDPLATNE = new RegExp(['obsahem pro predplatitel', 'obsahom pre predplatitel', 'jen pro predplatitele', 'len pre predplatitel',
+    'predplatte si', 'stante se predplatitelem', 'clanek je dostupny pouze', 'pokracovani clanku', 'zbytek clanku je',
+    'subscribe to continue', 'subscribe to read', 'for subscribers only', 'this article is for subscribers', 'to continue reading, ']
+    .join('|'));
+  function zamceno(text) {
+    const t = normalizuj(text).replace(/\s+/g, ' ');
+    if (ZED_SOUHLAS.test(t.slice(0, 600))) return 'souhlas';
+    if (ZED_PREDPLATNE.test(t.slice(-500))) return 'predplatne';
+    return null;
+  }
+
   const API = {
     normalizuj, kmeny, podobnost, stejneTema, seskup, rozeberDotaz, filtruj, zvyraznena, obsahuje,
-    hlavniTemata, souvisejici, jeClickbait, vIntervalu, klicOdkazu, idOdkazu, entity, vyrazSlov, urciRubriku, casRelativni, oddilyCasu, oddilPro, rozeberKanal, prezProxy, hash, zkrat, bezHtml,
+    hlavniTemata, souvisejici, jeClickbait, vIntervalu, klicOdkazu, idOdkazu, entity, vyrazSlov, urciRubriku, casRelativni, oddilyCasu, oddilPro, rozeberKanal, prezProxy, hash, zkrat, bezHtml, znakovaSada, dekodujHtml, jenUvod, zamceno,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else koren.ZPRAVY_JADRO = API;

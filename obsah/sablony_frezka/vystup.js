@@ -43,11 +43,8 @@
       const radky = [`${dil.id} – ${dil.nazev}`, dil.druh === 'sablona' ? `${dil.kop === 'vnejsi' ? 'VNĚJŠÍ' : 'VNITŘNÍ'} kopírování · ${vedP}` : vedP, dil.popis || ''].filter(Boolean);
       // umístit do volného místa v desce, jinak pod díl
       const h = 3, w = Math.max(...radky.map((r) => r.length)) * h * 0.52, hv = radky.length * h * 1.45;
-      let pos = null;
-      const plne = dil.deska.polys;
-      for (let y = ob.y1 - hv - 4; y >= ob.y0 + 3 && !pos; y -= 3) for (let x = ob.x0 + 4; x + w <= ob.x1 - 3; x += 3) {
-        if (G.plochaOblasti(G.rozdil([[[x - 1, y - 1], [x + w + 1, y - 1], [x + w + 1, y + hv + 1], [x - 1, y + hv + 1]]], plne)) < 1e-3) { pos = [x, y + hv - h]; break; }
-      }
+      const misto = G.volneMisto(dil.deska.polys, w, hv, { x0: ob.x0 + 4, x1: ob.x1 - 3, y0: ob.y0 + 3, y1: ob.y1 - hv - 4, krok: 3, o: 1, tol: 1e-3 });
+      const pos = misto && [misto[0], misto[1] + hv - h];
       const p0 = pos || [ob.x0, ob.y0 - 5];
       radky.forEach((r, i) => T(p0[0], p0[1] - i * h * 1.45, r, i ? 2.4 : h, 'l', 0, 'popis'));
     }

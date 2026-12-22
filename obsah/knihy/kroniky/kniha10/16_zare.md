@@ -360,7 +360,7 @@ Ne. To nevěděla jistě. Jora četla v Páté. Jora tady seděla s Tesuem. A v 
 
 „Jinde ne,“ řekla.
 
-Nolu se dívala na západ, odkud přišli, a na východ, kde byla Čtvrtá, a mezi tím byl jen les, a les byl tmavý. Nikde žádná záře. Jen ta jedna, za nimi, v propasti, slabá a rudá.
+Nolu se dívala na východ, odkud přišli a kde byla Čtvrtá, a mezi tím byl jen les, a les byl tmavý. Nikde žádná záře. Jen ta jedna, za nimi, v propasti, slabá a rudá.
 
 Zvedla ruce do světla té záře. Černé. Mastné.
 

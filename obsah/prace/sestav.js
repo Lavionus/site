@@ -13,6 +13,13 @@
     'agentura', 'anonymni', 'eures', 'url'];
   const ZDROJ = 'MPSV / Úřad práce ČR – otevřená data „Volná místa za celou ČR“ (data.mpsv.cz); souřadnice RÚIAN © ČÚZK';
 
+  /* Podklady mají minimální mzdu podle roku; chybí-li rok, platí poslední známá. (Dřív jedno číslo.) */
+  function minimalniMzda(podleRoku, rok) {
+    if (typeof podleRoku === 'number') return podleRoku;
+    const roky = Object.keys(podleRoku).map(Number).sort((a, b) => a - b);
+    return podleRoku[roky.filter(x => x <= rok).pop() || roky[0]];
+  }
+
   /* {id: 'Smennost/jednoSm'} → 'jednoSm' */
   const kod = o => (o && o.id ? o.id.slice(o.id.indexOf('/') + 1) : null);
   const text = o => ((o && o.cs) || '').replace(/\r\n/g, '\n').trim();
@@ -146,7 +153,7 @@
       const meta = {
         datum: datum.slice(0, 10), sestaveno: new Date().toISOString().slice(0, 16),
         pocet: radky.length, mist: radky.reduce((s, r) => s + r[14], 0), davky: DAVKY,
-        zdroj: ZDROJ, minimalni: P.minimalni, pole: POLE, priznaky: PRIZNAKY,
+        zdroj: ZDROJ, minimalni: minimalniMzda(P.minimalni, new Date().getFullYear()), pole: POLE, priznaky: PRIZNAKY,
         vzdelani: nazvy(P.vzdelani), smennost: nazvy(P.smennost), vztahy: nazvy(P.vztahy),
         vhodnost: nazvy(P.vhodnost), vyhody: nazvy(P.vyhody), vyhodyKod: P.vyhody.map(x => x[0]),
         uroven: nazvy(P.uroven), obory: P.obory,
@@ -163,8 +170,8 @@
   /* Proudové dělení {"polozky":[{…},{…}]} na jednotlivé inzeráty (celý soubor má ~190 MB,
      najednou by se do paměti telefonu nevešel). vloz(kus textu) → pole textů objektů. */
   function delic() {
-    let hloubka = 0, vRetezci = false, unik = false, zbytek = '';
-    return function vloz(kus) {
+    let hloubka = 0, vRetezci = false, unik = false, zbytek = '', zacalo = false;
+    function vloz(kus) {
       const s = zbytek + kus;
       const ven = [];
       let zacatek = zbytek ? 0 : -1;
@@ -184,11 +191,27 @@
         }
       }
       zbytek = zacatek >= 0 ? s.slice(zacatek) : '';
+      if (kus) zacalo = true;
       return ven;
-    };
+    }
+    vloz.uplne = () => zacalo && hloubka === 0 && !vRetezci;   // false = soubor skončil uprostřed
+    return vloz;
   }
 
-  const api = { novy, delic, DAVKY, POLE, PRIZNAKY };
+  /* Kdy se který inzerát poprvé objevil: { id: čas }. Známe to jen u těch, které přibyly od prvního stažení
+     (první sada se nebere jako nová). Zmizelé inzeráty se zapomenou. */
+  function poprve(stareId, drive, noveId, ted) {
+    const ven = {};
+    if (!stareId) return ven;
+    const znam = new Set(stareId);
+    for (const id of noveId) {
+      if (!znam.has(id)) ven[id] = ted;
+      else if (drive && drive[id]) ven[id] = drive[id];
+    }
+    return ven;
+  }
+
+  const api = { novy, delic, poprve, minimalniMzda, DAVKY, POLE, PRIZNAKY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else koren.PRACE_SESTAV = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -377,10 +377,13 @@
   /* ---------- snímek pro kreslení (2D i 3D) ---------- */
   /** Seznam polygonů {b: [[x,y,h]...], horni: bool (vidíme horní stranu listu), s, f (ploška – kvůli ryskám), poradi}.
       t ∈ [0,1] = průběh animace kroku. */
+  /** Rozestup vrstev ve 3D: u mnoha vrstev menší, aby se složený model nerozjel. */
+  function tloustka(krok) { if (krok.tl) return krok.tl; const z = Math.max(1, ...[krok.pred, krok.po].filter(Boolean).flatMap(st => st.facety.map(f => f.z))); return (krok.tl = Math.min(0.004, 0.03 / z)); }
   function snimek(krok, t) {
     const a = krok && krok.anim;
-    const zakladni = st => st.facety.map(f => ({ b: polohaFacety(f).map(q => [q[0], q[1], f.z * 0.004]), horni: vidimeHorniStranu(f), s: f.s, f, m: f.m, poradi: f.z }));
+    const zakladni = st => st.facety.map(f => ({ b: polohaFacety(f).map(q => [q[0], q[1], f.z * T]), horni: vidimeHorniStranu(f), s: f.s, f, m: f.m, poradi: f.z }));
     if (!krok) return [];
+    const T = tloustka(krok);
     if (a && a.typ === 'vice' && t > 0 && t < 1) {
       const n = a.casti.length, i = Math.min(n - 1, Math.floor(t * n));
       return snimek(a.casti[i], t * n - i);
@@ -395,11 +398,11 @@
       const cos = Math.cos(th), sin = Math.sin(th);
       return a.kusy.map((k, i) => {
         const c = polohaFacety(k);
-        if (!a.pohyb.has(i)) return { b: c.map(q => [q[0], q[1], k.z * 0.004]), horni: vidimeHorniStranu(k), s: k.s, f: k, m: k.m, poradi: k.z };
+        if (!a.pohyb.has(i)) return { b: c.map(q => [q[0], q[1], k.z * T]), horni: vidimeHorniStranu(k), s: k.s, f: k, m: k.m, poradi: k.z };
         const b = c.map(q => {
           const d = dot(sub(q, a.cara.o), a.cara.n);
           const r = sub(q, mulS(a.cara.n, d * (1 - cos)));
-          return [r[0], r[1], k.z * 0.004 + smer * d * sin];
+          return [r[0], r[1], k.z * T + smer * d * sin];
         });
         const horni = vidimeHorniStranu(k) === (cos >= 0);
         // pořadí kreslení: nad (údolí) / pod (hora) ostatními, po polovině obrácené
@@ -414,8 +417,8 @@
       const cos = Math.cos(Math.PI * t), sin = Math.sin(Math.PI * t);
       return krok.pred.facety.map(f => {
         const b = polohaFacety(f).map(q => a.osa === 'x'
-          ? [q[0], a.st[1] + (q[1] - a.st[1]) * cos, f.z * 0.004 * cos - (q[1] - a.st[1]) * sin]
-          : [a.st[0] + (q[0] - a.st[0]) * cos, q[1], f.z * 0.004 * cos + (q[0] - a.st[0]) * sin]);
+          ? [q[0], a.st[1] + (q[1] - a.st[1]) * cos, f.z * T * cos - (q[1] - a.st[1]) * sin]
+          : [a.st[0] + (q[0] - a.st[0]) * cos, q[1], f.z * T * cos + (q[0] - a.st[0]) * sin]);
         const m = Math.abs(cos) < 1e-3 ? null : mZBodu(f.p.slice(0, 3), b.slice(0, 3).map(q => [q[0], q[1]]));
         return { b, horni: vidimeHorniStranu(f) === (cos >= 0), s: f.s, f, m, poradi: cos >= 0 ? f.z : -f.z };
       });
@@ -424,11 +427,60 @@
       const R = rotaceM(a.st, a.uhel * t);
       return krok.pred.facety.map(f => {
         const m = slozM(R, f.m);
-        return { b: f.p.map(p => { const q = ap(m, p); return [q[0], q[1], f.z * 0.004]; }), horni: vidimeHorniStranu(f), s: f.s, f, m, poradi: f.z };
+        return { b: f.p.map(p => { const q = ap(m, p); return [q[0], q[1], f.z * T]; }), horni: vidimeHorniStranu(f), s: f.s, f, m, poradi: f.z };
       });
     }
     // prolnutí: obě sady s průhledností
     return zakladni(krok.pred).map(x => Object.assign(x, { pruhl: 1 - t })).concat(zakladni(krok.po).map(x => Object.assign(x, { pruhl: t, poradi: x.poradi + 1e4 })));
+  }
+
+  /* ---------- snímek pro 3D: klíčové stavy se opravdu skládají ---------- */
+  /** Průnik dvou konvexních polygonů (v souřadnicích papíru). */
+  function prunikKonv(P, Q) {
+    const s = plocha(Q) > 0 ? 1 : -1;
+    for (let i = 0; i < Q.length && P.length > 2; i++) {
+      const a = Q[i], e = jedn(sub(Q[(i + 1) % Q.length], a));
+      P = rozdelPoly(P, P.map(p => cross(e, sub(p, a)) * s))[0];
+    }
+    return P.length > 2 && Math.abs(plocha(P)) > 1e-9 ? P : null;
+  }
+  /** Rozdělí konvexní polygon na trojúhelníky n × n; vrací {tri: [[A, B, C]…], obrys: [body]}. */
+  function zjemni(p, n) {
+    const tri = [], obrys = [], c = teziste(p);
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i], b = p[(i + 1) % p.length], g = (u, v) => add(c, add(mulS(sub(a, c), u / n), mulS(sub(b, c), v / n)));
+      for (let k = 0; k < n; k++) obrys.push(lerp(a, b, k / n));
+      for (let u = 0; u < n; u++) for (let v = 0; u + v < n; v++) { tri.push([g(u, v), g(u + 1, v), g(u, v + 1)]); if (u + v < n - 1) tri.push([g(u + 1, v), g(u + 1, v + 1), g(u, v + 1)]); }
+    }
+    return { tri, obrys };
+  }
+  /** Díly společné oběma stavům kroku a znaménko zdvihu pro každou souvislou pohyblivou skupinu. */
+  function dilyPrechodu(krok) {
+    if (krok.dily3d) return krok.dily3d;
+    const A = krok.pred.facety, B = krok.po.facety, D = [], zs = Math.max(1, ...A.map(f => f.z), ...B.map(f => f.z));
+    for (const f of A) for (const g of B) { if (f.s !== g.s) continue; const p = prunikKonv(f.p, g.p); if (!p) continue; const posun = q => delka(sub(ap(g.m, q), ap(f.m, q))); D.push(Object.assign({ p, f, g, hybe: Math.max(...p.map(posun)) > 1e-6, sk: -1 }, zjemni(p, 3))); }
+    let sk = 0;
+    for (const d of D) { if (d.sk >= 0 || !d.hybe) continue; const F = [d], C = []; d.sk = sk; while (F.length) { const x = F.pop(); C.push(x); for (const y of D) if (y.sk < 0 && y.hybe && y.f.s === x.f.s && x.p.some((a, i) => y.p.some((b, j) => { const h = spolecnaHrana(a, x.p[(i + 1) % x.p.length], b, y.p[(j + 1) % y.p.length]); return h && Math.max(...h.map(q => delka(sub(ap(x.g.m, q), ap(x.f.m, q))))) > 1e-6; }))) { y.sk = sk; F.push(y); } }
+      let v = 0, w = 0; for (const x of C) { const o = Math.abs(plocha(x.p)); v += o * (x.f.z + x.g.z); w += o; } const zn = v / w >= zs * 0.7 ? 1 : -1; for (const x of C) x.zn = zn; sk++; }
+    return (krok.dily3d = D);
+  }
+  /** Jako snimek(), ale prolnutí nahrazuje pohybem: bod jde po půlkružnici ze staré polohy do nové – u přehybu
+      podle přímky je to přesně otočení, u rozevření kapsy spojité vyklenutí. Plošky mají navíc `tri` (trojúhelníky). */
+  function snimek3d(krok, t, konec3d) {
+    const a = krok && krok.anim;
+    if (a && a.typ === 'vice' && t > 0 && t < 1) { const n = a.casti.length, i = Math.min(n - 1, Math.floor(t * n)); return snimek3d(a.casti[i], t * n - i, konec3d); }
+    const T3 = tloustka(krok);
+    if (konec3d && a && a.typ === 'prolnuti' && t > 0) return konec3d(t, ohraniceni(krok.po.facety));
+    if (!a || a.typ !== 'prolnuti' || t <= 0 || t >= 1) return snimek(krok, t);
+    const e = (1 - Math.cos(Math.PI * t)) / 2, sn = Math.sin(Math.PI * t);
+    if (![...krok.pred.facety, ...krok.po.facety].some(f => f.nemap)) return dilyPrechodu(krok).map(d => {
+      const f = q => { const A = ap(d.f.m, q), B = ap(d.g.m, q), v = delka(sub(B, A)); return [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e, (d.f.z + (d.g.z - d.f.z) * t) * T3 + (d.hybe ? d.zn * v / 2 * sn : 0)]; };
+      const tri = d.tri.map(T => T.map(f)), T = tri[0], sm = (T[1][0] - T[0][0]) * (T[2][1] - T[0][1]) - (T[1][1] - T[0][1]) * (T[2][0] - T[0][0]);
+      return { b: d.obrys.map(f), tri, horni: (sm > 0) === (plocha(d.tri[0]) > 0), s: d.f.s, f: d.f, m: null, poradi: 0 };
+    });
+    // obrázek bez zobrazení na papír: přední a zadní vrstvy se rozevřou od sebe, v půlce se tvar vymění
+    const st = t < 0.5 ? krok.pred : krok.po, o = ohraniceni(st.facety), c = Math.abs(Math.cos(Math.PI * t)), zp = (Math.max(...st.facety.map(f => f.z))) / 2;
+    return st.facety.map(f => { const z = zjemni(polohaFacety(f), 4), zn = f.z >= zp ? 1 : -1, g = q => [o.st[0] + (q[0] - o.st[0]) * c, q[1], f.z * T3 + zn * (o.w / 2 - Math.abs(q[0] - o.st[0])) * sn * 0.8]; return { b: z.obrys.map(g), tri: z.tri.map(T => T.map(g)), horni: vidimeHorniStranu(f), s: f.s, f, m: null, poradi: 0 }; });
   }
 
   /* ---------- kreslení do SVG ---------- */
@@ -759,7 +811,7 @@
     plocha, teziste, obsahujeBod, rozdelPoly, orizniUsecku, spolecnaHrana,
     novyStav, kopieStavu, polohaFacety, ohraniceni, normalizujZ, bod, vyres,
     caraOperace, prehyb, otoc, pootoc, klicovyStav, ryskyZeSousedstvi, pridejRysky, proved, sestav,
-    snimek, BARVY, ramec, svgPolygony, svgZnacky, svgKroku, sipka, sipkaRovna, symbolOtoceni,
+    snimek, snimek3d, dilyPrechodu, prunikKonv, zjemni, BARVY, ramec, svgPolygony, svgZnacky, svgKroku, sipka, sipkaRovna, symbolOtoceni,
     vzorPrehybu, stranaPapiru, A4, rozvrzeni, maxCtverec, zrcadliPozici, VZORY, vzorSvg, svgVzoruPrehybu,
     SONOBE, rozdelBarvy, stranekModulu, POMLCKY
   };

@@ -572,4 +572,5 @@ I18N.pridej('en', {
   'konečky prstů': 'fingertips',
   'dlaní': 'palm',
   'matici': 'the nut',
+  'Vlastní rozměr {jm} ({s} mm) je menší než závit {vel} – zadejte skutečnou velikost, nebo 0 pro rozměr podle normy.': 'The custom size of the {jm} ({s} mm) is smaller than the {vel} thread – enter the real size, or 0 for the standard one.',
 });

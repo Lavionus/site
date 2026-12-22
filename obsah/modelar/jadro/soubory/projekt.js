@@ -130,19 +130,25 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (ids.has(u.id)) throw new Error('projekt obsahuje dvě tělesa se stejným id');
         ids.add(u.id);
         if (!bezZdroju && u.druh === 'sit' && !zdroje.has(u.zdroj) && !M.zdroje.has(u.zdroj)) throw new Error('chybí geometrie modelu „' + u.nazev + '“');
-        if (u.druh === 'skupina') u.deti.forEach(d => over(d, hloubka + 1));
+        if (u.druh === 'skupina') {
+          u.deti.forEach(d => over(d, hloubka + 1));
+          if (u.vypnuto && u.vypnuto.deti) u.vypnuto.deti.forEach(x => over(x.uzel, hloubka + 1));      // vypnuté kroky stavby
+        }
       };
       // hloubku vnoření ohlídat dřív, než normalizace (rekurzivní) přeteče zásobník
-      const hloubkaJson = (u, h) => { if (h > MAX_HLOUBKA) throw new Error('projekt má příliš hluboko vnořené skupiny'); if (u && Array.isArray(u.deti)) for (const d of u.deti) hloubkaJson(d, h + 1); };
+      const hloubkaJson = (u, h) => { if (h > MAX_HLOUBKA) throw new Error('projekt má příliš hluboko vnořené skupiny'); if (u && Array.isArray(u.deti)) for (const d of u.deti) hloubkaJson(d, h + 1);
+        if (u && u.vypnuto && Array.isArray(u.vypnuto.deti)) for (const x of u.vypnuto.deti) hloubkaJson(x && x.uzel, h + 1); };
       dokJ.uzly.forEach(u => hloubkaJson(u, 0));
       let uzly;
       try { uzly = dokJ.uzly.map(u => M.normalizujUzel(u)); }
       catch (e) { throw new Error('neplatné těleso v projektu: ' + e.message); }
       uzly.forEach(u => over(u));
       const dok = Object.assign({ verze: 1, uzly }, Array.isArray(dokJ.poznamky) && M.normalizujPoznamky ? { poznamky: M.normalizujPoznamky(dokJ.poznamky) } : {});
-      // proměnné projektu (jadro/promenne.js) a klouby sestavy (jadro/sestava.js) – jen když jsou
+      // proměnné projektu (jadro/promenne.js), jejich varianty (jadro/varianty.js) a klouby sestavy (jadro/sestava.js) – jen když jsou
       const prom = M.normalizujPromenne ? M.normalizujPromenne(dokJ.promenne) : [];
       if (prom.length) dok.promenne = prom;
+      const vari = M.normalizujVarianty ? M.normalizujVarianty(dokJ.varianty) : [];
+      if (vari.length) dok.varianty = vari;
       const kl = M.normalizujKlouby ? M.normalizujKlouby(dokJ.klouby, ids) : [];
       if (kl.length) dok.klouby = kl;
       return dok;

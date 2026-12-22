@@ -455,4 +455,5 @@ I18N.pridej('en', {
   'Průměr': 'Diameter',
   'Otáčí se': 'Rotates',
   'stran ({n} vrstev + měsíční kalendář + návod s kontrolním čtvercem).': 'pages ({n} layers + lunar calendar + instructions with check square).',
+  'tisková vrstva se vytiskne, červená vlasová čára se řeže – nebo DXF s vrstvami REZ a TISK.': 'the print layer is printed, the red hairline is cut – or a DXF with the REZ (cut) and TISK (print) layers.',
 });

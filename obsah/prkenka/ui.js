@@ -119,7 +119,7 @@
       $('hustota' + s).value = p['hustota' + s] > 0 ? p['hustota' + s] : ''; $('hustota' + s).placeholder = D.hustota;
       $('vz' + s).style.background = `linear-gradient(90deg, ${D.svetla} 0 55%, ${D.tmava} 55% 70%, ${D.svetla} 70%)`;
       $('role' + s).textContent = (role[s] ? role[s] + ' · ' : 'nepoužito · ') + D.pozn;
-      $('r3drev' + s).parentNode.style.opacity = role[s] ? '1' : '.45';
+      $('r3drev' + s).parentNode.style.opacity = role[s] ? '1' : '.7';
     }
     $('delka').disabled = $('sirka').disabled = p.vzor === 'sachy';
     parametryVzoru();

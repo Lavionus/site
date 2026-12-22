@@ -35,7 +35,7 @@
     upozorneni: false,               // oznámení prohlížeče na nové zprávy se zvýrazněnými slovy
     jazyky: ['cs', 'sk', 'en'],
     ztlumit: [], zvyraznit: [], vlastni: [], proxy: '',
-    zobrazeni: 'mozaika', husta: false, obrazky: true, seskupit: true, temata: true, jenNeprectene: false,
+    zobrazeni: 'mozaika', husta: false, obrazky: true, seskupit: true, temata: true, jenNeprectene: false, celyTextHned: false,
     obnova: 10,
   };
 
@@ -798,6 +798,8 @@
       return b;
     }));
     zastavCteni();
+    ukazCelyText(null);
+    if (N.celyTextHned) nactiCelyText();
     // pozice pro listování
     const vse = dlazdiceVPoradi();
     const i = vse.findIndex(d => d.dataset.id === t.hlavni.i);   // podle id: dlaždice se po uložení překreslí
@@ -826,8 +828,10 @@
   $('#nahled-vice').addEventListener('click', e => nabidkaClanku(nahled.p, e.currentTarget));
   $('#nahled-cist').addEventListener('click', () => {
     if (cteni) { zastavCteni(); return; }
-    const p = nahled.p, z = zdrojPol(p);
-    predcitej([{ text: z.nazev + '. ' + p.t + '. ' + (p.p || ''), jazyk: z.jazyk || 'cs' }]);
+    const p = nahled.p, z = zdrojPol(p), jazyk = z.jazyk || 'cs';
+    const cely = !$('#nahled-text').hidden && celeTexty.get(p.u);
+    if (cely && cely.odstavce) predcitej([{ text: z.nazev + '. ' + p.t + '.', jazyk }, ...cely.odstavce.map(text => ({ text, jazyk }))]);
+    else predcitej([{ text: z.nazev + '. ' + p.t + '. ' + (p.p || ''), jazyk }]);
   });
   $('#dlg-nahled').addEventListener('close', () => {
     if (cteni && cteni.zNahledu) zastavCteni();
@@ -844,6 +848,7 @@
     else if (k === 'h') $('#nahled-skryt').click();
     else if (k === 'o') $('#nahled-otevrit').click();
     else if (k === 'p') $('#nahled-cist').click();
+    else if (k === 't') $('#nahled-text-tl').click();
   });
   for (const a of document.querySelectorAll('#dlg-nahled .na-web')) a.addEventListener('click', () => setTimeout(() => $('#dlg-nahled').close(), 0));
   // gesta na mobilu: přejetí doleva/doprava = další/předchozí zpráva, dolů (když je náhled nahoře) = zavřít
@@ -860,6 +865,144 @@
     if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) listuj(dx < 0 ? 1 : -1);
     else if (dy > 90 && dy > 1.5 * Math.abs(dx) && nahore) $('#dlg-nahled').close();
   }, { passive: true });
+
+  // ---------- celý text článku na vyžádání (jako režim čtení prohlížeče) ----------
+  // Stahuje se až na pokyn čtenáře, jen do jeho prohlížeče (přímo, nebo přes JEHO proxy), a nikam se neukládá –
+  // drží se jen v paměti do zavření stránky. Vždy s názvem webu a odkazem na původní článek.
+  const celeTexty = new Map();          // adresa článku → { uzly: DocumentFragment, odstavce: [text], autor } | { chyba }
+  let readabilityNacitani = null, stavTextu = null;
+  function nactiReadability() {
+    if (window.Readability) return Promise.resolve();
+    return readabilityNacitani || (readabilityNacitani = new Promise((ok, chyba) => {
+      const sc = document.createElement('script');
+      sc.src = 'zpravy/Readability.js';
+      sc.onload = ok;
+      sc.onerror = () => { readabilityNacitani = null; chyba(new Error('Nepodařilo se načíst čtečku textu (zpravy/Readability.js).')); };
+      document.head.append(sc);
+    }));
+  }
+  async function stahniClanek(url) {
+    const cesty = [url];
+    if (N.proxy) cesty.push(J.prezProxy(N.proxy, url));
+    let chyba = null;
+    for (const adresa of cesty) {
+      const ctl = new AbortController();
+      const limit = setTimeout(() => ctl.abort(), 15000);
+      try {
+        const r = await fetch(adresa, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!r.ok) throw new Error((adresa === url ? 'HTTP ' : 'Proxy: HTTP ') + r.status);
+        return J.dekodujHtml(await r.arrayBuffer(), r.headers.get('content-type'));
+      } catch (e) {
+        chyba = e.name === 'AbortError' ? new Error('Web neodpověděl do 15 s.') : e;
+      } finally { clearTimeout(limit); }
+    }
+    if (!N.proxy) { const e = new Error('Tento web nedovoluje číst své stránky z cizí stránky (CORS). Celý text zde půjde načíst s vaší vlastní proxy.'); e.bezProxy = true; throw e; }
+    throw chyba;
+  }
+  // Z vytaženého článku se přenesou jen bezpečné značky (text, seznamy, tabulky, odkazy, obrázky) – žádné skripty,
+  // styly, rámce ani atributy kromě odkazu a zdroje obrázku.
+  const PRENEST = new Set(['P', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'B', 'STRONG', 'I', 'EM', 'BR', 'A', 'FIGURE', 'FIGCAPTION', 'IMG',
+    'PRE', 'CODE', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'CAPTION', 'SUB', 'SUP', 'H3', 'H4', 'H5', 'H6', 'HR']);
+  const ZAHODIT = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT', 'BUTTON', 'SELECT', 'TEXTAREA',
+    'SVG', 'MATH', 'VIDEO', 'AUDIO', 'CANVAS', 'TEMPLATE', 'LINK', 'META', 'BASE', 'SOURCE', 'PICTURE']);
+  function bezpecnaAdresa(hodnota, zaklad) {
+    try { const u = new URL(hodnota, zaklad); return /^https?:$/.test(u.protocol) ? u.href : null; } catch (e) { return null; }
+  }
+  function prenesUzly(zdroj, cil, zaklad) {
+    for (const u of zdroj.childNodes) {
+      if (u.nodeType === 3) { cil.append(document.createTextNode(u.nodeValue)); continue; }
+      if (u.nodeType !== 1 || ZAHODIT.has(u.tagName)) continue;
+      let tag = u.tagName;
+      if (tag === 'H1' || tag === 'H2') tag = 'H3';
+      if (!PRENEST.has(tag)) { prenesUzly(u, cil, zaklad); continue; }        // div, span, section… = jen obsah
+      if (tag === 'IMG') {
+        const src = N.obrazky && bezpecnaAdresa(u.getAttribute('src') || u.getAttribute('data-src') || '', zaklad);
+        if (!src) continue;
+        const img = document.createElement('img');
+        img.src = src; img.alt = u.getAttribute('alt') || ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+        img.onerror = () => img.remove();
+        cil.append(img);
+        continue;
+      }
+      const novy = document.createElement(tag);
+      if (tag === 'A') {
+        const href = bezpecnaAdresa(u.getAttribute('href') || '', zaklad);
+        if (href) { novy.href = href; novy.target = '_blank'; novy.rel = 'noopener noreferrer'; }
+      }
+      if (tag === 'TD' || tag === 'TH') for (const a of ['colspan', 'rowspan']) if (/^\d{1,2}$/.test(u.getAttribute(a) || '')) novy.setAttribute(a, u.getAttribute(a));
+      prenesUzly(u, novy, zaklad);
+      cil.append(novy);
+    }
+  }
+  async function vytahniClanek(p) {
+    const [html] = await Promise.all([stahniClanek(p.u), nactiReadability()]);
+    const doc = new DOMParser().parseFromString(html, 'text/html');      // inertní dokument: skripty neběží, obrázky se nenačítají
+    const base = doc.createElement('base'); base.href = p.u;
+    (doc.head || doc.documentElement).prepend(base);
+    const vysl = new window.Readability(doc, { charThreshold: 300, keepClasses: false }).parse();
+    if (!vysl || !vysl.content) throw new Error('Na stránce se nepodařilo najít text článku.');
+    const zed = J.zamceno(vysl.textContent || '');
+    if (zed === 'souhlas') throw new Error('Web bez souhlasu s cookies místo článku posílá jen výzvu k souhlasu – celý text si přečtěte přímo na webu.');
+    const obsah = new DOMParser().parseFromString(vysl.content, 'text/html').body;
+    const uzly = document.createDocumentFragment();
+    prenesUzly(obsah, uzly, p.u);
+    // titulek článku už je v náhledu nahoře
+    const prvni = uzly.querySelector('h3');
+    if (prvni && J.normalizuj(prvni.textContent).trim() === J.normalizuj(p.t).trim()) prvni.remove();
+    const odstavce = [...uzly.querySelectorAll('p, li, h3, h4, blockquote')].filter(e => !e.querySelector('p, li'))
+      .map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const text = odstavce.join(' ');
+    return { uzly, odstavce, autor: (vysl.byline || '').trim().slice(0, 120), jenUvod: zed === 'predplatne' || J.jenUvod(text, p.p), placeny: zed === 'predplatne' };
+  }
+  /** Zobrazí stav celého textu v náhledu: null = skrýt, 'nacitam', nebo výsledek z celeTexty. */
+  function ukazCelyText(stav) {
+    const sekce = $('#nahled-text'), tl = $('#nahled-text-tl');
+    stavTextu = stav;
+    tl.disabled = stav === 'nacitam';
+    tl.textContent = stav === 'nacitam' ? '⏳ Načítám text…' : stav && stav.chyba ? '📄 Zkusit znovu' : stav ? '📄 Skrýt text' : '📄 Celý text';
+    tl.setAttribute('aria-expanded', String(!!stav && stav !== 'nacitam'));
+    sekce.hidden = !stav;
+    const telo = $('#nahled-text-obsah'), pata = $('#nahled-text-pata');
+    telo.replaceChildren(); pata.replaceChildren();
+    if (!stav) return;
+    const zdroj = zdrojPol(nahled.p);
+    if (stav === 'nacitam') { telo.append(el('p', 'pozn', 'Stahuji článek z webu ' + zdroj.nazev + '…')); return; }
+    if (stav.chyba) {
+      telo.append(el('p', 'cely-chyba', '⚠ ' + stav.chyba));
+      if (stav.bezProxy) {
+        const b = el('button', 'tl', '⚙️ Nastavit proxy');
+        b.addEventListener('click', () => { $('#dlg-nahled').close(); otevriNastaveni('vlastni'); setTimeout(() => $('#proxy').focus(), 50); });
+        telo.append(b);
+      }
+      return;
+    }
+    if (stav.jenUvod) telo.append(el('p', 'cely-chyba', stav.placeny ? 'ℹ Placený článek – volně je jen úvod. Celý text je na webu pro předplatitele.'
+      : 'ℹ Web dal k dispozici jen úvod (placený článek, nebo text načítá až skript na webu). Celý článek je na webu.'));
+    telo.append(stav.uzly.cloneNode(true));
+    for (const a of telo.querySelectorAll('img')) a.onerror = () => a.remove();
+    pata.append(document.createTextNode('Text z webu ' + zdroj.nazev + (stav.autor ? ' (' + stav.autor + ')' : '')
+      + ', načtený jen pro vás na vaše přání – stránka ho nikam neukládá. Článek s fotkami a diskusí: '));
+    const a = el('a', 'na-web', 'Číst na ' + zdroj.nazev + ' ↗');
+    a.href = nahled.p.u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.addEventListener('click', () => setTimeout(() => $('#dlg-nahled').close(), 0));
+    pata.append(a);
+  }
+  async function nactiCelyText() {
+    const p = nahled && nahled.p;
+    if (!p) return;
+    const hotovo = celeTexty.get(p.u);
+    if (hotovo && !hotovo.chyba) { ukazCelyText(hotovo); return; }
+    ukazCelyText('nacitam');
+    let vysl;
+    try { vysl = await vytahniClanek(p); celeTexty.set(p.u, vysl); }
+    catch (e) { vysl = { chyba: e.message || String(e), bezProxy: !!e.bezProxy }; }
+    if (nahled && nahled.p === p && $('#dlg-nahled').open) ukazCelyText(vysl);   // mezitím nepřelistováno jinam
+  }
+  $('#nahled-text-tl').addEventListener('click', () => {
+    if (stavTextu === 'nacitam') return;
+    if (stavTextu && !stavTextu.chyba) { ukazCelyText(null); return; }   // podruhé = sbalit
+    nactiCelyText();
+  });
 
   // ---------- předčítání (hlas prohlížeče – na krátké texty stačí; neuronové hlasy má stránka Předčítač) ----------
   let cteni = null;                 // { fronta, i, zNahledu }
@@ -1268,6 +1411,7 @@
         ['Hlavní témata nahoře', nastav('temata', !N.temata), N.temata],
         ['Jen nepřečtené', nastav('jenNeprectene', !N.jenNeprectene), N.jenNeprectene],
         ['🎣 Skrývat lákavé titulky (clickbait)', nastav('bezClickbaitu', !N.bezClickbaitu), N.bezClickbaitu],
+        ['📄 V náhledu hned načíst celý text', nastav('celyTextHned', !N.celyTextHned), N.celyTextHned],
         null,
         ['☀️ Ranní souhrn', () => ranniSouhrn(true)],
         null,

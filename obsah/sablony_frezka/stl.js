@@ -32,11 +32,7 @@
   /** obdélník textu volně uvnitř oblasti (s odstupem 2 mm) */
   function mistoTextu(polys, w, h) {
     const o = G.obal(polys);
-    for (let y = o.y1 - h - 3; y >= o.y0 + 2; y -= 2) for (let x = o.x0 + 3; x + w <= o.x1 - 2; x += 2) {
-      const r = [obdP(x - 2, y - 2, x + w + 2, y + h + 2)];
-      if (G.plochaOblasti(G.rozdil(r, polys)) < 1e-4) return [x, y];
-    }
-    return null;
+    return G.volneMisto(polys, w, h, { x0: o.x0 + 3, x1: o.x1 - 2, y0: o.y0 + 2, y1: o.y1 - h - 3, krok: 2, o: 2, tol: 1e-4 });
   }
   /** rysky (úsečky) → tenké obdélníky pro vyrytí */
   function ryskyNaObd(znacky, sirka) {

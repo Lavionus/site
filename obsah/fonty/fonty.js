@@ -82,6 +82,8 @@ const FONTY = (function () {
     { id: 'cinzel',     soubor: 'CinzelDecorative-Bold.ttf',  nazev: 'Cinzel Decorative', druh: 'historicke', pro3d: true },
     { id: 'metamorph',  soubor: 'Metamorphous-Regular.ttf',   nazev: 'Metamorphous',      druh: 'historicke', pro3d: true },
     { id: 'grenze',     soubor: 'GrenzeGotisch-Variable.ttf', nazev: 'Grenze Gotisch (švabach)', druh: 'historicke', pro3d: true },
+    // vlastní písmo webu (tools/cesky_svabach.py) – litery obkreslené z fotky české knihy
+    { id: 'ceskysvabach', soubor: 'CeskySvabach-Regular.ttf', nazev: 'Český švabach (stará kniha)', druh: 'historicke', pro3d: true },
     { id: 'jacquard',   soubor: 'Jacquard24-Regular.ttf',     nazev: 'Jacquard 24 (tkaná gotika)', druh: 'historicke', pro3d: true },
     { id: 'fondamento', soubor: 'Fondamento-Regular.ttf',     nazev: 'Fondamento',        druh: 'historicke', pro3d: true },
     { id: 'imfell',     soubor: 'IMFellEnglish-Regular.ttf',  nazev: 'IM Fell English',   druh: 'historicke', pro3d: true },

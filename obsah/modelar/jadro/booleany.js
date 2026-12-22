@@ -120,14 +120,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }
 
     /** Dítě umístěné ve skupině (matice dítěte), nebarevná skupina jednou barvou. */
-    function umistene(d) {
+    /* sam = jediný díl skupiny: nemá s čím splývat a mřížka by jen zkřivila šikmé rovinné stěny (přesné jádro by je pak
+       skládalo z trojúhelníků a zaoblení okraje skořepiny by selhalo) */
+    function umistene(d, sam = false) {
       // umístěné a přichycené dítě v mezipaměti (tvar + matice): posun díry po velkém importu pak nepřichycuje
       // znovu celé těleso, které se nehnulo; barvy a díry s ním (id běhů patří k téhle síti)
-      const mat = Array.from(M.maticeUzlu(d).elements), klicU = 'umist|' + M.klicGeometrie(d) + '|' + mat.join(',');
+      const mat = Array.from(M.maticeUzlu(d).elements), klicU = (sam ? 'sam|' : 'umist|') + M.klicGeometrie(d) + '|' + mat.join(',');
       let p = zCache(klicU);
       if (!p) {
         const q = prirozena(d);
-        p = { m: naMrizku(q.m.transform(mat)), barvy: q.barvy, diry: q.diry, jednoId: q.barvy.size === 1 };
+        p = { m: sam ? q.m.transform(mat) : naMrizku(q.m.transform(mat)), barvy: q.barvy, diry: q.diry, jednoId: q.barvy.size === 1 };
         q.m.delete();
         doCache(klicU, p);
       }
@@ -147,11 +149,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       return { m, barvy: p.barvy, diry: p.diry };
     }
 
+    const maSitUpravu = u => u.druh === 'skupina' && (!!u.occt || (!!u.sitUprava && u.sitUprava.vzor !== 'gyroid') || u.deti.some(maSitUpravu));
     function spocitejSkupinu(g) {
       const plne = [], diry = [], barvy = new Map(), diraIds = new Set();
       try {
         for (const d of g.deti) {
-          const x = umistene(d);
+          const x = umistene(d, g.deti.length === 1 && !maSitUpravu(d));
           for (const [k, v] of x.barvy) barvy.set(k, v);
           for (const k of x.diry) diraIds.add(k);
           (d.role === 'dira' ? diry : plne).push(x.m);
@@ -170,7 +173,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
             const d = Manifold.union(diry);
             m = zaklad.subtract(d);
             zaklad.delete(); d.delete();
+            // díra, která lízne stěnu po úkosu nebo skořepině, po ní nesmí nechat fólii nulové tloušťky
+            if (M.bezFolii && g.deti.some(maSitUpravu)) m = M.bezFolii(w, m);
           } else m = zaklad;
+        }
+        if (g.sitUprava) {
+          // úkos stěn nebo odlehčení vnitřku (jadro/naSiti.js); nové stěny berou barvu části, ve které leží
+          let r;
+          try { r = M.pouzijSitUpravu(w, m, g.sitUprava); } finally { m.delete(); }
+          m = r.m;
+          if (r.ubrane >= 0) diraIds.add(r.ubrane);
         }
         return { m, barvy, diry: diraIds };
       } finally {
@@ -290,6 +302,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return {
       vysledekSkupiny,
       vysledekPodleBarev,
+      /** Lůžko držáku kolem předmětu (uzel i s umístěním ve světě) – jadro/drzak.js. */
+      /** Skořepina nebo odsazení skupiny g na síti (záloha, když ji nezvládne přesné jádro): {poz, idx, objem}. */
+      upravaNaSiti: (g, occt = g.occt) => M.upravaNaSiti(w, vysledekSkupiny(Object.assign({}, g, { occt: null })).sit, occt, M.meritkoUzlu(g)),
+      luzko(u, volby) {
+        const q = prirozena(u), m = q.m.transform(Array.from(M.maticeUzlu(u).elements));
+        q.m.delete();
+        try { return M.luzkoPredmetu(w, m, volby); } finally { m.delete(); }
+      },
       /** Vyčistí mezipaměť (uvolní paměť WASM). */
       vycisti() { for (const z of cache.values()) z.m.delete(); cache.clear(); trojVCache = 0; },
       velikostCache: () => cache.size,

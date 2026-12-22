@@ -6,9 +6,10 @@
      V.primitiva(model, {styl:'nahled'|'tisk'|'rez', barva, klin, nakres})
         → [{t:'plocha', cesty, vypln, cara?, w?}, {t:'cary', cesty, barva, w, otevrene?, carky?},
            {t:'tecky', body:[[x,y]], r, barva}, {t:'kruhy', kruhy:[{x,y,r}], barva, w}, {t:'orez', cesta}]
+        primitiva s `vrstva` (REZ, TISK, OHYB_HORA…) jdou v SVG do vrstvy Inkscapu – jména společná s papir2d/vystup.js
      V.canvas(ctx, prim, minW)     – ctx už má měřítko v mm
      V.svg(model, prim)            → text SVG v mm (1:1)
-     V.dxf(model)                  → DXF R12, obrys a otvory (řez); model s `cesty`/`otevrene` (halloween/) taky
+     V.dxf(model)                  → DXF R12, vrstva REZ (obrys a otvory, `cesty`/`otevrene`), OHYB_HORA (`ohyby`), TISK (`kresba`)
      V.pdf(jsPDF, model, prim, o)  → jsPDF, 1:1, velké výkresy na víc listů
    Dělení na listy bere ze stencil/vystup.js (STENCIL_VYSTUP.listy).
    ============================================================ */
@@ -44,7 +45,7 @@
       return p;
     }
     const cesty = [m.obrys].concat(m.diry);
-    if (o.styl === 'rez') p.push({ t: 'cary', cesty, barva: '#ff0000', w: 0.1 });
+    if (o.styl === 'rez') p.push({ t: 'cary', cesty, barva: '#ff0000', w: 0.1, vrstva: 'REZ' });
     else if (o.styl === 'tisk') p.push({ t: 'plocha', cesty, vypln: '#d2d2d2', cara: '#000000', w: 0.25 });
     else p.push({ t: 'plocha', cesty, vypln: o.barva || '#f4efe3' });
     if (o.klin && o.klin.ok) {
@@ -107,10 +108,11 @@
   /* ---------- SVG ---------- */
   const dCesty = (cesty, otevrene) => cesty.filter(b => b.length > 1).map(b => 'M' + b.map(([x, y]) => c(x) + ' ' + c(y)).join('L') + (otevrene ? '' : 'Z')).join('');
   V.svg = function (m, prim, popis) {
-    let s = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${c(m.sirka)}mm" height="${c(m.vyska)}mm" viewBox="0 0 ${c(m.sirka)} ${c(m.vyska)}">\n`;
+    let s = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${c(m.sirka)}mm" height="${c(m.vyska)}mm" viewBox="0 0 ${c(m.sirka)} ${c(m.vyska)}">\n`;
     s += `<!-- ${(popis || 'Krajka').replace(/--/g, '–')}, ${c(m.sirka)} × ${c(m.vyska)} mm, jednotky mm (1:1) -->\n`;
-    let g = 0;
+    let g = 0, vr = null;
     for (const q of prim) {
+      if ((q.vrstva || null) !== vr) { if (vr) s += '</g>\n'; vr = q.vrstva || null; if (vr) s += `<g id="${vr}" inkscape:groupmode="layer" inkscape:label="${vr}">\n`; }
       const carky = q.carky ? ` stroke-dasharray="${q.carky.join(' ')}"` : '';
       if (q.t === 'orez') { s += `<clipPath id="orez${g}"><path d="${dCesty([q.cesta])}"/></clipPath>\n<g clip-path="url(#orez${g})">\n`; g++; }
       else if (q.t === 'konec-orezu') { if (g) { s += '</g>\n'; g--; } }
@@ -119,6 +121,7 @@
       else if (q.t === 'tecky') s += `<g fill="${q.barva}">` + q.body.map(([x, y]) => `<circle cx="${c(x)}" cy="${c(y)}" r="${q.r}"/>`).join('') + '</g>\n';
       else if (q.t === 'kruhy') s += `<g fill="none" stroke="${q.barva}" stroke-width="${q.w}">` + q.kruhy.map(k => `<circle cx="${c(k.x)}" cy="${c(k.y)}" r="${c(k.r)}"/>`).join('') + '</g>\n';
     }
+    if (vr) s += '</g>\n';
     while (g--) s += '</g>\n';
     return s + '</svg>\n';
   };
@@ -128,17 +131,19 @@
     const r = [], p = (k, v) => { r.push(String(k)); r.push(String(v)); };
     p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009'); p(9, '$INSUNITS'); p(70, 4);
     p(9, '$EXTMIN'); p(10, 0); p(20, 0); p(30, 0); p(9, '$EXTMAX'); p(10, c(m.sirka)); p(20, c(m.vyska)); p(30, 0); p(0, 'ENDSEC');
-    p(0, 'SECTION'); p(2, 'TABLES'); p(0, 'TABLE'); p(2, 'LAYER'); p(70, 2);
-    for (const [j, b] of [['OBRYS', 7], ['OTVORY', 1]]) { p(0, 'LAYER'); p(2, j); p(70, 0); p(62, b); p(6, 'CONTINUOUS'); }
+    p(0, 'SECTION'); p(2, 'TABLES'); p(0, 'TABLE'); p(2, 'LAYER'); p(70, 3);
+    for (const [j, b] of [['REZ', 1], ['OHYB_HORA', 5], ['TISK', 7]]) { p(0, 'LAYER'); p(2, j); p(70, 0); p(62, b); p(6, 'CONTINUOUS'); }
     p(0, 'ENDTAB'); p(0, 'ENDSEC'); p(0, 'SECTION'); p(2, 'ENTITIES');
     const poly = (body, vrstva, otevrena) => {
       p(0, 'POLYLINE'); p(8, vrstva); p(66, 1); p(10, 0); p(20, 0); p(30, 0); p(70, otevrena ? 0 : 1);
       for (const [x, y] of body) { p(0, 'VERTEX'); p(8, vrstva); p(10, c(x)); p(20, c(m.vyska - y)); p(30, 0); }
       p(0, 'SEQEND'); p(8, vrstva);
     };
-    if (m.cesty) for (const d of m.cesty) poly(d, 'OBRYS');   // obecný model (halloween/): jen seznam obrysů
-    else { poly(m.obrys, 'OBRYS'); for (const d of m.diry) poly(d, 'OTVORY'); }
-    for (const d of (m.otevrene || [])) poly(d, 'OBRYS', true);
+    if (m.cesty) for (const d of m.cesty) poly(d, 'REZ');   // obecný model (halloween/): jen seznam obrysů
+    else { poly(m.obrys, 'REZ'); for (const d of m.diry) poly(d, 'REZ'); }
+    for (const d of (m.otevrene || [])) poly(d, 'REZ', true);
+    for (const d of (m.ohyby || [])) poly(d, 'OHYB_HORA', true);
+    for (const d of (m.kresba || [])) poly(d, 'TISK', true);
     p(0, 'ENDSEC'); p(0, 'EOF');
     return r.join('\n') + '\n';
   };

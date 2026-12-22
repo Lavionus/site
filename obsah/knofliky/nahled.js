@@ -16,7 +16,7 @@
       if (!dily || !dily.length) { s.stin(null); s.prekresli(); return; }
       const box = new THREE.Box3();
       for (const d of dily) {
-        const tridy = volby.tisk && stav.previsy ? G3D.tridyPrevisu(d.poz, d.idx, volby.uhel || 45) : null;
+        const tridy = volby.tisk && stav.previsy && !d.duch ? G3D.tridyPrevisu(d.poz, d.idx, volby.uhel || 45) : null;
         const g = s.geometrie(d.poz, d.idx, { uhel: 30, barvyVrcholu: d.barvy, barvaTroj: tridy && (t => (tridy[t] === 1 || tridy[t] === 2 ? G3D.BARVY_TRID[tridy[t]] : null)) });
         // d.barvy = vlastní barvy vrcholů (např. simulace svícení) – bez stínování scény
         let mat;
@@ -33,11 +33,13 @@
         const mesh = new THREE.Mesh(g, mat); mesh.userData.vlastniMat = true; mesh.userData.zakl = true;
         if (mat.transparent) mesh.renderOrder = 2;
         s.skupina.add(mesh);
-        const vn = new THREE.Mesh(g, s.matVnitrek); vn.visible = stav.rez; vn.userData.vnitrek = true; vn.userData.model = false;
+        if (!d.duch) {   // d.duch = jen průsvitný obrys pro porovnání: bez převisů, vnitřku v řezu a hran
+          const vn = new THREE.Mesh(g, s.matVnitrek); vn.visible = stav.rez; vn.userData.vnitrek = true; vn.userData.model = false;
         s.skupina.add(vn);
         const mh = new THREE.LineBasicMaterial({ color: s.matHrany.color, transparent: true, opacity: s.matHrany.opacity, clippingPlanes: rez() });
         const hr = s.hrany(d.poz, d.idx, 30, mh); hr.visible = stav.hrany; hr.userData.hrany = true; hr.userData.vlastniMat = true;
         s.skupina.add(hr);
+        }
         g.computeBoundingBox(); box.union(g.boundingBox);
       }
       const vel = new THREE.Vector3(); box.getSize(vel);

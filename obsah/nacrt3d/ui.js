@@ -10,25 +10,28 @@
   if (['obrys', 'skryta', 'osa'].includes(nast.nastroj)) { nast.pero = nast.nastroj; nast.nastroj = 'ruka'; }
   if (!['obrys', 'skryta', 'osa'].includes(nast.pero)) nast.pero = 'obrys';
   if (![1, 2.5, 5, 10].includes(nast.krok)) nast.krok = 5;
-  const NASTROJE = ['vyber', 'ruka', 'usecka', 'obdelnik', 'kruh', 'dira', 'oblouk', 'zaobleni', 'zkoseni', 'odsazeni', 'orez', 'voditko', 'mereni', 'kota', 'guma', 'posun'];
+  const NASTROJE = ['vyber', 'ruka', 'usecka', 'obdelnik', 'kruh', 'dira', 'oblouk', 'zaobleni', 'zkoseni', 'odsazeni', 'orez', 'voditko', 'mereni', 'kota', 'poznamka', 'guma', 'posun'];
   if (!NASTROJE.includes(nast.nastroj)) nast.nastroj = 'ruka';
   const vykres = Object.assign({ verze: 1, typ: 'plochy', format: 'A4', tloustka: null, prvky: [] }, nacti(KLIC_VYKRES));
   if (!N.TYPY_LISTU[vykres.typ]) vykres.typ = 'plochy';
   if (!N.FORMATY[vykres.format]) vykres.format = 'A4';
   vykres.prvky = N.ocistiPrvky(vykres.prvky);          // úložiště může obsahovat cokoli
+  if (typeof vykres.nazev !== 'string') vykres.nazev = '';
+  vykres.nazev = vykres.nazev.slice(0, 60);
   const cislo = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e5;
-  vykres.voditka = (Array.isArray(vykres.voditka) ? vykres.voditka : [])
+  const ocistiVoditka = l => (Array.isArray(l) ? l : [])
     .filter(v => v && Array.isArray(v.a) && cislo(v.a[0]) && cislo(v.a[1]) && cislo(v.u))
     .map((v, i) => ({ id: typeof v.id === 'string' && /^[\w-]{1,40}$/.test(v.id) ? v.id : 'v' + i, a: [v.a[0], v.a[1]], u: v.u }));
+  vykres.voditka = ocistiVoditka(vykres.voditka);
   const ulozNast = () => { try { localStorage.setItem(KLIC_NAST, JSON.stringify(nast)); } catch (e) { /* plné úložiště nevadí */ } };
   let casUlozeni = 0;
-  const ulozVykres = () => {
-    clearTimeout(casUlozeni);
-    casUlozeni = setTimeout(() => {
+  const ulozHned = () => {
+      clearTimeout(casUlozeni); casUlozeni = 0;
       try { localStorage.setItem(KLIC_VYKRES, JSON.stringify(vykres)); }
       catch (e) { info('Kresbu se nepodařilo uložit (plné úložiště prohlížeče).'); }
-    }, 400);
   };
+  const ulozVykres = () => { clearTimeout(casUlozeni); casUlozeni = setTimeout(ulozHned, 400); };
+  addEventListener('pagehide', () => { if (casUlozeni) ulozHned(); });       // odchod hned po poslední čáře
 
   // ------------------------------------------------------------ kresliče
   const PISMO = '"Liberation Sans", Arial, Helvetica, sans-serif';
@@ -136,6 +139,7 @@
     mereni: 'Měření: klepněte na dva body (přichytávají se) – ukáže vzdálenost, Δx, Δy a úhel. Esc zruší.',
     zkoseni: 'Zkosení: klepněte na roh (oranžové kolečko) a napište délku sražení.',
     kota: 'Kóta: táhněte od jednoho bodu ke druhému, pak napište rozměr. Klepnutím na kótu (nebo dvojklikem) ji upravíte.',
+    poznamka: 'Poznámka: pište nebo kreslete volně – do modelu se nepočítá. ✨ Učesat rukopis srovná.',
     guma: 'Guma: přejeďte přes čáry, které chcete smazat.',
     posun: 'Posun: táhněte list. Zoom kolečkem myši nebo dvěma prsty.',
     vyber: 'Výběr: klepnutí / Shift / rám vybere, tažením posunete, čtverečky upraví body. Ctrl+D kopie, šipky posun, Delete smaže.',
@@ -143,7 +147,7 @@
   let infoText = '';
   function info(t) { infoText = t || ''; obnovPruh(); }
   function obnovPruh() {
-    const n = vykres.prvky.filter(p => p.druh !== 'kota').length, k = vykres.prvky.filter(p => p.druh === 'kota');
+    const n = vykres.prvky.filter(p => p.druh !== 'kota' && p.druh !== 'pozn').length, k = vykres.prvky.filter(p => p.druh === 'kota');
     const bez = k.filter(p => p.hodnota == null).length;
     pruh.textContent = infoText || NAPOVEDA_NASTROJU[nast.nastroj] || '';
     const tvar = (c, a, b, d) => c + ' ' + (c === 1 ? a : c >= 2 && c <= 4 ? b : d);
@@ -166,7 +170,7 @@
   let casVykladu = 0;
   function naplanujVyklad() { clearTimeout(casVykladu); casVykladu = setTimeout(vyloz, 120); }
   function vyloz() {
-    if (!nast.panel3d) model.teleso = null;            // se zavřeným panelem se těleso nepřestavuje – staré hlášení pryč
+    if (!nast.panel3d && !nast.prumet) model.teleso = null;            // se zavřeným panelem se těleso nepřestavuje – staré hlášení pryč
     try {
       model.vysledek = N.zpracuj(vykres);
       // nové kóty s číslem odskočí mimo kresbu (na stranu, kde byly nakreslené); přiřazení se tím nemění
@@ -183,6 +187,7 @@
     model.geomKot = new Map(model.vysledek.koty.map(k => [k.id, k]));
     model.stavKot = new Map(model.vysledek.koty.map(k => [k.id, k.stav]));
     model.popisKot = new Map(model.vysledek.koty.map(k => [k.id, k.popis]));
+    if (model.poVykladu) model.poVykladu();
     obnovKontrolu(); papir.prekresli();
     // otevřenou tabulku kót obnovit (stav kót), jen když se v ní zrovna nepíše
     if (!$('nabKoty').hidden && !$('nabKoty').contains(document.activeElement)) tabulkaKot();
@@ -190,7 +195,7 @@
   }
   const IKONA = { chyba: '⛔', varovani: '⚠️', info: 'ℹ️', ok: '✅' };
   function obnovKontrolu() {
-    const t = model.teleso, h = ((model.vysledek && model.vysledek.hlaseni) || []).concat(
+    const t = model.teleso, h = ((model.vysledek && model.vysledek.hlaseni) || []).concat(model.dalsiHlaseni || [],
       t ? (t.chyba ? [{ druh: 'chyba', text: '3D: ' + t.chyba }] : []).concat(t.hlaseni.map(x => Object.assign({}, x, { text: '3D: ' + x.text }))) : []);
     const tl = $('btnKontrola'), nej = h.find(x => x.druh === 'chyba') || h.find(x => x.druh === 'varovani') || h.find(x => x.druh === 'ok') || h[0];
     tl.hidden = !h.length;
@@ -202,7 +207,8 @@
       const b = document.createElement('button');
       b.className = 'tl hlaseni-' + x.druh;
       b.textContent = IKONA[x.druh] + ' ' + x.text;
-      if (x.prvky && x.prvky.length) b.onclick = () => { zavriNabidky(); if (nast.nastroj !== 'vyber') nastroj('vyber'); papir.vyber(x.prvky[0]); };
+      if (x.akce) b.onclick = () => { zavriNabidky(); x.akce(); };
+      else if (x.prvky && x.prvky.length) b.onclick = () => { zavriNabidky(); if (nast.nastroj !== 'vyber') nastroj('vyber'); papir.vyber(x.prvky[0]); };
       else b.disabled = true;                          // jen informace (volné konce jsou vyznačené oranžově na listu)
       return b;
     }));
@@ -223,7 +229,7 @@
   }
   let nahled = null, casStavby = 0, celyPohled = true;
   const stav3d = $('stav3d');
-  function naplanujStavbu() { if (nast.panel3d) { clearTimeout(casStavby); casStavby = setTimeout(postav, 60); } }
+  function naplanujStavbu() { if (nast.panel3d || nast.prumet) { clearTimeout(casStavby); casStavby = setTimeout(postav, 60); } }
   /** Postaví těleso z aktuálního výkladu; vrací výsledek stavby. */
   // stavby jdou za sebou ve frontě – export tak vždy dostane těleso z aktuální kresby (ne z rozběhnuté starší stavby)
   let fronta = Promise.resolve();
@@ -237,6 +243,7 @@
     } catch (e) {
       model.teleso = { chyba: 'Geometrické jádro (manifold-3d) se nenačetlo: ' + (e && e.message || e), hlaseni: [] };
     }
+    if (model.poStavbe) model.poStavbe();
     zobrazTeleso(); obnovKontrolu();
     return model.teleso;
   }
@@ -280,17 +287,28 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
+  const bezDia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const jmenoSouboru = () => bezDia(vykres.nazev).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'nacrt3d-' + vykres.typ;
   async function exportuj(fmt) {
     vyloz();
     const r = await postav();
     if (!r || r.chyba) { Dialog.chyba('Model nejde uložit: ' + (r ? r.chyba : 'stavba selhala')); return; }
-    const dil = [{ poz: r.poz, idx: r.idx }], jmeno = 'nacrt3d-' + vykres.typ;
-    if (fmt === 'stl') stahni(KRAB.stlBinarni(dil, 'Z nacrtu do 3D'), jmeno + '.stl', 'model/stl');
+    const dil = [{ poz: r.poz, idx: r.idx }], jmeno = jmenoSouboru();
+    if (fmt === 'stl') stahni(KRAB.stlBinarni(dil, bezDia(vykres.nazev) || 'Z nacrtu do 3D'), jmeno + '.stl', 'model/stl');
     else if (fmt === 'modelar') {   // předat Modeláři (gen3d/predavka.js) – otevře se s dílem ve scéně
-      try { await G3D.predej('modelar', new Blob([KRAB.soubor3mf(dil, 'Díl z náčrtu')]), jmeno + '.3mf'); location.href = 'modelar.html#predavka'; }
+      try {
+        const p = N.projektModelare(vykres, model.vysledek, vykres.nazev || undefined);      // skica s vazbami; když to nejde, aspoň síť
+        if (p.chyba && !await Dialog.potvrd(p.chyba + ' Předat jen jako síť bez skici?')) return;
+        await G3D.predej('modelar', p.chyba ? new Blob([KRAB.soubor3mf(dil, 'Díl z náčrtu')]) : new Blob([p.json]), jmeno + (p.chyba ? '.3mf' : '.modelar'));
+        location.href = 'modelar.html#predavka';
+      }
       catch (e) { Dialog.chyba('Model se nepodařilo předat Modeláři: ' + e.message); }
     }
-    else stahni(KRAB.soubor3mf(dil, 'Díl z náčrtu'), jmeno + '.3mf', 'model/3mf');
+    else if (fmt === 'projektModelare') {
+      const p = N.projektModelare(vykres, model.vysledek, vykres.nazev || undefined);
+      if (p.chyba) Dialog.chyba(p.chyba); else stahni(p.json, jmeno + '.modelar', 'application/json');
+    }
+    else stahni(KRAB.soubor3mf(dil, vykres.nazev || 'Díl z náčrtu'), jmeno + '.3mf', 'model/3mf');
   }
 
   // ------------------------------------------------------------ tabulka kót
@@ -357,9 +375,10 @@
     const sel = vybranePrvky(), panel = $('vyberPanel');
     panel.hidden = !sel.length;
     if (!sel.length) return;
-    const p = sel[0], DRUH = { cara: p.zavrena ? 'uzavřená čára' : 'čára', kruh: 'kružnice', kota: 'kóta' };
+    const p = sel[0], DRUH = { cara: p.zavrena ? 'uzavřená čára' : 'čára', kruh: 'kružnice', kota: 'kóta', pozn: 'poznámka' };
     $('vyberPopis').textContent = sel.length > 1 ? sel.length + ' prvků' : DRUH[p.druh] + (p.druh === 'kota' ? ' ' + (model.popisKot.get(p.id) || '') : '');
-    const cary = sel.filter(q => q.druh !== 'kota');
+    const cary = sel.filter(q => q.druh === 'cara' || q.druh === 'kruh');
+    (model.poVyberu || (() => {}))(sel);
     panel.querySelectorAll('[data-pero]').forEach(b => { b.hidden = !cary.length; b.setAttribute('aria-pressed', String(cary.length > 0 && cary.every(q => q.pero === b.dataset.pero))); });
     $('btnZrcadlitOsa').hidden = !(N.osaVeVyberu(sel) && sel.length > 1);
   }
@@ -371,7 +390,7 @@
     zmenaVyberem(() => { const ids = new Set(model.vybrane); vykres.prvky = vykres.prvky.filter(q => !ids.has(q.id)); model.vybrane = []; });
   }
   function peroVybraneho(pero) {
-    const cary = vybranePrvky().filter(q => q.druh !== 'kota' && q.pero !== pero);
+    const cary = vybranePrvky().filter(q => (q.druh === 'cara' || q.druh === 'kruh') && q.pero !== pero);
     if (cary.length) zmenaVyberem(() => cary.forEach(q => { q.pero = pero; }));
   }
   const sIds = prvky => prvky.map(p => Object.assign({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, p));
@@ -469,10 +488,10 @@
     smazatVybrane: smazVybrane,
     rozpoznat() {
       // čáry s uloženým surovým tahem projít znovu rozpoznáním (po vylepšení rozpoznávání nebo se zapnutým přichytáváním)
-      const cary = vykres.prvky.filter(p => p.druh !== 'kota' && Array.isArray(p.tah) && p.tah.length > 1);
+      const cary = vykres.prvky.filter(p => (p.druh === 'cara' || p.druh === 'kruh') && Array.isArray(p.tah) && p.tah.length > 1);
       if (!cary.length) { info('Žádná čára nemá uložený původní tah (upravené čáry ho ztrácejí).'); return; }
       papir.zapamatuj();
-      const hotove = vykres.prvky.filter(p => !cary.includes(p) && p.druh !== 'kota');
+      const hotove = vykres.prvky.filter(p => !cary.includes(p) && p.druh !== 'kota' && p.druh !== 'pozn');
       let n = 0;
       vykres.prvky = vykres.prvky.map(p => {
         if (!cary.includes(p)) return p;
@@ -490,6 +509,7 @@
     exportStl: () => exportuj('stl'),
     export3mf: () => exportuj('3mf'),
     doModelare: () => exportuj('modelar'),
+    exportModelar: () => exportuj('projektModelare'),
     tiskPdf: () => tiskPdf(),
     async smazat() {
       if (!vykres.prvky.length) return;
@@ -498,7 +518,7 @@
     },
     napoveda: () => $('napoveda').showModal(),
   };
-  document.querySelectorAll('[data-prikaz]').forEach(b => b.addEventListener('click', () => { zavriNabidky(); PRIKAZY[b.dataset.prikaz](); }));
+  document.querySelectorAll('[data-prikaz]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); zavriNabidky(); PRIKAZY[b.dataset.prikaz](); }));
   document.querySelectorAll('[data-nastroj]').forEach(b => b.addEventListener('click', () => { zavriNabidky(); nastroj(b.dataset.nastroj); }));
   document.querySelectorAll('[data-kresli-pero]').forEach(b => b.addEventListener('click', () => pero(b.dataset.kresliPero)));
   document.querySelectorAll('[data-krok]').forEach(b => b.addEventListener('click', () => { nast.krok = +b.dataset.krok; ulozNast(); obnovTlacitka(); zavriNabidky(); }));
@@ -512,12 +532,12 @@
     misto.appendChild(b);
   }
 
-  const KLAVESY = { 4: 'kota', e: 'guma', h: 'posun', v: 'vyber', q: 'ruka', l: 'usecka', o: 'obdelnik', c: 'kruh', d: 'dira', a: 'oblouk', r: 'zaobleni', x: 'zkoseni', p: 'odsazeni', t: 'orez', g: 'voditko', u: 'mereni' };
+  const KLAVESY = { 4: 'kota', e: 'guma', h: 'posun', v: 'vyber', q: 'ruka', l: 'usecka', o: 'obdelnik', c: 'kruh', d: 'dira', a: 'oblouk', r: 'zaobleni', x: 'zkoseni', p: 'odsazeni', t: 'orez', g: 'voditko', u: 'mereni', n: 'poznamka' };
   const PERA = { 1: 'obrys', 2: 'skryta', 3: 'osa' };
   /** Volba pera; s nekreslicím nástrojem přepne na ruku. */
   function pero(p) {
     nast.pero = p;
-    if (['vyber', 'kota', 'guma', 'posun', 'zaobleni', 'zkoseni', 'odsazeni', 'orez', 'voditko', 'mereni'].includes(nast.nastroj)) nastroj('ruka');
+    if (['vyber', 'kota', 'poznamka', 'guma', 'posun', 'zaobleni', 'zkoseni', 'odsazeni', 'orez', 'voditko', 'mereni'].includes(nast.nastroj)) nastroj('ruka');
     else { ulozNast(); obnovTlacitka(); }
   }
   document.addEventListener('keydown', e => {
@@ -576,5 +596,20 @@
   document.querySelectorAll('#vyberPanel [data-pero]').forEach(b => b.addEventListener('click', () => peroVybraneho(b.dataset.pero)));
   obnovTlacitka(); obnovPruh(); vyloz();
 
-  N.app = { vykres, nast, model, papir, tiskPdf, pdfListu, nastroj, pero, vyloz, postav, prepniPanel, exportuj, OPERACE };
+  /** Nahradí rozdělanou kresbu jiným výkresem (projekt, soubor, fotka); data se nejdřív pročistí. */
+  function nactiVykres(v) {
+    v = v && typeof v === 'object' ? v : {};
+    vykres.typ = N.TYPY_LISTU[v.typ] ? v.typ : 'plochy'; vykres.format = N.FORMATY[v.format] ? v.format : 'A4';
+    vykres.tloustka = cislo(v.tloustka) && v.tloustka > 0 ? v.tloustka : null;
+    vykres.nazev = typeof v.nazev === 'string' ? v.nazev.slice(0, 60) : '';
+    vykres.prvky = N.ocistiPrvky(v.prvky); vykres.voditka = ocistiVoditka(v.voditka);
+    if (typeof v.projekt === 'string') vykres.projekt = v.projekt; else delete vykres.projekt;
+    selTyp.value = vykres.typ; selFormat.value = vykres.format;
+    vstTl.value = vykres.tloustka != null ? String(vykres.tloustka).replace('.', ',') : ''; vstTl.classList.remove('spatne');
+    model.vybrane = []; celyPohled = true;
+    papir.zapomen(); obnovVyber(); model.zmena(); papir.zmenaListu(); obnovTlacitka(); vyloz();
+  }
+
+  N.app = { nactiVykres, zavriNabidky, nactiSkript, stahni, jmenoSouboru, ulozNast, info, obnovTlacitka, obnovKontrolu, pdfListu, nactiPismo, kreslicPdf, PRIKAZY, MATERIALY, zmenaVyberem, vybranePrvky, vykres, nast, model, papir, tiskPdf, nastroj, pero, vyloz, postav, prepniPanel, exportuj, OPERACE };
+  for (const f of N.poStartu || []) f(N.app);
 })(N3D);

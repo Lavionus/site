@@ -62,8 +62,7 @@
     $('dNazev').textContent = `${m.emoji} ${m.nazev}`;
     $('dMeta').innerHTML = `<span class="hvezdy">${hvezdy(m.obtiznost)}</span> ${OBTIZNOST[m.obtiznost]} · ${sestava(id).kroky.length} kroků · papír: ${esc(m.papir)}`;
     $('dPopis').textContent = m.popis;
-    $('tl3d').hidden = !m.nahled3d;
-    if (!m.nahled3d) prepni3d(false);
+    $('prubeh').max = String(sestava(id).kroky.length);
     $('tlPapir').disabled = !maVzor(m);
     kresliPas();
     ukazKrok(0);
@@ -99,7 +98,9 @@
     const aktivni = document.querySelector('#pas button[aria-current="true"]');
     if (aktivni && aktivni.scrollIntoView && !t) aktivni.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (n3d) kresli3d(t);
+    posuvnik(t);
   }
+  const posuvnik = t => { if (document.activeElement !== $('prubeh') || anim !== null) $('prubeh').value = String(krok + t); };
 
   /* animace přechodu krokem: t 0 → 1, pak přejde na další krok */
   function prehraj(celyPostup) {
@@ -120,6 +121,7 @@
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // plynulý rozjezd i dojezd
       $('diagram').innerHTML = J.svgKroku(s, krok, e, { barvy: barvy(), ramec: r });
       if (n3d) kresli3d(e);
+      posuvnik(e);
       if (t < 1) { anim = requestAnimationFrame(tik); return; }
       anim = null;
       ukazKrok(krok + 1);
@@ -159,9 +161,10 @@
   function kresli3d(t, centruj) {
     if (!n3d || $('plocha3d').hidden || !akt) return;
     const s = sestava(akt.id);
-    const k = krok < s.kroky.length ? s.kroky[krok] : { pred: s.konec, anim: null };
-    if (centruj || !t) n3d.vycentruj(k.pred);
-    n3d.zobraz(t >= 1 && k.po ? k.po : k.pred, J.snimek(k, t), barvy());
+    const k = krok < s.kroky.length ? s.kroky[krok] : s.kroky[krok - 1];
+    if (krok >= s.kroky.length) t = 1;
+    if (centruj || !t || krok >= s.kroky.length) n3d.vycentruj(krok < s.kroky.length ? k.pred : k.po);
+    n3d.zobraz(t >= 1 && k.po ? k.po : k.pred, J.snimek3d(k, t, krok >= s.kroky.length - 1 ? akt.konec3d : null), barvy());
   }
 
   /* ---------- tisk návodu ---------- */
@@ -330,6 +333,7 @@
   $('dalsi').addEventListener('click', () => { zastavAnimaci(); ukazKrok(krok + 1); });
   $('animace').addEventListener('click', () => { if (anim !== null) { zastavAnimaci(); ukazKrok(krok); } else prehraj(false); });
   $('vse').addEventListener('click', () => prehraj(true));
+  $('prubeh').addEventListener('input', e => { zastavAnimaci(); const v = Number(e.target.value), n = sestava(akt.id).kroky.length, i = Math.min(n, Math.floor(v + 1e-6)); ukazKrok(i, i < n ? v - i : 0); });
   $('tl3d').addEventListener('click', () => prepni3d($('tl3d').getAttribute('aria-pressed') !== 'true'));
   $('tlPapir').addEventListener('click', () => { nast.papir.model = akt.id; naplnFormular(fP, nast.papir); ukazPohled('papir'); });
   $('filtrObtiznost').addEventListener('change', kresliKatalog);

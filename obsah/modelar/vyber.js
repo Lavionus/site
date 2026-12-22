@@ -31,14 +31,21 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };
     // režimy, které kliknuté těleso mění: uvnitř otevřené skupiny nesmí sáhnout na těleso venku
     // (nahradily by ho uzlem s novým id a ten by při zavření spadl do skupiny)
-    const MENI_TELESO = { plochou: 1, skicaNaPlose: 1, kapsaNaPlose: 1, vzorDer: 1, struktura: 1, textNaPlochu: 1, magnet: 1 };
+    const MENI_TELESO = { plochou: 1, skicaNaPlose: 1, kapsaNaPlose: 1, vzorDer: 1, struktura: 1, textNaPlochu: 1, magnet: 1, vyztuha: 1, vyztuha2: 1 };
     function klikVRezimu(zasah, px, py) {
       if (zasah && MENI_TELESO[M.app.rezim] && M.jeVenku(M.app.dok, zasah.id)) { Dialog.info('Těleso je mimo právě upravovanou skupinu.'); return; }
+      const nastroj = M.nastrojeNaPlose && M.nastrojeNaPlose[M.app.rezim];      // kapsa, popisek, šrouby, výřez, držák
+      if (nastroj) {
+        if (zasah && nastroj.meni && M.jeVenku(M.app.dok, zasah.id)) { Dialog.info('Těleso je mimo právě upravovanou skupinu.'); return; }
+        nastroj.klik(zasah); return;
+      }
       if (M.app.rezim === 'mereni' || M.app.rezim === 'poznamka') { M.klikDilna(zasah, px, py); return; }
       if (M.app.rezim === 'zarovnani') { M.klikZarovnani(zasah); return; }
       if (M.app.rezim === 'zrcadleni') { M.klikZrcadleni(zasah); return; }
       if (M.app.rezim === 'pivot') { M.klikPivot(zasah, px, py); return; }
       if (M.app.rezim === 'magnet' || M.app.rezim === 'magnet2') { M.klikMagnet(zasah); return; }
+      if (M.app.rezim === 'vyztuha' || M.app.rezim === 'vyztuha2') { M.klikVyztuha(zasah); return; }
+      if (M.app.rezim === 'ukosPlochy') { M.klikUkos(zasah, px, py); return; }
       if (M.app.rezim === 'poleKrivka') { M.klikPoleKrivka(zasah); return; }
       if (M.app.rezim === 'textNaPlochu') { if (zasah) M.klikTextNaPlochu(zasah); return; }
       // hrany chytá SVG vrstva přesných úprav; klik na rovnou plochu vedle hran = celý její obrys

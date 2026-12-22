@@ -130,7 +130,7 @@ Ticho.
 
 „A já,“ řekl Senu.
 
-Iwa se k němu otočila. Dívala se na něj dlouho, tak jako tenkrát na okraji, když jí řekl, že nebude rád, ani kdyby vyhráli.
+Iwa se k němu otočila. Dívala se na něj dlouho, tak jako tenkrát na okraji, když jí řekl, že neví, jestli by byl rád, kdyby vyhráli.
 
 „Já vím,“ řekla. „To jsem věděla vždycky. Jen jsem nevěděla, jestli to víš ty.“
 

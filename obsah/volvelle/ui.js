@@ -61,7 +61,7 @@
       <li>PDF tiskněte <b>v měřítku 100 %</b> (vypněte „Přizpůsobit stránce“). Kontrolní úsečka 50 mm je na každém listu, čtverec 50 × 50 mm na posledním.</li>
       <li>Vrstvy vystřihněte po plné čáře, šrafovaná okénka vyřízněte skalpelem nebo řezákem na podložce.</li>
       <li>Ve středu je kroužek pro otvor (výchozí 3 mm). Spojte nýtkem, patentkou, mosaznou rozpěrkou (split pin) nebo špendlíkem zapíchnutým do korku.</li>
-      <li>Pro plotr (Cricut, Silhouette) nebo laser použijte <b>SVG plotr</b> – tisková vrstva se vytiskne, červená vlasová čára se řeže – nebo DXF s vrstvami REZ a OKNA.</li>
+      <li>Pro plotr (Cricut, Silhouette) nebo laser použijte <b>SVG plotr</b> – tisková vrstva se vytiskne, červená vlasová čára se řeže – nebo DXF s vrstvami REZ a TISK.</li>
       <li>Oboustranný tisk: každá vrstva je přesně uprostřed listu, zadní strana proto sedí při otáčení po dlouhé i krátké hraně.</li></ol>`;
   }
 

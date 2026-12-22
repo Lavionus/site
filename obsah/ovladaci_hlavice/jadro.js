@@ -525,6 +525,8 @@
 
     /* pouzdro */
     const jm = { matice: 'matice', hlava6: 'hlavy šroubu', inbus: 'hlavy šroubu', vrat: 'hlavy vratového šroubu', vlozka: 'vložky', zavit: 'závitu' }[k.typ];
+    if (k.s && k.s < 1.2 * k.d) hl('chyba', `Vlastní rozměr ${jm} (${fmt(k.s, 2)} mm) je menší než závit ${k.vel} – zadejte skutečnou velikost, nebo 0 pro rozměr podle normy.`, 'pouzdro.s',
+      { text: 'podle normy', pole: 'pouzdro.s', hodnota: 0 });
     const zA = k.stena[0], zB = Math.min(o.Ztop, k.stena[1]);
     const stena = o.rObrysMin(zA, zB) - k.rK;
     const kde = o.hub && zA < o.zG ? 'naboj.prumer' : 'telo.prumer';

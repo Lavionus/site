@@ -40,7 +40,7 @@
     return {
       tab: 'pohyb',
       pohyb: {
-        drevina: 'dub', ctP: +(dub.ct * 100).toFixed(4), crP: +(dub.cr * 100).toFixed(4), rho: dub.rho,
+        drevina: 'dub', ctP: +(dub.ct * 100).toFixed(4), crP: +(dub.cr * 100).toFixed(4),
         sirka: 300, tloustka: 25, rez: 'tang', uhel: 0, x0: 0, y0: 120,
         klima: 'byt', t: byt.t.slice(), rh: byt.rh.slice(), omMisto: '', omVenku: null, omPopis: '', tTopeni: 21, dp: 300, dtLeto: 3,
         tau: 20, mcVyroba: 9, emcT: 20, emcRH: 50, emcCil: 8,
@@ -120,7 +120,7 @@
   // vedlejší účinky změn (výběr z tabulek)
   function specialni(k, v) {
     const p = S.pohyb, q = S.police;
-    if (k === 'pohyb.drevina') { const d = drevina(v); p.ctP = +(d.ct * 100).toFixed(4); p.crP = +(d.cr * 100).toFixed(4); p.rho = d.rho; naplnPrvky($('selDrevina').closest('.card')); }
+    if (k === 'pohyb.drevina') { const d = drevina(v); p.ctP = +(d.ct * 100).toFixed(4); p.crP = +(d.cr * 100).toFixed(4); naplnPrvky($('selDrevina').closest('.card')); }
     if (k === 'pohyb.klima') { const kl = D.KLIMATA.find((x) => x.id === v); if (kl) { p.t = kl.t.slice(); p.rh = kl.rh.slice(); } else if (v.startsWith('om_')) odvodOm(); kresliMesice(); }
     if (['pohyb.tTopeni', 'pohyb.dp', 'pohyb.dtLeto'].includes(k)) { odvodOm(); kresliMesice(); }
     if (k === 'police.material') { const m = material(v); Object.assign(q, { E: m.E, rho: m.rho, kdef: m.kdef, fm: m.fm }); naplnPrvky($('selMaterial').closest('.card')); }
@@ -280,7 +280,7 @@
     const W = 320, H = 190, g = S.pohyb.ramDrazka, mez = v.mezeraStrana;
     const sc = Math.min(8, 150 / (g + 16));
     const xs = 130, ramW = (g + 16) * sc, y0 = 34, hS = 70, tlV = 16, yV = y0 + (hS - tlV) / 2;
-    const xDno = xs + g * sc, xV = xDno - mez * sc;
+    const xDno = xs + g * sc, xV = Math.max(24, xDno - mez * sc);
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Liberation Sans, Arial, sans-serif" font-size="10.5" role="img" aria-label="Řez drážkou rámu">`;
     s += `<rect width="${W}" height="${H}" fill="${P.pozadi}"/>`;
     s += `<rect x="${xs}" y="${y0}" width="${ramW}" height="${hS}" fill="${P.drevoT}" stroke="${P.text}"/>`;

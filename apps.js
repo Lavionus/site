@@ -74,7 +74,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/hlasy.html",
         "nazev": "🧬 Dílna hlasů (syntetické hlasy)",
         "popis": "Upraví výšku a barvu hlasu nebo vytvoří nový syntetický hlas",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["hlas", "tts", "text na řeč", "syntéza řeči", "piper", "úprava hlasu", "změna hlasu", "výška", "formanty", "šepot", "robot", "formantová syntéza", "klonování hlasu", "xtts", "wav"]
       },
       {
@@ -112,7 +112,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/mapa_souvislosti.html",
         "nazev": "🕸️ Mapa souvislostí",
         "popis": "Kreslí síť pojmů, lidí a událostí s typy vztahů a analýzou",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["mapa souvislostí", "pojmová mapa", "concept map", "znalostní graf", "graf", "uzly", "vztahy", "myšlenková mapa", "časová osa", "dějiny", "výuka", "export svg", "json", "analýza sítě", "centralita", "komunity", "skupiny", "prezentace", "graphml", "gexf", "csv", "graphviz", "mermaid", "wikipedie", "kumu", "obsidian canvas"]
       },
       {
@@ -148,7 +148,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/prompty.html",
         "nazev": "🤖 Databanka promptů",
         "popis": "Ukládá a třídí prompty pro AI se šablonami a proměnnými",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["prompt", "AI", "ChatGPT", "Claude", "umělá inteligence", "šablony", "proměnné", "knihovna promptů"]
       },
       {
@@ -188,7 +188,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/redakce.html",
         "nazev": "🔎 Redakční lupa rukopisu",
         "popis": "Najde v rukopisu opakování, dlouhé věty, vatu a trpný rod",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["redakce", "rukopis", "korektura", "styl", "opakování slov", "dlouhé věty", "vata", "trpný rod", "přímá řeč", "čtivost", "doba čtení", "postavy", "román", "povídka", "markdown", "psaní", "kniha"]
       },
@@ -196,7 +196,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/nastenka_scen.html",
         "nazev": "🗂️ Nástěnka scén (plánovač zápletky)",
         "popis": "Plánuje zápletku na kartičkách scén s postavami a křivkou napětí",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["scény", "zápletka", "osnova", "román", "kniha", "psaní", "plánování", "korková tabule", "kartičky", "kapitoly", "dějství", "tři dějství", "hrdinova cesta", "save the cat", "sedm bodů", "časová osa", "postavy", "pov", "napětí", "gradace", "markdown", "rukopis", "počet slov"]
       }
     ]
@@ -209,21 +209,21 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/pdf_dilna.html",
         "nazev": "📄 PDF dílna",
         "popis": "Spojí, rozdělí, otočí a podepíše PDF nebo z obrázků udělá PDF",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["pdf", "spojit pdf", "rozdělit pdf", "sloučit", "přeřadit stránky", "otočit stránky", "smazat stránky", "obrázky do pdf", "jpg do pdf", "vodoznak", "číslování stránek", "záhlaví", "zápatí", "podpis", "razítko", "ořez", "a4", "metadata", "zmenšit pdf", "komprese", "zip", "offline"]
       },
       {
         "soubor": "obsah/ocr.html",
         "nazev": "🔍 OCR – text z obrázku a skenu",
         "popis": "Přečte text z fotky či skenu a udělá prohledávatelné PDF",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["ocr", "rozpoznání textu", "sken", "pdf", "prohledávatelné pdf", "tesseract", "fotka", "přepis"]
       },
       {
         "soubor": "obsah/skener.html",
         "nazev": "📄 Skener dokumentů",
         "popis": "Naskenuje dokument kamerou, srovná perspektivu a uloží do PDF",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["skener", "sken", "skenování", "kamera", "fotka dokumentu", "perspektiva", "ořez", "detekce okrajů", "černobílý sken", "pdf", "jpg", "png", "více stránek", "ocr", "offline"]
       }
     ]
@@ -336,7 +336,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/rozhodovani.html",
         "nazev": "⚖️ Vícekriteriální rozhodování",
         "popis": "Porovná varianty podle více kritérií metodami AHP, TOPSIS aj.",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["rozhodování", "rozhodovací matice", "AHP", "TOPSIS", "PROMETHEE", "vážený součet", "VIKOR", "průvodce", "Monte Carlo", "citlivostní analýza", "kritéria", "váhy", "decision_matrix"]
       },
       {
@@ -380,7 +380,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/rodinny_rozvrh.html",
         "nazev": "👨‍👩‍👧 Rodinný rozvrh",
         "popis": "Týdenní plán rodiny s kroužky, odvozy a hlídáním kolizí",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["rozvrh", "rodina", "kroužky", "škola", "odvozy", "vyzvedávání", "kolize", "týden", "kalendář", "ics", "lednice", "tisk"]
       }
     ]
@@ -411,14 +411,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/udrzba.html",
         "nazev": "🔧 Domácí údržba a revize",
         "popis": "Hlídá servis kotle, filtry, kominíka a STK s plánem na rok",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["údržba", "revize", "kominík", "kotel", "STK", "filtry", "detektor kouře", "připomínky", "kalendář", "servis"]
       },
       {
         "soubor": "obsah/terminy.html",
         "nazev": "📅 Hlídač termínů – záruky, prohlídky, očkování",
         "popis": "Hlídá záruky, prohlídky, očkování a platnost dokladů rodiny",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["záruka", "záruky", "preventivní prohlídka", "zubař", "gynekolog", "očkování", "přeočkování", "tetanus", "klíšťata", "kontrola u lékaře", "doklady", "platnost", "občanský průkaz", "pas", "pes", "vzteklina", "připomínky", "kalendář", "rodina"]
       },
@@ -426,14 +426,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/zasoby.html",
         "nazev": "📦 Zásoby spíže a mrazáku",
         "popis": "Eviduje zásoby v lednici a spíži s daty spotřeby a nákupem",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["zásoby", "spíž", "mrazák", "lednice", "potraviny", "datum spotřeby", "nákupní seznam", "EAN", "čárový kód", "domácnost", "plýtvání"]
       },
       {
         "soubor": "obsah/predplatne.html",
         "nazev": "💳 Správce předplatných",
         "popis": "Přehled předplatných a pravidelných plateb s kalendářem obnov",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["předplatné", "streaming", "software", "pojištění", "náklady", "obnova", "kalendář", "ics", "domácnost", "finance", "rozpočet"]
       },
       {
@@ -490,7 +490,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/pneumatiky.html",
         "nazev": "🛞 Kalkulačka pneumatik a disků",
         "popis": "Rozluští značení pneumatik, porovná rozměry a spočítá disky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["pneumatiky", "disky", "auto", "rozměr", "tachometr", "ET", "rozteč", "DOT", "index nosnosti", "zimní pneumatiky", "tlak", "kalkulačka"]
       },
       {
@@ -553,7 +553,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/tco.html",
         "nazev": "💰 Celkové náklady vlastnictví (TCO)",
         "popis": "Porovná, kolik varianty stojí za celou dobu používání",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kalkulačka", "finance", "ekonomika", "porovnání", "energie", "úvěr", "grafy"]
       },
       {
@@ -580,7 +580,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/davky.html",
         "nazev": "🤱 Nemocenská, PPM a rodičovský příspěvek",
         "popis": "Spočítá nemocenskou, mateřskou, otcovskou a rodičovský příspěvek",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["nemocenská", "náhrada mzdy", "mateřská", "PPM", "peněžitá pomoc v mateřství", "rodičovský příspěvek", "rodičovská", "otcovská", "ošetřovné", "denní vyměřovací základ", "DVZ", "redukční hranice", "OSSZ", "dávky", "kalkulačka"]
       },
@@ -588,7 +588,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/osvc.html",
         "nazev": "🧾 OSVČ: paušální daň vs. výdaje",
         "popis": "Porovná paušální daň, výdajový paušál a skutečné výdaje OSVČ",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["osvč", "paušální daň", "výdajový paušál", "skutečné výdaje", "sociální pojištění", "zdravotní pojištění", "daň z příjmů", "DPP", "DPČ", "živnost", "kalkulačka"]
       },
@@ -596,7 +596,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/konec_pp.html",
         "nazev": "📤 Konec pracovního poměru",
         "popis": "Spočítá výpovědní dobu, odstupné a proplacení dovolené",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["výpověď", "výpovědní doba", "odstupné", "dovolená", "zákoník práce", "flexinovela", "dohoda", "zkušební doba", "úřad práce", "kalkulačka", "lhůty"]
       },
@@ -697,21 +697,21 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/deleni_vydaju.html",
         "nazev": "🤝 Dělení společných výdajů",
         "popis": "Rozpočítá společné výdaje skupiny a ukáže, kdo komu dluží",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["dělení výdajů", "kdo komu dluží", "společné výdaje", "výlet", "spolubydlení", "oslava", "vyrovnání", "splitwise", "QR platba", "měny", "kurz"]
       },
       {
         "soubor": "obsah/financni_nezavislost.html",
         "nazev": "🏝️ Kalkulačka finanční nezávislosti",
         "popis": "Kolik naspořit, aby výnosy kryly výdaje, a kdy to nastane",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["FIRE", "finanční nezávislost", "pravidlo 4 %", "předčasný důchod", "renta", "Monte Carlo", "backtest", "spoření", "investice", "míra výběru", "Coast FI", "Lean FI"]
       },
       {
         "soubor": "obsah/obalky.html",
         "nazev": "✉️ Rozpočet obálkovou metodou",
         "popis": "Rozdělí měsíční příjem do obálek a hlídá výdaje i cíle spoření",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["rozpočet", "obálková metoda", "nulový rozpočet", "plánování", "spoření", "cíle spoření", "měsíční rozpočet", "import výpisu", "CSV banka", "domácnost", "finance", "peníze"]
       }
     ]
@@ -771,7 +771,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/qr_platba.html",
         "nazev": "💳 QR platba",
         "popis": "Udělá platební QR kód z čísla účtu, částky a symbolů",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["qr platba", "spayd", "platba", "banka", "účet", "iban", "variabilní symbol", "pay by square", "epc", "sepa", "faktura"]
       },
@@ -835,7 +835,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/turnaj.html",
         "nazev": "🏆 Turnajový pavouk a rozlosování",
         "popis": "Rozlosuje turnaj do pavouka, skupin nebo každý s každým",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["turnaj", "pavouk", "rozlosování", "nasazení", "vyřazovací systém", "dvojí vyřazovací", "každý s každým", "bergerovy tabulky", "švýcarský systém", "buchholz", "skupiny", "play-off", "tabulka", "výsledky", "šachy", "stolní tenis", "fotbal", "šipky", "tisk pavouka"]
       },
       {
@@ -854,21 +854,21 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/velikosti.html",
         "nazev": "📏 Tabulky velikostí",
         "popis": "Převede velikosti oblečení, bot, prstenů a rámů kol EU, UK, US",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["velikost", "tabulka velikostí", "převod velikostí", "oblečení", "boty", "velikost bot", "EU", "UK", "US", "Mondopoint", "dětské velikosti", "prsten", "velikost prstenu", "měřítko prstenu", "rukavice", "klobouk", "čepice", "obvod hlavy", "podprsenka", "košíček", "rám kola", "košile", "džíny", "W/L", "míry", "EN 13402"]
       },
       {
         "soubor": "obsah/meraky.html",
         "nazev": "📱 Měřáky z telefonu",
         "popis": "Vodováha, sklonoměr, hlukoměr, luxmetr a další ze senzorů mobilu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["vodováha", "sklonoměr", "úhloměr", "hlukoměr", "decibely", "luxmetr", "stroboskop", "otáčky", "spektrum", "senzory", "kompas", "buzola", "azimut", "výškoměr", "výška stromu", "pravítko", "posuvka", "vibrace", "seismograf", "akcelerometr", "gyroskop", "gramofon", "krokoměr", "GPS", "rychloměr", "tachometr", "GPX", "ladička", "ladění kytary", "generátor tónu", "růžový šum", "spektrogram", "třetinooktávy", "dávka hluku", "tep", "puls", "deník měření"]
       },
       {
         "soubor": "obsah/pocitadlo.html",
         "nazev": "🔢 Počítadlo kusů",
         "popis": "Počítá návštěvníky, ptáky či kusy klepnutím, i více najednou",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["počítadlo", "tally", "sčítání", "návštěvníci", "ptáci", "doprava", "kola", "klikr", "statistiky", "CSV"]
       }
     ]
@@ -960,7 +960,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/denik_nemoci.html",
         "nazev": "🤒 Deník nemoci",
         "popis": "Zapisuje teplotu a léky rodiny a hlídá dávky podle hmotnosti",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["nemoc", "horečka", "teplota", "teploměr", "dítě", "paracetamol", "ibuprofen", "Paralen", "Nurofen", "dávkování", "léky", "příznaky", "kašel", "rýma", "dehydratace", "graf teploty", "lékař", "pediatr", "deník", "rodina"]
       },
       {
@@ -981,7 +981,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/denik_migren.html",
         "nazev": "🤕 Deník migrén a bolestí hlavy",
         "popis": "Zapisuje záchvaty, léky a spouštěče a zpracuje přehled pro lékaře",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["migréna", "bolest hlavy", "deník", "záchvat", "aura", "tenzní bolest", "triptan", "analgetika", "nadužívání léků", "ICHD-3", "MIDAS", "spouštěče", "tlak vzduchu", "počasí", "kalendář", "pro lékaře", "neurolog"]
       }
     ]
@@ -1025,14 +1025,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/alkohol_krev.html",
         "nazev": "🍺 Alkohol v krvi",
         "popis": "Odhadne promile alkoholu v krvi a dobu vystřízlivění",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["promile", "alkohol", "Widmark", "řízení", "pivo", "víno", "vystřízlivění"]
       },
       {
         "soubor": "obsah/tehotenstvi.html",
         "nazev": "🤰 Těhotenský kalendář",
         "popis": "Spočítá termín porodu, týden těhotenství a plán vyšetření",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["těhotenství", "termín porodu", "Naegele", "týden těhotenství", "trimestr", "screening", "porod"]
       },
       {
@@ -1052,7 +1052,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/ockovani.html",
         "nazev": "💉 Očkovací kalendář",
         "popis": "Osobní harmonogram očkování dětí i dospělých podle data narození",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["očkování", "vakcíny", "hexavakcína", "MMR", "děti", "přeočkování", "tetanus", "klíšťová encefalitida", "HPV"]
       },
       {
@@ -1088,7 +1088,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/score2.html",
         "nazev": "❤️ Kardiovaskulární riziko (SCORE2)",
         "popis": "Desetileté riziko infarktu a mrtvice podle ESC 2021",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["SCORE2", "infarkt", "mrtvice", "cholesterol", "krevní tlak", "kouření", "ESC", "srdce", "diabetes"]
       }
     ]
@@ -1101,7 +1101,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/oko.html",
         "nazev": "👁️ Oko – interaktivní model",
         "popis": "3D model oka s řezem, výklad částí, nemoci a simulátor vidění",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["oko", "oči", "zrak", "anatomie", "3D model", "řez okem", "rohovka", "čočka", "sítnice", "duhovka", "zornice", "sklivec", "zrakový nerv", "okohybné svaly",
                  "oční pozadí", "dioptrie", "brýle", "krátkozrakost", "dalekozrakost", "astigmatismus", "vetchozrakost", "šedý zákal", "katarakta", "zelený zákal", "glaukom",
                  "makulární degenerace", "diabetická retinopatie", "odchlípení sítnice", "suché oko", "zánět spojivek", "nitrooční tlak", "barvoslepost", "simulátor vidění",
@@ -1117,7 +1117,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/cviceni/index.html",
         "nazev": "💪 Časovač cvičení",
         "popis": "Intervaly Tabata, HIIT, EMOM i pauzy mezi sériemi s velkými číslicemi",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["časovač", "intervaly", "tabata", "HIIT", "EMOM", "AMRAP", "kruhový trénink", "pauza mezi sériemi", "odpočet", "stopky",
                  "box", "posilovna", "fitness", "cvičení", "trénink", "mobil", "aplikace", "interval timer"]
       },
@@ -1185,7 +1185,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/bezecky_plan.html",
         "nazev": "🏃 Běžecký plán a tempa",
         "popis": "VDOT z času závodu, predikce časů, tréninková tempa a plán",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["běh", "běhání", "VDOT", "Daniels", "Riegel", "VO2max", "tempo", "kalkulačka tempa", "predikce času", "maraton", "půlmaraton", "10 km", "5 km", "mezičasy", "negativní split", "tréninkový plán", "intervaly", "prahové tempo", "kalendář", "ics", "převýšení", "teplota"]
       }
     ]
@@ -1205,7 +1205,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/prepocet_receptu.html",
         "nazev": "🔁 Přepočet receptu",
         "popis": "Vložený recept přepočítá na jiné porce, formu nebo jednotky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["recept", "porce", "přepočet", "forma na dort", "plech", "hrnky", "lžíce", "cup", "oz", "zlomky", "vejce", "škálování"]
       },
       {
@@ -1245,35 +1245,35 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/peceni_masa.html",
         "nazev": "🥩 Pečení a uzení masa",
         "popis": "Teplota trouby, čas, teplota jádra a plán, kdy začít",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["maso", "pečeně", "teplota jádra", "propečení", "steak", "sous-vide", "uzení", "udírna", "gril", "časovač", "drůbež", "zvěřina"]
       },
       {
         "soubor": "obsah/kava_pomery.html",
         "nazev": "☕ Kávové poměry",
         "popis": "Poměr kávy a vody, mletí a teplota pro každou metodu přípravy",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["káva", "espresso", "V60", "pour-over", "french press", "AeroPress", "moka", "cold brew", "poměr", "mletí", "barista", "časovač"]
       },
       {
         "soubor": "obsah/sezonni_potraviny.html",
         "nazev": "🍎 Sezónní kalendář potravin",
         "popis": "Co je v Česku právě v sezóně a co z toho uvařit",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["sezóna", "sezónní", "zelenina", "ovoce", "houby", "bylinky", "zvěřina", "ryby", "nákup", "kalendář", "lokální", "co vařit"]
       },
       {
         "soubor": "obsah/svet_u_stolu.html",
         "nazev": "🌍 Svět u stolu",
         "popis": "Sváteční jídla a tradice světa v kalendáři, mapě i dějinách",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["svátky", "tradice", "zvyky", "rituál", "kalendář", "svět", "národní jídla", "Vánoce", "Velikonoce", "Nový rok", "čínský Nový rok", "ramadán", "Diwali", "recept", "mapa", "co se jí"]
       },
       {
         "soubor": "obsah/nutricni_recept.html",
         "nazev": "🥗 Nutriční hodnoty receptu",
         "popis": "Energie, tuky, sacharidy a bílkoviny receptu ze seznamu surovin",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["nutriční hodnoty", "kalorie", "recept", "etiketa", "výživové údaje", "bílkoviny", "sacharidy", "tuky", "1169/2011", "deník jídla"]
       }
     ]
@@ -1298,7 +1298,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/forecast2.html",
         "nazev": "🌤️ Předpověď 2",
         "popis": "Vylepšená předpověď: hodiny a dny, grafy, porovnání modelů, kiosk",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["počasí", "déšť", "teplota", "meteo", "hodinová předpověď", "10 dní", "radar", "výstrahy"]
       },
       {
@@ -1317,7 +1317,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/bourky.html",
         "nazev": "⚡ Bouřky a blesky živě",
         "popis": "Blesky z družice MTG a srážkový radar nad Evropou v reálném čase",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["blesky", "bouřky", "radar", "počasí", "mapa", "živá data"]
       },
       {
@@ -1367,14 +1367,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/meteogram.html",
         "nazev": "⛰️ Meteogram pro hory a létání",
         "popis": "Vítr ve výškách, nulová izoterma a oblačnost pro túry a létání",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["počasí", "meteogram", "hory", "paragliding", "plachtění", "vítr ve výškách", "nulová izoterma", "základna oblaků", "termika", "emagram", "Skew-T", "CAPE", "inverze", "ICON-D2", "ECMWF"]
       },
       {
         "soubor": "obsah/snih_laviny.html",
         "nazev": "❄️ Sníh a laviny",
         "popis": "Výška sněhu, vítr, oteplení a mapa sklonů pro skialpinisty",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["laviny", "sníh", "skialpinismus", "skialpy", "hory", "sklon svahu", "mapa sklonitosti", "orientace svahu", "redukční metoda", "Munter", "lavinové nebezpečí", "nový sníh", "výška sněhu", "Krkonoše", "Jeseníky", "Tatry", "Alpy", "Open-Meteo"]
       }
     ]
@@ -1456,14 +1456,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/zahradni_stavby.html",
         "nazev": "🌿 Zahradní stavby ze dřeva",
         "popis": "Záhony, kompostéry a pergoly: statika, kusovník a výkresy",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["zahrada", "vyvýšený záhon", "kompostér", "pergola", "lamely", "stínění", "zemní tlak", "průhyb", "statika", "dřevo", "kusovník", "plán řezů", "PDF", "DXF", "STL", "3D"]
       },
       {
         "soubor": "obsah/ptaci_budky.html",
         "nazev": "🐦 Ptačí budky a hmyzí hotely",
         "popis": "Budky z jednoho prkna podle druhu ptáka s řezným plánem",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["budka", "ptáci", "hmyzí hotel", "truhlařina", "řezný plán", "šablona", "PDF 1:1", "DXF", "STL", "3D", "netopýři", "zahrada"]
       }
     ]
@@ -1562,14 +1562,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/viditelnost.html",
         "nazev": "👁️ Viditelnost z bodu (výhled)",
         "popis": "Co je vidět z kopce či rozhledny podle modelu terénu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["viditelnost", "viewshed", "výhled", "rozhledna", "panorama", "obzor", "čára pohledu", "zakřivení Země", "refrakce", "DMR 5G", "terén", "vrcholy", "kumulativní viditelnost", "Fresnelova zóna", "rádiový spoj", "východ slunce", "větrná elektrárna", "GeoTIFF", "KML"]
       },
       {
         "soubor": "obsah/dosazitelnost.html",
         "nazev": "⏱️ Dosažitelnost za čas (izochrony)",
         "popis": "Kam se dostaneš za pár minut pěšky, na kole či autem",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["izochrony", "dosažitelnost", "dojezdová doba", "kde bydlet", "pěšky", "kolo", "auto", "průnik", "valhalla", "mapa", "trasa", "geojson"]
       }
     ]
@@ -1612,7 +1612,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/vyletni_denik.html",
         "nazev": "📔 Výletní deník",
         "popis": "Evidence výletů: lidé, náklady, trasa z GPX, místa a fotky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["výlety", "deník", "GPX", "KML", "mapa", "fotografie", "výškový profil", "statistiky", "kalendář", "počasí", "offline"]
       },
       {
@@ -1668,7 +1668,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/cestovni_mapa.html",
         "nazev": "🧭 Cestovatelská mapa",
         "popis": "Kreslené mapy s animovanou trasou a exportem videa",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["cestopis", "mapa", "trasa", "video", "animace", "YouTube", "vlog", "kreslená mapa", "inkoust", "akvarel", "stará mapa", "Bézier", "MP4", "WebM", "PNG", "Indiana Jones mapa", "cesta letadlem"]
       },
       {
@@ -1702,14 +1702,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/zaplavy.html",
         "nazev": "🌊 Zaplavení terénu",
         "popis": "Orientační model zaplavení terénu při zvolené hladině vody",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["mapa", "povodně", "záplavy", "DEM", "GIS", "terén", "GeoTIFF"]
       },
       {
         "soubor": "obsah/svetelne_znecisteni.html",
         "nazev": "🌌 Světelné znečištění a tmavá obloha",
         "popis": "Mapa jasu noční oblohy a třídy Bortle pro pozorování hvězd",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["astronomie", "mapa", "světelné znečištění", "Bortle", "Měsíc", "soumrak", "oblačnost", "pozorování hvězd", "GPX"]
       }
     ]
@@ -1748,7 +1748,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/planetarium.html",
         "nazev": "🌍 Planetárium Slunce–Země–Měsíc",
         "popis": "Návrh ozubeného telluria k výrobě s fázemi a zatměními",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["tellurium", "orrery", "planetárium", "ozubená kola", "převody", "Měsíc", "fáze", "roční období", "zatmění", "STL", "DXF", "3D tisk"]
       },
       {
@@ -1769,14 +1769,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/satelity.html",
         "nazev": "🛰️ Přelety ISS a satelitů",
         "popis": "Předpověď viditelných přeletů ISS, Starlinků a jasných družic",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["ISS", "družice", "satelity", "přelety", "Starlink", "Tiangong", "Hubble", "SGP4", "TLE", "CelesTrak", "pozorování", "obloha", "mapa"]
       },
       {
         "soubor": "obsah/atlas_mesice.html",
         "nazev": "🌕 Atlas Měsíce",
         "popis": "Mapa přivrácené strany Měsíce s terminátorem a librací",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["měsíc", "mapa měsíce", "krátery", "terminátor", "librace", "fáze", "dalekohled", "pozorování", "selenografie", "apollo"]
       }
     ]
@@ -2013,7 +2013,28 @@ const KATALOG_SEKCE = [
         "nazev": "🖍️ Obkreslování kamerou",
         "popis": "Poloprůhledná předloha přes kameru – obkresli ji na papír, i v mm",
         "stav": "vyvoj",
-        "tagy": ["obkreslování", "překreslení", "kopírování obrázku", "camera lucida", "AR kreslení", "kreslení podle předlohy", "kamera", "telefon", "tablet", "průhlednost", "předloha", "papír", "obrys", "čáry", "mřížka", "perspektiva", "prosvětlovací deska", "světelný stůl", "skicování", "nástěnná malba", "kalibrace papíru", "milimetry", "A4", "pole po poli", "tónové zóny", "posterizace", "sken papíru", "časosběr", "timelapse", "projektor", "projekty", "hlídání posunu", "ořez", "průhledné pozadí", "odstranit pozadí", "barva do průhlednosti", "detekce hran", "osy", "dělení na díly"]
+        "tagy": ["obkreslování", "překreslení", "kopírování obrázku", "camera lucida", "AR kreslení", "kreslení podle předlohy", "kamera", "telefon", "tablet", "průhlednost", "předloha", "papír", "obrys", "čáry", "mřížka", "perspektiva", "prosvětlovací deska", "světelný stůl", "skicování", "nástěnná malba", "kalibrace papíru", "milimetry", "A4", "pole po poli", "tónové zóny", "posterizace", "sken papíru", "časosběr", "timelapse", "projektor", "projekty", "hlídání posunu", "ořez", "průhledné pozadí", "odstranit pozadí", "barva do průhlednosti", "detekce hran", "osy", "dělení na díly", "postup kreslení"]
+      },
+      {
+        "soubor": "obsah/kresleni_kurz.html",
+        "nazev": "✏️ Naučte se kreslit",
+        "popis": "Kreslení krok za krokem: zvířata, obličej, postava, stínování",
+        "stav": "vyvoj",
+        "tagy": ["kreslení", "kurz kreslení", "jak nakreslit", "krok za krokem", "pro děti", "zvířata", "obličej", "portrét", "postava", "póza", "proporce", "stínování", "šrafování", "tečkování", "mřížka", "překreslení fotky", "silueta", "cvičný list", "PDF"]
+      },
+      {
+        "soubor": "obsah/perspektiva.html",
+        "nazev": "📐 Perspektiva – mřížky a kreslení",
+        "popis": "Perspektivní mřížky s 1–3 úběžníky, kreslení k nim i na fotku",
+        "stav": "vyvoj",
+        "tagy": ["perspektiva", "úběžník", "obzor", "perspektivní mřížka", "kreslení", "skica", "architektura", "interiér", "komiks", "kvádr", "fotka", "podklad", "tisk", "PDF", "SVG"]
+      },
+      {
+        "soubor": "obsah/mandala.html",
+        "nazev": "🌸 Mandala a symetrické kreslení",
+        "popis": "Kreslení se souměrností: mandaly, tapetové vzory, omalovánky",
+        "stav": "vyvoj",
+        "tagy": ["mandala", "symetrie", "souměrnost", "kaleidoskop", "vzor", "tapetový vzor", "kachličky", "omalovánka", "antistres", "ornament", "kreslení", "PDF", "SVG"]
       }
     ]
   },
@@ -2247,7 +2268,7 @@ const KATALOG_SEKCE = [
         "nazev": "🖍️ Omalovánky z fotky",
         "popis": "Převede fotku na obrysovou omalovánku nebo malování podle čísel",
         "stav": "vyvoj",
-        "tagy": ["omalovánky", "obrázky", "děti", "tisk", "malování podle čísel", "skica", "hrany", "PDF"]
+        "tagy": ["omalovánky", "obrázky", "děti", "tisk", "malování podle čísel", "skica", "hrany", "PDF", "spojovačka", "plakát"]
       },
       {
         "soubor": "obsah/plakat_mapy.html",
@@ -2268,7 +2289,7 @@ const KATALOG_SEKCE = [
         "nazev": "🦢 Origami – návody a papíry",
         "popis": "Návody na origami modely krok za krokem a papír k tisku",
         "stav": "vyvoj",
-        "tagy": ["origami", "skládání papíru", "návod", "jeřáb", "žabka", "lodička", "vlaštovka", "krabička masu", "sonobe", "modulární origami", "crease pattern", "papír k tisku", "vzory", "oboustranný tisk"]
+        "tagy": ["origami", "skládání papíru", "návod", "jeřáb", "žabka", "lodička", "vlaštovka", "krabička masu", "sonobe", "modulární origami", "crease pattern", "papír k tisku", "vzory", "oboustranný tisk", "3D", "animace skládání"]
       },
       {
         "soubor": "obsah/papirove_obaly.html",
@@ -2276,6 +2297,62 @@ const KATALOG_SEKCE = [
         "popis": "Rozvine krabičky, obálky, tubusy a dárkové tašky k tisku a plotru",
         "stav": "vyvoj",
         "tagy": ["obal", "krabička", "dieline", "rozvin", "obálka", "C6", "C5", "DL", "tuck end", "pillow box", "gable box", "crash-lock", "tubus", "dárková taška", "sáček", "potisk", "spadávka", "PDF", "SVG", "DXF", "plotr", "3D"]
+      },
+      {
+        "soubor": "obsah/kaligrafie.html",
+        "nazev": "🖋️ Kaligrafie – cvičné listy",
+        "popis": "Linky podle šířky pera a předlohy písem k obtahování",
+        "stav": "vyvoj",
+        "tagy": ["kaligrafie", "krasopis", "písmo", "pero", "ploché pero", "špičaté pero", "štětcové písmo", "lettering", "italika", "unciála", "gotika", "švabach", "linky", "vodicí čáry", "cvičný list", "psaní", "PDF"]
+      },
+      {
+        "soubor": "obsah/popup_prani.html",
+        "nazev": "💌 Pop-up přání",
+        "popis": "Vyskakovací přání z jednoho listu papíru s 3D náhledem",
+        "stav": "vyvoj",
+        "tagy": ["přání", "pop-up", "vyskakovací přání", "3D přání", "kirigami", "narozeniny", "Vánoce", "Valentýn", "svatba", "dárek", "skládání papíru", "vystřihovánka", "plotr", "PDF", "SVG", "DXF"]
+      },
+      {
+        "soubor": "obsah/vlocky.html",
+        "nazev": "❄️ Vločky a řetězy z papíru",
+        "popis": "Vystřihovánky ze skládaného papíru: vločky a řetězy figurek",
+        "stav": "vyvoj",
+        "tagy": ["vločka", "sněhová vločka", "vystřihovánka", "řetěz z papíru", "panáčci", "andílci", "kirigami", "Vánoce", "zima", "okno", "dekorace", "pro děti", "plotr", "PDF", "SVG", "DXF"]
+      },
+      {
+        "soubor": "obsah/mnohosteny.html",
+        "nazev": "🏮 Mnohostěny a lampiony",
+        "popis": "Papírová tělesa, hvězdy a lampiony k vystřižení a slepení",
+        "stav": "vyvoj",
+        "tagy": ["mnohostěn", "platónské těleso", "síť tělesa", "lampion", "betlémská hvězda", "geodetická koule", "krychle", "dvanáctistěn", "fotbalový míč", "krabička", "geometrie", "škola", "papírový model", "plotr", "PDF", "SVG", "DXF", "3D"]
+      },
+      {
+        "soubor": "obsah/letadla.html",
+        "nazev": "✈️ Papírová letadla",
+        "popis": "Letadla se skládacími linkami, postupem ve 3D a zápisníkem hodů",
+        "stav": "vyvoj",
+        "tagy": ["papírové letadlo", "vlaštovka", "skládání papíru", "origami", "kluzák", "šipka", "návod", "potisk", "hod", "vzdálenost", "pro děti", "hra", "PDF"]
+      },
+      {
+        "soubor": "obsah/opticke_hracky.html",
+        "nazev": "🎞️ Optické hračky",
+        "popis": "Fenakistiskop, zoetrop, listovací knížka i obraz do válce",
+        "stav": "vyvoj",
+        "tagy": ["optická hračka", "fenakistiskop", "zoetrop", "listovací knížka", "flipbook", "taumatrop", "anamorfóza", "zrcadlo", "animace", "iluze", "video", "fyzika", "škola", "vystřihovánka", "PDF"]
+      },
+      {
+        "soubor": "obsah/stinove_divadlo.html",
+        "nazev": "🎭 Stínové divadlo",
+        "popis": "Loutky s klouby, kulisy a scénáře čtyř pohádek k tisku",
+        "stav": "vyvoj",
+        "tagy": ["stínové divadlo", "loutky", "loutkové divadlo", "pohádka", "Karkulka", "drak", "čert", "scénář", "kulisy", "klouby", "pro děti", "škola", "vystřihovánka", "plotr", "PDF", "SVG", "DXF"]
+      },
+      {
+        "soubor": "obsah/pracovni_listy.html",
+        "nazev": "📝 Pracovní listy pro děti",
+        "popis": "Bludiště, spojovačky, osmisměrky, počítání a psaní podle věku",
+        "stav": "vyvoj",
+        "tagy": ["pracovní list", "předškolák", "škola", "děti", "grafomotorika", "bludiště", "spojovačka", "osmisměrka", "počítání", "násobilka", "psaní písmen", "vybarvování", "učitel", "tisk", "PDF"]
       }
     ]
   },
@@ -2516,14 +2593,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/evolventni_kola.html",
         "nazev": "⚙️ Evolventní kola – přesný generátor",
         "popis": "Přesný profil evolventního kola pro 3D tisk, STL a DXF",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["strojírenství", "ozubení", "CAD", "3D tisk", "STL", "DXF", "SVG", "výuka", "gear_generator"]
       },
       {
         "soubor": "obsah/prevody_mech.html",
         "nazev": "⚙️ Návrhář mechanických převodů",
         "popis": "Skládá převody z kol, řemenic a řetězů a simuluje pohyb",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["strojírenství", "převody", "ozubená kola", "řemen", "řetěz", "kinematika", "simulace"]
       },
       {
@@ -2537,7 +2614,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/vacky.html",
         "nazev": "⚙️ Návrhář diskových vaček",
         "popis": "Profil diskové vačky podle zvoleného pohybového zákona",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["strojírenství", "mechanismy", "vačky", "kinematika", "CAD", "export", "3D tisk"]
       },
       {
@@ -2626,7 +2703,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/remenice.html",
         "nazev": "🛞 Řemenice GT2/HTD a napínáky",
         "popis": "Ozubené řemenice GT2 a HTD a napínáky pro 3D tisk",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "řemenice", "GT2", "HTD", "T5", "MXL", "ozubený řemen", "napínák", "kladka", "ložisko", "délka řemene", "převod"]
       }
     ]
@@ -2639,91 +2716,91 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/navrh_skrini.html",
         "nazev": "🗄️ Návrh skříní a korpusů",
         "popis": "Navrhne korpusový nábytek s kusovníkem a plánem vrtání",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["skříň", "korpus", "nábytek", "kuchyňská linka", "DTD", "kusovník", "řezný plán", "systém 32", "závěsy", "zásuvky", "výsuvy", "konfirmát", "vrtání", "DXF", "CNC", "PDF", "3D"]
       },
       {
         "soubor": "obsah/rezny_plan.html",
         "nazev": "📏 Řezný plán – optimalizace dělení",
         "popis": "Optimalizuje dělení desek a tyčí s co nejmenším odpadem",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "nábytek", "dělení desek", "optimalizace", "DTD", "MDF", "překližka", "hranování", "1D řezání", "CNC", "PDF", "štítky", "DXF"]
       },
       {
         "soubor": "obsah/truhlarske_spoje.html",
         "nazev": "🪚 Šablony truhlářských spojů",
         "popis": "Rybiny a další dřevěné spoje s orýsovacími šablonami 1:1",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "dřevo", "spoje", "rybina", "dovetail", "cinky", "čep a dlab", "přeplátování", "pero a drážka", "kolíky", "lamely", "šablona", "tisk 1:1", "PDF", "SVG", "DXF", "STL", "3D", "kusovník", "CNC"]
       },
       {
         "soubor": "obsah/kolikovaci_pripravky.html",
         "nazev": "🔩 Kolíkovací a kapsové přípravky",
         "popis": "Přípravky na kolíky, kapsové spoje a konfirmáty k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "kolíky", "pocket hole", "kapsový spoj", "konfirmát", "excentr", "přípravek", "3D tisk", "STL", "šablona", "PDF 1:1"]
       },
       {
         "soubor": "obsah/pripravky_pila.html",
         "nazev": "🪚 Přípravky pro pilu a vrtačku",
         "popis": "Parametrické přípravky ke stolní, pokosové pile a vrtačce",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "stolní pila", "okružní pila", "pokosová pila", "vrtačka", "přípravky", "3D tisk", "STL", "DXF", "PDF 1:1", "kalkulačka"]
       },
       {
         "soubor": "obsah/sablony_frezka.html",
         "nazev": "🌀 Šablony pro horní frézku",
         "popis": "Kopírovací šablony s ofsetem pro kroužek nebo ložisko frézky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["frézka", "kopírovací kroužek", "šablona", "ofset", "truhlářství", "kruhové rameno", "motýlek", "DXF", "STL", "PDF 1:1"]
       },
       {
         "soubor": "obsah/vrtaci_sablony.html",
         "nazev": "🔩 Vrtací šablony",
         "popis": "Vrtací šablony 1:1 pro systém 32, závěsy, úchytky a kolíky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["vrtání", "šablona", "systém 32", "závěsy", "kolíky", "úchytky", "VESA", "KU 68", "PCD", "PDF 1:1", "STL", "3D tisk", "přípravek"]
       },
       {
         "soubor": "obsah/oblouky_profily.html",
         "nazev": "〰️ Šablony oblouků a profilů",
         "popis": "Oblouky, elipsy, řetězovky a profily nohou k tisku 1:1",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "oblouk", "elipsa", "parabola", "řetězovka", "spline", "pružná lať", "kabriolová noha", "kuželová noha", "soustružení", "měrka průměrů", "ogee", "profil lišty", "šablona", "tisk 1:1", "PDF", "DXF", "STL", "3D"]
       },
       {
         "soubor": "obsah/ohyb_dreva.html",
         "nazev": "🌙 Ohýbání dřeva – formy a kopyta",
         "popis": "Výpočet lamel, odpružení a forem pro ohýbání dřeva",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "ohýbání dřeva", "laminování", "pára", "kerf", "formy", "MDF", "tisk 1:1", "DXF", "STL", "kusovník"]
       },
       {
         "soubor": "obsah/segmentove_soustruzeni.html",
         "nazev": "🏺 Segmentové soustružení",
         "popis": "Rozdělí mísu či vázu na kroužky segmentů s úhly a délkami",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["soustružení", "segmentové soustružení", "segmented turning", "mísa", "váza", "kroužky", "segmenty", "pokos", "ozdobný pás", "řezný plán", "šablona 1:1", "PDF", "DXF", "STL", "3D", "truhlářství"]
       },
       {
         "soubor": "obsah/intarzie.html",
         "nazev": "🧩 Intarzie a parketáž",
         "popis": "Navrhne vzory z dýh: rybí kost, šachovnice, teselace",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["intarzie", "marketerie", "parketáž", "dýha", "rybí kost", "šachovnice", "kompasová růžice", "teselace", "Escher", "bookmatch", "řezný plán", "laser", "kerf", "SVG", "DXF", "PDF", "3D", "truhlářství"]
       },
       {
         "soubor": "obsah/prkenka.html",
         "nazev": "🔲 Prkénka a lepené vzory",
         "popis": "Krájecí prkénka z lepených pruhů s postupem výroby",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["truhlářství", "krájecí prkénko", "end grain", "šachovnice", "3D kostky", "chevron", "řezný seznam", "PDF", "DXF", "3D"]
       },
       {
         "soubor": "obsah/drevene_hracky.html",
         "nazev": "🧸 Dřevěné hračky a dětský nábytek",
         "popis": "Kostky, kuličková dráha, zvířátka a dětský nábytek ze dřeva",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["hračky", "kostky", "stavebnice", "kuličková dráha", "puzzle", "lupenková pila", "zvířátka", "tahací hračka", "učící věž", "dětský nábytek", "EN 71-1", "ergonomie", "stabilita", "šablona 1:1", "PDF", "DXF", "STL", "3D"]
       },
       {
@@ -2737,21 +2814,21 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/ostreni.html",
         "nazev": "🔪 Ostření dlát a hoblíků – přípravky",
         "popis": "Úhly ostří a přípravky na ostření dlát a hoblíků",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["ostření", "dláto", "hoblík", "honovací vozík", "3D tisk", "STL", "bruska", "truhlářství", "šablona"]
       },
       {
         "soubor": "obsah/drevo_vypocty.html",
         "nazev": "🌳 Dřevo – pohyb, průhyb, povrchy",
         "popis": "Pohyb masivu podle vlhkosti, průhyb polic a povrchové úpravy",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["dřevo", "truhlářství", "vlhkost", "EMC", "sesychání", "průhyb", "police", "povrchová úprava", "lak", "olej", "řezivo", "objem"]
       },
       {
         "soubor": "obsah/kalkulace_zakazky.html",
         "nazev": "🧮 Kalkulace truhlářské zakázky",
         "popis": "Spočítá materiál, práci a cenovou nabídku truhlářské zakázky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["kalkulace", "nabídka", "cenová nabídka", "truhlář", "zakázka", "ceník", "prořez", "hranování", "kování", "režie", "marže", "DPH", "varianty", "plán vs. skutečnost", "kusovník", "PDF"]
       }
@@ -2790,7 +2867,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/schodiste.html",
         "nazev": "🪜 Návrh schodiště",
         "popis": "Navrhne schody podle ČSN 73 4130 včetně točitých",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["schody", "schodiště", "ČSN 73 4130", "stupně", "kosé stupně", "točité", "vřetenové", "schodnice", "podchodná výška", "stropní otvor", "zábradlí", "DXF", "rodinný dům", "tesařina"]
       },
@@ -2851,7 +2928,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/tepelne_ztraty.html",
         "nazev": "🌡️ Tepelné ztráty a skladby konstrukcí",
         "popis": "Součinitel U, kondenzace a tepelné ztráty budovy podle ČSN",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["tepelné ztráty", "součinitel U", "skladba konstrukce", "ČSN 73 0540", "kondenzace", "Glaser", "rosný bod", "plísně", "fRsi", "tepelné čerpadlo", "kotel", "izolace", "zateplení", "lambda"]
       },
@@ -2859,7 +2936,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/destova_voda.html",
         "nazev": "🌧️ Dešťová voda",
         "popis": "Žlaby a svody, akumulační nádrž a vsakování dešťové vody",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["dešťová voda", "srážky", "žlab", "svod", "odvodnění střechy", "akumulační nádrž", "vsakování", "retenční nádrž", "ČSN 75 9010", "ČSN 75 6760", "zalévání", "úspora vody"]
       },
@@ -2867,7 +2944,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/stukove_sablony.html",
         "nazev": "🏛️ Štukové šablony a římsy",
         "popis": "Navrhne šablony na tažení štukových říms a lišt, pokosnice a měrky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["štuk", "římsa", "šablona", "tažení", "lišta", "profil", "sádra", "omítka", "kordon", "šambrána", "rozeta", "fabion", "ogee", "pokos", "restaurování", "šablona 1:1", "DXF", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
@@ -2961,28 +3038,28 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/fve_kalk.html",
         "nazev": "☀️ Výroba fotovoltaiky",
         "popis": "Odhadne měsíční a roční výrobu FVE podle polohy, sklonu a orientace",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["fotovoltaika", "FVE", "solár", "výroba elektřiny", "návratnost", "PVGIS", "energie"]
       },
       {
         "soubor": "obsah/offgrid_baterie.html",
         "nazev": "🔋 Ostrovní systém",
         "popis": "Navrhne baterii, měnič a panely off-grid systému podle spotřebičů",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["off-grid", "baterie", "LiFePO4", "měnič", "solární panel", "MPPT", "chata", "průřez kabelu"]
       },
       {
         "soubor": "obsah/baterie_pack.html",
         "nazev": "🔋 Návrh bateriového packu",
         "popis": "Sestaví pack z článků 18650 a dalších: zapojení S×P, kapacita, držák",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["baterie", "akumulátor", "18650", "21700", "LiFePO4", "Li-ion", "BMS", "SxP", "článek", "elektronika", "3D tisk", "STL", "kalkulačka"]
       },
       {
         "soubor": "obsah/tarif_spot.html",
         "nazev": "⚡ Fixní, nebo spotový tarif?",
         "popis": "Porovná roční cenu elektřiny u fixní a spotové nabídky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["elektřina", "spot", "spotová cena", "OTE", "fixace", "distribuční sazba", "ERÚ", "TDD", "energie", "cena elektřiny"]
       },
@@ -2990,7 +3067,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/provoz_spotrebice.html",
         "nazev": "💡 Co stojí provoz spotřebiče",
         "popis": "Spočítá, kolik stojí provoz spotřebičů, a porovná starý s novým",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["spotřeba", "elektřina", "příkon", "watt", "kWh", "standby", "pohotovostní režim", "energetický štítek", "návratnost", "domácnost", "účet za elektřinu", "wattmetr", "žrouti energie"]
       },
       {
@@ -3009,7 +3086,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/pinouty.html",
         "nazev": "📌 Pinouty konektorů",
         "popis": "Zapojení vývodů běžných konektorů – USB, HDMI, RJ45, GPIO a další",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["pinout", "zapojení", "konektor", "vývody", "piny", "USB", "USB-C", "HDMI", "RJ45", "T568B", "RS-232", "jack", "XLR", "ATX", "GPIO", "Raspberry Pi", "Arduino", "OBD", "zásuvka přívěsu", "barvy vodičů"]
       },
       {
@@ -3023,28 +3100,28 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/logic_gates.html",
         "nazev": "🔲 Simulátor logických hradel",
         "popis": "Sestavujte a simulujte obvody z hradel, klopných obvodů a sčítaček",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["logika", "hradla", "digitální obvody", "sčítačka", "klopný obvod", "pravdivostní tabulka", "elektronika"]
       },
       {
         "soubor": "obsah/plc.html",
         "nazev": "🏭 Simulátor PLC – Ladder",
         "popis": "Programujte PLC v ladder diagramu a simulujte vstupy a výstupy",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["PLC", "automatizace", "ladder", "IEC 61131-3", "PID", "simulátor", "výuka", "elektro"]
       },
       {
         "soubor": "obsah/cpu8.html",
         "nazev": "🧮 CPU 6502 – emulátor a assembler",
         "popis": "Pište assembler pro MOS 6502, krokujte program a sledujte registry",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["6502", "procesor", "assembler", "emulátor", "výuka", "programování", "retro", "C64", "NES", "8bit"]
       },
       {
         "soubor": "obsah/elektroinstalace.html",
         "nazev": "⚡ Elektroinstalace domu",
         "popis": "Navrhne okruhy, jističe, chrániče a průřezy elektroinstalace domu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "jen_cs": true,
         "tagy": ["elektroinstalace", "elektrikář", "projektant", "okruhy", "jistič", "chránič", "RCD", "proudový chránič", "selektivita", "úbytek napětí", "průřez kabelu", "způsob uložení", "impedance smyčky", "soudobost", "hlavní jistič", "fáze", "vyvážení fází", "rozvaděč", "jednopólové schéma", "štítky", "kusovník", "CYKY", "ČSN 33 2000", "ČSN 33 2130", "rodinný dům"]
       }
@@ -3058,21 +3135,21 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/evoluce.html",
         "nazev": "🧬 Evoluční laboratoř",
         "popis": "Sledujte evoluci populace organismů s dědičnými geny a selekcí",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["biologie", "evoluce", "simulace", "genetika", "přírodní výběr", "výuka", "statistika", "experimenty", "selekční gradient"]
       },
       {
         "soubor": "obsah/epidemie.html",
         "nazev": "🦠 Simulátor epidemií",
         "popis": "Modeluje průběh epidemie modely SIR/SEIR, opatření a očkování",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["epidemiologie", "SIR", "SEIR", "R0", "Rt", "stochastika", "sítě", "agentový model", "věková struktura", "simulace", "výuka"]
       },
       {
         "soubor": "obsah/bunecne_automaty.html",
         "nazev": "🧫 Laboratoř buněčných automatů",
         "popis": "Hra Život a další buněčné automaty s vlastními pravidly",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["simulace", "matematika", "game of life", "celulární automat", "wolfram", "wireworld"]
       },
       {
@@ -3097,14 +3174,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/nemozne.html",
         "nazev": "♾️ Laboratoř nemožných tvarů",
         "popis": "Prohlížejte Möbiovu pásku, Kleinovu láhev, uzly a optické iluze v 3D",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["matematika", "topologie", "Möbiova páska", "Kleinova láhev", "Boyova plocha", "uzly", "minimální plochy", "Costa", "Gömböc", "fraktály", "Mandelbulb", "Menger", "Penrose", "iluze", "3D", "3D tisk", "STL", "výuka"]
       },
       {
         "soubor": "obsah/vodopady.html",
         "nazev": "💧 Simulátor vodopádů",
         "popis": "Tvarujte krajinu a sledujte, jak po ní teče voda a tvoří vodopády",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["voda", "vodopád", "tekutina", "proudění", "fyzika", "simulace", "částice", "SPH", "kaskáda", "přehrada", "řeka", "pískoviště", "výuka"]
       }
     ]
@@ -3136,7 +3213,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/sochar.html",
         "nazev": "🗿 Sochařská dílna",
         "popis": "Sochejte štětci jako z hlíny – obličeje se zrcadlením, generátor hlav",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["sochání", "sculpt", "sculptgl", "zbrush", "modelování", "hlína", "modelína", "socha", "busta", "hlava", "obličej", "postava", "figurka", "tvor", "drak", "štětec", "zrcadlení", "symetrie", "dynamická topologie", "remesh", "generátor", "3d tisk", "stl", "3mf", "obj", "dutá socha"]
       },
       {
@@ -3162,10 +3239,10 @@ const KATALOG_SEKCE = [
       },
       {
         "soubor": "obsah/voronoi_stl.html",
-        "nazev": "🕸 Voronoi z STL",
-        "popis": "Převede 3D model STL na děrovanou voronoi síť k tisku",
+        "nazev": "🕸 Voronoi síť z modelu",
+        "popis": "Udělá z modelu tisknutelnou síť: skořepinu, mřížku nebo reliéf",
         "stav": "vyvoj",
-        "tagy": ["voronoi", "stl", "3d model", "síť", "odlehčení"]
+        "tagy": ["voronoi", "stl", "obj", "3mf", "3d tisk", "3d model", "síť", "mřížka", "skořepina", "reliéf", "odlehčení", "váza", "stínidlo", "děrovaný", "organický tvar"]
       },
       {
         "soubor": "obsah/papercraft.html",
@@ -3178,56 +3255,56 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/bludiste3d.html",
         "nazev": "🌀 Bludiště – krabička, kostka, deska",
         "popis": "Generuje bludiště jako dárkovou krabičku, kostku nebo desku k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "bludiště", "labyrint", "hlavolam", "dárková krabička", "maze gift box", "kulička", "generátor"]
       },
       {
         "soubor": "obsah/formy.html",
         "nazev": "🫙 Formy na odlévání",
         "popis": "Vytvoří dvoudílnou nebo silikonovou formu na odlévání z modelu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "forma", "odlévání", "silikon", "sádra", "epoxid", "beton", "mýdlo", "čokoláda", "podkosy", "manifold"]
       },
       {
         "soubor": "obsah/klicenky.html",
         "nazev": "🔑 Klíčenky a jmenovky (vícebarevné)",
         "popis": "Navrhněte vícebarevné klíčenky, jmenovky a magnety s textem",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "klíčenka", "jmenovka", "text", "vícebarevný tisk", "M600", "magnet", "záložka"]
       },
       {
         "soubor": "obsah/kostky3d.html",
         "nazev": "🎲 Herní kostky a žetony",
         "popis": "Generuje herní kostky D4–D20 a žetony s vyrytými čísly k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "kostka", "D6", "D20", "RPG", "žetony", "figurky", "těžiště", "deskové hry"]
       },
       {
         "soubor": "obsah/razitko.html",
         "nazev": "🔏 Razítka, pečeti a reliéfy",
         "popis": "Navrhněte razítko, pečeť do vosku nebo reliéf s textem k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "razítko", "pečeť", "vosk", "plaketa", "reliéf", "text po kruhu", "SVG", "generátor"]
       },
       {
         "soubor": "obsah/stinitka.html",
         "nazev": "🛎️ Lustrová stínítka",
         "popis": "Generuje stínítka na lustr různých tvarů a vzorů k 3D tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "stínítko", "lustr", "lampa", "svítidlo", "E14", "E27", "tulipán", "zvon", "litofanie", "režim váza", "výkres", "generátor"]
       },
       {
         "soubor": "obsah/sliceform.html",
         "nazev": "🧇 Sliceform generátor",
         "popis": "Rozřeže 3D model na zasouvací pláty s drážkami pro laser, plotr i nůž",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["sliceform", "pláty", "řezy", "drážky", "zasouvání", "mřížka", "radiální", "žebra", "páteř", "vrstvy", "kolíky", "laser", "plotr", "překližka", "lepenka", "karton", "kerf", "řezný plán", "STL", "OBJ", "SVG", "DXF", "PDF", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/organicke_lampy.html",
         "nazev": "🪔 Organické lampy",
         "popis": "Stolní lampa z organického tvaru, který nese LED pásek či vlákno",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["lampa", "stolní lampa", "LED pásek", "LED filament", "Neon Flex", "světelný řetěz", "organický tvar", "spirála", "DNA", "torusový uzel", "Lissajous", "svítidlo", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
@@ -3247,21 +3324,21 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/kleste.html",
         "nazev": "🗜️ Kleště, pinzety a svorky",
         "popis": "Navrhněte kleště, pinzety a svorky k tisku z předvoleb nebo od nuly",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kleště", "pinzeta", "svorka", "peán", "jehelec", "kocher", "reverzní pinzeta", "samosvorná", "rohatka", "kleště na topinky", "kleště na pečivo", "grilovací kleště", "kleště na salát", "kleště na led", "kleště na sklenice", "kleště na cukr", "kolíček", "klip na sáčky", "svorka na hadičky", "čelisti", "zoubkování", "print-in-place", "kloub", "čep", "3d tisk", "stl", "3mf"]
       },
       {
         "soubor": "obsah/samosvorna_pinzeta.html",
         "nazev": "✂️ Samosvorná pinzeta",
         "popis": "Generuje reverzní pinzetu tištěnou z jednoho kusu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["pinzeta", "samosvorná", "reverzní pinzeta", "křížová pinzeta", "pružné oko", "kloub", "čep", "print-in-place", "pájení", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/odizolovac.html",
         "nazev": "✂️ Stahovák izolace pro 3D tisk",
         "popis": "Navrhne tisknutelný stahovák izolace s kouskem ulamovací čepele",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "elektro", "elektrikář", "odizolování", "stahovák", "kabel", "CYKY", "CY", "CYSY", "CYKYLo", "ulamovací nůž", "čepel", "generátor", "pružný kloub", "flexure", "kleště", "V-zářez", "AWG", "měrka průřezu", "podélný řez"]
       },
       {
@@ -3282,42 +3359,42 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/kopirovaci_krouzky.html",
         "nazev": "⭕ Kopírovací kroužky a podložky",
         "popis": "Navrhne kopírovací kroužky a podložky pro horní frézku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kopírovací kroužek", "horní frézka", "podložka", "sub-base", "patka", "šablona", "odsazení", "kružítko", "centrovací trn", "Porter-Cable", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/organizer_vrtaku.html",
         "nazev": "🪛 Organizér vrtáků a bitů",
         "popis": "Navrhne stojánek, kazetu nebo držák bitů s popisky velikostí",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["vrtáky", "bity", "závitníky", "ořechy", "organizér", "stojánek", "popisky", "Gridfinity", "French cleat", "dílna", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/lakovaci_podpery.html",
         "nazev": "🖌️ Lakovací a sušicí podpěry",
         "popis": "Navrhne hroty, stojánky a háčky pro lakování s výpočtem rozmístění",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["lakování", "natírání", "stříkání", "sušení", "podpěry", "hroty", "pyramidy", "stohovatelné", "hřeben", "otočný talíř", "figurky", "háček", "lišty", "průhyb", "Besselovy body", "šablona", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/knihari.html",
         "nazev": "📚 Knihařské přípravky",
         "popis": "Pomůcky pro ruční vazbu: kolébka a šablona stanic, lis, vodítko, kost",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["knihařství", "knižní vazba", "kolébka", "kettle stitch", "koptská vazba", "japonská vazba", "knižní lis", "bigování", "falcovací kost", "šablona", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/ohyb_dratu.html",
         "nazev": "➰ Ohýbání drátu – přípravky",
         "popis": "Navrhne přípravek na ohýbání drátu, šablonu 1:1 a tabulku ohybů",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["drát", "ohýbání", "ohýbačka", "přípravek", "jig", "kolíky", "šablona", "pružina", "navíjení", "S háček", "odpružení", "rozvinutá délka", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/nuzkovy_zvedak.html",
         "nazev": "🛗 Nůžkové zvedáky",
         "popis": "Navrhne nůžkový zvedací stolek, výsuvné rameno nebo pár nůžek k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["nůžkový zvedák", "zvedací stolek", "lab jack", "nůžky", "scissor lift", "lazy tongs", "výsuvné rameno", "plošina", "závitová tyč", "mechanismus", "šablona", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
@@ -3326,6 +3403,13 @@ const KATALOG_SEKCE = [
         "popis": "Navrhněte spojky hliníkových profilů, trubek a latí k tisku",
         "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "spojka", "hliníkový profil", "2020", "3030", "4040", "T-matice", "úhelník", "vzpěra", "skrytý úhelník", "krytka drážky", "lišta", "trubka", "jäkl", "uzel", "kopule", "stan", "latě", "rám"]
+      },
+      {
+        "soubor": "obsah/sverky.html",
+        "nazev": "🦀 Svěrky a upínky",
+        "popis": "Navrhne svěrky, rohy na lepení rámů, čelisti do svěráku a upínky",
+        "stav": "vyvoj",
+        "tagy": ["svěrka", "truhlářská svěrka", "upínka", "excentr", "klín", "svěrák", "měkké čelisti", "lepení rámů", "T-drážka", "dílna", "clamp", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -3358,63 +3442,63 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/rozbocka_vzt.html",
         "nazev": "🌬️ Rozbočka pro vzduchotechniku",
         "popis": "Navrhne rozbočku VZT se vstupem uprostřed a vývody kolem osy",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["vzduchotechnika", "VZT", "rozbočka", "rozdělovač", "odsávání", "rekuperace", "ventilace", "spiro", "trubky", "vývody", "difuzor", "tlaková ztráta", "nízký odpor", "spojka hadic", "prodloužení hadice", "úchyty", "odlomitelné podpory", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/kloubova_hadice.html",
         "nazev": "🦾 Kloubová hadice – ostřik a odsávání",
         "popis": "Generuje stavitelnou článkovou hadici pro ostřik nebo odsávání",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kloubová hadice", "článková hadice", "stavitelná hadice", "husí krk", "chladicí kapalina", "ostřik", "emulze", "olej", "ofuk", "vzduch", "odsávání", "tryska", "plochá tryska", "sací hubice", "koule", "jamka", "kloub", "zacvaknutí", "obráběcí stroj", "soustruh", "frézka", "CNC", "závit G", "rozbočka", "magnetická patka", "stavitelný držák", "kalibrace vůle", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/ibc.html",
         "nazev": "🛢️ Napojení hadic na IBC",
         "popis": "Generuje adaptéry výpusti IBC kontejneru na hadici a závity",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "IBC", "kontejner", "adaptér", "hadice", "hadicový trn", "závit", "S60×6", "redukce", "průchodka", "víko", "záslepka"]
       },
       {
         "soubor": "obsah/soupe.html",
         "nazev": "🚪 Šoupě do odsávání",
         "popis": "Navrhne šoupě nebo klapku do potrubí odsávání dílny",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["šoupě", "blast gate", "klapka", "uzávěr", "odsávání", "vysavač", "potrubí", "dílna", "hadice", "příruba", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/odsavaci_botka.html",
         "nazev": "🌪️ Odsávací botka",
         "popis": "Navrhne odsávací botku na vřeteno CNC nebo horní frézku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["odsávání", "botka", "dust shoe", "frézka", "CNC", "vřeteno", "horní frézka", "kartáč", "vysavač", "hadice", "magnety", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/adapter_vysavac.html",
         "nazev": "🌀 Adaptér nářadí → vysavač",
         "popis": "Navrhne adaptér z vývodu nářadí na hadici vysavače",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["adaptér", "vysavač", "odsávání", "hadice", "vývod", "bruska", "pila", "frézka", "hoblík", "rychlospojka", "bajonet", "redukce", "proudění", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/ventilator_trubka.html",
         "nazev": "💨 Ventilátor → trubka",
         "popis": "Navrhne přechod z ventilátoru na trubku, mřížku nebo odsávač pájení",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["ventilátor", "PC ventilátor", "přechod", "trubka", "hadice", "mřížka ventilátoru", "odsávač", "pájení", "výpary", "uhlíkový filtr", "vzduchotechnika", "pracovní bod", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/prichytky_trubek.html",
         "nazev": "🔩 Příchytky trubek a hadic",
         "popis": "Navrhne příchytky a objímky trubek a hadic na zeď či profil",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["příchytka", "klip", "trubka", "hadice", "kabel", "omega", "objímka", "French cleat", "hliníkový profil", "držák hadice", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/s_hak.html",
         "nazev": "🪝 S hák na trubky",
         "popis": "Navrhne S hák na zavěšení mezi dvě trubky různých průměrů",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "S hák", "háček", "trubka", "tyč", "šatní tyč", "zacvaknutí", "průřez", "žebro", "prolnutí", "nosnost", "generátor", "CAD"]
       }
     ]
@@ -3427,7 +3511,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/panty.html",
         "nazev": "🔩 Panty a klouby pro 3D tisk",
         "popis": "Navrhněte panty, čepové, kulové a pružné klouby k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "CAD", "STL", "pant", "kloub", "FDM", "návrh", "strojírenství"]
       },
       {
@@ -3441,49 +3525,49 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/pruzne.html",
         "nazev": "🪢 Pružné mechanismy a živé panty",
         "popis": "Generuje živé panty, bistabilní přepínače a pružné mechanismy",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "živý pant", "pružný mechanismus", "compliant", "bistabilní", "snap-fit", "spona", "pružina", "křížový kloub", "flexure", "paralelogram", "krabička", "generátor"]
       },
       {
         "soubor": "obsah/snek.html",
         "nazev": "🐌 Šnekový převod",
         "popis": "Navrhne šnek a šnekové kolo k tisku, spočítá samosvornost a účinnost",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["šnek", "šnekové kolo", "šnekový převod", "převodovka", "ozubení", "globoidní", "samosvorný", "převod", "ložisko", "608", "625", "výkres", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/prevodovka.html",
         "nazev": "🔄 Převodovka na míru",
         "popis": "Navrhne převodovku z poměru, rozměrů a hřídelí – kola, skříň, ložiska",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["převodovka", "převodovka na míru", "ozubená kola", "převod", "převodový poměr", "reduktor", "dvojkolo", "souosá převodovka", "ložiska", "skříň", "modul", "kusovník", "výkres", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/kardan.html",
         "nazev": "✳️ Kardanový kloub",
         "popis": "Kardan k tisku vcelku i na kovové čepy, také dvojitý homokinetický",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kardan", "kardanový kloub", "křížový kloub", "univerzální kloub", "kloub", "vidlice", "kříž", "homokinetický", "dvojitý kardan", "print-in-place", "hřídel", "spojka", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/kolecka.html",
         "nazev": "🛼 Kolečka a pojezdy",
         "popis": "Náhradní kolečka a pojezdy s ložisky, vidlicí nebo úchytem pro 3D tisk",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kolečko", "kolo", "pojezd", "kladka", "ložisko", "608", "625", "V-slot", "vidlice", "otočné kolečko", "šuplík", "sprchové dveře", "posuvná vrata", "vozík", "TPU", "excentr", "Hertz", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/kliky_hridel.html",
         "nazev": "☸️ Kliky a ruční kola na hřídel",
         "popis": "Navrhne kliku, ruční kolo, rukojeť nebo páku na hřídel se stupnicí",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["klika", "ruční kolo", "rukojeť", "páka", "hřídel", "náboj", "stupnice", "posuv", "soustruh", "frézka", "naviják", "ventil", "pero", "stavěcí šroub", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/ovladaci_hlavice.html",
         "nazev": "✴️ Ovládací hlavice",
         "popis": "Hvězdicové, vroubkované a ergonomické hlavice pro matici nebo šroub",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["hlavice", "hvězdicová hlavice", "vroubkovaná hlavice", "upínací hlavice", "knoflík", "matice", "šroub", "zatavovací vložka", "přípravek", "DIN 6336", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
@@ -3504,8 +3588,15 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/kombinacni_zamky.html",
         "nazev": "🔓 Kombinační zámky",
         "popis": "Navrhne kotoučový zámek k tisku: kryptex, visací i zámek krabičky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["kombinační zámek", "kryptex", "visací zámek", "kotouče", "kombinace", "tajná schránka", "hlavolam", "hračka", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/peristaltika.html",
+        "nazev": "💦 Peristaltické čerpadlo",
+        "popis": "Navrhne hadičkové čerpadlo s motorem nebo kličkou a spočítá průtok",
+        "stav": "vyvoj",
+        "tagy": ["peristaltické čerpadlo", "hadičkové čerpadlo", "pumpa", "dávkovač", "dávkování", "akvárium", "zavlažování", "průtok", "hadička", "kladky", "ložisko", "krokový motor", "NEMA 17", "klička", "kroky na mililitr", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -3517,7 +3608,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/krabicky.html",
         "nazev": "📦 Krabičky pro elektroniku",
         "popis": "Navrhne krabičku pro elektroniku s víkem, sloupky a otvory",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "CAD", "elektronika", "Arduino", "ESP32", "STL", "3MF", "generátor"]
       },
       {
@@ -3531,42 +3622,42 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/dozy_zavit.html",
         "nazev": "🍯 Dózy a víčka se závitem",
         "popis": "Navrhne šroubovací dózu, víčko na PET láhev či kanystr a vzorek závitu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["dóza", "víčko", "závit", "šroubovací", "krabička", "kelímek", "PET láhev", "PCO 1881", "kanystr", "hrdlo", "zátka", "uzávěr", "O-kroužek", "těsnění", "kalibrace závitu", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/kabely3d.html",
         "nazev": "🔌 Kabelové průchodky a organizéry",
         "popis": "Generuje průchodky do stolu, klipy a organizéry kabelů k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "kabely", "průchodka", "organizér", "hřebínek", "klip", "zacvaknutí", "PETG", "TPU"]
       },
       {
         "soubor": "obsah/stojany.html",
         "nazev": "🎧 Stojany a držáky",
         "popis": "Navrhněte stojan s moduly pro ovladač, telefon či sluchátka",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "stojan", "držák", "ovladač", "gamepad", "sluchátka", "háček", "pod stůl", "telefon", "tablet", "notebook", "konzole", "VR", "hodinky", "nabíječka", "MagSafe", "AirPods", "organizér", "odlehčení", "generátor"]
       },
       {
         "soubor": "obsah/klinek_mobil.html",
         "nazev": "📲 Klínek pod mobil a tablet",
         "popis": "Navrhne klínek, rampu nebo otočný klín pod telefon či tablet na stole",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["klínek", "mobil", "telefon", "stojánek", "podložka pod telefon", "rampa", "úhel displeje", "USB-C", "bezdrátová nabíječka", "voronoi", "čtečka", "tablet", "iPad", "podložka pod tablet", "vlastní profil", "vlastní úhel", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/foto_uchyty.html",
         "nazev": "🎥 Úchyty kamer a fotoaparátů",
         "popis": "Složí úchyt kamery z článků: prsty, závit 1/4″, patka, klouby",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["úchyt kamery", "akční kamera", "držák kamery", "GoPro kompatibilní", "LEGO kompatibilní", "kostky", "stavebnice", "Technic", "prsty M5", "stativový závit", "1/4 palce", "3/8 palce", "studená patka", "kulový kloub", "objímka na řídítka", "přísavka", "magnetický držák", "držák telefonu", "klip na batoh", "adaptér", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/sloup_krabice.html",
         "nazev": "🚏 Sloup → krabice",
         "popis": "Podložka, objímka či klip pro krabici, kameru nebo lištu na sloup",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["sloup", "krabice", "elektroinstalace", "podložka", "objímka", "klip", "konzola", "redukce", "držák", "plot", "stožár", "jekl", "dřevěný sloup", "zábradlí", "hadicová spona", "stahovací páska", "U-třmen", "magnety", "VHB", "nýtovací matice", "DIN lišta", "VESA", "rychloupínání", "stříška", "kamera", "solární panel", "3D tisk", "STL", "3MF", "DXF", "generátor"]
       },
       {
@@ -3575,6 +3666,13 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne nástěnný věšák s úchytem, který skryje šrouby",
         "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "věšák", "háček", "háčky", "věšák na bundy", "kabát", "ručník", "nástěnný věšák", "skryté šrouby", "rybina", "úchyt na zeď", "náhodný tvar", "generátor"]
+      },
+      {
+        "soubor": "obsah/drzak_na_prsty.html",
+        "nazev": "🤳 Držák telefonu na prsty",
+        "popis": "Držák telefonu s kroužky na prsty, úhlem, háčkem a malými otvory",
+        "stav": "vyvoj",
+        "tagy": ["držák telefonu", "prsty", "kroužky", "mobil", "stojánek", "finger holder", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
   },
@@ -3593,42 +3691,42 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/odmerky.html",
         "nazev": "🥄 Odměrky do kuchyně",
         "popis": "Navrhne odměrku s přesným objemem v ml, lžících nebo gramech",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "odměrka", "kuchyň", "lžíce", "lžička", "cup", "hrnek", "mouka", "objem", "stupnice", "generátor"]
       },
       {
         "soubor": "obsah/sita.html",
         "nazev": "🧇 Síta a mřížky",
         "popis": "Navrhne síta, sítka do odtoku a trychtýře i třídicí věž pro 3D tisk",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["síto", "sítko", "mřížka", "prosévání", "kompost", "písek", "mouka", "čaj", "odtok", "vpusť", "šachta", "trychtýř", "cedník", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/trychtyre.html",
         "nazev": "🫗 Trychtýře a násypky na míru",
         "popis": "Navrhne trychtýř přesně na hrdlo láhve, kanystru, sklenice nebo nádrže",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["trychtýř", "násypka", "nálevka", "hrdlo", "PET", "kanystr", "zavařování", "nádrž", "olej", "granulát", "odvzdušnění", "průtok", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/klipy_sacky.html",
         "nazev": "📎 Klipy na sáčky a uzávěry",
         "popis": "Navrhne klip, lištu, výlevku s víčkem či kolíček na načaté sáčky",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["klip na sáčky", "svorka na sáček", "uzávěr sáčku", "zaklapávací klip", "čepový pant", "živý pant", "západka", "násuvná lišta", "výlevka", "sypací hrdlo", "šroubovací víčko", "kolíček", "C-klip", "magnet", "očko", "print-in-place", "kuchyně", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/vymackavac_tuby.html",
         "nazev": "🪥 Vymačkávač tuby",
         "popis": "Navrhne sponu, navíjecí klíč nebo válečkový lis na vymáčknutí tuby",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["vymačkávač", "tuba", "zubní pasta", "krém", "olejové barvy", "spona", "navíjecí klíč", "válečkový lis", "úspora", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/kvetinace.html",
         "nazev": "🪴 Samozavlažovací květináče",
         "popis": "Navrhne samozavlažovací květináč, vložku do obalu nebo podmisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["květináč", "samozavlažovací", "zásobník vody", "vložka do obalu", "podmiska", "knot", "vodoznak", "rostliny", "zahrada", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
@@ -3642,7 +3740,7 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/nozicky.html",
         "nazev": "🪑 Nožičky, krytky a podložky",
         "popis": "Generuje nožičky nábytku, krytky a podložky pod nohy k tisku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "nožička", "pantofle", "krytka trubky", "záslepka", "klín", "podložka", "TPU", "nábytek"]
       },
       {
@@ -3656,14 +3754,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/zarazky_dveri.html",
         "nazev": "🛑 Zarážky a aretace dveří a oken",
         "popis": "Klín pod dveře, zarážka s magnetem a aretace okna nebo dvířek",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["zarážka", "dveře", "klín", "magnet", "neodym", "aretace", "okno", "ventilace", "hřeben", "doraz", "šuplík", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/zeton_vozik.html",
         "nazev": "🛒 Žeton do nákupního vozíku",
         "popis": "Navrhne žeton, klíč nebo pouzdro na minci do zámku nákupního vozíku",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["žeton", "nákupní vozík", "mince", "klíčenka", "vyjímatelný klíč", "karabinka", "euro", "koruna", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
@@ -3683,70 +3781,70 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/vanocni_ozdoby.html",
         "nazev": "🎄 Vánoční ozdoby",
         "popis": "Navrhne vločky, hvězdy, baňky a jmenovky na dárky pro tisk bez podpor",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["Vánoce", "ozdoby", "vločka", "hvězda", "baňka", "vázový režim", "jmenovka", "dárek", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/neon_napisy.html",
         "nazev": "💡 Světelné nápisy",
         "popis": "Navrhne světelný nápis s drážkou pro LED pásek Neon Flex",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["neon", "LED pásek", "světelný nápis", "Neon Flex", "reklama", "cedule", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/bryle.html",
         "nazev": "👓 Brýlové obroučky",
         "popis": "Navrhne brýlové obroučky a stranice podle rozměrů skel",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "STL", "3MF", "brýle", "obroučky", "generátor", "optika", "pant", "stranice", "most", "drážka pro sklo", "boxing", "obruba"]
       },
       {
         "soubor": "obsah/sluchatka.html",
         "nazev": "👂 Nástavce na sluchátka a špunty",
         "popis": "Bláznivé ozdoby do uší: prst, červ, paprička na pecky i špunty",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["sluchátka", "pecky", "špunty do uší", "ušní špička", "TPU", "ozdoba", "prst", "červ", "paprička", "chapadlo", "jednorožec", "mrkev", "kost", "kaktus", "ulita", "srdce", "svíčka", "tykadla", "legrace", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/spirograf_kolecka.html",
         "nazev": "🏵️ Spirograf – ozubená kolečka",
         "popis": "Navrhne kolečka a prstence spirografu k tisku a nasimuluje obrazec",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["spirograf", "ozubená kolečka", "prstenec", "hypotrochoida", "epitrochoida", "kreslení", "obrazec", "ozubení", "evolventa", "modul", "hračka", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/harmonograf.html",
         "nazev": "♾️ Harmonograf a elipsograf",
         "popis": "Navrhne kyvadlový harmonograf a elipsograf k tisku, simuluje obrazec",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["harmonograf", "elipsograf", "kyvadlo", "elipsa", "trammel", "Lissajous", "kreslicí stroj", "ložisko 608", "kardan", "obrazec", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/pantograf.html",
         "nazev": "✍️ Pantograf",
         "popis": "Tisknutelný pantograf k překreslení obrazce zvětšeně i zmenšeně",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["pantograf", "zvětšení", "zmenšení", "překreslování", "kreslení", "rýsování", "poměr", "kopírování obrazců", "simulace", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/krivitka.html",
         "nazev": "〰️ Křivítka a šablony",
         "popis": "Navrhne křivítko podle křivky či funkce a šablony elips a kružnic",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["křivítko", "pistole", "French curve", "parabola", "elipsa", "hyperbola", "spirála", "klotoida", "Bézier", "spline", "lodní křivítko", "elipsová šablona", "izometrie", "kružnicová šablona", "rýsování", "funkce", "křivost", "laser", "DXF", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/teselace.html",
         "nazev": "💠 Teselace – dílky vyplňující rovinu",
         "popis": "Navrhne dílky, které do sebe zapadnou a beze zbytku vyplní rovinu",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["teselace", "dláždění", "Escher", "skládačka", "puzzle", "Penrose", "einstein", "hat", "monotile", "archimedovské dláždění", "Cairo", "pentomina", "hexiamonda", "Voronoi", "podtácky", "magnety", "laser", "SVG", "DXF", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/texturovaci_valecky.html",
         "nazev": "🏺 Texturovací válečky",
         "popis": "Navrhne váleček s reliéfním vzorem na otiskování textury do hlíny",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["texturovací váleček", "keramika", "hlína", "textura", "reliéf", "vzor", "otisk", "fondán", "modelína", "váleček na těsto", "návlek", "razítko", "kolečko", "3D tisk", "STL", "3MF", "generátor"]
       }
     ]
@@ -3759,14 +3857,14 @@ const KATALOG_SEKCE = [
         "soubor": "obsah/prvni_vrstva.html",
         "nazev": "🎯 Kalibrace první vrstvy",
         "popis": "Testovací STL první vrstvy, z měření Z offset a šrouby, rozbor mesh",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["první vrstva", "kalibrace", "first layer", "Z offset", "mesh", "síťové vyrovnání", "Klipper", "Marlin", "sloní noha", "Live Z", "babystep", "vyrovnání podložky", "rovnání podložky", "bed leveling", "šrouby podložky", "mesh", "tisková podložka", "test tiskárny", "plochy", "had", "serpentina", "terč", "mřížka", "Prusa", "Ender", "Bambu", "3D tisk", "STL", "3MF", "generátor"]
       },
       {
         "soubor": "obsah/pevnost_tisku.html",
         "nazev": "🧱 Pevnost výtisků (FDM)",
         "popis": "Odhadne únosnost tištěného dílu v ohybu a tahu podle výplně",
-        "stav": "vyvoj",
+        "stav": "beta",
         "tagy": ["3D tisk", "FDM", "pevnost", "nosník", "průhyb", "výpočet", "inženýrství", "materiály"]
       },
       {
@@ -4383,9 +4481,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/pripjat.html",
         "nazev": "🔦 Pripjať – opuštěná škola",
-        "popis": "Projdi 3D školu s prázdným bazénem a vyzkoušej světlo a stíny",
+        "popis": "3D procházka opuštěnou školou s bazénem a příběhová hra s hádankami",
         "stav": "vyvoj",
-        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka"]
+        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka", "dozimetr", "plynové masky", "hra", "hádanky", "příběh", "adventura", "Poslední zvonění", "Opus", "Astra"]
       },
       {
         "soubor": "obsah/ostruvek.html",
@@ -5611,10 +5709,10 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/kroniky.html",
         "nazev": "🐉 Kroniky vyhnanství",
-        "popis": "Sága o sedmi knihách od středověku po budoucnost, ke čtení i poslechu",
+        "popis": "Sága o jedenácti knihách od středověku po budoucnost, ke čtení i poslechu",
         "stav": "beta",
         "jen_cs": true,
-        "tagy": ["kniha", "román", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sága", "fantasy", "Poslední drak", "Krev starších", "Paměť kamene", "První vyhnanci", "Strážci ticha", "Rozsudek", "Druhý soud", "Chebsko", "Jáchymov", "Yucatán", "středověk", "pravěk", "sci-fi", "drak"]
+        "tagy": ["kniha", "román", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sága", "fantasy", "Poslední drak", "Krev starších", "Paměť kamene", "První vyhnanci", "Strážci ticha", "Rozsudek", "Druhý soud", "Ti, kdo zůstali", "Věk podob", "Kdo zůstane", "Nebyli to vlci", "vlkodlaci", "Krušné hory", "Chebsko", "Jáchymov", "Yucatán", "středověk", "pravěk", "sci-fi", "drak"]
       },
       {
         "soubor": "obsah/kniha_povidky_kronik.html",
@@ -5622,7 +5720,7 @@ const KATALOG_SEKCE = [
         "popis": "Samostatné povídky ze světa ságy Kroniky vyhnanství",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["kniha", "povídky", "povídka", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "Kroniky vyhnanství", "Von Wölfen geholt", "Odnesli je vlci", "Poslední zima obrů", "Vejce na útesu", "Kavyl", "Roh, který pije", "Obchůzka", "Sladká voda", "Pokojní a zdvořilí", "Pro pořádek", "Tři falešné", "vlkodlak", "obři", "harpyje", "kentauři", "jednorožec", "Atlantida", "mor", "elfové", "Krušnohoří", "třicetiletá válka", "pravěk", "mezolit", "fantasy"]
+        "tagy": ["kniha", "povídky", "povídka", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "Kroniky vyhnanství", "Von Wölfen geholt", "Odnesli je vlci", "Poslední zima obrů", "Vejce na útesu", "Kavyl", "Roh, který pije", "Obchůzka", "Sladká voda", "Pokojní a zdvořilí", "Pro pořádek", "Tři falešné", "Zimoviště", "Čtyři misky navíc", "Dvacet pět kilometrů", "Já jsem firma", "vlkodlak", "trollové", "Markneukirchen", "obři", "harpyje", "kentauři", "jednorožec", "Atlantida", "mor", "elfové", "Krušnohoří", "třicetiletá válka", "pravěk", "mezolit", "fantasy"]
       },
       {
         "soubor": "obsah/kroniky_atlas.html",

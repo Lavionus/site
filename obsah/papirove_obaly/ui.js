@@ -14,7 +14,7 @@
 
   /* ---------- stav ---------- */
   const ARCH0 = { format: 'A4', orientace: 'auto', okraj: 6, mezera: 3, kusu: 1, prekryv: 10, info: false, otaceni: true, sirka: 300, vyska: 400 };
-  const CARY0 = { popisky: true, spadavka: 3, bezpecna: 3, perfRez: false, legenda: true };
+  const CARY0 = { popisky: true, cisla: true, spadavka: 3, bezpecna: 3, perfRez: false, legenda: true };
   let stav = { P: DR.vychozi('tuck'), poDruzich: {}, arch: Object.assign({}, ARCH0), cary: Object.assign({}, CARY0) };
   const gui = (() => { try { return Object.assign({ r3d: true, vedle: true }, JSON.parse(localStorage.getItem(KLIC_GUI) || '{}')); } catch (e) { return { r3d: true, vedle: true }; } })();
   const ulozGui = () => { try { localStorage.setItem(KLIC_GUI, JSON.stringify(gui)); } catch (e) { /* plné úložiště */ } };
@@ -298,7 +298,7 @@
     catch (e) { console.error(e); Dialog.chyba(T('Rozvin se nepodařilo spočítat – zkuste jiné rozměry.')); return; }
     maPotisk = !!(stav.P.potisk.barva || stav.P.potisk.polozky.length);
     ops = maPotisk ? DR.potiskOps(model, obrInfo(), stav.cary.spadavka) : [];
-    sc = V.scena(model, { popisky: stav.cary.popisky, spadavka: stav.cary.spadavka, bezpecna: stav.cary.bezpecna, potisk: maPotisk, t: T });
+    sc = V.scena(model, { popisky: stav.cary.popisky, cisla: stav.cary.cisla !== false, spadavka: stav.cary.spadavka, bezpecna: stav.cary.bezpecna, potisk: maPotisk, t: T });
     // výběr stěn potisku se mění s druhem
     const sk = DR.skupinyPotisku(model);
     for (const it of stav.P.potisk.polozky) if (!sk.some(s => s.dil === it.dil && s.skup === it.skup) && sk[0]) { const p = sk.find(s => s.skup === it.skup) || sk[0]; it.dil = p.dil; it.skup = p.skup; }
@@ -319,13 +319,13 @@
   function kresli2d(prizpusobit) {
     const pl = $('plocha2d');
     let svg;
-    if (archRezim && rz) svg = V.svgStrana(model, sc, ops, rz, rz.stranky[0], { obrazky: obrInfo(), okrajArchu: true });
+    if (archRezim && rz) svg = V.svgArchy(model, sc, ops, rz, { obrazky: obrInfo(), okrajArchu: true });
     else svg = V.svgNahled(model, sc, ops, { obrazky: obrInfo() });
     const nap = pl.querySelector('.napoveda2d');
     pl.innerHTML = svg; pl.appendChild(nap);
     const el = pl.querySelector('svg'); el.removeAttribute('width'); el.removeAttribute('height');
     const vbAttr = el.getAttribute('viewBox').split(' ').map(Number);
-    const klic = archRezim ? 'arch' : model.P.druh + ':' + Math.round(vbAttr[2]) + 'x' + Math.round(vbAttr[3]);
+    const klic = archRezim ? 'arch' + (rz ? rz.rezim + rz.stranky.length : '') : model.P.druh + ':' + Math.round(vbAttr[2]) + 'x' + Math.round(vbAttr[3]);
     if (!vb || (prizpusobit && klic !== posledniBox)) vb = { x: vbAttr[0], y: vbAttr[1], w: vbAttr[2], h: vbAttr[3] };
     posledniBox = klic;
     el.setAttribute('viewBox', [vb.x, vb.y, vb.w, vb.h].join(' '));
@@ -475,14 +475,18 @@
         radek(T('Kusů na arch'), rz.naArch + (rz.vzor ? ' (' + T(rz.vzor) + ')' : ''));
         radek(T('Využití archu'), fmt(100 * rz.naArch * model.plochaMm2 / (A.w * A.h), 0) + ' %');
         radek(T('Listů PDF'), String(V.pocetStran(rz, { info: stav.arch.info })) + (stav.arch.kusu > 0 ? ' · ' + T('{n} ks', { n: rz.celkem }) : ''));
-      } else radek(T('Listů PDF'), T('{n} (dělení {nx} × {ny})', { n: V.pocetStran(rz, { info: stav.arch.info }), nx: rz.nx, ny: rz.ny }));
+      } else if (rz.rezim === 'dily') radek(T('Listů PDF'), T('{n} (díly zvlášť, {k} ks)', { n: V.pocetStran(rz, { info: stav.arch.info }), k: rz.celkem }));
+      else radek(T('Listů PDF'), T('{n} (dělení {nx} × {ny})', { n: V.pocetStran(rz, { info: stav.arch.info }), nx: rz.nx, ny: rz.ny }));
     } else radek(T('Kusů na arch'), '…');
     $('vysledky').innerHTML = tab.join('');
     $('poznVysledky').textContent = T('Hmotnost = plocha přířezu × gramáž. Délky řezu a ohybů jsou pro jeden kus (plotr, výsekový nůž).');
+    // postup skládání a lepení (stejná čísla jsou na lepených plochách rozvinu)
+    $('postup').innerHTML = V.radkyPostupu(model, sc, T).map(d => (d.nadpis ? `<li class="dil-nadpis"><b>${esc(d.nadpis)}</b></li>` : '') + d.kroky.map((r, i) => `<li><span class="zn">${i + 1}.</span><span>${esc(r)}</span></li>`).join('')).join('');
     // kontrola
     const k = model.kontroly.slice();
     if (rz) {
       if (rz.rezim === 'listy') k.push({ u: 'warn', t: T('Rozvin {w} × {h} mm se nevejde na arch – rozdělí se na {n} listů s překryvem. Větší arch (A3) to vyřeší bez lepení.', { w: fmt(model.sirka), h: fmt(model.vyska), n: rz.stranky.length }) });
+      else if (rz.rezim === 'dily') k.push({ u: 'ok', t: T('Sada se nevejde na jeden arch, díly jsou proto rozložené zvlášť – celkem {n} listů, nic se nelepí z kousků.', { n: rz.stranky.length }) });
       else k.push({ u: 'ok', t: T('Vejde se na arch {f}: {n} ks na arch.', { f: stav.arch.format === 'vlastni' ? T('vlastní') : stav.arch.format, n: rz.naArch }) });
     }
     const chyb = k.filter(x => x.u === 'chyba').length, varo = k.filter(x => x.u === 'warn').length;
@@ -595,10 +599,11 @@
   }
   function exportSvg() {
     const rozv = rz || spocitejRozvrh();
-    const s = rozv.rezim === 'arch' ? V.svgStrana(model, sc, ops, rozv, rozv.stranky[0], { obrazky: obrInfo() }) : V.svgNahled(model, sc, ops, { obrazky: obrInfo() });
+    const s = rozv.rezim !== 'listy' ? V.svgArchy(model, sc, ops, rozv, { obrazky: obrInfo() }) : V.svgNahled(model, sc, ops, { obrazky: obrInfo() });
     stahni('<?xml version="1.0" encoding="UTF-8"?>\n' + s, nazevSouboru('svg'), 'image/svg+xml');
   }
-  function exportPlotr() { const rozv = rz || spocitejRozvrh(); stahni(V.svgPlotr(model, sc, rozv, { perfJakoRez: stav.cary.perfRez }), nazevSouboru('plotr.svg'), 'image/svg+xml'); }
+  function exportPlotr() { const rozv = rz || spocitejRozvrh(); const n = rozv.rezim === 'dily' ? rozv.stranky.length : 1;
+    for (let i = 0; i < n; i++) setTimeout(() => stahni(V.svgPlotr(model, sc, rozv, { perfJakoRez: stav.cary.perfRez, strana: i }), nazevSouboru('plotr' + (n > 1 ? i + 1 : '') + '.svg'), 'image/svg+xml'), i * 300); }
   function exportDxf() { const rozv = rz || spocitejRozvrh(); stahni(V.dxf(model, sc, rozv, {}), nazevSouboru('dxf'), 'application/dxf'); }
   function exportPng() {
     const b = maPotisk ? stav.cary.spadavka : 0, box = sc.box, m = 3;
@@ -661,7 +666,7 @@
 
   // pole v nabídkách Arch / Čáry / Zobrazit
   const NAB = [['a_format', 'arch', 'format', 'sel'], ['a_sirka', 'arch', 'sirka'], ['a_vyska', 'arch', 'vyska'], ['a_orientace', 'arch', 'orientace', 'sel'], ['a_okraj', 'arch', 'okraj'], ['a_mezera', 'arch', 'mezera'], ['a_kusu', 'arch', 'kusu'], ['a_otaceni', 'arch', 'otaceni', 'chk'], ['a_prekryv', 'arch', 'prekryv'], ['a_info', 'arch', 'info', 'chk'],
-    ['c_popisky', 'cary', 'popisky', 'chk'], ['c_spadavka', 'cary', 'spadavka'], ['c_bezpecna', 'cary', 'bezpecna'], ['c_perfRez', 'cary', 'perfRez', 'chk'], ['c_legenda', 'cary', 'legenda', 'chk']];
+    ['c_popisky', 'cary', 'popisky', 'chk'], ['c_cisla', 'cary', 'cisla', 'chk'], ['c_spadavka', 'cary', 'spadavka'], ['c_bezpecna', 'cary', 'bezpecna'], ['c_perfRez', 'cary', 'perfRez', 'chk'], ['c_legenda', 'cary', 'legenda', 'chk']];
   function nastavNabidky() {
     for (const [id, sk, k, typ] of NAB) { const el = $(id); if (typ === 'chk') el.checked = !!stav[sk][k]; else el.value = stav[sk][k]; }
     $('a_vlastni').hidden = stav.arch.format !== 'vlastni';

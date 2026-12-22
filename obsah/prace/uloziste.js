@@ -1,4 +1,5 @@
-/* Volná místa – IndexedDB „webapp_prace“ (stránka i Worker): klíče meta, mista, stav, detail/NN. */
+/* Volná místa – IndexedDB „webapp_prace“ (stránka i Worker): klíče meta, mista,
+   stav {verze, kontrola}, poprve {id: čas}, historie [{den, pocet, mist}], detail/NN. */
 (function (koren) {
   'use strict';
   let db = null;
@@ -35,5 +36,8 @@
     });
   }
 
-  koren.PRACE_ULOZISTE = { cti, zapis };
+  /* Verze sady podle hlaviček odpovědi (délka u zabaleného souboru není spolehlivá). */
+  const verze = r => r.headers.get('last-modified') || 'délka ' + r.headers.get('content-length');
+
+  koren.PRACE_ULOZISTE = { cti, zapis, verze };
 })(typeof self !== 'undefined' ? self : this);

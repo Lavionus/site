@@ -168,6 +168,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
   // ------------------------------------------------------------ katalog
   const SEG = { klic: 'segmentu', popis: 'Segmenty', min: 16, max: 256, krok: 8, cele: true };
+  const HL_ZACVAKU = { klic: 'hlZacvaku', popis: 'Zácvak pod okrajem', jednotka: 'mm', min: 0.8, max: 20, krok: 0.1 };
   const VULE = { klic: 'vule', popis: 'Vůle pro tisk', jednotka: 'mm', min: 0, max: 2, krok: 0.05 };
   const ZAVIT = { klic: 'velikost', popis: 'Závit', volby: VOLBY_ZAVITU };
   const PRUMER = { klic: 'prumer', popis: 'Průměr (vlastní závit)', jednotka: 'mm', min: 1, max: 500, krok: 0.5 };
@@ -445,7 +446,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         { klic: 'stena', popis: 'Stěna', jednotka: 'mm', min: 0.8, max: 20, krok: 0.2 },
         { klic: 'dno', popis: 'Dno', jednotka: 'mm', min: 0.6, max: 20, krok: 0.2 },
         { klic: 'zaobleni', popis: 'Zaoblení rohů', jednotka: 'mm', min: 0, max: 100, krok: 0.5 },
-        { klic: 'typ', popis: 'Víko', volby: [['nasazovaci', 'Nasazovací (lem)'], ['sroubky', 'Na šroubky (sloupky v rozích)']] },
+        { klic: 'typ', popis: 'Víko', volby: [['nasazovaci', 'Nasazovací (lem)'], ['zacvak', 'Zacvakávací (lem s hrbolky)'], ['sroubky', 'Na šroubky (sloupky v rozích)']] },
         { klic: 'vule', popis: 'Vůle víka', jednotka: 'mm', min: 0, max: 2, krok: 0.05 }, SEG],
       obalka(p) {
         const r = rozlozeniKrabice(p), a = M.DILY.krabice.obalka(r.krabice), b = M.DILY.vicko.obalka(r.vicko);
@@ -460,7 +461,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     krabice: {
       nazev: 'Krabička', ikona: '🗃️', barva: '#b07d4f', role: 'teleso', skryty: true,
       rozmerKlice: ['sx', 'sy', 'sz'],                   // pole Rozměr v inspektoru mění parametry (ne měřítko)
-      param: { sx: 60, sy: 40, sz: 30, stena: 2, dno: 2, zaobleni: 3, sloupky: false, otvor: 2.5, segmentu: 32 },
+      param: { sx: 60, sy: 40, sz: 30, stena: 2, dno: 2, zaobleni: 3, sloupky: false, otvor: 2.5, zacvak: false, hlZacvaku: 2, segmentu: 32 },
       parametry: [
         { klic: 'sx', popis: 'Délka', jednotka: 'mm', min: 10, max: 500, krok: 1 },
         { klic: 'sy', popis: 'Šířka', jednotka: 'mm', min: 10, max: 500, krok: 1 },
@@ -469,7 +470,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         { klic: 'dno', popis: 'Dno', jednotka: 'mm', min: 0.6, max: 20, krok: 0.2 },
         { klic: 'zaobleni', popis: 'Zaoblení rohů', jednotka: 'mm', min: 0, max: 100, krok: 0.5 },
         { klic: 'sloupky', popis: 'Sloupky na šroubky v rozích', prepinac: true },
-        { klic: 'otvor', popis: 'Díra ve sloupku ⌀ (samořezný)', jednotka: 'mm', min: 1, max: 6, krok: 0.1 }, SEG],
+        { klic: 'otvor', popis: 'Díra ve sloupku ⌀ (samořezný)', jednotka: 'mm', min: 1, max: 6, krok: 0.1 },
+        { klic: 'zacvak', popis: 'Drážka pro zacvakávací víko', prepinac: true }, HL_ZACVAKU, SEG],
       obalka(p) { return { min: [-p.sx / 2, -p.sy / 2, 0], max: [p.sx / 2, p.sy / 2, p.sz] }; },
       manifold(w, p) {
         const s = sklad(), g = geomKrabice(p);
@@ -486,6 +488,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           // výstupky sloupků do stěn jsou uvnitř obrysu: obálku nemění
           m = s(m.intersect(s(zaoblenyObdelnikCS(w, s, p.sx, p.sy, g.z, p.segmentu).extrude(p.sz))));
         }
+        if (p.zacvak) {
+          // drážky v delších stěnách, do kterých zapadnou hrbolky na lemu víka
+          const q = geomZacvaku(p, g);
+          for (const m2 of hrbolky(w, s, q, q.stena, q.hloubka, q.hloubka + 0.12, p.sz - q.z, q.delka + 0.6)) m = s(m.subtract(m2));
+        }
         return s.konec(m);
       },
     },
@@ -493,19 +500,19 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       nazev: 'Víko', ikona: '🗃️', barva: '#c8946a', role: 'teleso', skryty: true,
       rozmerKlice: ['sx', 'sy', null],
       // tiskne se vnější plochou dolů: deska z = 0…tloušťka, lem (nasazovací) nahoře zasahuje do krabičky
-      param: { sx: 60, sy: 40, stena: 2, zaobleni: 3, tloustka: 2, typ: 'nasazovaci', lem: 4, vule: 0.25, otvor: 3.2, segmentu: 32 },
+      param: { sx: 60, sy: 40, stena: 2, zaobleni: 3, tloustka: 2, typ: 'nasazovaci', lem: 4, vule: 0.25, otvor: 3.2, hlZacvaku: 2, segmentu: 32 },
       parametry: [
         { klic: 'sx', popis: 'Délka (jako krabička)', jednotka: 'mm', min: 10, max: 500, krok: 1 },
         { klic: 'sy', popis: 'Šířka (jako krabička)', jednotka: 'mm', min: 10, max: 500, krok: 1 },
         { klic: 'stena', popis: 'Stěna krabičky', jednotka: 'mm', min: 0.8, max: 20, krok: 0.2 },
         { klic: 'zaobleni', popis: 'Zaoblení rohů', jednotka: 'mm', min: 0, max: 100, krok: 0.5 },
         { klic: 'tloustka', popis: 'Tloušťka víka', jednotka: 'mm', min: 0.6, max: 20, krok: 0.2 },
-        { klic: 'typ', popis: 'Upevnění', volby: [['nasazovaci', 'Nasazovací (lem)'], ['sroubky', 'Na šroubky']] },
+        { klic: 'typ', popis: 'Upevnění', volby: [['nasazovaci', 'Nasazovací (lem)'], ['zacvak', 'Zacvakávací (lem s hrbolky)'], ['sroubky', 'Na šroubky']] },
         { klic: 'lem', popis: 'Hloubka lemu', jednotka: 'mm', min: 1, max: 50, krok: 0.5 },
         { klic: 'vule', popis: 'Vůle lemu', jednotka: 'mm', min: 0, max: 2, krok: 0.05 },
-        { klic: 'otvor', popis: 'Díra na šroubek ⌀', jednotka: 'mm', min: 1, max: 8, krok: 0.1 }, SEG],
+        { klic: 'otvor', popis: 'Díra na šroubek ⌀', jednotka: 'mm', min: 1, max: 8, krok: 0.1 }, HL_ZACVAKU, SEG],
       obalka(p) {
-        return { min: [-p.sx / 2, -p.sy / 2, 0], max: [p.sx / 2, p.sy / 2, p.tloustka + (p.typ === 'sroubky' ? 0 : p.lem)] };
+        return { min: [-p.sx / 2, -p.sy / 2, 0], max: [p.sx / 2, p.sy / 2, p.tloustka + (p.typ === 'sroubky' ? 0 : lemVicka(p))] };
       },
       manifold(w, p) {
         const s = sklad(), g = geomKrabice(p);
@@ -522,7 +529,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           // lem: rám uvnitř krabičky (vnitřní obrys krabičky zmenšený o vůli), stěna lemu 1,6 mm
           const ax = p.sx - 2 * g.t - 2 * p.vule, ay = p.sy - 2 * g.t - 2 * p.vule, rz = Math.max(0, g.z - g.t - p.vule), sl = Math.min(1.6, Math.min(ax, ay) / 4);
           const ram = s(zaoblenyObdelnikCS(w, s, ax, ay, rz, p.segmentu).subtract(zaoblenyObdelnikCS(w, s, ax - 2 * sl, ay - 2 * sl, Math.max(0, rz - sl), p.segmentu)));
-          m = s(m.add(s(s(ram.extrude(p.lem + 0.01)).translate([0, 0, p.tloustka - 0.01]))));
+          m = s(m.add(s(s(ram.extrude(lemVicka(p) + 0.01)).translate([0, 0, p.tloustka - 0.01]))));
+          if (p.typ === 'zacvak') {
+            const q = geomZacvaku(p, g), v = p.vule + q.presah;
+            for (const h of hrbolky(w, s, q, q.stena - p.vule, v, v, p.tloustka + q.z, q.delka)) m = s(m.add(h));
+          }
         }
         return s.konec(m);
       },
@@ -752,7 +763,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         // druhé vytažení o chlup delší a s jiným dělením: vrcholy obou těles se nepotkají (jinak by průnik měl
         // nulové hrany a STL – trojúhelníky bez sdílených vrcholů – by po svaření bylo děravé)
         const e = 0.01, druhe = s(s(rez.extrude(p.vyska + 2 * e, del + 1, -zk * (p.vyska + 2 * e) / p.vyska)).translate([0, 0, -e]));
-        return s.konec(s(a.intersect(druhe)));
+        // zbylé hrany kratší než 0,5 µm (drobný úchop s mnoha drážkami) stáhnout do bodu ze stejného důvodu
+        return s.konec(s(s(a.intersect(druhe)).simplify(5e-4)));
       },
     },
     plastev: {
@@ -907,6 +919,22 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const sloupky = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [a * (p.sx / 2 - c), b * (p.sy / 2 - c)]);
     return { t, z, dno: Math.min(p.dno == null ? 2 : p.dno, (p.sz || 10) * 0.8), sloupky };
   }
+  /** Zácvak krabičky: hrbolky na lemu víka a drážky v protilehlých delších stěnách. presah = o kolik se musí stěna
+      s lemem při nasazení rozevřít; z = hloubka hrbolku pod okrajem krabičky; stena = vzdálenost vnitřní stěny od osy. */
+  function geomZacvaku(p, g) {
+    const podelX = p.sx >= p.sy, presah = Math.min(0.45, 0.3 * g.t), rovna = (podelX ? p.sx : p.sy) - 2 * Math.max(g.z, g.t);
+    return { podelX, presah, hloubka: presah + 0.1, z: p.hlZacvaku, stena: (podelX ? p.sy : p.sx) / 2 - g.t, delka: Math.max(2, Math.min(60, 0.5 * rovna)) };
+  }
+  /** Dva klínové hranoly na protilehlých stěnách: základna ve vzdálenosti d od osy, výška v ven, poloviční šířka pul. */
+  function hrbolky(w, s, q, d, v, pul, z, delka) {
+    const b = [[-0.3, -pul], [0, -pul], [v, -Math.max(0, pul - v)], [v, Math.max(0, pul - v)], [0, pul], [-0.3, pul]];
+    const obrys = b.filter((x, i) => { const n = b[(i + 1) % b.length]; return Math.hypot(x[0] - n[0], x[1] - n[1]) > 1e-9; });
+    // obrys (ven, výška) → rovina YZ, vytažení podél X
+    const h = s(s(s(new w.CrossSection([obrys])).extrude(delka)).transform([0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, -delka / 2, d, z, 1]));
+    return [0, 180].map(a => s(h.rotate([0, 0, a + (q.podelX ? 0 : 90)])));
+  }
+  /** Hloubka lemu víka: u zacvakávacího aspoň 1,2 mm za hrbolek. */
+  function lemVicka(p) { return p.typ === 'zacvak' ? Math.max(p.lem, p.hlZacvaku + 1.2) : p.lem; }
   /** Zaoblený obdélník se středem v počátku jako CrossSection. */
   function zaoblenyObdelnikCS(w, s, sx, sy, r, seg) {
     const C = w.CrossSection;
@@ -935,9 +963,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Krabička s víkem: parametry obou dílů a posun víka vedle krabičky. */
   function rozlozeniKrabice(p) {
     const spol = { sx: p.sx, sy: p.sy, stena: p.stena, zaobleni: p.zaobleni, segmentu: p.segmentu };
-    const krabice = Object.assign({}, M.DILY.krabice.param, spol, { sz: p.sz, dno: p.dno, sloupky: p.typ === 'sroubky' });
+    const krabice = Object.assign({}, M.DILY.krabice.param, spol, { sz: p.sz, dno: p.dno, sloupky: p.typ === 'sroubky', zacvak: p.typ === 'zacvak' });
     // lem víka nejvýš do 80 % dutiny (nízká krabička by jinak víko nepustila dosednout)
     const vicko = Object.assign({}, M.DILY.vicko.param, spol, { typ: p.typ, vule: p.vule, lem: Math.round(M.omez(0.8 * (p.sz - p.dno), 1, 4) * 100) / 100 });
+    // hrbolek dál od okraje, než je polovina lemu (mělká krabička: výš)
+    krabice.hlZacvaku = vicko.hlZacvaku = Math.round(M.omez(0.55 * vicko.lem, 0.8, 2) * 100) / 100;
     return { krabice, vicko, dx: p.sx + 8 };
   }
   M.rozlozeniKrabice = rozlozeniKrabice;
@@ -1148,9 +1178,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (q.cele) v = Math.round(v);
       z[q.klic] = M.omez(v, q.min, q.max);
     }
-    if (druh === 'stitek' || druh === 'obalSvg') {
+    if (druh === 'stitek' || druh === 'obalSvg' || druh === 'popisek') {
       z.kontury = (Array.isArray(p.kontury) ? p.kontury : []).map(k => (Array.isArray(k) ? k : []).filter(b => Array.isArray(b) && isFinite(b[0]) && isFinite(b[1])).map(b => [M.omez(+b[0], -1e5, 1e5), M.omez(+b[1], -1e5, 1e5)])).filter(k => k.length >= 3);
       z.konturyPro = typeof p.konturyPro === 'string' ? p.konturyPro : '';
+      if (druh === 'popisek') { z.text = typeof p.text === 'string' ? p.text.slice(0, 400) : ''; z.druh = p.druh === 'vystouply' ? 'vystouply' : 'vyryty'; }
     }
     return z;
   };

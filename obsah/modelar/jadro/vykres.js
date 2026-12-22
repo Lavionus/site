@@ -395,7 +395,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     // rozvržení: rámeček 10 mm (vlevo 20 pro vazbu), razítko vpravo dole 180 × 28
     const R = { x0: 20, y0: 10, x1: W - 10, y1: H - 10 };
     const razitko = { w: Math.min(180, R.x1 - R.x0), h: 28 };
-    const mezera = 22;                                                   // místo na kóty mezi pohledy
+    const mezera = volby.mezera || 22;                                                   // místo na kóty mezi pohledy
     const dostW = R.x1 - R.x0 - 3 * mezera, dostH = R.y1 - R.y0 - razitko.h - 3 * mezera;
     let meritko = volby.meritko;
     const k = m => m[0] / m[1];
@@ -432,9 +432,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const r = {};
     for (const kk of ['narys', 'pudorys', 'bokorys']) r[kk] = kresliPohled(pohl[kk], umisteni[kk], K, M.POHLEDY[kk].nazev);
     // kóty celkových rozměrů: šířka nad nárysem, výška vlevo od nárysu, hloubka nad bokorysem
-    prim.push(...M.kota(r.narys.x0, r.narys.y0, r.narys.x1, r.narys.y0, sx, 8));
-    prim.push(...M.kota(r.narys.x0, r.narys.y1, r.narys.x0, r.narys.y0, sz, 8));
-    prim.push(...M.kota(r.bokorys.x0, r.bokorys.y0, r.bokorys.x1, r.bokorys.y0, sy, 8));
+    // (kotyCelkove: false = kóty si dokreslí volající podle vráceného umístění pohledů – Z náčrtu do 3D)
+    if (volby.kotyCelkove !== false) prim.push(...M.kota(r.narys.x0, r.narys.y0, r.narys.x1, r.narys.y0, sx, 8));
+    if (volby.kotyCelkove !== false) prim.push(...M.kota(r.narys.x0, r.narys.y1, r.narys.x0, r.narys.y0, sz, 8));
+    if (volby.kotyCelkove !== false) prim.push(...M.kota(r.bokorys.x0, r.bokorys.y0, r.bokorys.x1, r.bokorys.y0, sy, 8));
 
     // díry a válce: kružnice v pohledech → středové kříže, osy v ostatních pohledech, kóty průměrů a poloh
     const velikost = Math.max(sx, sy, sz, 1);
@@ -501,7 +502,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
       // polohy děr v půdorysu: X od levé hrany (pod pohledem), Y od spodní hrany (vlevo), nejvýš 2 a 3 kóty
       const pr = r.pudorys, o = pohl.pudorys.obalka;
-      const kruhyP = kruhy.pudorys.filter(c => c.r < 0.45 * Math.min(o.umax - o.umin, o.vmax - o.vmin));
+      const kruhyP = volby.kotyCelkove === false ? [] : kruhy.pudorys.filter(c => c.r < 0.45 * Math.min(o.umax - o.umin, o.vmax - o.vmin));
       const xs = [...new Set(kruhyP.map(c => Math.round((c.u - o.umin) * 100) / 100))].filter(x => x > 1e-6 && x < o.umax - o.umin - 1e-6).sort((a, b) => a - b).slice(0, 2);
       const ys = [...new Set(kruhyP.map(c => Math.round((c.v - o.vmin) * 100) / 100))].filter(y => y > 1e-6 && y < o.vmax - o.vmin - 1e-6).sort((a, b) => a - b).slice(0, 3);
       xs.forEach((x, i) => prim.push(...M.kota(pr.X(o.umin + x), pr.y1, pr.x0, pr.y1, x, 7 + 5.5 * i, 3.5, '', true)));
@@ -588,7 +589,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     // objem z výkresových sítí, hmotnost podle hustoty materiálu
     const objem = site.reduce((a, s2) => a + Math.abs(objemSite(s2)), 0) / 1000;
     pole(sl[2], radky[2], volby.hustota ? 'Hmotnost (plné)' : 'Objem', volby.hustota ? M.textKoty(objem * volby.hustota) + ' g' : M.textKoty(objem) + ' cm³');
-    return { sirka: W, vyska: H, meritko, zmenseno, bezSkrytych, rozmery: [sx, sy, sz], primitiva: prim, rez: rezNakreslen, rezNevesel: volby.pravyDolni === 'rez' && !rezNakreslen };
+    return { sirka: W, vyska: H, meritko, zmenseno, bezSkrytych, rozmery: [sx, sy, sz], primitiva: prim, K,
+      umisteni: Object.fromEntries(['narys', 'pudorys', 'bokorys'].map(kk => [kk, { x: umisteni[kk].x, y: umisteni[kk].y, umin: pohl[kk].obalka.umin, umax: pohl[kk].obalka.umax, vmin: pohl[kk].obalka.vmin, vmax: pohl[kk].obalka.vmax }])),
+      rez: rezNakreslen, rezNevesel: volby.pravyDolni === 'rez' && !rezNakreslen };
   };
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

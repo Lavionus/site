@@ -4,7 +4,7 @@ Kameny teď počítal někdo jiný.
 
 Imra ho slyšela každé ráno. Ležela na své terase pod prvním světlíkem, kde vstávala dřív než ti, kdo bydleli níž, a za šera, když světlo začínalo sjíždět po stěně, se nahoře v ohradě ozval hlas. Ne zpěv. Počítání. Řečí lidí, s ohybem linie, pomalu, jedno číslo za druhým, jak šel podél kamenů od rohového po směru slunce.
 
-Byl to Tirin syn. Narodil se toho roku, kdy Seva napsala porod po Imřině. Teď mu bylo skoro čtyřicet a v linii byl pořád mladý. Počítal od sedmi let, jako kdysi Avo. Nikdo mu to nepřikázal. Jednou ráno, když mu bylo sedm, stál u rohového kamene vedle staré ženy, která počítala zvenku, a počítal s ní. Druhý den to udělal sám.
+Byl to Tirin syn. Narodil se toho roku, kdy Seva zapsala dítě po Imřině. Teď mu bylo skoro čtyřicet a v linii byl pořád mladý. Počítal od sedmi let, jako kdysi Avo. Nikdo mu to nepřikázal. Jednou ráno, když mu bylo sedm, stál u rohového kamene vedle staré ženy, která počítala zvenku, a počítal s ní. Druhý den to udělal sám.
 
 Imra už zvenku nepočítala. Kolena ji nesla na terasu a k pruhu a zpátky, a víc ne. Ale každé ráno ležela a poslouchala, a když došel na konec, řekla to s ním. Potichu, do stropu.
 

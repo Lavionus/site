@@ -146,6 +146,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (u.druh === 'skupina') {
         if (odvozene && u.occt) set.add(M.klicOcct(u));
         M.zdrojeUzlu(u.deti, set, odvozene);
+        if (u.vypnuto && u.vypnuto.deti) M.zdrojeUzlu(u.vypnuto.deti.map(x => x.uzel), set, false);
       }
     }
     return set;
@@ -296,6 +297,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         operace: u.operace === 'prunik' || u.operace === 'obal' ? u.operace : 'sjednoceni',
         barevne: !!u.barevne,
         occt: normalizujOcct(u.occt),
+        // úkos stěn nebo odlehčení vnitřku (jadro/naSiti.js) – jen když je
+        ...(u.sitUprava && M.normalizujSitUpravu && M.normalizujSitUpravu(u.sitUprava) ? { sitUprava: M.normalizujSitUpravu(u.sitUprava) } : {}),
       };
     }
     return {
@@ -326,8 +329,22 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const p = M.normalizujPromenne(u.promenne);
       if (p.length) z.promenne = p;
     }
+    if (u.druh === 'skupina' && u.vypnuto) { const v = normalizujVypnute(u.vypnuto); if (v) z.vypnuto = v; }
     return z;
   }
+
+  /** Vypnuté kroky stavby (jadro/postup.js) leží stranou, takže do geometrie ani klíčů nevstupují:
+      { occt, sitUprava, deti: [{i (pořadí ve skupině), uzel}] }. */
+  function normalizujVypnute(v) {
+    const z = {}, o = normalizujOcct(v.occt), s = v.sitUprava && M.normalizujSitUpravu ? M.normalizujSitUpravu(v.sitUprava) : null;
+    if (o) z.occt = o;
+    if (s) z.sitUprava = s;
+    const d = (Array.isArray(v.deti) ? v.deti : []).filter(x => x && x.uzel && typeof x.uzel === 'object').map(x => ({ i: Math.max(0, Math.round(+x.i) || 0), uzel: M.normalizujUzel(x.uzel) }));
+    if (d.length) z.deti = d;
+    return Object.keys(z).length ? z : null;
+  }
+  /** Skupina s vypnutými díly projitými funkcí f (nová id, přejmenování proměnných…). */
+  M.mapujVypnuteDeti = (u, f) => u.vypnuto && u.vypnuto.deti ? Object.assign({}, u, { vypnuto: Object.assign({}, u.vypnuto, { deti: u.vypnuto.deti.map(x => ({ i: x.i, uzel: f(x.uzel) })) }) }) : u;
 
   /** Přesná úprava skupiny (OpenCascade): zaoblení / sražení hran, skořepina, odsazení stěn; jinak null. */
   function normalizujOcct(o) {
@@ -353,6 +370,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         // proměnné zaoblení (poloměr na konci hrany) / nesouměrné sražení (druhá délka); jen když se liší
         const h2 = h && typeof h.hodnota2 === 'number' && isFinite(h.hodnota2) && o.operace !== 'skorepina' ? M.omez(h.hodnota2, 0.01, 1000) : null;
         if (h2 != null && Math.abs(h2 - vl) > 1e-9) x.hodnota2 = h2;
+        // těleso pod úpravou se od výběru změnilo: poloha hrany je dopočítaná, smí se vzít nejbližší podobná
+        if (h && h.odhad) x.odhad = true;
         return x;
       }).filter(h => h.stred && h.delka > 0),
       plochy: (Array.isArray(o.plochy) ? o.plochy : []).map(h => ({ stred: bod(h && h.stred), normala: bod(h && h.normala) })).filter(h => h.stred && h.normala),
@@ -370,12 +389,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const kopie = u => {
       const k = Object.assign({}, u, { id: M.noveId() }, u.deti ? { deti: u.deti.map(kopie) } : {});
       if (u.vazba && nova.has(u.vazba)) k.vazba = nova.get(u.vazba); else delete k.vazba;
-      return k;
+      return M.mapujVypnuteDeti(k, M.noveIdHluboko);
     };
     return uzly.map(kopie);
   };
   // kopie dostane nové id a není propojená s protikusem originálu (vazba se nekopíruje)
-  M.noveIdHluboko = u => { const k = Object.assign({}, u, { id: M.noveId() }, u.deti ? { deti: u.deti.map(M.noveIdHluboko) } : {}); delete k.vazba; return k; };
+  M.noveIdHluboko = u => { const k = Object.assign({}, u, { id: M.noveId() }, u.deti ? { deti: u.deti.map(M.noveIdHluboko) } : {}); delete k.vazba; return M.mapujVypnuteDeti(k, M.noveIdHluboko); };
 
   /** Další volný název typu „Kvádr 3“. */
   M.dalsiNazev = function (dok, druh) {
@@ -578,10 +597,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     if (M.maPrirozene(u)) z.push(u.zaklad, u.stred);
     if (sBarvou) z.push(u.barva);
     if (u.druh === 'skupina') z.push(u.zaklad, u.operace, u.barevne, u.occt, u.deti.map(d => popisGeometrie(d, sBarvou && u.barevne)));
+    if (u.sitUprava) z.push(u.sitUprava);
     return z;
   }
   /** Klíč booleanu skupiny (přirozená geometrie, nezávisí na rozmer). */
-  M.klicBooleanu = u => 'B' + M.hash(JSON.stringify([u.operace, u.barevne, u.occt || null, u.deti.map(d => popisGeometrie(d, u.barevne))]));
+  M.klicBooleanu = u => 'B' + M.hash(JSON.stringify([u.operace, u.barevne, u.occt || null, u.deti.map(d => popisGeometrie(d, u.barevne)), ...(u.sitUprava ? [u.sitUprava] : [])]));
+  /** Skupina, kterou přesné jádro nepostaví z částí a dostane ji jako síť z manifoldu (konvexní obal, úkos, výplň). */
+  M.jenSiti = u => u.druh === 'skupina' && (u.operace === 'obal' || !!u.sitUprava);
   /** Klíč odvozeného zdroje: síť spočítaná přesným jádrem pro skupinu s úpravou. */
   M.klicOcct = u => {
     // úprava se počítá ve skutečné velikosti, takže síť závisí i na zvětšení skupiny
@@ -670,7 +692,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       case 'sadaSroub': case 'pant': case 'vicko': case 'cepZacvak': return { vule: r2(v) };
       case 'matice': case 'zavitDira': case 'sroubovice': return { vule: r2(Math.max(0, v - 0.05)) };
       case 'hakS': case 'klip': case 'prichytka': return { vule: r2(2 * v) };
-      case 'krabiceSVikem': return { vule: r2(v) };
+      case 'krabiceSVikem': case 'zapadkaDira': case 'kapsa': return { vule: r2(v) };
       case 'puzzle': return { odsazeni: r2(v / 2) };
       default: return null;
     }
@@ -688,7 +710,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
   // ------------------------------------------------------------ propojené díly
   /** Parametry, které propojené díly sdílejí (mají-li je oba). */
-  M.SPOJENE_KLICE = ['velikost', 'prumer', 'stoupani', 'sx', 'sy', 'stena', 'zaobleni'];
+  M.SPOJENE_KLICE = ['velikost', 'prumer', 'stoupani', 'sx', 'sy', 'stena', 'zaobleni', 'hlZacvaku'];
+  const ZAPADKY = new Set(['zapadka', 'zapadkaDira']);
   /** Změna parametru propojeného dílu, když se na jeho protikusu změní klic na v (nebo null). */
   function zmenaProtikusu(u, klic, v, zdroj) {
     const d = M.DILY && M.DILY[u.druh];
@@ -699,8 +722,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       // ručně nastavený mělčí lem nechat; hlubší než dutina zmenšit, po zvýšení krabičky vrátit nejvýš na 4 mm
       return { lem: u.param.lem > max ? max : u.param.lem < max && u.param.lem >= 4 - 1e-9 ? u.param.lem : Math.min(max, Math.max(u.param.lem, Math.min(4, max))) };
     }
-    if (klic === 'sloupky' && u.druh === 'vicko') return { typ: v ? 'sroubky' : 'nasazovaci' };
-    if (klic === 'typ' && u.druh === 'krabice') return { sloupky: v === 'sroubky' };
+    if (klic === 'sloupky' && u.druh === 'vicko') return { typ: v ? 'sroubky' : zdroj && zdroj.param.zacvak ? 'zacvak' : 'nasazovaci' };
+    if (klic === 'zacvak' && u.druh === 'vicko') return { typ: v ? 'zacvak' : zdroj && zdroj.param.sloupky ? 'sroubky' : 'nasazovaci' };
+    if (klic === 'typ' && u.druh === 'krabice') return { sloupky: v === 'sroubky', zacvak: v === 'zacvak' };
+    // západka a její okénko sdílejí všechny rozměry jazýčku
+    if (zdroj && ZAPADKY.has(u.druh) && ZAPADKY.has(zdroj.druh)) return klic !== 'druh' && klic in d.param ? { [klic]: v } : null;
     if (M.SPOJENE_KLICE.includes(klic) && klic in d.param) return { [klic]: v };
     return null;
   }
@@ -720,7 +746,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Protikusy uzlu (stejná vazba, kdekoli ve stromu). */
   M.protikusy = (dok, u) => u && u.vazba ? vsechnyUzly(dok.uzly).filter(x => x.vazba === u.vazba && x.id !== u.id) : [];
   /** Povolené dvojice propojení (díly, které spolu opravdu fungují). */
-  const PARY = [['sroub', 'matice'], ['sroub', 'zavitDira'], ['sroub', 'sroubovice'], ['matice', 'zavitDira'], ['matice', 'sroubovice'],
+  const PARY = [['zapadka', 'zapadkaDira'], ['sroub', 'matice'], ['sroub', 'zavitDira'], ['sroub', 'sroubovice'], ['matice', 'zavitDira'], ['matice', 'sroubovice'],
     ['sroub', 'sroub'], ['matice', 'matice'], ['krabice', 'vicko']];
   const smiPar = (a, b) => PARY.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   /** Lze uzly propojit? (každý má mezi ostatními povoleného partnera: šroub ↔ matice / díra / šroubovice, krabička ↔ víko) */
@@ -728,19 +754,78 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
   /** Skupina s novými dětmi: obálka a střed se přepočítají z plných částí (děti se posunou do nového středu)
       a poloha ve světě se upraví tak, aby se nic nepohnulo; měřítko skupiny (rozměr / základ) zůstane. */
-  M.prestavSkupinu = function (g, deti) {
+  /** Úpravy skupiny (přesná, na síti i vypnuté) s body projitými funkcí bod, normálami funkcí normala a hranami
+      dodatečně funkcí hrana(nová, původní). Vrací jen změněná pole. */
+  M.mapujUpravy = function (g, bod, normala = n => n, hrana = h => h) {
+    const occt = o => !o || o.operace === 'odsazeni' ? o : Object.assign({}, o, {
+      hrany: (o.hrany || []).map(h => hrana(Object.assign({}, h, { stred: bod(h.stred) }, h.bod ? { bod: bod(h.bod) } : {}, h.konce ? { konce: h.konce.map(bod) } : {}), h)),
+      plochy: (o.plochy || []).map(f => Object.assign({}, f, { stred: bod(f.stred), normala: normala(f.normala) })),
+    });
+    const sit = s => s && s.plochy ? Object.assign({}, s, { plochy: s.plochy.map(f => ({ stred: bod(f.stred), normala: normala(f.normala) })) }) : s;
+    const z = {};
+    if (g.occt) z.occt = occt(g.occt);
+    if (g.sitUprava) z.sitUprava = sit(g.sitUprava);
+    if (g.vypnuto) z.vypnuto = Object.assign({}, g.vypnuto, g.vypnuto.occt ? { occt: occt(g.vypnuto.occt) } : {}, g.vypnuto.sitUprava ? { sitUprava: sit(g.vypnuto.sitUprava) } : {});
+    return z;
+  };
+
+  /** Kam se posunul bod na povrchu skupiny, když se změnily její díly (stejné id před a po): funkce bod → bod, nebo
+      null (nic společného se nezměnilo). Každá souřadnice jde s nejbližší kotvou dílu, ve kterém bod leží – jeho
+      stěnou nebo středem; při shodě rozhoduje menší díl (hrana díry jde s dírou, hrana kvádru s kvádrem).
+      km = měřítko zapečené do dílů (původní obálky se jím vynásobí). */
+  M.posunBoduPodleDilu = function (stare, nove, km = [1, 1, 1]) {
+    const pary = [];
+    let zmena = false;
+    for (const s of stare) {
+      const n = nove.find(d => d.id === s.id);
+      if (!n) continue;
+      const a = M.obalkaUzlu(s), b = M.obalkaUzlu(n);
+      const A = [0, 1, 2].map(i => [a.min[i] * km[i], a.max[i] * km[i], (a.min[i] + a.max[i]) / 2 * km[i]]), B = [0, 1, 2].map(i => [b.min[i], b.max[i], (b.min[i] + b.max[i]) / 2]);
+      if (A.some((x, i) => x.some((v, j) => Math.abs(v - B[i][j]) > 1e-6))) zmena = true;
+      pary.push({ A, B, V: A.reduce((v, x) => v * Math.max(1e-6, x[1] - x[0]), 1) });
+    }
+    if (!zmena) return null;
+    pary.sort((x, y) => x.V - y.V);
+    return p => {
+      const tol = 0.05, uvnitr = pary.filter(q => p.every((x, i) => x > q.A[i][0] - tol && x < q.A[i][1] + tol)), kde = uvnitr.length ? uvnitr : pary;
+      return p.map((x, i) => {
+        let nej = Infinity, posun = 0;
+        for (const q of kde) for (let j = 0; j < 3; j++) { const d = Math.abs(x - q.A[i][j]); if (d < nej - 2e-3) { nej = d; posun = q.B[i][j] - q.A[i][j]; } }
+        return x + posun;
+      });
+    };
+  };
+
+  M.prestavSkupinu = function (g, deti, km = [1, 1, 1]) {
+    if (M.dilySPlochou) deti = M.dilySPlochou(g.deti, deti);      // popisky a kapsy jdou s plochou, na které sedí
     const plne = deti.filter(d => d.role !== 'dira'), ob = M.obalkaVice(plne.length ? plne : deti);
     const c = [0, 1, 2].map(i => Math.round((ob.min[i] + ob.max[i]) / 2 * 1e6) / 1e6);
     const zaklad = [0, 1, 2].map(i => Math.max(0.01, Math.round((ob.max[i] - ob.min[i]) * 1e6) / 1e6));
-    const k = [0, 1, 2].map(i => g.rozmer[i] / g.zaklad[i]), zr = g.zrcadlo.map(z => z ? -1 : 1);
+    const k0 = i => g.rozmer[i] / g.zaklad[i], k = [0, 1, 2].map(k0), zr = g.zrcadlo.map(z => z ? -1 : 1);
     const d = new THREE.Vector3(...c.map((x, i) => x * k[i] * zr[i])).applyQuaternion(M.quatUzlu(g));
     // přesná úprava skupiny (zaoblení, skořepina) má body hran a ploch v souřadnicích skupiny: posunout s dětmi
-    const posun = b => b ? b.map((x, i) => Math.round((x - c[i]) * 1e6) / 1e6) : b;
-    const occt = g.occt && g.occt.operace !== 'odsazeni' ? Object.assign({}, g.occt, {
-      hrany: (g.occt.hrany || []).map(h => Object.assign({}, h, { stred: posun(h.stred) }, h.bod ? { bod: posun(h.bod) } : {}, h.konce ? { konce: h.konce.map(posun) } : {})),
-      plochy: (g.occt.plochy || []).map(h => Object.assign({}, h, { stred: posun(h.stred) })),
-    }) : g.occt;
-    return M.normalizujUzel(Object.assign({}, g, { occt,
+    // a když se díly změnily (delší kvádr, posunutá díra), jít s jejich stěnami
+    let upravy = {};
+    if (g.occt || g.sitUprava || g.vypnuto) {
+      const kam = M.posunBoduPodleDilu(g.deti, deti, km), bod = b => (kam ? kam(b) : b).map((x, i) => Math.round((x - c[i]) * 1e6) / 1e6);
+      const jiny = deti.length !== g.deti.length || deti.some((x, i) => x.id !== g.deti[i].id || M.klicGeometrie(x) !== M.klicGeometrie(g.deti[i]) || x.poloha.some((v, k) => v !== g.deti[i].poloha[k])
+        || x.rotace.some((v, k) => v !== g.deti[i].rotace[k]) || x.rozmer.some((v, k) => v !== g.deti[i].rozmer[k]));
+      const vzd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      upravy = M.mapujUpravy(g, bod, n => n, (n, h) => {
+        if (!jiny) return n;
+        n.odhad = true;
+        if (n.konce) {                                   // rovná hrana: délka i střed z konců
+          n.delka = vzd(n.konce[0], n.konce[1]);
+          n.stred = [0, 1, 2].map(i => (n.konce[0][i] + n.konce[1][i]) / 2);
+          if (n.bod) n.bod = n.stred.slice();
+        } else if (h.bod && vzd(h.bod, h.stred) > 1e-3) n.delka = h.delka * vzd(n.bod, n.stred) / vzd(h.bod, h.stred);     // oblouk: podle poloměru
+        return n;
+      });
+      if (upravy.vypnuto && upravy.vypnuto.deti) upravy.vypnuto.deti = upravy.vypnuto.deti.map(x => ({ i: x.i, uzel: Object.assign({}, x.uzel, { poloha: x.uzel.poloha.map((p, i) => Math.round((p - c[i]) * 1e6) / 1e6) }) }));
+      // odsazení stěn: základ skupiny je o hodnotu na každou stranu větší (stejně jako v M.odsadUzel)
+      if (g.occt && g.occt.operace === 'odsazeni') zaklad.forEach((z, i) => { zaklad[i] = Math.max(0.01, Math.round((z + 2 * g.occt.hodnota / k0(i)) * 1e6) / 1e6); });
+    }
+    return M.normalizujUzel(Object.assign({}, g, upravy, {
       deti: deti.map(x => Object.assign({}, x, { poloha: x.poloha.map((p, i) => Math.round((p - c[i]) * 1e6) / 1e6) })),
       zaklad, rozmer: zaklad.map((z, i) => z * k[i]), poloha: g.poloha.map((p, i) => Math.round((p + d.getComponent(i)) * 1e6) / 1e6),
     }));
@@ -757,7 +842,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (JSON.stringify(n) === JSON.stringify(u)) return uzly;
         zmeneno = true;
         const out = uzly.slice(); out[i] = n;
-        return veSkupine ? posunDiryNaStenach(out, u, n) : out;
+        return veSkupine ? M.dirySDilem(out, u, n) : out;
       }
       return uzly.map(u => {
         if (!u.deti) return u;
@@ -765,27 +850,119 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         return deti === u.deti || deti.every((d, k) => d === u.deti[k]) ? u : M.prestavSkupinu(u, deti);
       });
     };
-    /** Díry ve skupině, které prořezávají stěnu změněného dílu (přes jeho stěnu kolmou k ose), jdou se stěnou:
-        krabička se prodlouží o 20 mm → otvor pro konektor ve stěně se posune o 10 mm a dál ji prořízne. */
-    function posunDiryNaStenach(uzly, stary, novy) {
-      const a = M.obalkaUzlu(stary), b = M.obalkaUzlu(novy), tol = 1e-6;
-      return uzly.map(s => {
-        if (s === novy || s.role !== 'dira') return s;
-        const o = M.obalkaUzlu(s), posun = [0, 0, 0];
-        // díra musí ležet u dílu (překryv obálek)
-        if (![0, 1, 2].every(k => o.min[k] < a.max[k] + tol && o.max[k] > a.min[k] - tol)) return s;
-        for (let k = 0; k < 3; k++) {
-          const pres = x => o.min[k] < x - tol && o.max[k] > x + tol;          // díra přes rovinu stěny
-          const nMin = pres(a.min[k]), nMax = pres(a.max[k]);
-          if (nMin && !nMax) posun[k] = b.min[k] - a.min[k];
-          else if (nMax && !nMin) posun[k] = b.max[k] - a.max[k];
-        }
-        if (posun.every(x => Math.abs(x) < 1e-9)) return s;
-        return M.normalizujUzel(Object.assign({}, s, { poloha: s.poloha.map((p, k) => Math.round((p + posun[k]) * 1e6) / 1e6) }));
-      });
-    }
     const uzly = projdi(dok.uzly, false);
     return zmeneno ? Object.assign({}, dok, { uzly }) : dok;
+  };
+  /** Uzel natažený nebo zkrácený podél osy světa k tak, aby jeho obálka byla od–do: mění se délka (parametr dílu, výška
+      vytažení, rozměr rovného tvaru), průřez a hlava díry zůstanou. null = takhle změnit nejde (šikmý, rotační…). */
+  const DELKOVE = ['delka', 'vyska', 'hloubka', 'pruchod'];
+  /** Tvar, který má podél místní osy j všechny vrcholy jen na obou koncích (hranol) – natažením se průřez nezmění. */
+  function rovnyPodel(u, j) {
+    const p = M.vrcholyUzlu(u);
+    let m = 0;
+    for (let i = j; i < p.length; i += 3) m = Math.max(m, Math.abs(p[i]));
+    for (let i = j; i < p.length; i += 3) if (m - Math.abs(p[i]) > 1e-4 * m) return false;
+    return true;
+  }
+  M.natahniUzel = function (u, k, od, doo) {
+    const o = M.obalkaUzlu(u), o3 = [0, 1, 2], prirustek = (doo - od) - (o.max[k] - o.min[k]), r6 = x => Math.round(x * 1e6) / 1e6;
+    const srovnej = n => {
+      const p = M.obalkaUzlu(n), sedi = o3.every(i => Math.abs((p.max[i] - p.min[i]) - (i === k ? doo - od : o.max[i] - o.min[i])) < 1e-3);
+      if (!sedi) return null;
+      return M.normalizujUzel(Object.assign({}, n, { poloha: n.poloha.map((x, i) => r6(x + (i === k ? (od + doo) / 2 : (o.min[i] + o.max[i]) / 2) - (p.min[i] + p.max[i]) / 2)) }));
+    };
+    if (Math.abs(prirustek) < 1e-9) return srovnej(u);
+    if (doo - od < 0.01) return null;
+    const e = M.maticeUzlu(u).elements, osa = o3.find(j => { const v = [e[4 * j], e[4 * j + 1], e[4 * j + 2]]; return Math.abs(v[k]) > 0.9999 * Math.hypot(...v); });
+    if (u.deti) return osa === undefined ? null : natahniSkupinu(u, k, osa, od, doo);
+    if (osa === undefined) return natahniSikmy(u, k, od - o.min[k], doo - o.max[k]);
+    const vzorec = klic => u.vzorce && u.vzorce[klic];
+    if (M.maPrirozene(u)) {
+      const mer = M.meritkoUzlu(u)[osa];
+      for (const klic of DELKOVE) {
+        if (typeof u.param[klic] !== 'number' || vzorec('param.' + klic) || vzorec('odv.' + klic)) continue;
+        try { const n = srovnej(M.normalizujUzel(Object.assign({}, u, M.upravPrirozeny(u, { [klic]: r6(u.param[klic] + prirustek / mer) })))); if (n) return n; } catch (x) { /* jiný parametr */ }
+      }
+      return null;
+    }
+    if (!(u.druh === 'kvadr' || (osa === 2 && u.druh === 'valec') || rovnyPodel(u, osa)) || vzorec('rozmer.' + osa)) return null;
+    return srovnej(M.normalizujUzel(Object.assign({}, u, { rozmer: u.rozmer.map((x, i) => i === osa ? r6(x + prirustek) : x) })));
+  };
+  /** Šikmá díra: natáhne se podél vlastní osy tak, že její konce se ve směru k posunou o dMin a dMax a osa zůstane
+      na téže přímce. */
+  function natahniSikmy(u, k, dMin, dMax) {
+    const q = M.quatUzlu(u), osy = [0, 1, 2].map(j => new THREE.Vector3(+(j === 0), +(j === 1), +(j === 2)).applyQuaternion(q));
+    // vodorovně narovnaná kopie: natahuje se v ose z, a výsledek se otočí zpět
+    const rovny = M.normalizujUzel(Object.assign({}, u, { rotace: [0, 0, 0], poloha: [0, 0, 0] })), o = M.obalkaUzlu(rovny);
+    for (const j of [2, 0, 1].sort((a, b) => Math.abs(osy[b].getComponent(k)) - Math.abs(osy[a].getComponent(k)))) {
+      const c = osy[j].getComponent(k);
+      if (Math.abs(c) < 0.25) continue;                     // skoro rovnoběžně se stěnou: délka by utekla
+      const a = (c > 0 ? dMin : dMax) / c, b = (c > 0 ? dMax : dMin) / c, n = M.natahniUzel(rovny, j, o.min[j] + a, o.max[j] + b);
+      if (!n) continue;
+      const p = new THREE.Vector3(...n.poloha).applyQuaternion(q);
+      return M.normalizujUzel(Object.assign({}, n, { rotace: u.rotace, poloha: u.poloha.map((x, i) => Math.round((x + p.getComponent(i)) * 1e6) / 1e6) }));
+    }
+    return null;
+  }
+  /** Seskupené díry: díly přes celou délku skupiny se natáhnou, díly u jednoho konce jdou s ním. */
+  function natahniSkupinu(u, k, osa, od, doo) {
+    if (u.occt || u.sitUprava || u.vypnuto || u.pole) return null;
+    const o = M.obalkaUzlu(u), v = new THREE.Vector3(+(osa === 0), +(osa === 1), +(osa === 2)).applyQuaternion(M.quatUzlu(u)).getComponent(k) * (u.zrcadlo[osa] ? -1 : 1);
+    const m = M.meritkoUzlu(u)[osa], a = (v > 0 ? od - o.min[k] : o.max[k] - doo) / m, b = (v > 0 ? doo - o.max[k] : o.min[k] - od) / m;
+    const plne = u.deti.filter(d => d.role !== 'dira'), g = M.obalkaVice(plne.length ? plne : u.deti), tol = 0.05 * (g.max[osa] - g.min[osa]) + 1e-3;
+    const deti = [];
+    for (const d of u.deti) {
+      const q = M.obalkaUzlu(d), dole = q.min[osa] < g.min[osa] + tol, nahore = q.max[osa] > g.max[osa] - tol;
+      if (dole && nahore) { const n = M.natahniUzel(d, osa, q.min[osa] + a, q.max[osa] + b); if (!n) return null; deti.push(n); continue; }
+      const x = dole ? a : nahore ? b : (a + b) / 2;
+      deti.push(M.normalizujUzel(Object.assign({}, d, { poloha: d.poloha.map((c, i) => i === osa ? c + x : c) })));
+    }
+    const n = M.prestavSkupinu(u, deti), p = M.obalkaUzlu(n);
+    return Math.abs(p.min[k] - od) < 1e-3 && Math.abs(p.max[k] - doo) < 1e-3 ? n : null;
+  }
+  /** Díry ve skupině (uzly) po změně dílu stary → novy: díra přes jednu stěnu dílu jde se stěnou (krabička se prodlouží
+      o 20 mm → otvor pro konektor se posune o 10 mm a dál ji prořízne), díra přes obě protější stěny se o změnu
+      prodlouží (deska zesílí → otvor zůstane průchozí). Skládaná díra (díra pro šroub + přístup k hlavě): natáhne se
+      rovná část. Díry s vlastním vzorcem polohy zůstanou; popisky vede M.dilySPlochou. */
+  M.dirySDilem = function (uzly, stary, novy) {
+    if (stary.role === 'dira') return uzly;
+    const a = M.obalkaUzlu(stary), b = M.obalkaUzlu(novy), tol = 1e-3, o3 = [0, 1, 2];
+    const d = o3.map(k => [b.min[k] - a.min[k], b.max[k] - a.max[k]]);
+    if (d.every(x => Math.abs(x[0]) < 1e-9 && Math.abs(x[1]) < 1e-9)) return uzly;
+    const uDilu = o => o3.every(k => o.min[k] < a.max[k] + 1e-6 && o.max[k] > a.min[k] - 1e-6);
+    const presMin = (o, k) => o.min[k] < a.min[k] + tol && o.max[k] > a.min[k] + tol, presMax = (o, k) => o.max[k] > a.max[k] - tol && o.min[k] < a.max[k] - tol;
+    const obalky = new Map(uzly.map(u => [u, M.obalkaUzlu(u)])), diry = uzly.filter(u => u !== novy && u.role === 'dira' && u.druh !== 'popisek' && uDilu(obalky.get(u)));
+    const plne = uzly.filter(u => u !== novy && u.role !== 'dira');
+    const prekryv = (x, y, bez) => o3.every(i => x.min[i] < y.max[i] - (i === bez ? -tol : tol) && x.max[i] > y.min[i] + (i === bez ? -tol : tol));
+    // složená průchozí díra: jedna část přes jednu stěnu, druhá přes protější, na ose na sebe navazují
+    const slozena = (s, k, min) => diry.some(t => {
+      if (t === s) return false;
+      const x = obalky.get(s), y = obalky.get(t);
+      return (min ? presMax(y, k) && !presMin(y, k) : presMin(y, k) && !presMax(y, k)) && prekryv(x, y, k)
+        && o3.every(i => i === k || Math.abs(x.min[i] + x.max[i] - y.min[i] - y.max[i]) < 0.02);
+    });
+    return uzly.map(s => {
+      if (!diry.includes(s)) return s;
+      const pevna = k => s.vzorce && (s.vzorce['poloha.' + k] || (k === 2 && s.vzorce.spodek));
+      let n = s;
+      for (const k of o3) {
+        const [dMin, dMax] = d[k], o = obalky.get(s);
+        if (pevna(k) || (Math.abs(dMin) < 1e-9 && Math.abs(dMax) < 1e-9)) continue;
+        const nMin = presMin(o, k), nMax = presMax(o, k);
+        if (!nMin && !nMax) continue;
+        let od = o.min[k] + dMin, doo = o.max[k] + dMax;
+        const jen = nMin && nMax ? null : nMin ? dMin : dMax;
+        if (jen === null || (s.druh === 'kolik' && slozena(s, k, nMin))) {
+          // díra vede i jiným dílem: nezkracovat, ať ho dál prořízne
+          if (plne.some(p => prekryv(o, obalky.get(p), -1))) { od = Math.min(od, o.min[k]); doo = Math.max(doo, o.max[k]); }
+          const nat = Math.abs(od - o.min[k]) < 1e-9 && Math.abs(doo - o.max[k]) < 1e-9 ? n : M.natahniUzel(n, k, od, doo);
+          if (nat) { n = nat; continue; }
+          if (jen === null) continue;
+        }
+        if (Math.abs(jen) > 1e-9) n = M.normalizujUzel(Object.assign({}, n, { poloha: n.poloha.map((p, i) => i === k ? Math.round((p + jen) * 1e6) / 1e6 : p) }));
+      }
+      return n;
+    });
   };
   /** Změna parametru klic = v u nezamčených uzlů ids a stejná změna sdíleného parametru u jejich protikusů
       (i ve skupinách); protikus nejvyšší úrovně, který by pak zasahoval do vybraného dílu, se odsune vedle

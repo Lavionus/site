@@ -44,6 +44,11 @@
   moznosti($('f_vt'), N.vtyp);
   moznosti($('f_vu'), N.uchyt);
   moznosti($('f_vs'), N.spojka);
+  moznosti($('f_rsab'), N.spojAB);
+  moznosti($('f_zfm'), Object.fromEntries(Object.keys(CIVKA.FILAMENTY).map(k => [k, k])));
+  moznosti($('f_vste'), N.stena);
+  moznosti($('f_vpo'), N.pojistka);
+  moznosti($('f_vte'), N.tesneni);
   moznosti($('f_material'), Object.fromEntries(Object.entries(CIVKA.MATERIALY).map(([k, m]) => [k, m.nazev])));
   (() => {
     const L = CIVKA.LOZISKA, txt = l => `${l.o} – ${fmt(l.d)} × ${fmt(l.D)} × ${fmt(l.B)}`;
@@ -68,7 +73,7 @@
     p = app.p;
     const od = CIVKA.odvozene(p), u = p.ulozeni, kladka = p.druh === 'vodidlo' && p.vodidlo.typ === 'kladka';
     const lozisko = p.druh === 'stojan' || (u.typ === 'lozisko' && (p.druh === 'redukce' || kladka));
-    document.querySelectorAll('[data-druh],[data-nedruh],[data-lozisko],[data-vlastni],[data-trn],[data-osa],[data-sevreni],[data-dvoj],[data-nedvoj],[data-dute],[data-spoj],[data-vtyp],[data-uchyt],[data-dve]').forEach(el => {
+    document.querySelectorAll('[data-druh],[data-nedruh],[data-lozisko],[data-vlastni],[data-trn],[data-osa],[data-sevreni],[data-dvoj],[data-nedvoj],[data-dute],[data-spoj],[data-vtyp],[data-uchyt],[data-dve],[data-pojistka],[data-tesneni]').forEach(el => {
       const d = el.dataset;
       let vid = true;
       if (d.druh && !seznam(d.druh).includes(p.druh)) vid = false;
@@ -85,6 +90,8 @@
       if (d.vtyp && !seznam(d.vtyp).includes(p.vodidlo.typ)) vid = false;
       if (d.uchyt && !seznam(d.uchyt).includes(p.vodidlo.uchyt)) vid = false;
       if (d.dve && !(p.vodidlo.uchyt === 'deska' && p.vodidlo.der === 2)) vid = false;
+      if (d.pojistka && d.pojistka !== p.vodidlo.pojistka) vid = false;
+      if (d.tesneni && d.tesneni !== p.vodidlo.tesneni) vid = false;
       el.hidden = !vid;
     });
     document.querySelector('[data-oddil="ulozeni"]').hidden = p.druh === 'vodidlo' && !kladka;
@@ -115,6 +122,7 @@
         ocko: `Očko Ø ${fmt(v.ocko, 1)} se sražením 45° z obou stran – filament nedře o hranu.`,
         ptfe: od.rS ? `Kapsa pro trubičku Ø ${fmt(2 * od.rPtfe, 2)}, předvrt spojky Ø ${fmt(2 * od.rS, 1)} (závit ${v.spojka}), průchod filamentu Ø ${fmt(2 * od.rFil, 2)}.` : `Kapsa pro trubičku Ø ${fmt(2 * od.rPtfe, 2)}, průchod filamentu Ø ${fmt(2 * od.rFil, 2)}.`,
         kladka: `Kladka Ø ${fmt(v.kladka)} s V drážkou (hloubka ${fmt(od.gv, 2)}) na šroubu Ø ${fmt(od.osa)}, tiskne se zvlášť naplocho.`,
+        pruchodka: `Díra ve stěně Ø ${fmt(od.diraSteny, 1)}, příruba Ø ${fmt(2 * od.rp, 1)}, délka ${fmt(od.H, 1)} mm. Trubička prochází skrz; tiskne se přírubou na podložce.`,
       }[v.typ];
     }
   }
@@ -160,7 +168,7 @@
     TrubkyGui.souhrn('sStojan', `${fmt(s.uhel, 0)}° · ${s.civek}× cívka`, true);
     TrubkyGui.souhrn('sSpoj', s.spoj === 'zamek' ? (o.segmentu > 1 ? `lišty z ${o.segmentu} dílů` : 'lišty') : 'tyče M8', true);
     TrubkyGui.souhrn('sVodidlo', `${N.vtyp[v.typ]} · ${fmt(v.filament, 2)}`, true);
-    TrubkyGui.souhrn('sUchyt', v.uchyt === 'profil' ? 'profil 2020' : `${v.der}× Ø ${fmt(v.dira, 1)}`, true);
+    TrubkyGui.souhrn('sUchyt', v.uchyt === 'profil' ? 'profil 2020' : v.uchyt === 'klip' ? `C-klip, plech ${fmt(v.plech, 1)}` : `${v.der}× Ø ${fmt(v.dira, 1)}`, true);
   }
   const box = (a, b, c, d) => G3D.dlazdice(a, b, c, d);
   const tridaVyuziti = x => (x > 1 ? 'chyba-t' : x > 0.7 ? 'mez-t' : 'ok-t');
@@ -179,7 +187,7 @@
       h += box('Stojan', `${fmt(B[3] - B[0], 0)} × ${fmt(B[4] - B[1], 0)} × ${fmt(o.vyskaDesky, 0)} mm`, `bez cívky · s cívkou výška ${fmt(o.zc + o.Rc, 0)} mm`);
       h += box('Cívka nad stolem', `${fmt(o.vuleStul, 1)} mm`, p.stojan.spoj === 'zamek' ? `nad lištou ${fmt(o.vuleLista, 1)} mm – nedře` : `nad tyčí ${fmt(o.vuleLista, 1)} mm – nedře`, o.vuleStul >= 1 && o.vuleLista >= 1 ? 'ok-t' : 'chyba-t');
     }
-    if (p.druh === 'vodidlo') h += box('Vodítko', `${fmt(B[3] - B[0], 0)} × ${fmt(B[4] - B[1], 0)} × ${fmt(B[5] - B[2], 0)} mm`, `${N.vtyp[p.vodidlo.typ]} · osa ve výšce ${fmt(o.H, 1)} mm`);
+    if (p.druh === 'vodidlo') h += box('Vodítko', `${fmt(B[3] - B[0], 0)} × ${fmt(B[4] - B[1], 0)} × ${fmt(B[5] - B[2], 0)} mm`, p.vodidlo.typ === 'pruchodka' ? `<span>${N.vtyp.pruchodka}</span> <span>· délka ${fmt(o.H, 1)} mm</span>` : `${N.vtyp[p.vodidlo.typ]} · osa ve výšce ${fmt(o.H, 1)} mm`);
     if (p.druh !== 'vodidlo') h += box('Tah filamentu', `${fmt(tah.prazdna, 2)} N`, `na konci cívky (plná ${fmt(tah.plna, 2)} N)`, tah.prazdna > CIVKA_MECH.MEZ_TAHU ? 'mez-t' : 'ok-t');
     h += box('Dílů k tisku', `${K.length}`, `typů dílů ${model.dily.length} · podložek ${CIVKA.podlozky(K, p).length}`);
     h += box('Objem', `${fmt(V / 1000, 1)} cm³`, 'všechny díly, plné');
@@ -204,9 +212,18 @@
     } else {
       const v = p.vodidlo;
       if (v.typ === 'ocko') r.push(['Očko', `Ø ${fmt(v.ocko, 2)}`, `filament ${fmt(v.filament, 2)}`]);
+      if (v.typ === 'pruchodka') {
+        r.push(['Díra ve stěně', `Ø ${fmt(o.diraSteny, 1)}`, `stěna ${fmt(v.stenaTl, 1)} mm`]);
+        r.push(['Vývrt pro PTFE', `Ø ${fmt(2 * o.rPtfe, 2)}`, `trubička Ø ${fmt(v.ptfe)}, vůle ${fmt(v.vulePtfe, 2)}`]);
+        if (o.rS) r.push(['Předvrt spojky', `Ø ${fmt(2 * o.rS, 1)}`, N.spojka[v.spojka]]);
+        if (v.pojistka === 'matice') r.push(['Závit', `Ø ${fmt(2 * o.rT, 1)} × ${fmt(CIVKA.ZAVIT.p)}`, `matice na klíč ${fmt(o.sMat)}, vůle závitu ${fmt(v.vuleZavitu, 2)}`]);
+        else r.push(['Díry šroubů', `3× Ø ${fmt(2 * o.rM3, 1)}`, `kružnice Ø ${fmt(2 * o.rDer, 1)}, šroub M3 × ${o.lM3}`]);
+        if (o.oring) r.push(['Drážka O-kroužku', `Ø ${fmt(2 * o.rg0, 1)} / ${fmt(2 * o.rg1, 1)}`, `hloubka ${fmt(o.hg, 2)}, kroužek ${fmt(o.oring, 1)}`]);
+      }
       if (v.typ === 'ptfe') { r.push(['Kapsa PTFE', `Ø ${fmt(2 * o.rPtfe, 2)}`, `trubička Ø ${fmt(v.ptfe)}, vůle ${fmt(v.vulePtfe, 2)}`]); if (o.rS) r.push(['Předvrt spojky', `Ø ${fmt(2 * o.rS, 1)}`, N.spojka[v.spojka]]); }
       if (v.typ === 'kladka') { r.push(['Kladka', `Ø ${fmt(v.kladka)}`, `V drážka ${fmt(o.gv, 2)}`]); if (o.L) r.push([`Kapsa ložiska ${o.L.o}`, `Ø ${fmt(2 * o.rk, 2)}`, `vůle ${fmt(u.vule, 2)}`]); r.push(['Díra osy', `Ø ${fmt(2 * o.rOsa, 2)}`, `šroub Ø ${fmt(o.osa)}`]); }
-      r.push(['Díry úchytu', `Ø ${fmt(v.dira, 1)}`, p.diry === 'kruh' ? 'kruhové' : 'kapkovité (tisk na boku)']);
+      if (v.uchyt === 'klip' && v.typ !== 'pruchodka') r.push(['Mezera C-klipu', fmt(o.klip.g, 2), `plech ${fmt(v.plech, 1)} mm – svírá`]);
+      else if (v.typ !== 'pruchodka') r.push(['Díry úchytu', `Ø ${fmt(v.dira, 1)}`, p.diry === 'kruh' ? 'kruhové' : 'kapkovité (tisk na boku)']);
     }
     $('tabRozmery').innerHTML = '<tr><th>Lícovaný prvek</th><th class="c">Rozměr</th><th>Pozn.</th></tr>' + r.map(x => `<tr><td>${esc(x[0])}</td><td class="c">${x[1]}</td><td>${esc(x[2])}</td></tr>`).join('');
     const tit = { sestava: 'Sestava', dily: 'Díly', tisk: 'Díly k tisku', kalibrace: 'Kalibrační vzorek' }[stavZobr.rezim];
@@ -235,9 +252,13 @@
     if (p.druh === 'vodidlo') {
       const v = m.vodidlo;
       h += box('Ohyb filamentu', `${fmt(v.ohyb, 0)}°`, 'změna směru ve vodítku');
-      h += box('Tah za vodítkem', `${fmt(v.pomery[v.typ], 3)} ×`, `${N.vtyp[v.typ]} · T₂ = T₁ · e^(μθ)`, v.pomery[v.typ] > 1.3 ? 'mez-t' : 'ok-t');
+      h += box('Tah za vodítkem', `${fmt(v.pomery[v.typ], 3)} ×`, `<span>${N.vtyp[v.typ]}</span> <span>· T₂ = T₁ · e^(μθ)</span>`, v.pomery[v.typ] > 1.3 ? 'mez-t' : 'ok-t');
     }
     $('vMech').innerHTML = h;
+    const z = CIVKA_MECH.zbytek(p, o), text = { velky: 'průměr je větší než plná cívka', lehka: 'lehčí než prázdná cívka' };
+    const dl = (nadpis, x, co) => (!x ? '' : x.chyba ? box(nadpis, '–', text[x.chyba], 'chyba-t') : box(nadpis, `≈ ${fmt(x.hmotnost, 0)} g`, `${fmt(x.delka, 0)} m · ${fmt(x.podil * 100, 0)} % plné cívky ${co}`, x.podil < 0.1 ? 'mez-t' : 'ok-t'));
+    $('vZbytek').innerHTML = dl('Podle průměru', z.prumer, `(${fmt(p.civka.hmotnost, 2)} kg)`) + dl('Podle váhy', z.vaha, `(${fmt(p.civka.hmotnost, 2)} kg)`)
+      || `<p class="napoveda">Zadejte průměr návinu nebo hmotnost. Jeden metr váží ${fmt(z.gNaM, 2)} g.</p>`;
     // porovnání uložení
     const rad = [['kluzne', 'Kluzně na trnu (redukce bez ložiska)'], ['lozisko', 'Ložiska v redukcích'], ['stojan', 'Stojan – cívka na 4 ložiskách']];
     let tab = '<thead><tr><th>Uložení</th><th class="c">Moment</th><th class="c">Tah plná</th><th class="c">Tah prázdná</th></tr></thead><tbody>'

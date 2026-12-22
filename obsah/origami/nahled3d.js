@@ -10,8 +10,8 @@
     kontejner.appendChild(renderer.domElement);
     const scena = new THREE.Scene();
     const kamera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
-    scena.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const svetlo = new THREE.DirectionalLight(0xffffff, 0.6);
+    scena.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const svetlo = new THREE.DirectionalLight(0xffffff, 0.45);
     svetlo.position.set(1, 2, 3);
     scena.add(svetlo);
     const skupina = new THREE.Group();
@@ -39,13 +39,14 @@
         if (p.pruhl !== undefined && p.pruhl < 0.5) continue;
         const v = p.b.map(q => new THREE.Vector3(q[0], -q[1], q[2]));
         const poz = [];
-        for (let i = 1; i < v.length - 1; i++) poz.push(v[0].x, v[0].y, v[0].z, v[i].x, v[i].y, v[i].z, v[i + 1].x, v[i + 1].y, v[i + 1].z);
+        if (p.tri) for (const T of p.tri) for (const q of T) poz.push(q[0], -q[1], q[2]);
+        else for (let i = 1; i < v.length - 1; i++) poz.push(v[0].x, v[0].y, v[0].z, v[i].x, v[i].y, v[i].z, v[i + 1].x, v[i + 1].y, v[i + 1].z);
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(poz, 3));
         g.computeVertexNormals();
-        const n = new THREE.Vector3().subVectors(v[1], v[0]).cross(new THREE.Vector3().subVectors(v[2], v[0]));
+        const w = p.tri ? p.tri[0].map(q => new THREE.Vector3(q[0], -q[1], q[2])) : v, n = new THREE.Vector3().subVectors(w[1], w[0]).cross(new THREE.Vector3().subVectors(w[2], w[0]));
         const vid = barvaPolygonu(stav, p, barvy, true), jina = barvaPolygonu(stav, p, barvy, false);
-        const [predni, zadni] = n.z >= 0 ? [vid, jina] : [jina, vid];
+        const [predni, zadni] = (p.nahoru !== undefined ? p.nahoru : n.z >= 0) ? [vid, jina] : [jina, vid];
         skupina.add(new THREE.Mesh(g, mat(predni, THREE.FrontSide)));
         skupina.add(new THREE.Mesh(g.clone(), mat(zadni, THREE.BackSide)));
         const hr = [];

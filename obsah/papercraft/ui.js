@@ -16,14 +16,14 @@
   const VYCHOZI = {
     velikost: 80, pctBase: 80, zjednoduseni: 100,
     chlopne: true, chlopenH: 7, chlopenTvar: 'lichobeznik', chlopenUhel: 45, chlopenStrana: 'auto',
-    cisla: true, cile: true, prahPlochy: 0.5, uhlyOhybu: false, ohybCary: 'plne',
+    cisla: true, cile: true, cislaChlopni: true, poradi: true, prahPlochy: 0.5, uhlyOhybu: false, ohybCary: 'plne',
     format: 'A4', orient: 'P', okraj: 10, otacet: true, gramaz: 160, vypln: 'zadna', navodPdf: true,
     ukazat3d: true, ukazatNavod: true, barvy3d: 'dily', zoomStran: 100,
   };
   // prvek formuláře → klíč nastavení (b = zaškrtávátko, n = číslo, s = text)
   const POLE = [
     ['tabs', 'chlopne', 'b'], ['tabH', 'chlopenH', 'n'], ['tabTvar', 'chlopenTvar', 's'], ['tabUhel', 'chlopenUhel', 'n'], ['tabStrana', 'chlopenStrana', 's'],
-    ['prahPlochy', 'prahPlochy', 'n'], ['ohybCary', 'ohybCary', 's'], ['uhlyOhybu', 'uhlyOhybu', 'b'], ['numbers', 'cisla', 'b'], ['targets', 'cile', 'b'],
+    ['prahPlochy', 'prahPlochy', 'n'], ['ohybCary', 'ohybCary', 's'], ['uhlyOhybu', 'uhlyOhybu', 'b'], ['numbers', 'cisla', 'b'], ['targets', 'cile', 'b'], ['cislaChlopni', 'cislaChlopni', 'b'], ['poradi', 'poradi', 'b'],
     ['format', 'format', 's'], ['orient', 'orient', 's'], ['okraj', 'okraj', 'n'], ['otacet', 'otacet', 'b'], ['gramaz', 'gramaz', 'n'], ['vypln', 'vypln', 's'],
     ['navodPdf', 'navodPdf', 'b'], ['ukazat3d', 'ukazat3d', 'b'], ['ukazatNavod', 'ukazatNavod', 'b'], ['barvy3d', 'barvy3d', 's'], ['zoomStran', 'zoomStran', 'n'],
   ];
@@ -197,7 +197,7 @@
     pages.forEach((p, i) => {
       const wrap = document.createElement('div'); wrap.className = 'page-wrap';
       const head = document.createElement('div'); head.className = 'page-head';
-      head.innerHTML = `<span>Strana ${i + 1} / ${pages.length}</span><span class="tlacitka"><button class="tl mini" data-svg="${i}">Stáhnout SVG</button><button class="tl mini" data-plotr="${i}" title="SVG pro řezací plotr / laser: vrstvy řez, rýhování, popisky">✂ Plotr</button></span>`;
+      head.innerHTML = `<span>Strana ${i + 1} / ${pages.length}</span><span class="tlacitka"><button class="tl mini" data-svg="${i}">Stáhnout SVG</button><button class="tl mini" data-plotr="${i}" title="SVG pro řezací plotr / laser: vrstvy řez, ohyb hora, ohyb údolí, tisk">✂ Plotr</button></span>`;
       const pg = document.createElement('div'); pg.className = 'page'; pg.dataset.i18n = 'ne';   // texty střihu překládá tt()
       pg.innerHTML = V.svgStrany(vysl, p, i, pages.length, { interaktivni: true, t: tt });
       wrap.appendChild(head); wrap.appendChild(pg); cont.appendChild(wrap);
@@ -208,7 +208,7 @@
   }
 
   function renderGuide() {
-    const steps = J.buildGuide(vysl);
+    const steps = vysl.kroky;
     const el = document.createElement('div'); el.id = 'guide';
     if (!nast.ukazatNavod) el.classList.add('jen-tisk');
     if (!nast.navodPdf) el.classList.add('netisknout');

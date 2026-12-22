@@ -18,7 +18,7 @@
   /** Dovolené napětí tištěného dílu pro trvalé zatížení (MPa, orientačně, vrstvy podél tahu). */
   const DOV = { PLA: 22, PETG: 18, ASA: 16, ABS: 15, PA: 20, PC: 26 };
   /** Tření filamentu ve vodítku: tištěné očko, PTFE, kladka (ekvivalent valivého odporu ložiska). */
-  const MU_VOD = { ocko: 0.3, ptfe: 0.1, kladka: 0.01 };
+  const MU_VOD = { ocko: 0.3, ptfe: 0.1, kladka: 0.01, pruchodka: 0.1 };
   /** Síla na filament, při které už extruder může prokluzovat nebo táhnout nerovnoměrně (N, orientačně). */
   const MEZ_TAHU = 3;
 
@@ -73,6 +73,20 @@
     return vys;
   }
 
-  const API = { spocitej, MU_LOZ, M_TESNENI, DOV, MU_VOD, MEZ_TAHU };
+  /** Zbytek filamentu na cívce: z průměru návinu (poměr průřezů mezikruží) a ze zvážené cívky (minus prázdná).
+      Vrací {prumer, vaha}: {hmotnost [g], delka [m], podil} nebo null, když se neměřilo; chyba = nesmyslný údaj. */
+  function zbytek(p, o) {
+    const q = p.mech, plna = p.civka.hmotnost * 1000, gNaM = K.FILAMENTY[q.filMaterial] * Math.PI / 4 * q.filPrumer * q.filPrumer;   // g/cm³ · mm² = g/m
+    const vys = g => ({ hmotnost: g, delka: g / gNaM, podil: plna > 0 ? g / plna : 0 });
+    const r = { gNaM, prumer: null, vaha: null };
+    if (q.zmerenyPrumer > 0) {
+      const a = q.zmerenyPrumer / 2, r0 = o.rPrazdna, r1 = o.rPlna;
+      r.prumer = a > r1 + 5 ? { chyba: 'velky' } : a <= r0 || r1 <= r0 ? vys(0) : vys(plna * Math.min(1, (a * a - r0 * r0) / (r1 * r1 - r0 * r0)));
+    }
+    if (q.zmerenaHmotnost > 0) { const g = q.zmerenaHmotnost - p.civka.tara * 1000; r.vaha = g < 0 ? { chyba: 'lehka' } : vys(g); }
+    return r;
+  }
+
+  const API = { spocitej, zbytek, MU_LOZ, M_TESNENI, DOV, MU_VOD, MEZ_TAHU };
   if (uzel) module.exports = API; else window.CIVKA_MECH = API;
 })();

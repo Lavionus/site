@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Svěrky a upínky – 3D generátor</title>
+  <meta name="description" content="Generátor svěrek a upínek pro 3D tisk bez podpor: šroubová C svěrka s kovovým i tištěným šroubem, rychlá svěrka s excentrickou pákou, klínová svěrka, rohy na lepení rámů s popruhem, měkké čelisti do svěráku a upínka na stůl s T-drážkou. Výpočet sil a doporučené nejvyšší síly, samosvornost, posuvník otevřeno–sevřeno, kalibrační vzorky, výkres SVG/PDF, STL a 3MF.">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="gen3d/gui.css">
+  <script src="../theme.js"></script>
+  <script src="../dialog.js"></script>
+  <script src="gen3d/gui.js"></script>
+  <script src="../podpis.js" defer></script>
+  <script src="lib/three.r128.min.js"></script>
+  <script src="lib/jspdf.umd.min.js" defer></script>
+  <script src="gen3d/zaklad.js"></script>
+  <script src="gen3d/scena.js"></script>
+  <script src="gen3d/koty.js"></script>
+  <script src="gen3d/aplikace.js"></script>
+  <script src="gen3d/predavka.js"></script>
+  <script src="krabicky/jadro.js"></script>
+  <script src="pantograf/pismo.js"></script>
+  <script src="sverky/jadro.js"></script>
+  <script src="sverky/opravy.js"></script>
+  <script src="sverky/stavba.js"></script>
+  <script src="sverky/vykres.js"></script>
+  <script src="knofliky/nahled.js"></script>
+  <script src="../tvary.js"></script>
+  <style>
+    :root { --sloupec: 330px; }
+    button, select, input { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    #platno { position: absolute; inset: 0; }
+    .stav3d { position: absolute; left: 10px; top: 56px; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; max-width: calc(100% - 20px); z-index: 2; }
+    .stav3d:empty { display: none; }
+    .stav3d.chyba { color: var(--danger); border-color: var(--danger); }
+    label, .popisek { display: block; font-size: 0.76rem; color: var(--text-muted); margin: 8px 0 3px; }
+    .aplikace input[type="text"], .aplikace select {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px;
+      color: var(--text); padding: 6px 8px; font-size: 0.9rem; min-width: 0;
+    }
+    .aplikace input:focus, .aplikace select:focus { outline: none; border-color: var(--accent); }
+    input.spatne { border-color: var(--danger) !important; }
+    .mrizka { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 10px; align-items: end; }
+    .pole { min-width: 0; position: relative; }
+    .jedn { position: absolute; right: 9px; bottom: 7px; font-size: 0.72rem; color: var(--text-muted); pointer-events: none; }
+    .pole input.mm { padding-right: 30px; }
+    .zaskrt { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text); margin: 10px 0 2px; cursor: pointer; }
+    .zaskrt input { width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+    .napoveda { font-size: 0.74rem; color: var(--text-muted); margin: 6px 0 0; line-height: 1.45; }
+    .vysledky { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+    .ok-t { color: var(--ok); } .mez-t { color: var(--warn); } .chyba-t { color: var(--danger); }
+    .tabulka { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+    .tabulka th, .tabulka td { text-align: left; padding: 4px 5px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tabulka th { color: var(--text-muted); font-weight: 600; font-size: 0.68rem; text-transform: uppercase; }
+    .tabulka td.c, .tabulka th.c { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    .tabulka tr.nakup td:first-child::before { content: '🛒 '; }
+    .tabulka tr.tisk td:first-child::before { content: '🖨 '; }
+    .tabulka-obal { overflow-x: auto; }
+    kbd { font-family: inherit; font-size: 0.72rem; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--bg-elevated); color: var(--text); }
+    .skryty { display: none; }
+    dialog.napoveda-dlg { margin: auto; max-width: min(760px, 94vw); max-height: 86vh; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-panel); color: var(--text); padding: 0; }
+    dialog.napoveda-dlg::backdrop { background: color-mix(in srgb, var(--bg-deep) 70%, transparent); }
+    .napoveda-dlg .hlava { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-panel); }
+    .napoveda-dlg .hlava h2 { font-size: 1rem; margin: 0; }
+    .napoveda-dlg .telo { padding: 6px 18px 16px; font-size: 0.84rem; line-height: 1.55; color: var(--text-muted); }
+    .napoveda-dlg .telo b { color: var(--text); }
+    #canvas-container { position: relative; overflow: hidden; touch-action: none; cursor: grab; border-radius: 8px; border: 1px solid var(--border);
+      background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--bg-elevated) 92%, var(--accent) 8%) 0%, var(--bg-input) 72%); }
+    #canvas-container:active { cursor: grabbing; }
+    .rezimy { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: calc(100% - 20px);
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 4px; font-size: 0.78rem; }
+    .rezimy button { border: 1px solid transparent; background: none; color: var(--text-muted); border-radius: 6px; padding: 5px 10px; min-height: 30px; cursor: pointer; font-size: 0.78rem; }
+    .rezimy button:hover { background: var(--bg-hover); color: var(--text); }
+    .rezimy button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    @media (max-width: 600px) { .stav3d { top: 96px; } }
+    @media (min-width: 1001px) { .stred .box-obecne { flex: 0 0 40%; max-height: 40%; } }
+    .karta3d { position: absolute; right: 10px; top: 56px; z-index: 2; font-size: 0.74rem; line-height: 1.45; color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-panel) 90%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      max-width: min(250px, 55%); pointer-events: none; }
+    .karta3d:empty { display: none; }
+    .karta3d b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .karta3d .titul { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); }
+    @media (max-width: 600px) { .karta3d { display: none; } }
+    .legenda-rezu { position: absolute; left: 10px; bottom: 10px; z-index: 2; font-size: 0.72rem; color: var(--text-muted); background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; }
+    .legenda-rezu i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #c0504d; vertical-align: -1px; margin-right: 4px; }
+    .box-obecne { max-height: 46%; }
+    .zalozky .souhrn-zal { font-weight: 400; color: var(--text-faint); font-size: 0.7rem; }
+    .zalozky .souhrn-zal:empty { display: none; }
+    .pol[aria-pressed="true"]::before { content: '✓ '; color: var(--accent); }
+    .pol[aria-pressed="false"]::before { content: '✓ '; visibility: hidden; }
+    .nab-pole input { width: 100%; box-sizing: border-box; }
+    .sloupec-nab { display: flex; flex-direction: column; }
+    .lista-stav .odznak { background: none; border: 0; padding: 2px 4px; font: inherit; cursor: pointer; color: var(--text-muted); border-radius: 4px; }
+    .lista-stav .odznak:hover { background: var(--bg-hover); }
+    .odznak.ok { color: var(--ok); } .odznak.mez { color: var(--warn); } .odznak.chyba { color: var(--danger); }
+    .box-telo .tl, .zalozka-telo .tl { background: var(--bg-control, var(--bg-elevated)); border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 9px; font: inherit; font-size: 0.82rem; color: var(--text); cursor: pointer; }
+    .box-telo .tl:hover, .zalozka-telo .tl:hover { background: var(--bg-hover); }
+    .tlacitka { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .vykres-nahled { margin-top: 8px; overflow: auto; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
+    .vykres-nahled svg { display: block; width: 100%; height: auto; min-width: 520px; background: #fff; }
+    .nab-skupina { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); padding: 6px 10px 2px; }
+    .typy-nadpis { font-size: 0.68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); margin: 8px 0 3px; }
+    .typy.male { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; border: 0; }
+    .typy.male button { padding: 5px 6px; font-size: 0.76rem; }
+    .napoveda a { color: var(--accent); }
+    .kal-rada { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; background: var(--bg-elevated); }
+    .kal-rada h4 { margin: 0 0 4px; font-size: 0.84rem; color: var(--text); }
+    .kal-rada .hodnoty { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+    .kal-rada .hodnoty span { border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; color: var(--text-muted); }
+    .kal-rada .hodnoty span.vybrano { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .kal-rada .radek { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .kal-rada .radek label { display: flex; align-items: center; gap: 6px; margin: 0; }
+    .kal-rada .radek select { width: auto; }
+    .posuvnik { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-panel) 92%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 5px 12px; max-width: calc(100% - 20px); }
+    .posuvnik input { width: min(220px, 34vw); accent-color: var(--accent); }
+    .nahled-tip { display: none; }
+    .legenda-rezu, #canvas-container .g3d-legenda { bottom: 52px; }
+    .cotoje { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+    .cotoje summary { cursor: pointer; color: var(--accent); }
+    .cotoje p { margin: 4px 0 0; line-height: 1.45; }
+    .aplikace textarea { width: 100%; box-sizing: border-box; min-height: 74px; resize: vertical; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 6px 8px; font: inherit; font-size: 0.82rem; }
+    .schema { display: block; width: 100%; max-width: 300px; height: auto; margin: 8px auto 0; }
+    .schema .deska { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--text-muted); stroke-width: 0.8; }
+    .schema .cara { fill: none; stroke: var(--text-muted); stroke-width: 0.8; stroke-dasharray: 3 2; }
+    .schema text { fill: var(--text-muted); font-size: 8.5px; }
+    .kontrola-lista { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .kontrola-lista .stav { font-size: 0.78rem; color: var(--text-muted); }
+    .souhrn-oprav { font-size: 0.78rem; color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; }
+    .souhrn-oprav ol { margin: 4px 0 0; padding-left: 18px; }
+    .graf { display: block; width: 100%; max-width: 560px; height: auto; margin: 10px 0 0; }
+    .graf .osa { stroke: var(--border-strong); stroke-width: 1; fill: none; }
+    .graf .mriz { stroke: var(--border); stroke-width: 0.6; }
+    .graf .krivka { stroke: var(--accent); stroke-width: 2; fill: none; }
+    .graf .mimo { stroke: var(--text-faint); stroke-width: 1.4; fill: none; stroke-dasharray: 4 3; }
+    .graf .bod { fill: var(--accent); }
+    .graf text { fill: var(--text-muted); font-size: 10px; }
+    @media (max-width: 600px) { .posuvnik span.konec { display: none; } }
+    .upozorneni { border: 1px solid var(--warn); border-left-width: 4px; border-radius: 6px; padding: 6px 10px; margin-top: 8px; font-size: 0.78rem; line-height: 1.45; color: var(--text); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+    .postup { margin: 4px 0 0 18px; padding: 0; }
+    .postup li { margin: 2px 0; }
+  </style>
+</head>
+<body>
+  <div class="aplikace">
+    <header class="lista" role="menubar" aria-label="Hlavní nabídka">
+      <h1 title="Svěrky a upínky"><span aria-hidden="true">🦀</span><span class="jmeno"> Svěrky a upínky</span></h1>
+      <div class="lista-menu">
+        <div class="menu">
+          <button class="tl" data-nabidka="nabSoubor" aria-haspopup="true" aria-expanded="false">📁 Soubor<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabSoubor" role="menu" hidden>
+            <div class="nab-pole"><label for="f_nazev">Název projektu <span class="pozn">i pro jména souborů</span></label>
+              <input id="f_nazev" type="text" data-p="nazev" data-typ="text" maxlength="120"></div>
+            <hr>
+            <button class="pol" id="btnVychozi" role="menuitem">✨ Výchozí hodnoty</button>
+            <button class="pol" id="btnUlozit" role="menuitem">💾 Uložit projekt <span class="pozn">JSON</span></button>
+            <button class="pol" id="btnNacist" role="menuitem">📂 Načíst projekt…</button>
+            <button class="pol" role="menuitem" onclick="TrubkyGui.otevriZalozku('tvary')">🗂 Moje svěrky…</button>
+            <button class="pol" id="btnSdilet" role="menuitem">🔗 Sdílet odkazem <span class="pozn">celé nastavení v adrese</span></button>
+            <hr>
+            <div class="nab-nadpis">Export pro 3D tisk (tisková poloha)</div>
+            <button class="pol" id="btnStl" role="menuitem">⬇ STL – všechny díly <span class="pozn">Ctrl+S</span></button>
+            <button class="pol" id="btn3mf" role="menuitem">⬇ 3MF – všechny díly <span class="pozn">díly a barvy zvlášť</span></button>
+            <div class="sloupec-nab" id="exportDilu"></div>
+            <button class="pol" id="btnKalibrace" role="menuitem">⬇ STL – kalibrační vzorky <span class="pozn">matice, závit, otvory</span></button>
+            <hr>
+            <button class="pol" id="btnPng" role="menuitem">🖼 Obrázek náhledu <span class="pozn">PNG</span></button>
+            <button class="pol" id="btnModelar" role="menuitem">🧊 Otevřít v Modeláři <span class="pozn">další úpravy</span></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabPredvolby" aria-haspopup="true" aria-expanded="false">✨ Předvolby<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabPredvolby" role="menu" hidden>
+            <div class="nab-nadpis">Přepíše rozměry (vůle, tisk a materiál zůstanou)</div>
+            <div class="sloupec-nab" id="seznamPredvoleb"></div>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabZobrazeni" aria-haspopup="true" aria-expanded="false">👁 Zobrazení<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabZobrazeni" role="menu" hidden>
+            <button class="pol" id="tHrany" role="menuitemcheckbox" aria-pressed="true">✏️ Obrysové hrany <span class="pozn">H</span></button>
+            <button class="pol" id="tTisk" role="menuitemcheckbox" aria-pressed="false">🖨 Tisková poloha <span class="pozn">M</span></button>
+            <button class="pol" id="tPrevisy" role="menuitemcheckbox" aria-pressed="true">🟥 Převisy barevně <span class="pozn">P · v tiskové poloze</span></button>
+            <button class="pol" id="tRez" role="menuitemcheckbox" aria-pressed="false">✂ Řez <span class="pozn">R · matice a závit uvnitř</span></button>
+            <button class="pol" id="tPravitka" role="menuitemcheckbox" aria-pressed="false">📏 Pravítka (mm) <span class="pozn">L</span></button>
+            <button class="pol" id="tKontext" role="menuitemcheckbox" aria-pressed="true">🪵 Dílec a kovové díly <span class="pozn">T</span></button>
+            <div class="nab-tip">Rám leží na podložce naplocho, aby ohyb namáhal vlákna podél. Všechny díly se tisknou bez podpor.</div>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabPohled" aria-haspopup="true" aria-expanded="false">🧭 Pohled<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabPohled" role="menu" hidden>
+            <button class="pol" data-pohled="iso" role="menuitem">◇ Izometrie <span class="pozn">1</span></button>
+            <button class="pol" data-pohled="shora" role="menuitem">▭ Shora <span class="pozn">2</span></button>
+            <button class="pol" data-pohled="zepredu" role="menuitem">▤ Zepředu <span class="pozn">3</span></button>
+            <button class="pol" data-pohled="zboku" role="menuitem">▥ Zboku <span class="pozn">4</span></button>
+            <button class="pol" data-pohled="zespodu" role="menuitem">◌ Zespodu <span class="pozn">5</span></button>
+          </div>
+        </div>
+        <div class="menu">
+          <button class="tl" data-nabidka="nabVykres" aria-haspopup="true" aria-expanded="false">📐 Výkres<span class="sipka"> ▾</span></button>
+          <div class="nabidka" id="nabVykres" role="menu" hidden>
+            <button class="pol" id="btnVykresZobraz" role="menuitem">📐 Zobrazit <span class="pozn">záložka Výkres</span></button>
+            <button class="pol" id="btnVykresSvg" role="menuitem">⬇ SVG</button>
+            <button class="pol" id="btnVykresPdf" role="menuitem">⬇ PDF <span class="pozn">A4 naležato</span></button>
+          </div>
+        </div>
+        <button class="tl" id="btnZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět" disabled>↶</button>
+        <button class="tl" id="btnZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu" disabled>↷</button>
+        <button class="tl" id="btnNap" title="Nápověda (F1)">❓<span class="jmeno"> Nápověda</span></button>
+      </div>
+      <div class="lista-stav"><button class="odznak" id="stavOdznak" title="Výsledek kontrol – otevře záložku Kontrola">…</button></div>
+    </header>
+    <input type="file" id="soubor" accept=".json,application/json" class="skryty">
+
+    <nav class="prepinac-boxu" aria-label="Části nastavení">
+      <button data-ukaz="in" class="je-vstup">🦀 Svěrka</button>
+      <button data-ukaz="obecne" class="aktivni">🧭 Náhled</button>
+      <button data-ukaz="out" class="je-vystup">Detaily ⚙️</button>
+    </nav>
+
+    <main class="plocha" data-zobrazeno="obecne">
+      <aside class="box box-in" id="boxSverka" data-box="in" aria-label="Druh a hlavní rozměry">
+        <div class="box-hlava"><span class="box-znak" aria-hidden="true">🦀</span><h2>Druh a rozměry</h2><span class="box-chyba" aria-hidden="true">!</span></div>
+        <div class="box-telo">
+          <div class="typy" id="paletaDruhu" role="group" aria-label="Druh svěrky">
+            <button type="button" data-dlazdice="c" aria-pressed="false"><span aria-hidden="true">🦀</span><span>C svěrka</span></button>
+            <button type="button" data-dlazdice="excentr" aria-pressed="false"><span aria-hidden="true">⚡</span><span>Rychlá s pákou</span></button>
+            <button type="button" data-dlazdice="klin" aria-pressed="false"><span aria-hidden="true">📐</span><span>Klínová</span></button>
+            <button type="button" data-dlazdice="rohy" aria-pressed="false"><span aria-hidden="true">🖼️</span><span>Rohy na rámy</span></button>
+            <button type="button" data-dlazdice="celisti" aria-pressed="false"><span aria-hidden="true">🧱</span><span>Čelisti do svěráku</span></button>
+            <button type="button" data-dlazdice="upinka" aria-pressed="false"><span aria-hidden="true">🔩</span><span>Upínka na stůl</span></button>
+          </div>
+          <details class="oddil" data-oddil="dilec" data-bez="rohy" open>
+            <summary><span class="oddil-nazev">Dílec</span><span class="souhrn" id="sDilec"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_dilec_tloustka"><span id="lDilec">Tloušťka dílce</span></label><input type="text" inputmode="decimal" class="mm" id="f_dilec_tloustka" data-p="dilec.tloustka" data-krok="1" title="Co budete svírat. U rychlé a klínové svěrky se podle ní nastaví celé tělo"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napDilec"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="c_rozmery" data-druh="c" open>
+            <summary><span class="oddil-nazev">Rozměry svěrky</span><span class="souhrn" id="sC"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_c_rozevreni">Rozevření</label><input type="text" inputmode="decimal" class="mm" id="f_c_rozevreni" data-p="c.rozevreni" data-krok="1" title="Největší dílec, který se do svěrky vejde"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_c_vylozeni">Vyložení</label><input type="text" inputmode="decimal" class="mm" id="f_c_vylozeni" data-p="c.vylozeni" data-krok="1" title="Od hřbetu k ose šroubu – jak daleko od kraje svěrka dosáhne"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_c_vyska">Výška průřezu</label><input type="text" inputmode="decimal" class="mm" id="f_c_vyska" data-p="c.vyska" data-krok="1" title="Šířka hřbetu a ramen v rovině rámu – nejvíc rozhoduje o pevnosti"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_c_tloustka">Tloušťka rámu</label><input type="text" inputmode="decimal" class="mm" id="f_c_tloustka" data-p="c.tloustka" data-krok="1" title="Výška rámu na podložce tiskárny"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_c_kout">Zaoblení uvnitř</label><input type="text" inputmode="decimal" class="mm" id="f_c_kout" data-p="c.kout" data-krok="0.5" title="Větší zaoblení = menší riziko prasknutí v koutě"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napC"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="exc_rozmery" data-druh="excentr" open>
+            <summary><span class="oddil-nazev">Excentr a páka</span><span class="souhrn" id="sExc"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_excentr_polomer">Poloměr excentru</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_polomer" data-p="excentr.polomer" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_vystrednost">Výstřednost</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_vystrednost" data-p="excentr.vystrednost" data-krok="0.1" title="O kolik je čep mimo střed kola. Zdvih je dvojnásobek"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_uhel">Úhel při sevření</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_uhel" data-p="excentr.uhel" data-krok="5" title="Natočení, při kterém páka sevře dílec zadané tloušťky. 90–110° dá největší rezervu na obě strany"><span class="jedn">°</span></div>
+                <div class="pole"><label for="f_excentr_paka">Délka páky</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_paka" data-p="excentr.paka" data-krok="5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_sirkaPaky">Šířka páky</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_sirkaPaky" data-p="excentr.sirkaPaky" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_tloustkaPaky">Tloušťka páky</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_tloustkaPaky" data-p="excentr.tloustkaPaky" data-krok="1"><span class="jedn">mm</span></div>
+              </div>
+              <svg id="grafZdvihMaly" class="schema" viewBox="0 0 300 120" role="img" aria-label="Zdvih excentru podle natočení"></svg>
+              <p class="napoveda" id="napExc"></p>
+              <details class="cotoje"><summary>Co to je?</summary><p>Excentr je kolo, které se neotáčí kolem svého středu. Jak páku sklápíte, jeho okraj se blíží k dílci a sevře ho. Když je výstřednost malá proti poloměru, tření páku udrží samo a sevření nepovolí.</p></details>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="exc_telo" data-druh="excentr" open>
+            <summary><span class="oddil-nazev">Tělo rychlé svěrky</span><span class="souhrn" id="sExcTelo"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_excentr_vylozeni">Vyložení</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_vylozeni" data-p="excentr.vylozeni" data-krok="1" title="Od hřbetu k ose čepu"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_vyska">Výška hřbetu</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_vyska" data-p="excentr.vyska" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_stena">Bočnice u čepu</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_stena" data-p="excentr.stena" data-krok="0.5" title="Tloušťka stěny po obou stranách páky"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_excentr_kout">Zaoblení uvnitř</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_kout" data-p="excentr.kout" data-krok="0.5"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napExcTelo"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="klin_rozmery" data-druh="klin" open>
+            <summary><span class="oddil-nazev">Klíny</span><span class="souhrn" id="sKlin"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_klin_uhel">Úhel klínu</label><input type="text" inputmode="decimal" class="mm" id="f_klin_uhel" data-p="klin.uhel" data-krok="0.5" title="Menší úhel svírá víc a drží jistěji, ale má menší zdvih"><span class="jedn">°</span></div>
+                <div class="pole"><label for="f_klin_delka">Délka klínu</label><input type="text" inputmode="decimal" class="mm" id="f_klin_delka" data-p="klin.delka" data-krok="5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_klin_vyska">Výška klínu</label><input type="text" inputmode="decimal" class="mm" id="f_klin_vyska" data-p="klin.vyska" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_klin_konec">Tenký konec</label><input type="text" inputmode="decimal" class="mm" id="f_klin_konec" data-p="klin.konec" data-krok="0.5"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napKlin"></p>
+              <details class="cotoje"><summary>Co to je?</summary><p>Dva stejné klíny leží proti sobě. Když jeden popotlačíte, dvojice zesílí a sevře dílec – přitom zůstanou obě vnější plochy rovnoběžné. Pero v drážce drží klíny ve stejné výšce, aby nevyskočily.</p></details>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="klin_telo" data-druh="klin" open>
+            <summary><span class="oddil-nazev">Tělo s dorazy</span><span class="souhrn" id="sKlinTelo"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_klin_sirka">Šířka těla</label><input type="text" inputmode="decimal" class="mm" id="f_klin_sirka" data-p="klin.sirka" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_klin_hrbet">Hřbet</label><input type="text" inputmode="decimal" class="mm" id="f_klin_hrbet" data-p="klin.hrbet" data-krok="1" title="Tloušťka spodní části, která drží dorazy proti sobě"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_klin_dorazy">Tloušťka dorazů</label><input type="text" inputmode="decimal" class="mm" id="f_klin_dorazy" data-p="klin.dorazy" data-krok="1"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napKlinTelo"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="rohy_rozmery" data-druh="rohy" open>
+            <summary><span class="oddil-nazev">Rám</span><span class="souhrn" id="sRam"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_rohy_druh">Přípravek</label><select id="f_rohy_druh" data-p="rohy.druh" data-typ="text"><option value="popruh">botky na popruh</option><option value="uhelnik">úhelník pro svěrky</option></select></div>
+                <div class="pole" data-rohy="popruh"><label for="f_rohy_tvar">Tvar rámu</label><select id="f_rohy_tvar" data-p="rohy.tvar" data-typ="text"><option value="obdelnik">obdélník</option><option value="pravidelny">pravidelný n-úhelník</option><option value="vlastni">kosodélník (vlastní úhel)</option></select></div>
+                <div class="pole" data-rohy="popruh" data-tvar="pravidelny"><label for="f_rohy_pocet">Počet rohů</label><input type="text" inputmode="numeric" class="mm" id="f_rohy_pocet" data-p="rohy.pocet" title="3 až 8"><span class="jedn">ks</span></div>
+                <div class="pole" data-rohy="popruh" data-tvar="vlastni"><label for="f_rohy_uhel">Úhel v rohu</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_uhel" data-p="rohy.uhel" data-krok="5"><span class="jedn">°</span></div>
+                <div class="pole" data-rohy="popruh"><label for="f_rohy_a"><span id="lRamA">Strana A</span></label><input type="text" inputmode="decimal" class="mm" id="f_rohy_a" data-p="rohy.a" data-krok="5" title="Vnější rozměr rámu"><span class="jedn">mm</span></div>
+                <div class="pole" data-rohy="popruh" data-tvar="obdelnik vlastni"><label for="f_rohy_b">Strana B</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_b" data-p="rohy.b" data-krok="5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_listaS">Šířka lišty</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_listaS" data-p="rohy.listaS" data-krok="1" title="Při pohledu shora"><span class="jedn">mm</span></div>
+                <div class="pole" data-rohy="popruh"><label for="f_rohy_listaV">Výška lišty</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_listaV" data-p="rohy.listaV" data-krok="1"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napRam"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="rohy_botka" data-druh="rohy" data-rohy="popruh" open>
+            <summary><span class="oddil-nazev">Botky</span><span class="souhrn" id="sBotka"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_rohy_rameno">Délka ramene</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_rameno" data-p="rohy.rameno" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_stena">Stěna</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_stena" data-p="rohy.stena" data-krok="0.5" title="Materiál mezi lištou a popruhem"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_osazeni">Osazení pod rám</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_osazeni" data-p="rohy.osazeni" data-krok="1" title="Šířka plochy, na které rám v rohu leží"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_zaklad">Tloušťka osazení</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_zaklad" data-p="rohy.zaklad" data-krok="0.2"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_popruhS">Šířka popruhu</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_popruhS" data-p="rohy.popruhS" data-krok="1" title="Na provázek zadejte jeho průměr"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_drazka">Hloubka drážky</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_drazka" data-p="rohy.drazka" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_odlehceni">Odlehčení v rohu</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_odlehceni" data-p="rohy.odlehceni" data-krok="0.5" title="Poloměr prohlubně, kam se vytlačí lepidlo – botka se k rámu nepřilepí"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napBotka"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="rohy_uhelnik" data-druh="rohy" data-rohy="uhelnik" open>
+            <summary><span class="oddil-nazev">Úhelník</span><span class="souhrn" id="sUhelnik"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_rameno2">Délka ramene</label><input type="text" inputmode="decimal" class="mm" id="f_rameno2" data-p="rohy.rameno" data-krok="5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_uhelnikS">Šířka ramene</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_uhelnikS" data-p="rohy.uhelnikS" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_uhelnikT">Tloušťka</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_uhelnikT" data-p="rohy.uhelnikT" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_rohy_otvor">Otvor pro svěrku Ø</label><input type="text" inputmode="decimal" class="mm" id="f_rohy_otvor" data-p="rohy.otvor" data-krok="1" title="Projde jím čelist běžné svěrky"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napUhelnik"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="cel_licni" data-druh="celisti" open>
+            <summary><span class="oddil-nazev">Lícní plocha</span><span class="souhrn" id="sLic"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_celisti_profil">Tvar plochy</label><select id="f_celisti_profil" data-p="celisti.profil" data-typ="text"><option value="hladka">hladká</option><option value="v_svisle">V svisle</option><option value="v_vodorovne">V vodorovně</option><option value="luzko_svisle">půlkruhové lůžko svisle</option><option value="luzko_vodorovne">půlkruhové lůžko vodorovně</option><option value="schod">schod</option><option value="vroubky">vroubky</option><option value="vlastni">vlastní obrys</option></select></div>
+                <div class="pole" data-profil="v_svisle v_vodorovne"><label for="f_celisti_uhelV">Úhel V</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_uhelV" data-p="celisti.uhelV" data-krok="5"><span class="jedn">°</span></div>
+                <div class="pole" data-profil="v_svisle v_vodorovne"><label for="f_celisti_hloubkaV">Hloubka V</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_hloubkaV" data-p="celisti.hloubkaV" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-profil="luzko_svisle luzko_vodorovne"><label for="f_celisti_prumer">Průměr dílce</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_prumer" data-p="celisti.prumer" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-profil="luzko_svisle luzko_vodorovne vlastni"><label for="f_celisti_mezera">Mezera mezi čelistmi</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_mezera" data-p="celisti.mezera" data-krok="0.5" title="Kolik má mezi čelistmi zbýt při sevření – bez mezery by dosedly na sebe a dílec by nedržel"><span class="jedn">mm</span></div>
+                <div class="pole" data-profil="schod"><label for="f_celisti_schodH">Hloubka schodu</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_schodH" data-p="celisti.schodH" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-profil="schod"><label for="f_celisti_schodV">Schod pod horní hranou</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_schodV" data-p="celisti.schodV" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-profil="vroubky"><label for="f_celisti_roztec">Rozteč vroubků</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_roztec" data-p="celisti.roztec" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-profil="vlastni"><label for="f_celisti_vuleObrysu">Vůle obrysu</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_vuleObrysu" data-p="celisti.vuleObrysu" data-krok="0.1"><span class="jedn">mm</span></div>
+              </div>
+              <div data-profil="vlastni"><label for="f_obrys">Obrys dílce při pohledu shora (body x y v mm, oddělené středníkem)</label><textarea id="f_obrys" data-p="celisti.obrys" data-typ="text" spellcheck="false" data-i18n="ne"></textarea><div class="tlacitka"><button type="button" class="tl" id="btnObrysSvg">📂 Načíst obrys ze SVG…</button><button type="button" class="tl" id="btnObrysVzor">Ukázka</button></div><input type="file" id="souborSvg" accept=".svg,image/svg+xml" class="skryty"></div>
+              <svg id="celistSchema" class="schema" viewBox="0 0 300 120" role="img" aria-label="Schéma čelistí shora nebo z boku"></svg>
+              <p class="napoveda" id="napLic"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="cel_rozmery" data-druh="celisti" open>
+            <summary><span class="oddil-nazev">Rozměry čelisti</span><span class="souhrn" id="sCelist"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_celisti_sirka">Šířka</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_sirka" data-p="celisti.sirka" data-krok="1" title="Šířka čelisti svěráku"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_celisti_vyska">Výška</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_vyska" data-p="celisti.vyska" data-krok="1" title="Výška čelisti svěráku nad vedením"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_celisti_tloustka">Tloušťka</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_tloustka" data-p="celisti.tloustka" data-krok="0.5"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napCelist"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="up_rozmery" data-druh="upinka" open>
+            <summary><span class="oddil-nazev">Rameno</span><span class="souhrn" id="sRameno"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_upinka_delka">Délka</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_delka" data-p="upinka.delka" data-krok="5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_sirka">Šířka</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_sirka" data-p="upinka.sirka" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_vyska">Výška</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_vyska" data-p="upinka.vyska" data-krok="1" title="Nejvíc rozhoduje o pevnosti"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_sroub">Šroub od nosu</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_sroub" data-p="upinka.sroub" data-krok="1" title="Vzdálenost šroubu od přední hrany. Čím blíž dílci, tím větší síla na dílec"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_posuv">Posuv šroubu</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_posuv" data-p="upinka.posuv" data-krok="1" title="Délka podélné drážky, ve které jde šroub posunout"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_nos">Délka nosu</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_nos" data-p="upinka.nos" data-krok="1" title="Část, která tlačí na dílec"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napRameno"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="up_opera" data-druh="upinka" open>
+            <summary><span class="oddil-nazev">Opěra vzadu</span><span class="souhrn" id="sOpera"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_upinka_opera">Opěra</label><select id="f_upinka_opera" data-p="upinka.opera" data-typ="text"><option value="stupne">stupňovitá</option><option value="sroub">šroubová</option></select></div>
+                <div class="pole" data-opera="stupne"><label for="f_upinka_prvni">První stupeň</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_prvni" data-p="upinka.prvni" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole" data-opera="stupne"><label for="f_upinka_stupen">Výška stupně</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_stupen" data-p="upinka.stupen" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-opera="stupne"><label for="f_upinka_hloubka">Hloubka stupně</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_hloubka" data-p="upinka.hloubka" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole" data-opera="stupne"><label for="f_upinka_stupnu">Počet stupňů</label><input type="text" inputmode="numeric" class="mm" id="f_upinka_stupnu" data-p="upinka.stupnu"><span class="jedn">ks</span></div>
+              </div>
+              <p class="napoveda" id="napOpera"></p>
+            </div>
+          </details>
+        </div>
+      </aside>
+      <section class="stred">
+        <div id="canvas-container" aria-label="3D náhled">
+          <div id="platno"></div>
+          <div class="rezimy" role="group" aria-label="Co náhled ukazuje">
+            <button type="button" data-rezim="sestava" aria-pressed="true" title="Složená svěrka s dílcem">Sestava</button>
+            <button type="button" data-rezim="tisk" aria-pressed="false" title="Díly na podložce, jak se tisknou (klávesa M)">Tisk</button>
+            <button type="button" data-rezim="kalibrace" aria-pressed="false" title="Kalibrační vzorky">Kalibrace</button>
+          </div>
+          <div class="stav3d" id="stav3d">Načítám geometrické jádro…</div>
+          <div class="karta3d" id="karta3d" aria-live="polite"></div>
+          <div class="legenda-rezu" id="legRez" hidden><i></i>vnitřní plochy v řezu</div>
+          <div class="g3d-legenda" id="legPrevisy" hidden><span><i class="most"></i>strop / most</span><span><i class="previs"></i>převis – potřebuje podporu</span></div>
+          <div class="posuvnik" id="posuvnik"><span class="konec">otevřeno</span><input type="range" id="sevreni" min="0" max="100" value="100" aria-label="Otevřeno až sevřeno"><span class="konec">sevřeno</span></div>
+        </div>
+        <div class="box box-obecne" aria-label="Výsledky, síly, kalibrace, tisk a kontrola">
+          <div class="zalozky" role="tablist">
+            <button role="tab" data-zalozka="vysledky" aria-selected="true">📊 Výsledky</button>
+            <button role="tab" data-zalozka="sily" aria-selected="false">💪 Síly</button>
+            <button role="tab" data-zalozka="kalibrace" aria-selected="false">🎯 Kalibrace</button>
+            <button role="tab" data-zalozka="tisk" aria-selected="false">🖨 Tisk</button>
+            <button role="tab" data-zalozka="kusovnik" aria-selected="false">📋 Kusovník</button>
+            <button role="tab" data-zalozka="kontrola" aria-selected="false">✔ Kontrola <span class="souhrn-zal" id="sKontrola"></span></button>
+            <button role="tab" data-zalozka="vykres" aria-selected="false">📐 Výkres</button>
+            <button role="tab" data-zalozka="tvary" aria-selected="false">💾 Moje svěrky</button>
+          </div>
+          <div class="zalozka-telo" data-telo="vysledky" role="tabpanel">
+            <div class="vysledky" id="vVysledky"></div>
+          </div>
+          <div class="zalozka-telo" data-telo="sily" role="tabpanel" hidden>
+            <div class="mrizka">
+                <div class="pole" data-bez="rohy celisti"><label for="f_sily_sila"><span id="lSila">Přítlačná síla</span></label><input type="text" inputmode="decimal" class="mm" id="f_sily_sila" data-p="sily.sila" data-krok="10" title="10 N je zhruba tíha jednoho kilogramu"><span class="jedn">N</span></div>
+                <div class="pole" data-rohy="popruh" data-druh="rohy"><label for="f_sily_popruh">Napnutí popruhu</label><input type="text" inputmode="decimal" class="mm" id="f_sily_popruh" data-p="sily.popruh" data-krok="10"><span class="jedn">N</span></div>
+                <div class="pole" data-druh="excentr"><label for="f_sily_ruka">Síla ruky na páce</label><input type="text" inputmode="decimal" class="mm" id="f_sily_ruka" data-p="sily.ruka" data-krok="5"><span class="jedn">N</span></div>
+                <div class="pole" data-druh="klin"><label for="f_sily_uder">Tlak na klín</label><input type="text" inputmode="decimal" class="mm" id="f_sily_uder" data-p="sily.uder" data-krok="10" title="Jak silně klín zatlačíte rukou; úder kladívkem je mnohem víc"><span class="jedn">N</span></div>
+                <div class="pole" data-druh="c excentr klin"><label for="f_sily_mu">Tření</label><input type="text" inputmode="decimal" class="mm" id="f_sily_mu" data-p="sily.mu" data-krok="0.05" title="Součinitel tření plastu po dílci; 0,2 je opatrný odhad, mastný povrch má i 0,1"><span class="jedn"> </span></div>
+                <div class="pole" data-kovzavit="1"><label for="f_sily_k">Tření kovového závitu</label><input type="text" inputmode="decimal" class="mm" id="f_sily_k" data-p="sily.k" data-krok="0.05" title="Součinitel k ve vztahu moment = k · průměr · síla; suchý závit asi 0,2, mazaný 0,15"><span class="jedn"> </span></div>
+                <div class="pole"><label for="f_sily_bezpecnost">Bezpečnost</label><input type="text" inputmode="decimal" class="mm" id="f_sily_bezpecnost" data-p="sily.bezpecnost" data-krok="0.5" title="Kolikrát má být díl pevnější, než vyjde z výpočtu"><span class="jedn">×</span></div>
+              </div>
+            <div class="vysledky" id="vSily" style="margin-top:8px"></div>
+            <svg id="grafSily" class="graf" viewBox="0 0 560 190" role="img" aria-label="Graf"></svg>
+            <div class="tabulka-obal"><table class="tabulka" id="tabSily"></table></div>
+            <div class="upozorneni"><b>Hrubý odhad.</b> Počítá se s plným tahem ve směru vláken, bez vlivu vrubů, stáří a teploty. PLA pod stálým zatížením pomalu povoluje – nenechávejte svěrku utaženou celé dny.
+              Nepoužívejte ke zvedání břemen ani k držení obrobku u stroje bez vyzkoušení.</div>
+          </div>
+          <div class="zalozka-telo" data-telo="kalibrace" role="tabpanel" hidden>
+            <p class="napoveda">Vzorky jsou malé – vytiskněte je stejným materiálem a nastavením jako svěrku, vyzkoušejte a nejlépe sedící číslo vyberte níže. <b>Použít</b> přepíše vůli v návrhu (jde vrátit Zpět).</p>
+            <div class="mrizka">
+                <div class="pole"><label for="f_tisk_krokKalibrace">Krok vůle</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_krokKalibrace" data-p="tisk.krokKalibrace" data-krok="0.05" title="O kolik se liší sousední vzorky"><span class="jedn">mm</span></div>
+              </div>
+            <div id="kalRady"></div>
+            <div class="tlacitka" id="kalTlacitka"><button type="button" class="tl" id="btnKalibrace2">⬇ Kalibrační vzorky STL</button><button type="button" class="tl" id="btnKalNahled">👁 Ukázat v náhledu</button></div>
+          </div>
+          <div class="zalozka-telo" data-telo="tisk" role="tabpanel" hidden>
+            <div class="mrizka">
+                <div class="pole"><label for="f_tisk_material">Materiál</label><select id="f_tisk_material" data-p="tisk.material" data-typ="text"></select></div>
+                <div class="pole" data-material="vlastni"><label for="f_tisk_pevnost">Pevnost v tahu</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_pevnost" data-p="tisk.pevnost" data-krok="1"><span class="jedn">MPa</span></div>
+                <div class="pole" data-material="vlastni"><label for="f_tisk_modul">Modul pružnosti</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_modul" data-p="tisk.modul" data-krok="100"><span class="jedn">MPa</span></div>
+                <div class="pole" data-material="vlastni"><label for="f_tisk_hustota">Hustota</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_hustota" data-p="tisk.hustota" data-krok="0.01"><span class="jedn">g/cm³</span></div>
+                <div class="pole"><label for="f_tisk_vypln">Výplň (slicer)</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_vypln" data-p="tisk.vypln" data-krok="5" title="Počítá se s ní pevnost, hmotnost i doba tisku"><span class="jedn">%</span></div>
+                <div class="pole"><label for="f_tisk_steny">Stěny (perimetry)</label><input type="text" inputmode="numeric" class="mm" id="f_tisk_steny" data-p="tisk.steny"><span class="jedn">×</span></div>
+                <div class="pole"><label for="f_tisk_uhel">Největší převis</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_uhel" data-p="tisk.uhel" title="Úhel od svislice, který tiskárna zvládne bez podpor"><span class="jedn">°</span></div>
+                <div class="pole"><label for="f_tisk_podlozkaX">Podložka X</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_podlozkaX" data-p="tisk.podlozkaX" data-krok="10"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_tisk_podlozkaY">Podložka Y</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_podlozkaY" data-p="tisk.podlozkaY" data-krok="10"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_tisk_podlozkaZ">Výška tisku</label><input type="text" inputmode="decimal" class="mm" id="f_tisk_podlozkaZ" data-p="tisk.podlozkaZ" data-krok="10"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_tisk_sady">Kolik svěrek</label><input type="text" inputmode="numeric" class="mm" id="f_tisk_sady" data-p="tisk.sady"><span class="jedn">ks</span></div>
+              </div>
+            <div class="vysledky" id="vTisk" style="margin-top:8px"></div>
+            <p class="napoveda" id="napTisk"></p>
+          </div>
+          <div class="zalozka-telo" data-telo="kusovnik" role="tabpanel" hidden><div id="kusovnik"></div></div>
+          <div class="zalozka-telo" data-telo="kontrola" role="tabpanel" hidden>
+            <div class="kontrola-lista"><button type="button" class="tl" id="btnOpravitVse">🔧 Opravit vše</button><span class="stav" id="stavOprav"></span></div>
+            <div id="souhrnOprav"></div>
+            <ul class="hlaseni" id="hlaseni"></ul>
+            <div class="vysledky" id="vSit" style="margin-top:8px"></div>
+          </div>
+          <div class="zalozka-telo" data-telo="vykres" role="tabpanel" hidden>
+            <div class="tlacitka"><button type="button" class="tl" id="btnVykresSvg2">⬇ SVG</button><button type="button" class="tl" id="btnVykresPdf2">⬇ PDF</button></div>
+            <div class="vykres-nahled" id="vykresNahled"></div>
+          </div>
+          <div class="zalozka-telo" data-telo="tvary" role="tabpanel" hidden><div id="tvary"></div></div>
+        </div>
+      </section>
+
+      <aside class="box box-out" id="boxDetaily" data-box="out" aria-label="Detaily">
+        <div class="box-hlava"><span class="box-znak" aria-hidden="true">⚙️</span><h2>Detaily</h2><span class="box-chyba" aria-hidden="true">!</span></div>
+        <div class="box-telo">
+          <details class="oddil" data-oddil="sroub" data-druh="c excentr upinka" open>
+            <summary><span class="oddil-nazev">Šroub a matice</span><span class="souhrn" id="sKov"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole" data-druh="c"><label for="f_c_sroub">Druh šroubu</label><select id="f_c_sroub" data-p="c.sroub" data-typ="text"><option value="kov">kovový</option><option value="tisk">tištěný</option></select></div>
+                <div class="pole" data-kov="1"><label for="f_kov_velikost">Velikost</label><select id="f_kov_velikost" data-p="kov.velikost" data-typ="text"><option value="M5">M5</option><option value="M6">M6</option><option value="M8">M8</option><option value="M10">M10</option><option value="M12">M12</option><option value="vlastni">vlastní rozměry</option></select></div>
+                <div class="pole" data-kov="vlastni"><label for="f_kov_d">Průměr šroubu</label><input type="text" inputmode="decimal" class="mm" id="f_kov_d" data-p="kov.d" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-kov="vlastni"><label for="f_kov_s">Otvor klíče</label><input type="text" inputmode="decimal" class="mm" id="f_kov_s" data-p="kov.s" data-krok="0.1" title="Šířka matice a hlavy přes plochy"><span class="jedn">mm</span></div>
+                <div class="pole" data-kov="vlastni"><label for="f_kov_m">Výška matice</label><input type="text" inputmode="decimal" class="mm" id="f_kov_m" data-p="kov.m" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-kov="vlastni"><label for="f_kov_k">Výška hlavy</label><input type="text" inputmode="decimal" class="mm" id="f_kov_k" data-p="kov.k" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole" data-sroub="tisk"><label for="f_c_zavitD">Průměr závitu</label><input type="text" inputmode="decimal" class="mm" id="f_c_zavitD" data-p="c.zavitD" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole" data-sroub="tisk"><label for="f_c_stoupani">Stoupání</label><input type="text" inputmode="decimal" class="mm" id="f_c_stoupani" data-p="c.stoupani" data-krok="0.5" title="Kolik mm se šroub posune za otáčku"><span class="jedn">mm</span></div>
+                <div class="pole" data-sroub="tisk"><label for="f_c_kridlo">Šířka křídla</label><input type="text" inputmode="decimal" class="mm" id="f_c_kridlo" data-p="c.kridlo" data-krok="2"><span class="jedn">mm</span></div>
+                <div class="pole" data-sroub="kov"><label for="f_c_hlavice">Hlavice Ø</label><input type="text" inputmode="decimal" class="mm" id="f_c_hlavice" data-p="c.hlavice" data-krok="1" title="Tištěná hlavice na hlavu šroubu"><span class="jedn">mm</span></div>
+                <div class="pole" data-druh="c"><label for="f_c_patka">Otočná patka</label><input type="text" inputmode="decimal" class="mm" id="f_c_patka" data-p="c.patka" data-krok="1" title="Strana čtvercové patky, která tlačí na dílec"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda" id="napKov"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="drazka" data-druh="upinka" open>
+            <summary><span class="oddil-nazev">T-drážka stolu a kámen</span><span class="souhrn" id="sDrazka"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole"><label for="f_upinka_drazkaA">Šířka nahoře</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_drazkaA" data-p="upinka.drazkaA" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_drazkaB">Šířka dole</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_drazkaB" data-p="upinka.drazkaB" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_drazkaC">Výška spodní části</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_drazkaC" data-p="upinka.drazkaC" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_drazkaH">Hloubka horní části</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_drazkaH" data-p="upinka.drazkaH" data-krok="0.1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_kamen">Délka kamene</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_kamen" data-p="upinka.kamen" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_upinka_vuleKamene">Vůle kamene</label><input type="text" inputmode="decimal" class="mm" id="f_upinka_vuleKamene" data-p="upinka.vuleKamene" data-krok="0.1"><span class="jedn">mm</span></div>
+              </div>
+              <svg id="drazkaSchema" class="schema" viewBox="0 0 300 120" role="img" aria-label="Schéma T-drážky s rozměry"></svg>
+              <p class="napoveda" id="napDrazka"></p>
+              <details class="cotoje"><summary>Co to je?</summary><p>Kámen je hranolek, který se zasune do drážky stolu a drží hlavu šroubu. Drážku změřte posuvkou – stoly i hliníkové lišty se liší.</p></details>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="uchyceni" data-druh="celisti" open>
+            <summary><span class="oddil-nazev">Uchycení ve svěráku</span><span class="souhrn" id="sUchyceni"></span></summary>
+            <div class="oddil-telo">
+              <label class="zaskrt"><input type="checkbox" id="f_celisti_lem" data-p="celisti.lem" data-typ="bool"> <span>Lem přes horní hranu <span class="pozn">(čelist visí na svěráku)</span></span></label>
+              <div class="mrizka" data-lem="1">
+                <div class="pole"><label for="f_celisti_lemDelka">Délka lemu</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_lemDelka" data-p="celisti.lemDelka" data-krok="1"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_celisti_lemTloustka">Tloušťka lemu</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_lemTloustka" data-p="celisti.lemTloustka" data-krok="0.5"><span class="jedn">mm</span></div>
+              </div>
+              <label class="zaskrt"><input type="checkbox" id="f_celisti_magnety" data-p="celisti.magnety" data-typ="bool"> <span>Kapsy na magnety v zádech</span></label>
+              <div class="mrizka" data-magnety="1">
+                <div class="pole"><label for="f_celisti_magnetD">Magnet Ø</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_magnetD" data-p="celisti.magnetD" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_celisti_magnetV">Výška magnetu</label><input type="text" inputmode="decimal" class="mm" id="f_celisti_magnetV" data-p="celisti.magnetV" data-krok="0.5"><span class="jedn">mm</span></div>
+                <div class="pole"><label for="f_celisti_magnetu">Magnetů na čelist</label><input type="text" inputmode="numeric" class="mm" id="f_celisti_magnetu" data-p="celisti.magnetu"><span class="jedn">ks</span></div>
+              </div>
+              <p class="napoveda" id="napUchyceni"></p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="vule" data-bez="rohy" open>
+            <summary><span class="oddil-nazev">Vůle</span><span class="souhrn" id="sVule"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka">
+                <div class="pole" data-vule="matice"><label for="f_vule_matice">Kapsa na matici</label><input type="text" inputmode="decimal" class="mm" id="f_vule_matice" data-p="vule.matice" data-krok="0.05" title="O kolik je kapsa větší než matice"><span class="jedn">mm</span></div>
+                <div class="pole" data-vule="dira"><label for="f_vule_dira">Díra na šroub</label><input type="text" inputmode="decimal" class="mm" id="f_vule_dira" data-p="vule.dira" data-krok="0.05"><span class="jedn">mm</span></div>
+                <div class="pole" data-vule="zavit"><label for="f_vule_zavit">Tištěný závit</label><input type="text" inputmode="decimal" class="mm" id="f_vule_zavit" data-p="vule.zavit" data-krok="0.05"><span class="jedn">mm</span></div>
+                <div class="pole" data-vule="pohyb"><label for="f_vule_pohyb">Pohyblivé díly</label><input type="text" inputmode="decimal" class="mm" id="f_vule_pohyb" data-p="vule.pohyb" data-krok="0.05" title="Boční vůle páky, vůle pera v drážce klínů"><span class="jedn">mm</span></div>
+                <div class="pole" data-vule="magnet"><label for="f_vule_magnet">Kapsa na magnet</label><input type="text" inputmode="decimal" class="mm" id="f_vule_magnet" data-p="vule.magnet" data-krok="0.05"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda">Každá tiskárna tiskne trochu jinak. Správnou vůli zjistíte na vzorcích v záložce 🎯 Kalibrace.</p>
+            </div>
+          </details>
+          <details class="oddil" data-oddil="hrany" data-druh="c excentr klin">
+            <summary><span class="oddil-nazev">Hrany</span><span class="souhrn" id="sHrany"></span></summary>
+            <div class="oddil-telo">
+              <div class="mrizka" data-druh="c">
+                <div class="pole"><label for="f_c_srazeni">Sražení hran</label><input type="text" inputmode="decimal" class="mm" id="f_c_srazeni" data-p="c.srazeni" data-krok="0.2"><span class="jedn">mm</span></div>
+              </div>
+              <div class="mrizka" data-druh="excentr">
+                <div class="pole"><label for="f_excentr_srazeni">Sražení hran</label><input type="text" inputmode="decimal" class="mm" id="f_excentr_srazeni" data-p="excentr.srazeni" data-krok="0.2"><span class="jedn">mm</span></div>
+              </div>
+              <div class="mrizka" data-druh="klin">
+                <div class="pole"><label for="f_klin_srazeni">Sražení hran</label><input type="text" inputmode="decimal" class="mm" id="f_klin_srazeni" data-p="klin.srazeni" data-krok="0.2"><span class="jedn">mm</span></div>
+              </div>
+              <p class="napoveda">Sražení pod 45° – příjemnější do ruky a první vrstva se nerozteče do rozměru.</p>
+            </div>
+          </details>
+          <div class="oddil-telo"><div class="upozorneni"><b>Bezpečnost.</b> Nepoužívejte ke zvedání břemen ani jako jedinou pojistku. K držení obrobku u stroje jen po vlastním vyzkoušení – plast může prasknout bez varování.</div></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+<dialog class="napoveda-dlg" id="dlgNapoveda">
+  <div class="hlava"><h2>Svěrky a upínky – nápověda</h2><button class="tl" id="btnZavritNap" aria-label="Zavřít">✕</button></div>
+  <div class="telo">
+    <p><b>Co to je.</b> Šest pomocníků do dílny, které vytisknete bez podpor: C svěrka se šroubem, rychlá svěrka s pákou, klínová svěrka, rohy na lepení rámů, měkké čelisti do svěráku a upínka na stůl s T-drážkou. Druh vyberte dlaždicí vlevo nahoře.</p>
+    <p><b>Sestava a posuvník.</b> Posuvník pod náhledem ukáže svěrku otevřenou až sevřenou. Řez (<kbd>R</kbd>) ukáže matici a závit uvnitř.</p>
+    <p><b>C svěrka – složení.</b></p>
+    <ol class="postup">
+      <li>Matici zatlačte shora do kapsy v rameni a prošroubujte ji šroubem se závitem až k hlavě. Tah šroubu ji opírá do plného materiálu.</li>
+      <li>Hlavici navlékněte na šroub ještě předtím – hlava šroubu zapadne do kapsy. Zespodu ji zajistěte druhou maticí.</li>
+      <li>Na konec šroubu našroubujte třetí matici tak, aby konec šroubu lícoval, a zajistěte ji lepidlem na závity.</li>
+      <li>Patku nasuňte na matici z boku a do příčné dírky prostrčte kousek filamentu 1,75 mm. Patka se volně otáčí a při povolování nespadne.</li>
+    </ol>
+    <p>U <b>tištěného šroubu</b> se patka nasouvá rovnou na hlavičku šroubu, až když je šroub prošroubovaný rámem.</p>
+    <p><b>Rychlá svěrka.</b> Obě půlky stáhněte dvěma šroubky M5, páku nasaďte na čep. Pojistnou matici čepu dotáhněte jen tak, aby šla páka otáčet. Tělo se navrhuje na jednu tloušťku dílce, rozsah je ve Výsledcích.</p>
+    <p><b>Klínová svěrka.</b> Klín s drážkou opřete perem do dorazu, druhý zasuňte tenkým koncem proti němu a lehce přiklepněte. Povolíte klepnutím z druhé strany.</p>
+    <p><b>Rohy na rámy.</b> Rám položte na osazení botek, omotejte popruhem v drážkách a utáhněte. Prohlubeň v rohu nechte volnou pro vytlačené lepidlo. Úhelník se drží běžnými svěrkami prostrčenými otvory.</p>
+    <p><b>Čelisti.</b> Vždy tiskněte pár. Lem visí na horní hraně svěráku, magnety se lepí do kapes v zádech. U lůžka musí mezi čelistmi zbýt mezera, jinak dílec nesevřou.</p>
+    <p><b>Upínka.</b> Čím blíž je šroub dílci, tím větší část síly jde na dílec. Opěra má být stejně vysoká jako dílec nebo o kousek vyšší.</p>
+    <p><b>Tisk.</b> Díly nechte tak, jak leží v tiskové poloze (<kbd>M</kbd>). Rám leží naplocho, aby se vrstvy při ohybu neodtrhávaly od sebe. Doporučeno PETG, 4 stěny a výplň aspoň 40 %.</p>
+    <p><b>Rozměry.</b> Matice a šrouby jsou podle norem DIN 934 a DIN 933 (12/2026) – ověřte posuvkou, případně zadejte vlastní. Tiskem zatím nic neověřeno, vůle vyzkoušejte na kalibračních vzorcích.</p>
+    <p><b>Klávesy:</b> <kbd>1</kbd>–<kbd>5</kbd> pohledy, <kbd>H</kbd> hrany, <kbd>M</kbd> tisková poloha, <kbd>P</kbd> převisy, <kbd>K</kbd> díry jako kapka, <kbd>R</kbd> řez, <kbd>L</kbd> pravítka, <kbd>T</kbd> dílec a kovové díly, <kbd>Ctrl+Z</kbd>/<kbd>Ctrl+Y</kbd> zpět/znovu, <kbd>Ctrl+S</kbd> STL, <kbd>Ctrl+Shift+S</kbd> projekt, <kbd>F1</kbd> nápověda.</p>
+  </div>
+</dialog>
+<script src="sverky/ui.js"></script>
+</body>
+</html>

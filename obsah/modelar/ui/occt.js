@@ -46,9 +46,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Text velikosti hrany: „6“, proměnné „2→6“, nesouměrné „2×6“. */
     const textVelikosti = i => { const a = ed.velikosti.get(i), b = ed.velikosti2.get(i); return a == null ? '' : M.mm(a, 3) + (b != null ? (ed.op === 'srazeni' ? '×' : '→') + M.mm(b, 3) : ''); };
     /** Má uzel nahoře vrstvu téže úpravy (tu, kterou panel mění)? */
-    const maVrstvu = (u, op) => !!(u && u.druh === 'skupina' && u.occt && u.occt.operace === op);
+    const maVrstvu = (u, op) => { const o = M.vrstvaUzlu(u); return !!o && o.operace === op; };
     /** Rámec pro výběr hran: skupina s úpravou bez úpravy, jinak těleso obalené skupinou. */
-    const ramPro = (u, op) => maVrstvu(u, op) ? M.bezUpravy(u) : M.obalUpravou(u, null);
+    const ramPro = M.ramUpravy;
+    /** Ověří těleso s úpravou: přesné jádro, u odlehčeného i výplň pod novým pláštěm. */
+    const over = u => u.occt ? M.occtOver(u) : M.sitSkupiny(u);
     const matice = () => M.maticeUzlu(ed.ram);
 
     /** Zavře panel; dokoncit = rozpracovaný výpočet (klik těsně před „Hotovo“) se po doběhnutí ještě zapíše. */
@@ -466,7 +468,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Výběr hran/ploch podle úpravy uložené v uzlu (otevření, Zpět, Znovu). */
     function vyberZUzlu(u) {
       ed.vybraneH = new Set(); ed.vybraneP = new Set(); ed.velikosti = new Map(); ed.velikosti2 = new Map(); ed.uzavrena = false;
-      const o = maVrstvu(u, ed.op) ? u.occt : null;
+      const o = maVrstvu(u, ed.op) ? M.vrstvaUzlu(u) : null;
       if (!o) return;
       if (ed.op === 'skorepina') {
         if (ed.plochy) for (const f of o.plochy) {
@@ -475,7 +477,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         }
         ed.uzavrena = !o.plochy.length;
       } else if (ed.hrany) for (const h of o.hrany) {
-        const i = najdi(ed.hrany, h, x => Math.abs(x.delka - h.delka) <= 0.05 * h.delka + 0.01);
+        let i = najdi(ed.hrany, h, x => Math.abs(x.delka - h.delka) <= 0.05 * h.delka + 0.01);
+        // hrana posunutá s dílem (postup stavby): stejné pravidlo jako výpočet, jinak by ji další úprava tiše zahodila
+        if (i < 0 && h.odhad) i = ed.hrany.indexOf(M.nejblizsiHrana(ed.hrany, h));
         if (i >= 0) { ed.vybraneH.add(i); ed.velikosti.set(i, h.hodnota != null ? h.hodnota : o.hodnota); if (h.hodnota2 != null) ed.velikosti2.set(i, h.hodnota2); }
       }
       if (document.activeElement !== $('occtHodnota')) $('occtHodnota').value = M.mm(o.hodnota, 3);
@@ -492,14 +496,18 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       } catch (e) {
         if (t !== token) return;
         if (n !== ed.nacteni) return;
-        ed.chyba = 'Přesné jádro těleso nepostavilo: ' + (e.message || e);
+        const odlehcene = u => !!(u.sitUprava && u.sitUprava.typ === 'vypln') || (u.deti || []).some(odlehcene);
+        ed.chyba = /příliš složit/.test(e.message || '') && odlehcene(ed.puvodni)
+          ? 'Odlehčené těleso má na přesnou úpravu moc plošek. Odeber odlehčení, uprav hrany a potom ho odlehči znovu.'
+          : 'Přesné jádro těleso nepostavilo: ' + (e.message || e);
       }
       obnovInfo(); kresli();
     }
 
     /** Zapíše úpravu podle aktuálního výběru a velikosti (nebo vrstvu odebere, když není co upravit).
-        vratit = co udělat s výběrem, když se úprava nepovede. */
-    async function aplikuj(vratit) {
+        vratit = co udělat s výběrem, když se úprava nepovede; nove = hrany přidané naráz (skupina, všechny) – když
+        neprojdou všechny, provede se úprava aspoň na těch, na které velikost stačí. */
+    async function aplikuj(vratit, nove = null) {
       if (!ed) return;
       const t = token, verze = ++ed.verze, op = ed.op, h = hodnota();
       // novější požadavek ruší rozpracovaný (jeho výsledek se zahodí) – „počítám“ musí zmizet i u okamžitých konců
@@ -518,16 +526,28 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (Number.isNaN(h2)) { if (vratit) vratit(); ed.chyba = 'Druhá hodnota musí být kladné číslo (nebo prázdná).'; obnovInfo(); kresli(); return; }
       // nově přidaná hrana: velikost z pole
       for (const i of ed.vybraneH) if (!ed.velikosti.has(i)) { ed.velikosti.set(i, h); if (h2 != null && Math.abs(h2 - h) > 1e-9) ed.velikosti2.set(i, h2); }
-      const occt = op === 'skorepina'
+      const sestav = vyb => op === 'skorepina'
         ? { operace: op, hodnota: h, plochy: [...ed.vybraneP].map(i => ({ stred: ed.plochy[i].stred, normala: ed.plochy[i].normala })) }
-        : { operace: op, hodnota: h, hrany: [...ed.vybraneH].map(i => { const h = ed.hrany[i]; return { stred: h.stred, delka: h.delka, ...(h.bod ? { bod: h.bod } : {}), ...(h.konce ? { konce: h.konce } : {}), hodnota: ed.velikosti.get(i), ...(ed.velikosti2.has(i) ? { hodnota2: ed.velikosti2.get(i) } : {}) }; }) };
-      const upravit = x => maVrstvu(x, op) ? M.normalizujUzel(Object.assign({}, x, { occt })) : M.obalUpravou(x, occt);
-      const novy = upravit(akt);
+        : { operace: op, hodnota: h, hrany: [...vyb].map(i => { const h = ed.hrany[i]; return { stred: h.stred, delka: h.delka, ...(h.bod ? { bod: h.bod } : {}), ...(h.konce ? { konce: h.konce } : {}), hodnota: ed.velikosti.get(i), ...(ed.velikosti2.has(i) ? { hodnota2: ed.velikosti2.get(i) } : {}) }; }) };
+      let occt = sestav(ed.vybraneH);
+      const upravit = x => M.sUpravou(x, occt);
+      let novy = upravit(akt), vynechano = 0;
       ed.pocita = true; obnovInfo();
       const e = ed;            // panel se mohl během výpočtu zavřít („Hotovo“): rozpracovaná úprava se pak ještě zapíše
       const platny = () => t === token ? verze === e.verze : !!e.dokoncit && verze === e.verze;
-      try { await M.occtOver(novy); }
-      catch (err) {
+      let selhalo = null;
+      try { await over(novy); } catch (err) { selhalo = err; }
+      if (selhalo && platny() && t === token && nove && nove.length > 1) {
+        // jedna moc tenká hrana (žebro výztuhy) nesmí zahodit celou skupinu: vybrat hrany, na kterých to jde
+        const r = await cojde(nove, async vyb => { occt = sestav(vyb); novy = upravit(akt); await over(novy); }, () => platny() && t === token);
+        if (r) {
+          for (const i of nove) if (!r.has(i)) { ed.vybraneH.delete(i); ed.velikosti.delete(i); ed.velikosti2.delete(i); vynechano++; }
+          occt = sestav(ed.vybraneH); novy = upravit(akt);
+          selhalo = null;
+        }
+      }
+      if (selhalo) {
+        const err = selhalo;
         if (!platny()) return;
         e.pocita = false;
         if (t !== token) { Dialog.chyba(POPIS[op] + ': ' + String(err.message || err)); return; }
@@ -549,7 +569,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (otevreny) { if (vratit) vratit(); srovnejSUzlem(ted); }
         return;
       }
-      const vysledek = ted === akt ? novy : upravit(ted);
+      const vysledek = ted === akt ? novy : upravit(ted), plast = M.odlehceniNavrch(ted) !== ted;
       e.puvodni = vysledek;
       zapamatuj(op, h);
       const dok = M.app.dok;
@@ -558,6 +578,27 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (!otevreny && $('occtJedenKrok').checked && M.historie.sluc(e.krok0, POPIS[op])) M.vysli('historie', M.historie);
       if (otevreny) M.nastavVyber([vysledek.id]);          // po zavřeném panelu výběr nechat, jak ho uživatel mezitím nastavil
       if (otevreny) { obnovInfo(); kresli(); }
+      if (plast) Dialog.info('Díry vyvrtané do odlehčeného tělesa dostaly uvnitř plášť – vnitřní vzor kvůli úpravě hran končí před nimi.');
+      if (vynechano) Dialog.info(`Úprava je na ${nove.length - vynechano} z ${nove.length} přidaných hran. Na zbytek je velikost ${M.mm(h, 3)} mm moc velká (třeba tenké žebro výztuhy) – zkus na ně menší.`);
+    }
+    /** Největší část hran nove, se kterou úprava projde (půlení, nejdelší hrany napřed): Set, nebo null (žádná).
+        zkus(výběr) vyhodí chybu, když to nejde; plati() = nikdo mezitím neklikl jinam. Nejvýš asi 40 s. */
+    async function cojde(nove, zkus, plati) {
+      const zaklad = [...ed.vybraneH].filter(i => !nove.includes(i)), prijate = new Set(), do_ = Date.now() + 40000;
+      const fronta = [nove.slice().sort((a, b) => ed.hrany[b].delka - ed.hrany[a].delka)];
+      let prvni = true;                                  // celá skupina už selhala
+      while (fronta.length && Date.now() < do_) {
+        const g = fronta.shift();
+        let ano = false;
+        if (!prvni) {
+          try { await zkus([...zaklad, ...prijate, ...g]); ano = true; } catch (e) { /* půlit */ }
+          if (!plati()) return null;
+        }
+        prvni = false;
+        if (ano) g.forEach(i => prijate.add(i));
+        else if (g.length > 1) { const p = Math.ceil(g.length / 2); fronta.unshift(g.slice(0, p), g.slice(p)); }
+      }
+      return prijate.size ? prijate : null;
     }
     M.occtPouzij = () => aplikuj();
 
@@ -576,9 +617,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     /** Odebere vrstvu úpravy (všechny hrany vrácené); obal s jedním dítětem se rozpustí. */
     function odeberVrstvu(u) {
-      let dok = M.upravUzly(M.app.dok, [u.id], { occt: null });
+      const pod = !u.occt;                                 // úprava leží pod odlehčením
+      let dok = pod ? Object.assign({}, M.app.dok, { uzly: M.app.dok.uzly.map(x => x.id === u.id ? M.odlehceneBezUpravy(u) : x) }) : M.upravUzly(M.app.dok, [u.id], { occt: null });
       let novy = M.najdiUzel(dok, u.id);
-      if (u.deti.length === 1) {
+      if (!pod && u.deti.length === 1) {
         // obal rozpustit; těleso si nechá původní id (Zpět i další kliky pak míří na totéž těleso)
         const r = M.rozdelSkupiny(dok, [u.id]);
         dok = Object.assign({}, r.dok, { uzly: r.dok.uzly.map(x => x.id === r.ids[0] ? Object.assign({}, x, { id: u.id }) : x) });
@@ -596,6 +638,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (v.length !== 1) { Dialog.chyba('Vyber jedno (nezamčené) těleso.'); return; }
       const u = v[0];
       if (u.role === 'dira') { Dialog.chyba('Díra se zaoblit nedá – uprav těleso, ze kterého se odečítá.'); return; }
+      if (op === 'skorepina' && M.jeOdlehcene(M.odlehceniNavrch(u)) && !maVrstvu(u, op)) {
+        Dialog.info('Odlehčené těleso už je uvnitř duté. Skořepinu z něj uděláš, když odlehčení nejdřív odebereš (v panelu tělesa „Odebrat úpravu“).');
+        return;
+      }
       if (op === 'skorepina' && !M.lzeSkorepinu(u)) {
         Dialog.info(`Skořepina jde jen u plných těles – „${u.nazev}“ je už duté nebo tenké (trubka, torus, rámeček, profil, tvar se stěnou…), nebo má plochy složené z trojúhelníků (srdce, vlnovka, přechod) – tam skořepina v přesném jádru nejde. Těleso vyhloubíš i tak: zkopíruj ho, zmenši a nastav jako Díru.`);
         return;
@@ -609,7 +655,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         uzavrena: false, chyba: null, pocita: false, verze: 0, velikosti: new Map(), velikosti2: new Map(), posledni: null, krok0: M.historie.index };
       okno.querySelector(`input[name="occtOperace"][value="${op}"]`).checked = true;
       okno.querySelector('input[name="occtOperace"][value="skorepina"]').disabled = !M.lzeSkorepinu(u);
-      $('occtHodnota').value = M.mm(maVrstvu(u, op) ? u.occt.hodnota : posledni(op), 3);   // 0,25 se nesmí zaokrouhlit na 0,3
+      $('occtHodnota').value = M.mm(maVrstvu(u, op) ? M.vrstvaUzlu(u).hodnota : posledni(op), 3);   // 0,25 se nesmí zaokrouhlit na 0,3
       svg.hidden = false;
       ed.rezim = op === 'skorepina' ? 'plochy' : 'hrany';
       M.nastavRezim(ed.rezim);
@@ -628,7 +674,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const hodnotaZmenena = () => {
       if (!ed) return;
       if (ed.op !== 'skorepina') { ed.chyba = null; obnovInfo(); return; }
-      const o = ed.puvodni && maVrstvu(ed.puvodni, ed.op) ? ed.puvodni.occt : null;
+      const o = ed.puvodni && maVrstvu(ed.puvodni, ed.op) ? M.vrstvaUzlu(ed.puvodni) : null;
       if (o && Math.abs(o.hodnota - hodnota()) < 1e-9) return;
       if (ed.vybraneP.size || ed.uzavrena) aplikuj(); else { ed.chyba = null; obnovInfo(); }
     };
@@ -638,8 +684,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (!ed || !ed.hrany) return;
       if (ed.hrany.length > 60 && !await mnohoHran(ed.hrany.length)) return;
       const vratit = stavH();
-      ed.hrany.forEach((h, i) => ed.vybraneH.add(i));
-      kresli(); aplikuj(vratit);
+      const nove = ed.hrany.map((h, i) => i).filter(i => !ed.vybraneH.has(i));
+      nove.forEach(i => ed.vybraneH.add(i));
+      kresli(); aplikuj(vratit, nove);
     };
     $('occtNic').onclick = () => { if (ed) { ed.vybraneH.clear(); ed.velikosti.clear(); ed.velikosti2.clear(); kresli(); aplikuj(); } };
     $('occtRetez').onclick = () => { const b = $('occtRetez'); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); };
@@ -651,7 +698,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (ed.vybraneH.size + nove.length > 60 && !await mnohoHran(ed.vybraneH.size + nove.length)) return;
       const vratit = stavH();
       nove.forEach(i => ed.vybraneH.add(i));
-      kresli(); aplikuj(vratit);
+      kresli(); aplikuj(vratit, nove);
     };
     try { $('occtJedenKrok').checked = !!JSON.parse(localStorage.getItem(KLIC_HODNOT) || '{}').jedenKrok; } catch (e) { /* bez úložiště */ }
     $('occtJedenKrok').addEventListener('change', () => zapamatuj('jedenKrok', $('occtJedenKrok').checked));
@@ -719,7 +766,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (ed.vybraneH.size + nove.length > 60 && !await mnohoHran(ed.vybraneH.size + nove.length)) return;
       const vratit = stavH();
       nove.forEach(i => ed.vybraneH.add(i));
-      kresli(); aplikuj(vratit);
+      kresli(); aplikuj(vratit, nove);
     });
     $('occtUzavrena').onclick = () => {
       if (!ed || !ed.plochy) return;
@@ -806,15 +853,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const novy = poOdsazeni(u, h);
       if (novy === u) { ukazDucha(null); nastavInfo('0 mm – těleso zůstane beze změny.', false); return; }
       const rozmer = novy.rozmer.map(x => M.mm(x, 2)).join(' × ') + ' mm';
-      if (novy.occt) {
+      const odsadit = Math.abs(h) > 1e-9;
+      if (odsadit) {
         nastavInfo('⏳ Počítám náhled přesně…', false);
-        try { await M.occtOver(novy); }
+        try { await over(novy); }
         catch (e) { if (ods && verze === ods.verze) { ukazDucha(null); nastavInfo('⚠ ' + String(e.message || e), false); } return; }
         if (!ods || verze !== ods.verze) return;          // mezitím jiná hodnota nebo zavřený panel
       }
       ods.vysledek = { h, zaklad: u, novy };
       ukazDucha(novy);
-      nastavInfo(novy.occt ? `Náhled: ${h > 0 ? '+' : ''}${M.mm(h, 3)} mm na každou stranu → ${rozmer}. Použít ho zapíše.` : `Odsazení se odebere → ${rozmer}.`, true);
+      nastavInfo(odsadit ? `Náhled: ${h > 0 ? '+' : ''}${M.mm(h, 3)} mm na každou stranu → ${rozmer}. Použít ho zapíše.` : `Odsazení se odebere → ${rozmer}.`, true);
     }
     const odlozPrepocet = () => { clearTimeout(odkladO); odkladO = setTimeout(prepocitejOdsazeni, 350); };
     function zavriOdsazeni() {
@@ -833,7 +881,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (M.najdiUzel(M.app.dok, r.zaklad.id) !== r.zaklad) { prepocitejOdsazeni(); return; }
       zavriOdsazeni();
       M.zmenDokument(Object.assign({}, M.app.dok, { uzly: M.app.dok.uzly.map(x => x.id === r.zaklad.id ? r.novy : x) }),
-        r.novy.occt ? `Odsadit stěny ${h > 0 ? '+' : ''}${M.mm(h, 2)} mm` : 'Odebrat odsazení');
+        Math.abs(h) > 1e-9 ? `Odsadit stěny ${h > 0 ? '+' : ''}${M.mm(h, 2)} mm` : 'Odebrat odsazení');
       M.nastavVyber([r.zaklad.id]);
     }
     M.otevriOdsazeni = function () {
@@ -842,7 +890,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const u = v[0];
       M.otevriPanel(oknoO);
       ods = { id: u.id, verze: 0, vysledek: null };
-      poleO.value = M.mm(u.occt && u.occt.operace === 'odsazeni' ? u.occt.hodnota : 0.2, 3);
+      poleO.value = M.mm(maVrstvu(u, 'odsazeni') ? M.vrstvaUzlu(u).hodnota : 0.2, 3);
       poleO.focus(); poleO.select();
       prepocitejOdsazeni();
     };
@@ -866,7 +914,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Odebere přesnou úpravu; obal s jedním dítětem se rozpustí. */
     M.odeberUpravu = function (id) {
       const u = M.najdiUzel(M.app.dok, id);
-      if (!u || !u.occt) return;
+      if (!u || !M.vrstvaUzlu(u)) return;
+      if (!u.occt) {
+        const n = M.odlehceneBezUpravy(u);
+        M.zmenDokument(Object.assign({}, M.app.dok, { uzly: M.app.dok.uzly.map(x => x.id === id ? n : x) }), M.vrstvaUzlu(u).operace === 'odsazeni' ? 'Odebrat odsazení' : 'Odebrat úpravu');
+        M.nastavVyber([id]);
+        return;
+      }
       if (u.occt.operace === 'odsazeni') {
         M.zmenDokument(Object.assign({}, M.app.dok, { uzly: M.app.dok.uzly.map(x => x.id === id ? M.odsadUzel(u, 0) : x) }), 'Odebrat odsazení');
         M.nastavVyber([id]);

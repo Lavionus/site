@@ -111,10 +111,10 @@
     L.pozice.forEach((q, i) => {
       s += `<g inkscape:groupmode="layer" inkscape:label="${esc((i + 1) + ' ' + q.v.nazev)}" transform="translate(${n(q.x)} ${n(q.y)})">`;
       if (o.rezim !== 'rez') {
-        s += `<g inkscape:groupmode="layer" inkscape:label="tisk">${svgVrstva(q.v, st, { tisk: o.rezim === 'tisk', id: 'v' + i, srafy: 'srafy' })}</g>`;
+        s += `<g inkscape:groupmode="layer" inkscape:label="TISK">${svgVrstva(q.v, st, { tisk: o.rezim === 'tisk', id: 'v' + i, srafy: 'srafy' })}</g>`;
         s += `<text x="0" y="${n(q.v.R + 5)}" font-size="2.6" text-anchor="middle" fill="#000">${esc(`${i + 1}/${model.vrstvy.length} · ${q.v.nazev}`)}</text>`;
       }
-      if (o.rezim !== 'tisk') s += `<g inkscape:groupmode="layer" inkscape:label="řez">${svgVrstva(q.v, st, { jenRez: true, id: 'v' + i })}</g>`;
+      if (o.rezim !== 'tisk') s += `<g inkscape:groupmode="layer" inkscape:label="REZ">${svgVrstva(q.v, st, { jenRez: true, id: 'v' + i })}</g>`;
       s += '</g>';
     });
     return s + '</svg>';
@@ -124,7 +124,7 @@
   function dxf(model, o) {
     o = Object.assign({ tisk: true }, o || {});
     const L = rozlozeni(model.vrstvy, 12), out = [], g = (k, v) => { out.push(String(k)); out.push(String(v)); };
-    const VR = [['REZ', 1], ['OKNA', 1], ['STRED', 5], ['TISK', 7], ['TEXT', 7]];
+    const VR = [['REZ', 1], ['TISK', 7]];
     g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$ACADVER'); g(1, 'AC1009'); g(9, '$INSUNITS'); g(70, 4); g(0, 'ENDSEC');
     g(0, 'SECTION'); g(2, 'TABLES'); g(0, 'TABLE'); g(2, 'LAYER'); g(70, VR.length);
     for (const [jm, c] of VR) { g(0, 'LAYER'); g(2, jm); g(70, 0); g(62, c); g(6, 'CONTINUOUS'); }
@@ -135,8 +135,8 @@
     for (const q of L.pozice) {
       const v = q.v, X = (x) => x + q.x, Y = (y) => -(y + q.y);
       if (v.tvar.typ === 'kruh') kr(X(0), Y(0), v.tvar.r, 'REZ'); else poly(v.tvar.b, true, 'REZ', X, Y);
-      for (const w of v.okna || []) { if (w.kruh) kr(X(w.kruh[0]), Y(w.kruh[1]), w.kruh[2], 'OKNA'); else poly(w.b, true, 'OKNA', X, Y); }
-      kr(X(0), Y(0), (v.dira || 3) / 2, 'STRED');
+      for (const w of v.okna || []) { if (w.kruh) kr(X(w.kruh[0]), Y(w.kruh[1]), w.kruh[2], 'REZ'); else poly(w.b, true, 'REZ', X, Y); }
+      kr(X(0), Y(0), (v.dira || 3) / 2, 'REZ');
       if (!o.tisk) continue;
       for (const e of v.prvky) {
         if (e.f && !e.s) continue;       // výplně do DXF nepatří
@@ -144,7 +144,7 @@
         else if (e.t === 'k') kr(X(e.x), Y(e.y), e.r, 'TISK');
         else if (e.t === 'txt' && e.txt) {
           const [bx, by] = ucari(e), al = e.a === 'l' ? 0 : e.a === 'r' ? 2 : 1;
-          g(0, 'TEXT'); g(8, 'TEXT'); g(10, n(X(bx))); g(20, n(Y(by))); g(30, 0); g(40, n(e.h * 0.7)); g(1, String(e.txt));
+          g(0, 'TEXT'); g(8, 'TISK'); g(10, n(X(bx))); g(20, n(Y(by))); g(30, 0); g(40, n(e.h * 0.7)); g(1, String(e.txt));
           if (e.u) g(50, n(-e.u));
           if (al) { g(72, al); g(11, n(X(bx))); g(21, n(Y(by))); g(31, 0); }
         }

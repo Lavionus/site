@@ -1,6 +1,7 @@
 /* ============================================================
    papirove_obaly/vystup.js – výstupy bez DOM: scéna čar ve vrstvách, rozvrh archu
-   (více kusů na arch / dělení na listy s přesahem), SVG (náhled i tisk s potiskem),
+   (více kusů na arch / díly na samostatné archy přes papir2d/archy.js / dělení na listy s přesahem),
+   čísla lepených ploch a postup skládání, SVG (náhled i tisk s potiskem),
    SVG pro plotr/laser ve vrstvách, DXF R12, PDF 1:1 přes jsPDF (konstruktor zvenku,
    potisk jako rastr připravený v UI). Souřadnice v mm, osa y dolů.
    ============================================================ */
@@ -9,6 +10,7 @@
   const node = typeof module !== 'undefined' && module.exports;
   const J = node ? require('./jadro.js') : koren.PAPOBAL;
   const DR = node ? require('./druhy.js') : koren.PAPOBAL_DRUHY;
+  const ARCHY = node ? require('../papir2d/archy.js') : koren.ARCHY;
   const F = (n) => (+(+n).toFixed(3));
   const fmt = J.fmt;
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,13 +20,13 @@
   const VRSTVY = {
     REZ: { nazev: 'Řez', barva: '#000000', plotr: '#ff0000', dxf: 1, carky: null, w: 0.3 },
     HORA: { nazev: 'Ohyb – hora', barva: '#c0392b', plotr: '#0000ff', dxf: 5, carky: [3, 1.2, 0.6, 1.2], w: 0.25 },
-    UDOLI: { nazev: 'Ohyb – údolí', barva: '#2e6bc4', plotr: '#0000ff', dxf: 4, carky: [2, 1.4], w: 0.25 },
-    PERF: { nazev: 'Perforace', barva: '#008a2e', plotr: '#00a000', dxf: 3, carky: [1, 1], w: 0.25 },
+    UDOLI: { nazev: 'Ohyb – údolí', barva: '#2e6bc4', plotr: '#00aa00', dxf: 3, carky: [2, 1.4], w: 0.25 },
+    PERF: { nazev: 'Perforace', barva: '#008a2e', plotr: '#ff00ff', dxf: 6, carky: [1, 1], w: 0.25 },
     LEPIDLO: { nazev: 'Lepení', barva: '#c27c00', plotr: '#c27c00', dxf: 30, carky: null, w: 0.15 },
-    FOLIE: { nazev: 'Fólie okénka', barva: '#7a3db8', plotr: '#7a3db8', dxf: 6, carky: [1.5, 1], w: 0.15 },
+    FOLIE: { nazev: 'Fólie okénka', barva: '#7a3db8', plotr: '#7a3db8', dxf: 200, carky: [1.5, 1], w: 0.15 },
     SPADAVKA: { nazev: 'Spadávka', barva: '#e0218a', plotr: '#e0218a', dxf: 210, carky: [1, 1], w: 0.12 },
     BEZPECNA: { nazev: 'Bezpečná zóna', barva: '#00a3c4', plotr: '#00a3c4', dxf: 140, carky: [1, 1], w: 0.12 },
-    POPIS: { nazev: 'Popisky', barva: '#8a8a8a', plotr: '#808080', dxf: 8, carky: null, w: 0.1 }
+    POPIS: { nazev: 'Popisky', barva: '#8a8a8a', plotr: '#000000', dxf: 7, carky: null, w: 0.1 }
   };
 
   /* ---------- pomocná geometrie ---------- */
@@ -70,10 +72,12 @@
   // volby: { popisky, spadavka (mm, kreslí se jen s potiskem), bezpecna (mm), t (překlad) }
   function scena(model, volby) {
     volby = volby || {};
-    const t = volby.t || T0, cary = [], texty = [];
-    const potisk = !!volby.potisk;
-    for (const z of model.dily) {
-      const g = z.geo, d = z.dil;
+    const t = volby.t || T0, cary = [], texty = [], znacky = [], postupy = [];
+    const potisk = !!volby.potisk; let cislo = 1;
+    model.dily.forEach((z, di) => {
+      const g = z.geo, d = z.dil, c0 = cary.length, t0 = texty.length;
+      const po = J.postup(d, model.P.t, cislo); cislo = po.dalsi; postupy.push(po);
+      if (volby.cisla !== false) for (const l of po.plochy) znacky.push({ x: l.stred[0], y: l.stred[1], r: Math.max(1.3, Math.min(3, l.r * 0.85)), n: l.n, dil: di });
       cary.push({ v: 'REZ', b: g.obrys, z: true });
       for (const h of g.diry) cary.push({ v: 'REZ', b: h, z: true });
       for (const r of g.rezy) cary.push({ v: 'REZ', b: r });
@@ -102,9 +106,36 @@
           texty.push({ x: ram.stred[0], y: ram.stred[1], text, vel, uhel: u, v: 'POPIS' });
         }
       }
-    }
+      for (let i = c0; i < cary.length; i++) cary[i].dil = di;
+      for (let i = t0; i < texty.length; i++) texty[i].dil = di;
+    });
     const vse = cary.filter(c => c.v === 'REZ' || c.v === 'SPADAVKA').flatMap(c => c.b);
-    return { cary, texty, box: J.bbox(vse.length ? vse : [[0, 0], [1, 1]]) };
+    return { cary, texty, znacky, postupy, box: J.bbox(vse.length ? vse : [[0, 0], [1, 1]]) };
+  }
+  // jen prvky jednoho dílu (kus = { …, dil }); bez dílu celá sada
+  const jenDil = (sc, dil) => dil == null ? sc : { cary: sc.cary.filter(c => c.dil === dil), texty: sc.texty.filter(c => c.dil === dil), znacky: sc.znacky.filter(c => c.dil === dil), postupy: sc.postupy, box: sc.box };
+
+  /* ---------- postup skládání slovy ---------- */
+  // [{ nadpis, kroky: [text] }] – nadpis dílu jen u sad z více dílů
+  function radkyPostupu(model, sc, t) {
+    t = t || T0;
+    return model.dily.map((z, i) => {
+      const jm = (id) => { const p = id && z.dil.panel(id); return p ? t(p.nazev || p.druh) : ''; };
+      const seznam = (l) => l.map(q => t(q.nazev) + (q.pocet > 1 ? ' ' + q.pocet + '×' : '')).join(', ');
+      const kroky = [t('Vyřízněte obrys, prorýhujte všechny ohyby a zkusmo je přehněte.')];
+      for (const k of sc.postupy[i].kroky) {
+        const v = [];
+        if (k.hora.length) v.push(t('Ohněte dozadu (hora): {s}.', { s: seznam(k.hora) }));
+        if (k.udoli.length) v.push(t('Ohněte dopředu (údolí): {s}.', { s: seznam(k.udoli) }));
+        if (k.zasunout.length) v.push(t('Zasuňte: {s}.', { s: seznam(k.zasunout) }));
+        for (const l of k.lepeni) {
+          const p = z.dil.panel(l.panel), co = jm(l.panel) + (l.pocet > 1 ? ' ' + l.pocet + '×' : '');
+          v.push((l.cil ? t('Lepidlo na plochu {n}, přitisknout: {a} → {b}.', { n: l.n, a: co, b: jm(l.cil) }) : t('Lepidlo na plochu {n}, přitisknout: {a}.', { n: l.n, a: co })) + (p.druh === 'vicko' ? ' ' + t('(Až po naplnění.)') : ''));
+        }
+        kroky.push(v.join(' '));
+      }
+      return { nadpis: model.dily.length > 1 ? t(z.dil.nazev) : '', kroky };
+    });
   }
 
   /* ---------- rozvrh archu ---------- */
@@ -135,6 +166,20 @@
       }
       return { rezim: 'arch', arch: archOkraj, box, naArch: n, celkem, stranky, vzor: nejlepsi.r.nazev, spadavka: b, mezera };
     }
+    // sada se nevejde vcelku, ale jednotlivé díly ano → každý díl zvlášť, archy zaplnit společným rozložením
+    if (model.dily.length > 1) {
+      let best = null; const pocet = Math.max(1, volby.kusu || 1);
+      for (const o of orient) {
+        const arch = J.rozmerArchu({ format: volby.format, orientace: o, okraj: Math.max(volby.okraj, b), sirka: volby.sirka, vyska: volby.vyska });
+        const kusy = []; for (let k = 0; k < pocet; k++) model.dily.forEach((z, dil) => kusy.push({ dil, w: z.geo.box.w + 2 * b, h: z.geo.box.h + 2 * b }));
+        const r = ARCHY.rozloz(kusy, { w: arch.w, h: arch.h, okraj: arch.okraj, mezera: Math.max(volby.mezera, 0), otacet: volby.otaceni });
+        if (!r.nevejde.length && (!best || r.archy.length < best.r.archy.length)) best = { arch, r, kusy };
+      }
+      if (best) {
+        const stranky = best.r.archy.map(a => ({ kusy: a.map(d => umistiDil(model, box, best.kusy[d.i].dil, d.x + b, d.y + b, d.otoc ? 90 : 0)) }));
+        return { rezim: 'dily', arch: best.arch, box, naArch: 0, celkem: pocet, stranky, spadavka: b, mezera };
+      }
+    }
     // nevejde se – dělení na listy (vybrat orientaci listu i kusu s nejmenším počtem listů)
     let best = null;
     for (const o of orient) for (const rot of [0, 90]) {
@@ -149,6 +194,16 @@
     for (let iy = 0; iy < best.dl.ny; iy++) for (let ix = 0; ix < best.dl.nx; ix++) stranky.push({ dlazdice: { ix, iy, x0: ix * (best.dl.uw - best.dl.prekryv), y0: iy * (best.dl.uh - best.dl.prekryv) } });
     return { rezim: 'listy', arch: best.arch, box, naArch: 0, celkem: 1, rot: best.rot, nx: best.dl.nx, ny: best.dl.ny, uw: best.dl.uw, uh: best.dl.uh, prekryv: volby.prekryv, stranky, spadavka: b, mezera, kus: { x: b, y: b, rot: best.rot } };
   }
+  // kus celé sady posunutý tak, aby box dílu ležel levým horním rohem v (x, y); kreslí se z něj jen ten díl
+  function umistiDil(model, box, dil, x, y, rot) {
+    const q = model.dily[dil].geo.box, tr = J.transformKusu(box, { x: 0, y: 0, rot }), bb = J.bbox([[q.minx, q.miny], [q.minx + q.w, q.miny + q.h]].map(tr));
+    return { x: x - bb.minx, y: y - bb.miny, rot, dil };
+  }
+  // obdélník dílu (se spadávkou) na stránce – ořez potisku
+  function obdelnikKusu(model, box, kus, sp) {
+    const q = model.dily[kus.dil].geo.box, bb = J.bbox([[q.minx, q.miny], [q.minx + q.w, q.miny + q.h]].map(J.transformKusu(box, kus)));
+    return [bb.minx - sp, bb.miny - sp, bb.w + 2 * sp, bb.h + 2 * sp];
+  }
   // transformace kusu → strana (afinní matice [a,b,c,d,e,f] pro SVG/plátno)
   function maticeKusu(box, kus) {
     const tr = J.transformKusu(box, kus);
@@ -157,7 +212,7 @@
   }
   // kusy na stránce v souřadnicích strany (u listů posunuté o dlaždici)
   function kusyStrany(rz, str) {
-    if (rz.rezim === 'arch') return str.kusy;
+    if (rz.rezim !== 'listy') return str.kusy;
     const d = str.dlazdice, ok = rz.arch.okraj;
     return [{ x: rz.kus.x - d.x0 + ok, y: rz.kus.y - d.y0 + ok, rot: rz.kus.rot }];
   }
@@ -203,6 +258,7 @@
       out.push('</g>');
     }
     if (vrstvy.includes('POPIS')) for (const tx of sc.texty) out.push(`<text x="${F(tx.x)}" y="${F(tx.y)}" transform="rotate(${F(tx.uhel)} ${F(tx.x)} ${F(tx.y)})" font-size="${F(tx.vel)}" font-family="Liberation Sans, Arial, sans-serif" fill="${VRSTVY.POPIS.barva}" text-anchor="middle" dominant-baseline="central">${esc(tx.text)}</text>`);
+    if (vrstvy.includes('LEPIDLO')) for (const z of sc.znacky || []) out.push(`<g class="v-ZNACKA"><circle cx="${F(z.x)}" cy="${F(z.y)}" r="${F(z.r)}" fill="#fff" stroke="${VRSTVY.LEPIDLO.barva}" stroke-width="0.2"/><text x="${F(z.x)}" y="${F(z.y)}" font-size="${F(z.r * (z.n > 9 ? 1.05 : 1.35))}" font-family="Liberation Sans, Arial, sans-serif" fill="#222" text-anchor="middle" dominant-baseline="central">${z.n}</text></g>`);
     return out.join('');
   }
   // náhled jednoho kusu (bez archu)
@@ -218,33 +274,44 @@
     out.push(`<rect width="${F(A.w)}" height="${F(A.h)}" fill="#fff"/>`);
     if (volby.okrajArchu) out.push(`<rect x="${F(A.okraj)}" y="${F(A.okraj)}" width="${F(A.w - 2 * A.okraj)}" height="${F(A.h - 2 * A.okraj)}" fill="none" stroke="#c8ced8" stroke-width="0.3" stroke-dasharray="2 2"/>`);
     const clip = rz.rezim === 'listy';
-    if (clip) out.push(`<clipPath id="list"><rect x="${F(A.okraj)}" y="${F(A.okraj)}" width="${F(rz.uw)}" height="${F(rz.uh)}"/></clipPath><g clip-path="url(#list)">`);
+    if (clip) out.push(`<clipPath id="${volby.predpona || ''}list"><rect x="${F(A.okraj)}" y="${F(A.okraj)}" width="${F(rz.uw)}" height="${F(rz.uh)}"/></clipPath><g clip-path="url(#${volby.predpona || ''}list)">`);
     kusyStrany(rz, str).forEach((k, i) => {
-      const m = maticeKusu(rz.box, k);
-      out.push(`<g transform="matrix(${m.map(F).join(' ')})">` + svgKus(model, sc, ops, volby, 's' + i) + '</g>');
+      const m = maticeKusu(rz.box, k), q = k.dil != null && model.dily[k.dil].geo.box, sp = rz.spadavka || 0;
+      const id = (volby.predpona || '') + 'dil' + i;
+      out.push(`<g transform="matrix(${m.map(F).join(' ')})">` + (q ? `<clipPath id="${id}"><rect x="${F(q.minx - sp - 0.5)}" y="${F(q.miny - sp - 0.5)}" width="${F(q.w + 2 * sp + 1)}" height="${F(q.h + 2 * sp + 1)}"/></clipPath><g clip-path="url(#${id})">` : '') + svgKus(model, jenDil(sc, k.dil), ops, volby, (volby.predpona || '') + 's' + i) + (q ? '</g>' : '') + '</g>');
     });
     if (clip) out.push('</g>');
     out.push('</svg>');
     return out.join('');
   }
-  // SVG pro plotr / laser: vrstvy řez, rýhování, perforace, potisk (podklad, ne k řezání)
+  // všechny archy vedle sebe (náhled); u opakovaných plných archů stačí první
+  function svgArchy(model, sc, ops, rz, volby) {
+    const st = rz.rezim === 'arch' ? rz.stranky.slice(0, 1) : rz.stranky; if (st.length === 1) return svgStrana(model, sc, ops, rz, st[0], volby);
+    const A = rz.arch, nx = rz.rezim === 'listy' ? rz.nx : Math.ceil(Math.sqrt(st.length * A.h / A.w)), ny = Math.ceil(st.length / nx), M = 8;
+    const W = nx * (A.w + M) - M, H = ny * (A.h + M) - M;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${F(W)} ${F(H)}" width="${F(W)}mm" height="${F(H)}mm">` + st.map((s, i) =>
+      svgStrana(model, sc, ops, rz, s, Object.assign({}, volby, { predpona: 'a' + i })).replace('<svg ', `<svg x="${F((i % nx) * (A.w + M))}" y="${F(Math.floor(i / nx) * (A.h + M))}" `).replace(/(<svg [^>]*? width="[\d.]+)mm(" height="[\d.]+)mm/, '$1$2')).join('') + '</svg>';
+  }
+  // SVG pro plotr / laser: společné vrstvy papírových stránek TISK, OHYB_UDOLI, OHYB_HORA, PERFORACE, REZ (volby.strana = který arch)
   function svgPlotr(model, sc, rz, volby) {
     volby = volby || {};
-    const str = rz.rezim === 'arch' ? rz.stranky[0] : null;
+    const str = rz.rezim !== 'listy' ? rz.stranky[volby.strana || 0] : null;
     const kusy = str ? str.kusy : [{ x: 0, y: 0, rot: 0 }];
     const W = str ? rz.arch.w : rz.box.w, H = str ? rz.arch.h : rz.box.h;
     const box = rz.box;
     const tr = (k) => J.transformKusu(box, k);
-    const vrstva = (id, nazev, barva, obsah) => `<g id="${id}" inkscape:label="${nazev}" inkscape:groupmode="layer" fill="none" stroke="${barva}" stroke-width="0.1" stroke-linecap="round">${obsah}</g>`;
-    const cary = (filtr, rozdelit) => kusy.map(k => { const f = tr(k); return sc.cary.filter(filtr).map(c => {
+    const vrstva = (id, barva, obsah) => obsah ? `<g id="${id}" inkscape:groupmode="layer" inkscape:label="${id}" fill="none" stroke="${barva}" stroke-width="0.1" stroke-linecap="round">${obsah}</g>` : '';
+    const cary = (filtr, rozdelit) => kusy.map(k => { const f = tr(k); return jenDil(sc, k.dil).cary.filter(filtr).map(c => {
       if (rozdelit) return nacarkuj(c.b.map(f), 1, 1).map(u => `<path d="${cesta(u)}"/>`).join('');
       return `<path d="${cesta(c.b.map(f), c.z)}"/>`;
     }).join(''); }).join('');
+    const cisla = kusy.map(k => { const f = tr(k); return jenDil(sc, k.dil).znacky.map(z => { const p = f([z.x, z.y]); return `<text x="${F(p[0])}" y="${F(p[1])}" font-size="${F(z.r * 1.35)}" font-family="sans-serif" fill="#000" stroke="none" text-anchor="middle" dominant-baseline="central">${z.n}</text>`; }).join(''); }).join('');
     let s = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 ${F(W)} ${F(H)}" width="${F(W)}mm" height="${F(H)}mm">`;
-    s += vrstva('rez', 'rez', '#ff0000', cary(c => c.v === 'REZ'));
-    s += vrstva('ryhovani', 'ryhovani (ohyby)', '#0000ff', cary(c => c.v === 'HORA' || c.v === 'UDOLI'));
-    s += vrstva('perforace', 'perforace', '#00a000', cary(c => c.v === 'PERF', !!volby.perfJakoRez));
-    s += vrstva('potisk', 'potisk (nerezat)', '#808080', cary(c => ['SPADAVKA', 'BEZPECNA', 'LEPIDLO', 'FOLIE'].includes(c.v) && !c.srafa));
+    // pořadí vrstev = pořadí práce: potisk (nerezat), rýhování, perforace, řez
+    s += vrstva('TISK', '#000000', cary(c => ['SPADAVKA', 'BEZPECNA', 'LEPIDLO', 'FOLIE'].includes(c.v) && !c.srafa) + cisla);
+    s += vrstva('OHYB_UDOLI', VRSTVY.UDOLI.plotr, cary(c => c.v === 'UDOLI')) + vrstva('OHYB_HORA', VRSTVY.HORA.plotr, cary(c => c.v === 'HORA'));
+    s += vrstva('PERFORACE', VRSTVY.PERF.plotr, cary(c => c.v === 'PERF', !!volby.perfJakoRez));
+    s += vrstva('REZ', VRSTVY.REZ.plotr, cary(c => c.v === 'REZ'));
     return s + '</svg>';
   }
 
@@ -252,11 +319,12 @@
   function prepisDxf(s) { return String(s).replace(/[^\x20-\x7e]/g, (c) => c === '×' ? 'x' : '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')); }
   function dxf(model, sc, rz, volby) {
     volby = volby || {};
-    const str = rz.rezim === 'arch' ? rz.stranky[0] : null;
-    const kusy = str ? str.kusy : [{ x: 0, y: 0, rot: 0 }];
-    const H = str ? rz.arch.h : rz.box.h, W = str ? rz.arch.w : rz.box.w;
+    const str = rz.rezim !== 'listy' ? rz.stranky[0] : null;
+    // rozdělené díly: všechny archy vedle sebe, opakované plné archy jen jednou
+    const kusy = !str ? [{ x: 0, y: 0, rot: 0 }] : rz.rezim === 'arch' ? str.kusy : rz.stranky.flatMap((q, i) => q.kusy.map(k => Object.assign({ dx: i * (rz.arch.w + 20) }, k)));
+    const H = str ? rz.arch.h : rz.box.h, W = !str ? rz.box.w : rz.rezim === 'arch' ? rz.arch.w : rz.stranky.length * (rz.arch.w + 20) - 20;
     const L = [], g = (k, v) => { L.push(String(k)); L.push(String(v)); }, n = (x) => (Math.round(x * 1e4) / 1e4).toString();
-    const jmena = { REZ: 'REZ', HORA: 'OHYB_HORA', UDOLI: 'OHYB_UDOLI', PERF: 'PERFORACE', LEPIDLO: 'LEPIDLO', FOLIE: 'FOLIE', SPADAVKA: 'SPADAVKA', BEZPECNA: 'BEZPECNA', POPIS: 'POPIS' };
+    const jmena = { REZ: 'REZ', HORA: 'OHYB_HORA', UDOLI: 'OHYB_UDOLI', PERF: 'PERFORACE', LEPIDLO: 'LEPIDLO', FOLIE: 'FOLIE', SPADAVKA: 'SPADAVKA', BEZPECNA: 'BEZPECNA', POPIS: 'TISK' };
     const typCary = { HORA: 'DASHDOT', UDOLI: 'DASHED', PERF: 'DOT', FOLIE: 'DASHED', SPADAVKA: 'DOT', BEZPECNA: 'DOT' };
     g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$ACADVER'); g(1, 'AC1009'); g(9, '$INSUNITS'); g(70, 4); g(9, '$MEASUREMENT'); g(70, 1);
     g(9, '$EXTMIN'); g(10, 0); g(20, 0); g(9, '$EXTMAX'); g(10, n(W)); g(20, n(H)); g(0, 'ENDSEC');
@@ -270,8 +338,8 @@
     g(0, 'ENDTAB'); g(0, 'ENDSEC');
     g(0, 'SECTION'); g(2, 'ENTITIES');
     for (const k of kusy) {
-      const f = J.transformKusu(rz.box, k), P = (p) => { const q = f(p); return [q[0], H - q[1]]; };
-      for (const c of sc.cary) {
+      const f = J.transformKusu(rz.box, k), P = (p) => { const q = f(p); return [q[0] + (k.dx || 0), H - q[1]]; }, sk = jenDil(sc, k.dil);
+      for (const c of sk.cary) {
         if (c.srafa && !volby.srafy) continue;
         const b = c.b.map(P), vr = jmena[c.v];
         if (b.length === 2 && !c.z) { g(0, 'LINE'); g(8, vr); g(10, n(b[0][0])); g(20, n(b[0][1])); g(30, 0); g(11, n(b[1][0])); g(21, n(b[1][1])); g(31, 0); continue; }
@@ -279,9 +347,9 @@
         for (const p of b) { g(0, 'VERTEX'); g(8, vr); g(10, n(p[0])); g(20, n(p[1])); g(30, 0); }
         g(0, 'SEQEND'); g(8, vr);
       }
-      if (volby.texty !== false) for (const tx of sc.texty) {
+      if (volby.texty !== false) for (const tx of sk.texty.concat(sk.znacky.map(z => ({ x: z.x, y: z.y, text: String(z.n), vel: z.r * 1.35, uhel: -k.rot })))) {
         const p = P([tx.x, tx.y]), ang = -tx.uhel + (k.rot ? -k.rot : 0);
-        g(0, 'TEXT'); g(8, 'POPIS'); g(10, n(p[0])); g(20, n(p[1])); g(30, 0); g(40, n(tx.vel * 0.7)); g(1, prepisDxf(tx.text)); if (ang) g(50, n(ang));
+        g(0, 'TEXT'); g(8, 'TISK'); g(10, n(p[0])); g(20, n(p[1])); g(30, 0); g(40, n(tx.vel * 0.7)); g(1, prepisDxf(tx.text)); if (ang) g(50, n(ang));
         g(72, 1); g(73, 2); g(11, n(p[0])); g(21, n(p[1])); g(31, 0);
       }
     }
@@ -303,17 +371,18 @@
     const nazev = volby.nazev || t(model.druh.nazev);
     doc.setProperties({ title: nazev + ' – ' + t('rozvin'), creator: 'Papírové obaly (lavionus.github.io/site)' });
     const nova = (prvni) => { if (!prvni) doc.addPage([Math.min(A.w, A.h), Math.max(A.w, A.h)], A.w > A.h ? 'landscape' : 'portrait'); };
-    let prvni = true;
+    let prvni = true, listuInfo = 0;
     const P = model.P;
     const rozmeryText = t('{druh}: vnitřní {d} × {s} × {v} mm, materiál {tl} mm / {g} g/m²', { druh: t(model.druh.nazev), d: fmt(P.D), s: fmt(P.S), v: fmt(P.V), tl: fmt(P.t, 2), g: P.g });
     if (volby.info) {
-      nova(true); prvni = false;
+      nova(true); prvni = false; listuInfo = 1;
       const m = A.okraj + 4; let y = m + 4;
       doc.setFontSize(15); doc.setTextColor(0); doc.text(tx(nazev), m, y); y += 8;
       doc.setFontSize(9.5);
       const radky = [rozmeryText,
         t('Rozvin {w} × {h} mm, plocha {pl} cm², hmotnost ≈ {hm} g, řez {r} m, ohyby {o} m', { w: fmt(model.sirka), h: fmt(model.vyska), pl: fmt(model.plochaMm2 / 100, 0), hm: fmt(model.hmotnostG, 1), r: fmt(model.delky.rez / 1000, 2), o: fmt((model.delky.hora + model.delky.udoli) / 1000, 2) }),
-        rz.rezim === 'arch' ? t('Arch {f} {w} × {h} mm: {n} ks na arch, celkem {c} ks na {s} listech.', { f: volby.format || '', w: fmt(A.w), h: fmt(A.h), n: rz.naArch, c: rz.celkem, s: rz.stranky.length })
+        rz.rezim === 'dily' ? t('Sada se nevejde na jeden arch – díly jsou rozložené na {s} listů, celkem {c} ks.', { s: rz.stranky.length, c: rz.celkem })
+          : rz.rezim === 'arch' ? t('Arch {f} {w} × {h} mm: {n} ks na arch, celkem {c} ks na {s} listech.', { f: volby.format || '', w: fmt(A.w), h: fmt(A.h), n: rz.naArch, c: rz.celkem, s: rz.stranky.length })
           : t('Rozvin se nevejde na arch – rozdělen na {nx} × {ny} = {n} listů s překryvem {p} mm. Listy slepte podle značek.', { nx: rz.nx, ny: rz.ny, n: rz.stranky.length, p: fmt(rz.prekryv) })];
       for (const r of radky) { const l = doc.splitTextToSize(tx(r), A.w - 2 * m); doc.text(l, m, y); y += 4.8 * l.length; }
       y += 3;
@@ -326,8 +395,15 @@
       const postup = [t('Tiskněte ve skutečné velikosti (100 %, bez „přizpůsobit stránce“) – kontrolní čtverec musí mít 10 × 10 mm.'),
         t('Ohyby před vystřižením prorýhujte podle pravítka (tupý nůž, vypsaná propiska, kostka na papír).'),
         t('Hora = ohnout od sebe (hřbet ohybu k vám), údolí = ohnout k sobě.'),
-        t('Lepte jen šrafované plochy, lepidlo nanášejte tence (disperzní lepidlo, oboustranná páska).')];
+        t('Lepte jen šrafované plochy v pořadí čísel, lepidlo nanášejte tence (disperzní lepidlo, oboustranná páska).')];
       for (const r of postup) { const l = doc.splitTextToSize(tx('• ' + r), A.w - 2 * m); doc.text(l, m, y); y += 4.8 * l.length; }
+      // postup skládání a lepení; čísla = čísla lepených ploch na střihu
+      y += 2;
+      for (const d of radkyPostupu(model, sc, t)) {
+        const psat = (r, odsaz) => { const l = doc.splitTextToSize(tx(r), A.w - 2 * m - odsaz); if (y + 4.6 * l.length > A.h - A.okraj - 16) { nova(false); listuInfo++; y = m + 4; doc.setFontSize(9.5); doc.setTextColor(0); } doc.text(l, m + odsaz, y); y += 4.6 * l.length; };
+        psat((d.nadpis ? d.nadpis + ' – ' : '') + t('postup skládání a lepení') + ':', 0);
+        d.kroky.forEach((r, i) => psat((i + 1) + '. ' + r, 4)); y += 1.5;
+      }
       // mapa listů
       if (rz.rezim === 'listy') {
         const mw = A.w - 2 * m, mh = A.h - y - m - 18, k = Math.min(mw / (rz.uw + (rz.nx - 1) * (rz.uw - rz.prekryv)), mh / (rz.uh + (rz.ny - 1) * (rz.uh - rz.prekryv)));
@@ -345,11 +421,14 @@
       // nejdřív potisk všech kusů (rastry se mohou překrývat s okolím zapadajících kusů), pak čáry
       for (const k of kusy) {
         const r = volby.rastry && volby.rastry[k.rot % 360];
+        const orez = r && k.dil != null;
+        if (orez) { doc.saveGraphicsState(); doc.rect(...obdelnikKusu(model, rz.box, k, rz.spadavka), null); doc.clip(); doc.discardPath(); }
         if (r) { const o = [k.x + r.x0, k.y + r.y0]; try { doc.addImage(r.data, r.format || 'JPEG', o[0], o[1], r.w, r.h, 'potisk' + (k.rot % 360), 'FAST'); } catch (e) { /* obrázek se nepovedl – pokračovat bez potisku */ } }
+        if (orez) doc.restoreGraphicsState();
       }
       for (const k of kusy) {
-        const tr = J.transformKusu(rz.box, k);
-        for (const c of sc.cary) {
+        const tr = J.transformKusu(rz.box, k), sk = jenDil(sc, k.dil);
+        for (const c of sk.cary) {
           const V = VRSTVY[c.v];
           if (c.v === 'POPIS') continue;
           doc.setDrawColor(...hex(V.barva)); doc.setLineWidth(c.srafa ? 0.08 : V.w); doc.setLineDashPattern(V.carky || [], 0);
@@ -359,16 +438,21 @@
           doc.lines(rel, b[0][0], b[0][1], [1, 1], 'S', false);
         }
         doc.setLineDashPattern([], 0);
-        for (const tt of sc.texty) {
+        for (const z of sk.znacky) {
+          const p = tr([z.x, z.y]), v = z.r * (z.n > 9 ? 1.05 : 1.35);
+          doc.setFillColor(255, 255, 255); doc.setDrawColor(...hex(VRSTVY.LEPIDLO.barva)); doc.setLineWidth(0.2); doc.circle(p[0], p[1], z.r, 'FD');
+          doc.setFontSize(v / 0.3528); doc.setTextColor(30); doc.text(String(z.n), p[0], p[1], { align: 'center', baseline: 'middle' });
+        }
+        for (const tt of sk.texty) {
           const p = tr([tt.x, tt.y]);
           doc.setFontSize(tt.vel / 0.3528); doc.setTextColor(...hex(VRSTVY.POPIS.barva));
           doc.text(tx(tt.text), p[0], p[1], { angle: -(tt.uhel + k.rot), align: 'center', baseline: 'middle' });
         }
         // ořezové značky v rozích kusu (při spadávce)
         if (!listy && rz.spadavka > 0) {
-          const [w, h] = J.rozmerOtoceny(rz.box, k.rot), z = Math.min(4, rz.mezera / 2 + 3);
+          const ob = k.dil != null ? obdelnikKusu(model, rz.box, k, 0) : [k.x, k.y, ...J.rozmerOtoceny(rz.box, k.rot)], [kx, ky, w, h] = ob, z = Math.min(4, rz.mezera / 2 + 3);
           doc.setDrawColor(0); doc.setLineWidth(0.1);
-          for (const [x, y, sx, sy] of [[k.x, k.y, -1, -1], [k.x + w, k.y, 1, -1], [k.x, k.y + h, -1, 1], [k.x + w, k.y + h, 1, 1]]) {
+          for (const [x, y, sx, sy] of [[kx, ky, -1, -1], [kx + w, ky, 1, -1], [kx, ky + h, -1, 1], [kx + w, ky + h, 1, 1]]) {
             doc.line(x + sx * (rz.spadavka + 1), y, x + sx * (rz.spadavka + 1 + z), y); doc.line(x, y + sy * (rz.spadavka + 1), x, y + sy * (rz.spadavka + 1 + z));
           }
         }
@@ -395,7 +479,7 @@
         doc.setFontSize(6); doc.setTextColor(0); doc.text('50 mm', sx - 1, sy - 0.6, { align: 'right' });
       }
     });
-    void ramec;
+    void ramec; doc.__listuInfo = listuInfo;
     return doc;
   }
   function kontrolniCtverec(doc, x, y, tx) {
@@ -403,7 +487,7 @@
     doc.setFontSize(5); doc.setTextColor(60); doc.text(tx('10 mm'), x + 5, y + 5.6, { align: 'center' });
   }
 
-  const API = { VRSTVY, scena, rozvrh, maticeKusu, kusyStrany, svgKus, svgNahled, svgStrana, svgPlotr, dxf, pdf, pocetStran, odsadSmycku, srafa, nacarkuj, prepisDxf, dosad };
+  const API = { VRSTVY, scena, radkyPostupu, svgArchy, jenDil, umistiDil, obdelnikKusu, rozvrh, maticeKusu, kusyStrany, svgKus, svgNahled, svgStrana, svgPlotr, dxf, pdf, pocetStran, odsadSmycku, srafa, nacarkuj, prepisDxf, dosad };
   if (node) module.exports = API;
   else koren.PAPOBAL_VYSTUP = API;
 })(typeof self !== 'undefined' ? self : this);

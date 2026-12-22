@@ -11,6 +11,9 @@ var N3D = globalThis.N3D = globalThis.N3D || {};
   'use strict';
   const { hypot, atan2, abs, PI, cos, sin, tan, round, max, min } = Math;
 
+  /** Metrické závity: průměr díry pod závitník (mm). */
+  N.ZAVITY = { M2: 1.6, 'M2.5': 2.05, M3: 2.5, M4: 3.3, M5: 4.2, M6: 5, M8: 6.8, M10: 8.5, M12: 10.2, M16: 14 };
+
   const delkaTahu = b => { let d = 0; for (let i = 1; i < b.length; i++) d += hypot(b[i][0] - b[i - 1][0], b[i][1] - b[i - 1][1]); return d; };
 
   /** Rovnoměrné převzorkování po délce (krok v mm). */
@@ -305,7 +308,7 @@ var N3D = globalThis.N3D = globalThis.N3D || {};
     if (!Array.isArray(prvky)) return [];
     const cislo = v => typeof v === 'number' && isFinite(v) && abs(v) < 1e5;
     const bod = q => Array.isArray(q) && q.length === 2 && cislo(q[0]) && cislo(q[1]);
-    const PERA = ['obrys', 'skryta', 'osa'], ids = new Set(), out = [];
+    const PERA = ['obrys', 'skryta', 'osa'], KAPSA = p => Object.assign({}, cislo(p.hloubka) && p.hloubka > 0 ? { hloubka: p.hloubka } : {}, N.ZAVITY[p.zavit] ? { zavit: p.zavit } : {}), ids = new Set(), out = [];
     for (const p of prvky) {
       if (!p || typeof p !== 'object') continue;
       let z = null;
@@ -316,8 +319,11 @@ var N3D = globalThis.N3D = globalThis.N3D || {};
         z = { druh: 'kruh', pero: PERA.includes(p.pero) ? p.pero : 'obrys', x: p.x, y: p.y, r: p.r };
       } else if (p.druh === 'kota' && bod(p.a) && bod(p.b)) {
         z = { druh: 'kota', pero: 'kota', a: p.a.slice(), b: p.b.slice(), hodnota: cislo(p.hodnota) && p.hodnota > 0 ? p.hodnota : null };
+      } else if (p.druh === 'pozn' && Array.isArray(p.body) && p.body.length > 1 && p.body.length <= 5000 && p.body.every(bod)) {
+        z = { druh: 'pozn', pero: 'poznamka', body: p.body.map(q => q.slice()) };
       }
       if (!z) continue;
+      if (z.druh !== 'kota' && z.druh !== 'pozn') Object.assign(z, KAPSA(p));
       if (Array.isArray(p.tah) && p.tah.length <= 5000 && p.tah.every(bod)) z.tah = p.tah;
       if (z.druh === 'kota' && p.umistit === true) z.umistit = true;
       if (z.druh === 'kota' && Array.isArray(p.m) && p.m.length === 2 && p.m.every(bod)) z.m = p.m.map(q => q.slice());
@@ -353,6 +359,7 @@ var N3D = globalThis.N3D = globalThis.N3D || {};
       return Array.from({ length: n + 1 }, (_, i) => [p.x + p.r * cos(2 * PI * i / n), p.y + p.r * sin(2 * PI * i / n)]);
     }
     if (p.druh === 'kota') return [p.a, p.b];
+    if (p.druh === 'pozn') return p.body;
     const out = [], n = p.body.length, useku = p.zavrena ? n : n - 1;
     for (let k = 0; k < useku; k++) {
       const s = N.bodyOblouku(p.body[k], p.body[(k + 1) % n], p.body[k].b);

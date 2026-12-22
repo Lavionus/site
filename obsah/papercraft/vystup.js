@@ -1,6 +1,6 @@
 /* ============================================================
    papercraft/vystup.js – výstupy střihu bez DOM: SVG stránky (náhled
-   i tisk), SVG pro plotr/laser (vrstvy řez / rýhování / popisky),
+   i tisk), SVG pro plotr/laser (společné vrstvy REZ / OHYB_HORA / OHYB_UDOLI / TISK),
    DXF (R12, vrstvy), PDF přes jsPDF (vektorově, volitelně s návodem).
    Potřebuje papercraft/jadro.js (window.PAPERCRAFT / require).
    ============================================================ */
@@ -11,6 +11,11 @@
   else koren.PAPERCRAFT_VYSTUP = API;
 })(typeof self !== 'undefined' ? self : this, function (J) {
   'use strict';
+  // natočení popisku na stránce: vodorovně, u čísla na chlopni podél hrany (nikdy vzhůru nohama)
+  const uhelPopisku = (lb, u) => { if (lb.osa == null) return 0; let a = ((lb.osa + u) % 180 + 180) % 180; return a > 90 ? a - 180 : a; };
+  const nazevDilu = (vysl, i, t) => vysl.opt.poradi && vysl.islands.length > 1 ? t('díl {n} · krok {k}', { n: i + 1, k: vysl.islands[i].krok }) : t('díl {n}', { n: i + 1 });
+  // společné vrstvy papírových stránek (stejné jako papir2d/vystup.js)
+  const VRSTVA = { rez: ['REZ', 1, '#ff0000'], hora: ['OHYB_HORA', 5, '#0000ff'], udoli: ['OHYB_UDOLI', 3, '#00aa00'], tisk: ['TISK', 7, '#000000'], pomocne: ['POMOCNE', 8, '#888888'] };
   const F2 = n => (+(+n).toFixed(3));
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // náhrada překladu mimo prohlížeč: jen dosazení {parametrů}
@@ -55,10 +60,10 @@
       for (const tb of d.tabs) out.push({ t: 'chlopen', pts: tb.poly.map(tr) });
       for (const c of d.cuts) out.push({ t: 'rez', a: tr(c.a), b: tr(c.b) });
       for (const f of d.folds) for (const [a, b] of useckyOhybu(f.a, f.b, o.ohybCary)) out.push({ t: 'ohyb', a: tr(a), b: tr(b), druh: f.type });
-      for (const lb of d.labels) { const p = tr([lb.x, lb.y]); out.push({ t: 'text', x: p[0], y: p[1], text: lb.text, h: lb.fs, barva: BARVA.popis, zarov: 'c', stred: true, join: lb.join }); }
+      for (const lb of d.labels) { const p = tr([lb.x, lb.y]); out.push({ t: 'text', x: p[0], y: p[1], text: lb.text, h: lb.fs, barva: BARVA.popis, zarov: 'c', stred: true, join: lb.join, uhel: uhelPopisku(lb, pl.u) }); }
       for (const ub of d.uhly) { const p = tr([ub.x, ub.y]); out.push({ t: 'text', x: p[0], y: p[1], text: ub.text, h: ub.fs, barva: BARVA[ub.typ], zarov: 'c', stred: true }); }
       const pd = J.popisekDilu(pl);
-      out.push({ t: 'text', x: pd.x, y: pd.y, text: t('díl {n}', { n: i + 1 }), h: 3, barva: barvaDilu(i), zarov: 'l', dil: i });
+      out.push({ t: 'text', x: pd.x, y: pd.y, text: nazevDilu(vysl, i, t), h: 3, barva: barvaDilu(i), zarov: 'l', dil: i });
     }
     const P = vysl.opt.papir;
     out.push({ t: 'text', x: P.w / 2, y: P.h - Math.min(4, P.okraj / 2 + 1), text: t('{name} · {sizeMM} mm · strana {idx}/{total}', { name: vysl.name || 'model', sizeMM: vysl.sizeMM, idx: idx + 1, total }), h: 3, barva: '#999999', zarov: 'c' });
@@ -103,11 +108,11 @@
       for (const ub of d.uhly)
         s += `<text x="${F2(ub.x)}" y="${F2(ub.y)}" transform="rotate(${-u} ${F2(ub.x)} ${F2(ub.y)})" font-size="${F2(ub.fs)}" text-anchor="middle" dominant-baseline="middle" fill="${BARVA[ub.typ]}" font-family="sans-serif">${esc(ub.text)}</text>`;
       for (const lb of d.labels) {
-        s += `<text x="${F2(lb.x)}" y="${F2(lb.y)}" transform="rotate(${-u} ${F2(lb.x)} ${F2(lb.y)})" font-size="${F2(lb.fs || 2.4)}" text-anchor="middle" dominant-baseline="middle" fill="${BARVA.popis}" font-family="sans-serif" data-join="${lb.join}">${esc(lb.text)}</text>`;
+        s += `<text x="${F2(lb.x)}" y="${F2(lb.y)}" transform="rotate(${F2(uhelPopisku(lb, pl.u) - pl.u)} ${F2(lb.x)} ${F2(lb.y)})" font-size="${F2(lb.fs || 2.4)}" text-anchor="middle" dominant-baseline="middle" fill="${BARVA.popis}" font-family="sans-serif" data-join="${lb.join}">${esc(lb.text)}</text>`;
         if (ia) s += `<circle cx="${F2(lb.x)}" cy="${F2(lb.y)}" r="2.6" fill="transparent" pointer-events="all" class="jhit" data-join="${lb.join}"/>`;
       }
       s += '</g>';
-      s += `<text class="nazev-dilu" x="${F2(pd.x - pl.tx)}" y="${F2(pd.y - pl.ty)}" font-size="3" fill="${barvaDilu(i)}" font-family="sans-serif">${esc(t('díl {n}', { n: i + 1 }))}</text>`;
+      s += `<text class="nazev-dilu" x="${F2(pd.x - pl.tx)}" y="${F2(pd.y - pl.ty)}" font-size="3" fill="${barvaDilu(i)}" font-family="sans-serif">${esc(nazevDilu(vysl, i, t))}</text>`;
       s += '</g>';
     }
     s += `<text x="${F2(P.w / 2)}" y="${F2(P.h - Math.min(4, P.okraj / 2 + 1))}" font-size="3" text-anchor="middle" fill="#999" font-family="sans-serif">${esc(t('{name} · {sizeMM} mm · strana {idx}/{total}', { name: vysl.name || 'model', sizeMM: vysl.sizeMM, idx: idx + 1, total }))}</text>`;
@@ -140,7 +145,7 @@
     }
     return out;
   }
-  // geometrie pro řezací plotr / laser: řez, rýhování (všechny ohyby plnou čarou), popisky
+  // geometrie pro řezací plotr / laser: řez, rýhování (hora a údolí zvlášť, plnou čarou), popisky
   function vrstvy(vysl, page, t) {
     const pr = prvkyStrany(vysl, page, 0, 1, t);
     const rez = [], ryha = [], text = [];
@@ -159,20 +164,21 @@
   function svgPlotr(vysl, page, idx, t) {
     const P = vysl.opt.papir, v = vrstvy(vysl, page, t);
     let s = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 ${F2(P.w)} ${F2(P.h)}" width="${F2(P.w)}mm" height="${F2(P.h)}mm">`;
-    s += '<g id="rez" inkscape:label="rez" inkscape:groupmode="layer" fill="none" stroke="#ff0000" stroke-width="0.1">';
-    for (const c of v.rez) s += `<path d="M${c.map(p => F2(p[0]) + ' ' + F2(p[1])).join('L')}"/>`;
-    s += '</g><g id="ryhovani" inkscape:label="ryhovani" inkscape:groupmode="layer" fill="none" stroke="#0000ff" stroke-width="0.1">';
-    for (const r of v.ryha) s += `<line x1="${F2(r.a[0])}" y1="${F2(r.a[1])}" x2="${F2(r.b[0])}" y2="${F2(r.b[1])}" class="${r.druh}"/>`;
-    s += '</g><g id="popisky" inkscape:label="popisky" inkscape:groupmode="layer" fill="#000" font-family="sans-serif">';
-    for (const p of v.text) s += `<text x="${F2(p.x)}" y="${F2(p.y)}" font-size="${F2(p.h)}" text-anchor="${p.zarov === 'c' ? 'middle' : 'start'}"${p.stred ? ' dominant-baseline="middle"' : ''}>${esc(p.text)}</text>`;
-    return s + '</g></svg>';
+    const g = (v, dal, obsah) => `<g id="${VRSTVA[v][0]}" inkscape:groupmode="layer" inkscape:label="${VRSTVA[v][0]}" ${dal}>${obsah}</g>`;
+    const cary = v => `fill="none" stroke="${VRSTVA[v][2]}" stroke-width="0.1"`;
+    const ohyby = d => v.ryha.filter(r => r.druh === d).map(r => `<line x1="${F2(r.a[0])}" y1="${F2(r.a[1])}" x2="${F2(r.b[0])}" y2="${F2(r.b[1])}"/>`).join('');
+    // pořadí vrstev = pořadí práce: nejdřív popisky, pak rýhování, nakonec řez
+    s += g('tisk', `fill="${VRSTVA.tisk[2]}" font-family="sans-serif"`, v.text.map(p => `<text x="${F2(p.x)}" y="${F2(p.y)}"${p.uhel ? ` transform="rotate(${F2(p.uhel)} ${F2(p.x)} ${F2(p.y)})"` : ''} font-size="${F2(p.h)}" text-anchor="${p.zarov === 'c' ? 'middle' : 'start'}"${p.stred ? ' dominant-baseline="middle"' : ''}>${esc(p.text)}</text>`).join(''));
+    s += g('udoli', cary('udoli'), ohyby('udoli')) + g('hora', cary('hora'), ohyby('hora'));
+    s += g('rez', cary('rez'), v.rez.map(c => `<path d="M${c.map(p => F2(p[0]) + ' ' + F2(p[1])).join('L')}"/>`).join(''));
+    return s + '</svg>';
   }
 
   /* ---------- DXF (R12): všechny stránky vedle sebe ---------- */
   function dxf(vysl, pages, t) {
     const P = vysl.opt.papir, L = [];
     const kod = (c, v) => { L.push(String(c)); L.push(String(v)); };
-    const vrstvyDef = [['REZ', 7], ['RYHA_HORA', 1], ['RYHA_UDOLI', 5], ['POPIS', 8], ['STRANA', 9]];
+    const vrstvyDef = Object.values(VRSTVA);
     kod(0, 'SECTION'); kod(2, 'HEADER'); kod(9, '$INSUNITS'); kod(70, 4); kod(0, 'ENDSEC');
     kod(0, 'SECTION'); kod(2, 'TABLES'); kod(0, 'TABLE'); kod(2, 'LAYER'); kod(70, vrstvyDef.length);
     for (const [n, c] of vrstvyDef) { kod(0, 'LAYER'); kod(2, n); kod(70, 0); kod(62, c); kod(6, 'CONTINUOUS'); }
@@ -182,13 +188,13 @@
     pages.forEach((page, i) => {
       const dx = i * (P.w + 20);
       const r = [[0, 0], [P.w, 0], [P.w, P.h], [0, P.h]];
-      for (let k = 0; k < 4; k++) usecka('STRANA', r[k], r[(k + 1) % 4], dx);
+      for (let k = 0; k < 4; k++) usecka('POMOCNE', r[k], r[(k + 1) % 4], dx);
       const v = vrstvy(vysl, page, t);
       for (const c of v.rez) for (let k = 0; k + 1 < c.length; k++) usecka('REZ', c[k], c[k + 1], dx);
-      for (const f of v.ryha) usecka(f.druh === 'hora' ? 'RYHA_HORA' : 'RYHA_UDOLI', f.a, f.b, dx);
+      for (const f of v.ryha) usecka(f.druh === 'hora' ? 'OHYB_HORA' : 'OHYB_UDOLI', f.a, f.b, dx);
       for (const p of v.text) {
         const txt = String(p.text).replace('→', '>');
-        kod(0, 'TEXT'); kod(8, 'POPIS'); kod(10, F2(p.x + dx)); kod(20, F2(P.h - p.y)); kod(30, 0); kod(40, F2(p.h * 0.75)); kod(1, txt);
+        kod(0, 'TEXT'); kod(8, 'TISK'); kod(10, F2(p.x + dx)); kod(20, F2(P.h - p.y)); kod(30, 0); kod(40, F2(p.h * 0.75)); kod(1, txt); if (p.uhel) kod(50, F2(-p.uhel));
         if (p.zarov === 'c') { kod(72, 1); if (p.stred) kod(73, 2); kod(11, F2(p.x + dx)); kod(21, F2(P.h - p.y)); kod(31, 0); }
       }
     });
@@ -214,7 +220,7 @@
     R.push({ typ: 'li', text: t('Ohybové čáry před vystřižením prorýhuj podle pravítka (tupý nůž, vypsaná propiska).') });
     R.push({ typ: 'li', text: t('Stejná čísla patří k sobě; „12→3“ znamená, že spoj 12 se lepí na díl 3.') });
     R.push({ typ: 'h2', text: t('Postup lepení') });
-    const kroky = J.buildGuide(vysl);
+    const kroky = vysl.kroky;
     kroky.forEach((st, k) => {
       const vn = st.intra.length ? t('; vnitřní spoje {s}', { s: st.intra.join(', ') }) : '';
       R.push({
@@ -243,8 +249,13 @@
       const rel = []; for (let k = 1; k < pts.length; k++) rel.push([pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]]);
       doc.lines(rel, pts[0][0], pts[0][1], [1, 1], styl, styl !== 'S');
     };
-    const textPdf = (s, x, y, h, barva, zarov, stred) => {
+    const textPdf = (s, x, y, h, barva, zarov, stred, uhel) => {
       doc.setFontSize(h / 0.3528); doc.setTextColor(...hex(barva));
+      if (uhel) {   // otočený text: jsPDF neumí zarovnat na střed i podél osy, počátek dopočítat
+        const r = uhel * Math.PI / 180, w = doc.getTextWidth(txt(s)) / 2, v = h * 0.35;
+        doc.text(txt(s), x - Math.cos(r) * w - Math.sin(r) * v, y - Math.sin(r) * w + Math.cos(r) * v, { angle: -uhel });
+        return;
+      }
       doc.text(txt(s), x, y, { align: zarov === 'c' ? 'center' : 'left', baseline: stred ? 'middle' : 'alphabetic' });
     };
     let prvni = true;
@@ -312,7 +323,7 @@
           polygon(p.pts.concat([p.pts[0]]), 'F'); polygon(p.pts, 'S');
         } else if (p.t === 'rez') { doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.25); doc.setLineDashPattern([], 0); doc.line(p.a[0], p.a[1], p.b[0], p.b[1]); }
         else if (p.t === 'ohyb') { doc.setDrawColor(...hex(BARVA[p.druh])); doc.setLineWidth(0.22); doc.setLineDashPattern(CARKY[p.druh], 0); doc.line(p.a[0], p.a[1], p.b[0], p.b[1]); doc.setLineDashPattern([], 0); }
-        else if (p.t === 'text') textPdf(p.text, p.x, p.y, p.h, p.barva, p.zarov, p.stred);
+        else if (p.t === 'text') textPdf(p.text, p.x, p.y, p.h, p.barva, p.zarov, p.stred, p.uhel);
       }
     });
     doc.__stranNavodu = volby.navod ? stranNavodu : 0;

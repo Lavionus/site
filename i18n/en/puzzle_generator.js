@@ -218,4 +218,5 @@ I18N.pridej('en', {
   'dílků ({n} × {n2}) · puzzle': 'pieces ({n} × {n2}) · puzzle',
   '{n} {listy} {h} ({sloupcu} × {radku}), PDF bude mít {stran} stran.': '{n} {listy} {h} ({sloupcu} × {radku}), the PDF will have {stran} pages.',
   '{n} {listy} {h} ({sloupcu} × {radku}), PDF bude mít {stran} stranu.': '{n} {listy} {h} ({sloupcu} × {radku}), the PDF will have {stran} page.',
+  'Rub puzzle – zrcadlené rozmístění čísel dílků (gravírovat/tisknout na zadní stranu), šedý obrys = jen zarovnání, neřezat': 'Back of the puzzle – mirrored layout of piece numbers (engrave/print on the back), grey outline = alignment only, do not cut',
 });

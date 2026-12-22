@@ -527,6 +527,41 @@
     }
     return out;
   }
+  /* ---------- postup skládání a lepení ----------
+     Ke každé lepené ploše najde panel, na kterém leží (vlastnik), a panel, ke kterému se po složení přitiskne (cil).
+     Stejné plochy (zoubky dna…) mají jedno číslo. Kroky jdou podle fází skládání: ohyby, pak lepení, zasunutí. */
+  function postup(d, t, prvni) {
+    const mat = slozenoPlne(d, t), podle = new Map(d.panely.map(p => [p.id, p]));
+    const faze = fazeDilu(d), fazePanelu = (p) => { let m = -1; for (let q = p, i = 0; q && i < 50; q = podle.get(q.rodic), i++) if (q.rodic && !q.virt) m = Math.max(m, faze.indexOf(q.faze)); return m; };
+    const plochy = [], skupiny = new Map(); let cislo = prvni || 1;
+    for (const l of d.lepidlo) {
+      const c = teziste(l), vl = d.panely.find(p => uvnitr(c, p.poly)); if (!vl) continue;
+      const m = mat.get(vl.id), b3 = mBod(m, [c[0], c[1], -vl.vrstva * t]), n1 = v3norm(mSmer(m, [0, 0, 1]));
+      let cil = null, nej = Infinity;
+      if (!d.vlastni3d || vl.kloub) for (const p of d.panely) {
+        if (p === vl || p.virt && p.druh !== 'stit') continue;
+        const mp = mat.get(p.id), n = v3norm(mSmer(mp, [0, 0, 1])); if (Math.abs(v3dot(n, n1)) < 0.98) continue;
+        const o = mBod(mp, [p.poly[0][0], p.poly[0][1], -p.vrstva * t]), h = Math.abs(v3dot(v3sub(b3, o), n)); if (h > 4 * t + 0.6 || h >= nej) continue;
+        // zpět do rozvinu cílového panelu (rotace je ortonormální → transponovaná)
+        const q = v3sub(b3, [mp[3], mp[7], mp[11]]), r = [mp[0] * q[0] + mp[4] * q[1] + mp[8] * q[2], mp[1] * q[0] + mp[5] * q[1] + mp[9] * q[2]];
+        if (uvnitr(r, p.poly)) { nej = h; cil = p; }
+      }
+      const krok = Math.max(0, fazePanelu(vl), cil ? fazePanelu(cil) : 0);
+      const kl = krok + '|' + (vl.nazev || vl.druh) + '|' + (cil ? cil.nazev || cil.druh : '');
+      plochy.push({ poly: l, stred: c, r: Math.min(...l.map((q, i) => vzdUsecka(c, q, l[(i + 1) % l.length]))), panel: vl.id, cil: cil ? cil.id : null, krok, kl });
+    }
+    plochy.sort((x, y) => x.krok - y.krok);
+    for (const p of plochy) { if (!skupiny.has(p.kl)) skupiny.set(p.kl, { n: cislo++, panel: p.panel, cil: p.cil, krok: p.krok, pocet: 0 }); const g = skupiny.get(p.kl); g.pocet++; p.n = g.n; }
+    const lepene = new Set(plochy.map(p => p.panel));
+    const kroky = faze.map((fz, i) => {
+      const pp = d.panely.filter(p => p.rodic && !p.virt && p.faze === fz), sl = (l) => { const m = new Map(); for (const p of l) { const k = p.nazev || p.druh; m.set(k, (m.get(k) || 0) + 1); } return [...m].map(([nazev, pocet]) => ({ nazev, pocet })); };
+      const vic = (p) => p.druh === 'zasuv' && !lepene.has(p.id), ohyb = pp.filter(p => !vic(p) && (p.uhel || p.cil));
+      return { hora: sl(ohyb.filter(p => (p.typ || (p.uhel < 0 ? 'udoli' : 'hora')) === 'hora')), udoli: sl(ohyb.filter(p => (p.typ || (p.uhel < 0 ? 'udoli' : 'hora')) !== 'hora')), zasunout: sl(pp.filter(vic)),
+        lepeni: [...skupiny.values()].filter(g => g.krok === i) };
+    }).filter(k => k.hora.length || k.udoli.length || k.zasunout.length || k.lepeni.length);
+    if (!faze.length && skupiny.size) kroky.push({ hora: [], udoli: [], zasunout: [], lepeni: [...skupiny.values()] });
+    return { plochy, skupiny: [...skupiny.values()], kroky, dalsi: cislo };
+  }
   // „nahoru“ panelu na rozvinu, aby potisk po složení stál správně (svislé stěny: k nebi; vodorovné: od čela dozadu)
   function nahoruPanelu(d, id, t) {
     // směry ve světě (díl může být ve světě otočený – tácek dnem dolů, kotouč vodorovně…)
@@ -662,7 +697,7 @@
     EPS, MATERIALY, MATERIALY_DATUM, OBALKY, ARCHY, Dil, R, kl, klic, dist, norm2, cross2, plochaPoly, obvod, teziste, bbox,
     oblouk, delkaOblouku, zaobli, elipsa, zaoblenyObdelnik, fmt, vzdUsecka, protinajiSe, uvnitr, samoprotnuti, prekryv2d, vzdPoly,
     zjednodus, odsadKonvexni, zpracujDil, slucUseky, mI, mMul, mBod, mSmer, mPosun, mRotOsa, v3sub, v3dot, v3cross, v3norm,
-    slozDil, slozenoPlne, panely3d, merKvadr, kolize, overSpoje, nahoruPanelu, ramecSkupiny, rovinaPanelu, fazeDilu,
+    slozDil, slozenoPlne, panely3d, merKvadr, kolize, overSpoje, postup, nahoruPanelu, ramecSkupiny, rovinaPanelu, fazeDilu,
     otocBod, transformKusu, rozmerOtoceny, rozmisti, rozdelNaListy, rozmerArchu
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

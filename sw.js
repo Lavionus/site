@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1169';
+const CACHE = PREFIX + 'v1215';
 const JADRO = [
   './',
   './index.html',
@@ -29,6 +29,7 @@ const JADRO = [
   './verze.js',
   './rekord.js',
   './dialog.js',
+  './meze.js',
   './zalozky.js',
   './hledani.js',
   './tvary.js',
@@ -50,6 +51,10 @@ const JADRO = [
   './icon-192.png',
   './icon-512.png',
   './obsah/aplikace.html',
+  './obsah/aplikace_usporadani.js',
+  './obsah/aplikace_dnes.js',
+  './obsah/aplikace_pocasi.js',
+  './obsah/aplikace_pasma.json',
   './obsah/nastaveni.html',
   './obsah/nastaveni_klice.js',
 ];
@@ -256,6 +261,14 @@ const MODELAR = [
   './obsah/modelar/jadro/transformace.js',
   './obsah/modelar/jadro/tvary.js',
   './obsah/modelar/jadro/upravy.js',
+  './obsah/modelar/jadro/spoje.js',
+  './obsah/modelar/jadro/spojky.js',
+  './obsah/modelar/jadro/kapsy.js',
+  './obsah/modelar/jadro/sroubovani.js',
+  './obsah/modelar/jadro/drzak.js',
+  './obsah/modelar/jadro/varianty.js',
+  './obsah/modelar/jadro/naSiti.js',
+  './obsah/modelar/jadro/postup.js',
   './obsah/modelar/jadro/struktura.js',
   './obsah/modelar/jadro/sablony.js',
   './obsah/modelar/jadro/vykres.js',
@@ -289,6 +302,15 @@ const MODELAR = [
   './obsah/modelar/ui/tazeni.js',
   './obsah/modelar/ui/rychleKoty.js',
   './obsah/modelar/ui/magnet.js',
+  './obsah/modelar/ui/varianty.js',
+  './obsah/modelar/ui/naSiti.js',
+  './obsah/modelar/ui/vyztuha.js',
+  './obsah/modelar/ui/postup.js',
+  './obsah/modelar/ui/naPlose.js',
+  './obsah/modelar/ui/kapsy.js',
+  './obsah/modelar/ui/popisek.js',
+  './obsah/modelar/ui/sroubovani.js',
+  './obsah/modelar/ui/drzak.js',
   './obsah/modelar/ui/skupina.js',
   './obsah/modelar/jadro/prurez.js',
   './obsah/modelar/ui/prurez.js',

@@ -5,16 +5,17 @@
   const $ = id => document.getElementById(id);
   const U = window.PRACE_ULOZISTE;
   const DATA = 'prace/data/';
-  // Inzeráty stahuje prohlížeč přímo z MPSV (v gitu jsou jen stálé podklady). Na localhostu jde zdroj
-  // přesměrovat (test: localStorage webapp_prace_zdroj = cesta k místní kopii).
-  const ZDROJ = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('webapp_prace_zdroj')) ||
-    'https://data.mpsv.cz/od/soubory/volna-mista/volna-mista.json';
+  const O = window.PRACE_OBNOVA, MO = window.PRACE_MOJE;
   const KLIC_FILTR = 'webapp_prace_filtr';
   const KLIC_DOMOV = 'webapp_prace_domov';
+  const KLIC_NAVSTEVA = 'webapp_prace_navsteva';
   const NA_STRANKU = 50;
 
   let meta, M = [], obce = [], obecPodleKodu = new Map(), F, vysledek = [], zobrazeno = NA_STRANKU;
   let vybrane = null, dnes = J.dnesDny();
+  let poprve = {}, od = 0;   // kdy se inzerát poprvé objevil; konec minulé návštěvy
+  let osobni = MO.osobni(MO.prazdne(), {}, 0);
+  const app = window.PRACE_APP = {};   // pro moje_ui.js a prehled.js
   const detaily = new Map();   // číslo dávky → Promise<objekt>
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,92 +40,58 @@
   const bity = (maska, nazvy) => nazvy.filter((_, i) => maska & (1 << i));
 
   /* ---------- načtení ---------- */
-  const dnesMistni = () => new Date().toLocaleDateString('sv');   // RRRR-MM-DD podle místního času
-
-  function pouzij(m, r) {
+  function pouzij(m, r, p) {
     meta = m;
     M = J.priprav(meta, r);
+    poprve = p || {};
+    dnes = J.dnesDny();
     detaily.clear();
   }
 
-  /* Uložená data hned; první návštěva dne → na pozadí kontrola a případně stažení nových. */
+  /* Uložená data hned, na pozadí dotaz na novější sadu; první návštěva počká na stažení. */
   async function nacti() {
     const o = await fetch(DATA + 'obce.json').then(x => { if (!x.ok) throw new Error('obce.json: ' + x.status); return x.json(); });
     obce = o;
     obce.forEach(x => obecPodleKodu.set(x[0], x));
-    const [m, r, stav] = await Promise.all(['meta', 'mista', 'stav'].map(k => U.cti(k))).catch(() => []);
-    if (m && r) {
-      pouzij(m, r);
-      if (!stav || stav.den !== dnesMistni()) obnov(false, false);
-    } else {
-      await obnov(true, false);
-    }
+    const [m, r, p] = await Promise.all(['meta', 'mista', 'poprve'].map(k => U.cti(k))).catch(() => []);
+    if (m && r) { pouzij(m, r, p); return; }
+    const nova = await O.obnov({ postup: prubehPrvni, moje: window.PRACE_MOJE_UI.data() });
+    pouzij(nova.meta, nova.radky, nova.poprve);
   }
 
-  /* Stažení z MPSV ve Workeru. prvni = zatím nic uloženo (čeká se), vynutit = bez kontroly verze.
-     Zámek: víc otevřených oken nestahuje totéž dvakrát – druhé počká a vezme hotová data. */
+  function prubehPrvni(n, celkem) {
+    const el = $('nacitani');
+    if (!$('prubeh')) el.innerHTML = 'Stahuji aktuální nabídky z MPSV…<div class="prubeh"><i id="prubeh"></i></div><small>Asi 18 MB, jen když vyjde nová sada (jednou denně). Příště se seznam ukáže hned.</small>';
+    $('prubeh').style.width = Math.min(99, Math.round(n / celkem * 100)) + '%';
+  }
+
+  /* Automatická obnova: při otevření, při návratu na stránku a každou půlhodinu, kdy je vidět.
+     Rozečtený seznam, detail ani místo v seznamu se přitom neztratí. */
   let obnovaBezi = false;
-  async function obnov(prvni, vynutit) {
+  async function obnov(vynutit) {
     if (obnovaBezi) return;
     obnovaBezi = true;
-    const prace = async () => {
-      let stav = await U.cti('stav').catch(() => null);
-      if (!vynutit && stav && stav.den === dnesMistni()) {   // mezitím stáhlo jiné okno
-        if (prvni || stav.verze !== (meta && meta.verze)) {
-          const [m, r] = await Promise.all([U.cti('meta'), U.cti('mista')]);
-          if (m && r) return { meta: m, radky: r };
-        }
-        return null;
-      }
-      if (!vynutit && stav && meta) {   // stejná verze na serveru → jen poznamenat dnešní kontrolu
-        const h = await fetch(ZDROJ, { method: 'HEAD', cache: 'no-store' });
-        if (h.ok && h.headers.get('last-modified') + '|' + h.headers.get('content-length') === stav.verze) {
-          await U.zapis({ stav: Object.assign(stav, { den: dnesMistni() }) });
-          return null;
-        }
-      }
-      return stahni(prvni);
-    };
+    const stari = $('stari');
     try {
-      const nova = navigator.locks ? await navigator.locks.request('webapp_prace_stahovani', prace) : await prace();
+      const nova = await O.obnov({ mam: meta.verze, vynutit, moje: window.PRACE_MOJE_UI.data(),
+        postup: (n, celkem) => { stari.innerHTML = `<div class="obnova">Stahuji nové nabídky z MPSV… ${Math.min(99, Math.round(n / celkem * 100))} %</div>`; } });
+      if (nova && nova.ceka) {
+        stari.innerHTML = '<div class="obnova">Vyšly novější nabídky (asi 18 MB). Máte zapnutý úsporný režim dat. <button class="btn mini" id="btnStahnout">Stáhnout</button></div>';
+        $('btnStahnout').onclick = () => obnov(true);
+        return;
+      }
       if (nova) {
-        pouzij(nova.meta, nova.radky);
-        if (!prvni) {
-          $('stari').innerHTML = `<div class="obnova">✓ Načtena aktuální data k ${datum(J.dnesDny(meta.datum))}.</div>`;
-          prepocti();
-        }
-      } else if (!prvni) $('stari').innerHTML = upozorneniStari();
+        pouzij(nova.meta, nova.radky, nova.poprve);
+        window.PRACE_MOJE_UI.novaData();
+        prepocti(true);
+      }
+      stari.innerHTML = upozorneniStari();
     } catch (e) {
-      if (prvni) throw e;
-      $('stari').innerHTML = upozorneniStari() + `<div class="obnova">Nová data se nepodařilo stáhnout (${esc(e.message)}), zobrazuji uložená.</div>`;
+      stari.innerHTML = upozorneniStari() + `<div class="obnova">Nové nabídky se nepodařilo stáhnout (${esc(e.message)}), zobrazuji uložené k ${datum(J.dnesDny(meta.datum))}. <button class="btn mini" id="btnZnovu">Zkusit znovu</button></div>`;
+      $('btnZnovu').onclick = () => obnov(false);
     } finally {
       obnovaBezi = false;
     }
-  }
-
-  function stahni(prvni) {
-    const hlaseni = t => {
-      if (prvni) $('nacitani').innerHTML = t;
-      else $('stari').innerHTML = `<div class="obnova">${t}</div>`;
-    };
-    hlaseni('Stahuji aktuální nabídky z MPSV…' + (prvni ? '<div class="prubeh"><i id="prubeh"></i></div><small>Jednou denně, asi 190 MB – další návštěvy dne jsou hned.</small>' : ''));
-    return new Promise((hotovo, chyba) => {
-      const w = new Worker('prace/stahovani.js');
-      w.onmessage = ({ data: d }) => {
-        if (d.nacteno) {
-          const pr = d.celkem ? Math.min(99, Math.round(d.nacteno / d.celkem * 100)) : 0;
-          const mb = Math.round(d.nacteno / 1e6) + (d.celkem ? ' z ' + Math.round(d.celkem / 1e6) : '') + ' MB';
-          if (prvni) { $('prubeh').style.width = pr + '%'; $('prubeh').parentNode.title = mb; }
-          else hlaseni(`Stahuji aktuální nabídky z MPSV… ${pr ? pr + ' %' : mb}`);
-          return;
-        }
-        w.terminate();
-        if (d.chyba) chyba(new Error(d.chyba));
-        else hotovo({ meta: d.meta, radky: d.radky });
-      };
-      w.onerror = e => { w.terminate(); chyba(new Error(e.message || 'chyba Workeru')); };
-      w.postMessage({ zdroj: new URL(ZDROJ, location.href).href, den: dnesMistni() });
-    });
   }
 
   function upozorneniStari() {
@@ -179,6 +146,10 @@
     $('fKraj').value = F.kraj;
     $('fRazeni').value = F.razeni;
     $('fObor').value = F.obor;
+    document.querySelectorAll('#fIsco [data-navic]').forEach(x => x.remove());   // podrobnější profese z Přehledu nebo z odkazu
+    if (F.isco && ![...$('fIsco').options].some(x => x.value === F.isco)) {
+      const x = new Option(meta.isco[F.isco] || F.isco, F.isco); x.dataset.navic = '1'; $('fIsco').add(x);
+    }
     $('fIsco').value = F.isco;
     $('fMzda').value = F.mzda || '';
     $('fNadMin').checked = F.nadMinimum;
@@ -204,6 +175,7 @@
   function zPrvku() {
     const maska = sel => [...document.querySelectorAll(sel)].reduce((a, c) => c.checked ? a | (1 << c.getAttribute(sel.slice(1, -1))) : a, 0);
     F.q = $('fHledat').value.trim();
+    if (F.kraj !== $('fKraj').value) F.okres = '';
     F.kraj = $('fKraj').value;
     F.razeni = $('fRazeni').value;
     F.obor = +$('fObor').value;
@@ -234,17 +206,20 @@
     casovac = setTimeout(() => { zPrvku(); prepocti(); }, hned ? 0 : 200);
   }
 
-  function prepocti() {
+  function prepocti(zachovat) {
     if (F.razeni === 'blizko' && !F.domov) F.razeni = 'nove';
-    vysledek = J.filtruj(M, F, meta, dnes);
-    zobrazeno = NA_STRANKU;
-    zapis(KLIC_FILTR, F);
+    osobni = MO.osobni(window.PRACE_MOJE_UI.data(), poprve, od);
+    vysledek = J.filtruj(M, F, meta, dnes, osobni);
+    if (!zachovat) zobrazeno = NA_STRANKU;
+    zapis(KLIC_FILTR, Object.assign({}, F, { jen: '' }));
     if (F.domov) zapis(KLIC_DOMOV, F.domov);
     ulozUrl();
     doPrvku();
     vykresliSouhrn();
     vykresliSeznam();
     if (mapa) vykresliMapu();
+    if (!$('prehledObal').hidden) window.PRACE_PREHLED.vykresli($('prehledObal'), app);
+    window.PRACE_MOJE_UI.poPrepoctu();
   }
 
   function ulozUrl() {
@@ -253,17 +228,19 @@
   }
 
   function odkazNaHledani() {
-    const q = location.search.slice(1);
+    const q = J.doUrl(Object.assign({}, F, { jen: '' })) + (vybrane ? '&id=' + vybrane : '');
     const vIframu = window.parent !== window;
     return vIframu ? new URL('../index.html', location.href).href + '#obsah/prace.html' + (q ? '?' + q : '')
-      : location.href;
+      : location.origin + location.pathname + (q ? '?' + q : '');
   }
 
   function popisAktivnich() {
     const P = J.PRAZDNY, s = [];
     const pridej = (text, zrus) => s.push([text, zrus]);
+    if (F.jen) pridej(F.jen === 'nove' ? 'jen nové od minula' : 'jen oblíbené', () => { F.jen = ''; });
     if (F.q) pridej('„' + F.q + '“', () => { F.q = ''; });
-    if (F.kraj) pridej(meta.kraje[F.kraj], () => { F.kraj = ''; });
+    if (F.kraj) pridej(meta.kraje[F.kraj], () => { F.kraj = ''; F.okres = ''; });
+    if (F.okres) pridej('okres ' + (meta.okresy[F.okres] ? meta.okresy[F.okres][0] : F.okres), () => { F.okres = ''; });
     if (F.domov && F.okruh) pridej('≤ ' + F.okruh + ' km', () => { F.okruh = 0; });
     if (F.obor) pridej(meta.obory[F.obor], () => { F.obor = 0; });
     if (F.isco) pridej(meta.isco[F.isco], () => { F.isco = ''; });
@@ -312,17 +289,19 @@
     meta2.push(predDny(m.vlozeno));
     const mzda = J.textMzdy(m);
     const prepocet = m.hodinova && m.mzdaOd < 1000 ? `<small>≈ ${J.kc(m.mzdaMes)} Kč/měs.</small>` : '';
-    return `<button class="karta${m.id === vybrane ? ' aktivni' : ''}${dnes - m.vlozeno <= 1 ? ' nova' : ''}" role="listitem" data-id="${m.id}">
+    const nova = osobni.nove(m), obl = osobni.oblibene.has(m.id);
+    if (nova) meta2.unshift('<span class="zn novinka">nové</span>');
+    return `<div class="karta-obal" role="listitem"><button class="karta${m.id === vybrane ? ' aktivni' : ''}${nova ? ' nova' : ''}" data-id="${m.id}">
       <h4>${esc(m.nazev || meta.isco[m.isco] || 'Bez názvu')}</h4>
       <span class="mzda">${esc(mzda)}${prepocet}</span>
       <span class="firma">${esc(m.firma || 'Zaměstnavatel neuveden – přes úřad práce')}</span>
-      <span class="meta">${meta2.join('')}</span></button>`;
+      <span class="meta">${meta2.join('')}</span></button><button class="hvezda" data-hvezda="${m.id}" aria-pressed="${obl}" title="${obl ? 'Odebrat z oblíbených' : 'Přidat mezi oblíbené'}" aria-label="${obl ? 'Odebrat z oblíbených' : 'Přidat mezi oblíbené'}">${obl ? '★' : '☆'}</button></div>`;
   }
 
   function vykresliSeznam() {
     const kus = vysledek.slice(0, zobrazeno);
     $('seznam').innerHTML = kus.length ? kus.map(karta).join('') :
-      '<div class="prazdne">Nic neodpovídá filtrům. Zkuste některé zrušit (štítky nahoře).</div>';
+      `<div class="prazdne">${F.jen === 'nove' ? 'Od minula nepřibylo nic, co by odpovídalo filtrům.' : F.jen === 'oblibene' ? 'Mezi oblíbenými nic není (nebo neodpovídá filtrům). Hvězdičku ☆ najdete u každé nabídky.' : 'Nic neodpovídá filtrům. Zkuste některé zrušit (štítky nahoře).'}</div>`;
     $('btnDalsi').hidden = vysledek.length <= zobrazeno;
     $('btnDalsi').textContent = 'Zobrazit dalších ' + Math.min(NA_STRANKU, vysledek.length - zobrazeno) + ' (zbývá ' + J.kc(vysledek.length - zobrazeno) + ')';
   }
@@ -330,7 +309,7 @@
   /* ---------- detail ---------- */
   async function otevriDetail(id) {
     const m = vysledek.find(x => x.id === id) || M.find(x => x.id === id);
-    if (!m) return;
+    if (!m) { if (window.PRACE_MOJE_UI.data().oblibene[id]) Dialog.info('Tahle nabídka už na úřadu práce není.'); return; }
     vybrane = id;
     ulozUrl();
     document.querySelectorAll('.karta.aktivni').forEach(k => k.classList.remove('aktivni'));
@@ -343,7 +322,8 @@
     let d;
     try { d = await detail(id); } catch (e) { d = { chyba: true }; }
     if (vybrane !== id) return;
-    el.innerHTML = hlavaDetailu(m) + teloDetailu(m, d);
+    el.innerHTML = hlavaDetailu(m) + '<div id="detMoje"></div>' + teloDetailu(m, d);
+    window.PRACE_MOJE_UI.doDetailu($('detMoje'), m, d);
     el.querySelector('.zavrit').onclick = zavriDetail;
     el.querySelector('[data-akce="kopirovat"]').onclick = () => kopiruj(odkazNaHledani(), 'Odkaz na inzerát zkopírován.');
     if (matchMedia('(max-width:1000px)').matches) el.focus();
@@ -521,6 +501,7 @@
     zavriNabidky();
     if (bylo) return;
     if (b.dataset.nabidka === 'nabData') vykresliJinde();
+    if (b.dataset.nabidka === 'nabMoje') window.PRACE_MOJE_UI.nabidka();
     n.hidden = false; b.setAttribute('aria-expanded', 'true');
     const r = b.getBoundingClientRect();
     n.style.top = (r.bottom + 4) + 'px';
@@ -531,12 +512,14 @@
 
   /* ---------- mapa ---------- */
   let mapa = null, vrstva = null;
-  function zobrazMapu(ano) {
-    $('btnMapa').setAttribute('aria-pressed', ano);
-    $('btnSeznam').setAttribute('aria-pressed', !ano);
-    $('seznamObal').hidden = ano;
+  function zobraz(pohled) {
+    const ano = pohled === 'mapa';
+    for (const [b, p] of [['btnSeznam', 'seznam'], ['btnMapa', 'mapa'], ['btnPrehled', 'prehled']]) $(b).setAttribute('aria-pressed', p === pohled);
+    $('seznamObal').hidden = pohled !== 'seznam';
     $('mapaObal').hidden = !ano;
+    $('prehledObal').hidden = pohled !== 'prehled';
     $('hlavni').classList.toggle('s-mapou', ano);
+    if (pohled === 'prehled') window.PRACE_PREHLED.vykresli($('prehledObal'), app);
     if (!ano) return;
     if (!mapa) {
       mapa = L.map('mapa', { zoomControl: true }).setView([49.8, 15.5], 7);
@@ -544,15 +527,49 @@
         maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
       }).addTo(mapa);
       vrstva = L.layerGroup().addTo(mapa);
+      mapa.on('movestart zoomstart', zavriNajeti);
       mapa.on('moveend', vykresliMapu);
     }
     mapa.invalidateSize();
     vykresliMapu();
   }
 
+  /* Panel nad bodem: myší se otevře sám po najetí a po opuštění bodu i panelu zmizí; dotykem (a klikem) přes click.
+     Bez autoPan – posun mapy by překreslil body pod myší; panel se místo toho posune, aby se do mapy vešel. */
+  let najeti = null, casNajeti = 0;
+  function zavriNajeti() {
+    clearTimeout(casNajeti);
+    if (najeti) { const p = najeti; najeti = null; mapa.closePopup(p); }
+  }
+  const zavriPozdeji = () => { clearTimeout(casNajeti); casNajeti = setTimeout(zavriNajeti, 300); };
+  function obsahBodu(mista, napoveda) {
+    const n = mista.length, obsah = document.createElement('div');
+    obsah.innerHTML = (napoveda ? `<p class="mapa-napoveda">${J.kc(n)} inzerátů – kliknutím na bod přiblížíš</p>` : '') +
+      mista.slice(0, 60).map(m => `<button data-id="${m.id}"><strong>${esc(m.nazev)}</strong><br>${esc(m.firma)} · ${esc(J.textMzdy(m))}</button>`).join('') +
+      (n > 60 ? `<p>… a dalších ${J.kc(n - 60)}</p>` : '');
+    obsah.addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t) otevriDetail(+t.dataset.id); });
+    return obsah;
+  }
+  function otevriNajeti(stred, vel, obsah) {
+    zavriNajeti();
+    const p = L.popup({ maxWidth: 320, autoPan: false, closeButton: false, className: 'mapa-najeti', offset: [0, 0] }).setLatLng(stred).setContent(obsah);
+    p.openOn(mapa);
+    najeti = p;
+    const el = p.getElement(), ram = mapa.getSize(), bod = mapa.latLngToContainerPoint(stred);
+    const s = el.offsetWidth, v = el.offsetHeight, okraj = 6, mezera = vel / 2 + 4;
+    const nahore = bod.y - mezera - v >= okraj, dole = bod.y + mezera + v <= ram.y - okraj;
+    const pod = !nahore && (dole || ram.y - bod.y > bod.y);
+    const x = Math.max(okraj + s / 2, Math.min(ram.x - okraj - s / 2, bod.x));
+    p.options.offset = [Math.round(x - bod.x), Math.round(pod ? mezera + v : -mezera)];
+    p.update();
+    el.addEventListener('pointerenter', () => clearTimeout(casNajeti));
+    el.addEventListener('pointerleave', zavriPozdeji);
+  }
+
   /* Vlastní shlukování: body v aktuálním výřezu do mřížky 56 px; shluk = počet inzerátů. */
   function vykresliMapu() {
     if (!mapa || $('mapaObal').hidden) return;
+    zavriNajeti();
     vrstva.clearLayers();
     const hranice = mapa.getBounds().pad(0.1);
     const BUNKA = 56, bunky = new Map();
@@ -574,17 +591,24 @@
       const vel = n === 1 ? 14 : Math.min(46, 20 + Math.log2(n) * 4);
       const ikona = L.divIcon({ className: '', html: `<div class="mapa-shluk" style="width:${vel}px;height:${vel}px">${n > 1 ? n : ''}</div>`, iconSize: [vel, vel] });
       const zn = L.marker(stred, { icon: ikona, keyboard: false }).addTo(vrstva);
+      const priblizi = () => mapa.getZoom() < 15 && b.mista.some(m => m.lat !== b.mista[0].lat || m.lon !== b.mista[0].lon);
+      let muj = null;
+      const el = zn.getElement();
+      el.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse' || e.buttons) return;
+        clearTimeout(casNajeti);
+        if (najeti && najeti === muj) return;
+        casNajeti = setTimeout(() => { otevriNajeti(stred, vel, obsahBodu(b.mista, priblizi())); muj = najeti; }, 120);
+      });
+      el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') zavriPozdeji(); });
       zn.on('click', () => {
-        const stejne = b.mista.every(m => m.lat === b.mista[0].lat && m.lon === b.mista[0].lon);
-        if (n > 1 && !stejne && mapa.getZoom() < 15) {
+        if (priblizi()) {
           mapa.fitBounds(L.latLngBounds(b.mista.map(m => [m.lat, m.lon])).pad(0.2), { maxZoom: 16 });
           return;
         }
-        const obsah = document.createElement('div');
-        obsah.innerHTML = b.mista.slice(0, 60).map(m => `<button data-id="${m.id}"><strong>${esc(m.nazev)}</strong><br>${esc(m.firma)} · ${esc(J.textMzdy(m))}</button>`).join('') +
-          (n > 60 ? `<p>… a dalších ${n - 60}</p>` : '');
-        obsah.addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t) otevriDetail(+t.dataset.id); });
-        L.popup({ maxWidth: 320 }).setLatLng(stred).setContent(obsah).openOn(mapa);
+        if (najeti && najeti === muj) return;   // myší už je otevřený
+        clearTimeout(casNajeti);
+        L.popup({ maxWidth: 320 }).setLatLng(stred).setContent(obsahBodu(b.mista)).openOn(mapa);
       });
     }
     $('mapaInfo').textContent = J.kc(vysledek.length - bezPolohy) + ' inzerátů na mapě' + (bezPolohy ? ' · ' + J.kc(bezPolohy) + ' bez přesného místa (kdekoli v ČR / jen okres)' : '');
@@ -605,12 +629,13 @@
       $('btnFiltry').setAttribute('aria-pressed', mobil ? r.classList.contains('filtry-otevrene') : !r.classList.contains('bez-filtru'));
     };
     $('btnFiltryHotovo').onclick = () => { $('rozlozeni').classList.remove('filtry-otevrene'); $('btnFiltry').setAttribute('aria-pressed', 'false'); };
-    $('btnSeznam').onclick = () => zobrazMapu(false);
-    $('btnMapa').onclick = () => zobrazMapu(true);
+    $('btnSeznam').onclick = () => zobraz('seznam');
+    $('btnPrehled').onclick = () => zobraz('prehled');
+    $('btnMapa').onclick = () => zobraz('mapa');
     $('btnDalsi').onclick = () => { zobrazeno += NA_STRANKU; vykresliSeznam(); };
     $('btnSdilet').onclick = () => kopiruj(odkazNaHledani(), 'Odkaz na hledání zkopírován.');
-    $('btnObnovit').onclick = () => { zavriNabidky(); obnov(false, true); };
-    $('seznam').addEventListener('click', e => { const k = e.target.closest('.karta'); if (k) otevriDetail(+k.dataset.id); });
+    $('btnObnovit').onclick = () => { zavriNabidky(); obnov(true); };
+    $('seznam').addEventListener('click', e => { const h = e.target.closest('[data-hvezda]'); if (h) return window.PRACE_MOJE_UI.prepniOblibene(+h.dataset.hvezda); const k = e.target.closest('.karta'); if (k) otevriDetail(+k.dataset.id); });
     $('domovHledat').addEventListener('input', navrhniObce);
     $('btnDomovPryc').onclick = () => nastavDomov(null);
     $('btnPoloha').onclick = () => {
@@ -620,7 +645,7 @@
         () => Dialog.chyba('Polohu se nepodařilo zjistit. Zadejte obec.'), { timeout: 10000 });
     };
     document.querySelectorAll('[data-nabidka]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); otevriNabidku(b); }));
-    document.addEventListener('click', e => { if (!e.target.closest('.nabidka')) zavriNabidky(); });
+    document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('.nabidka')) zavriNabidky(); });
     addEventListener('resize', () => {
       zavriNabidky();
       document.documentElement.style.setProperty('--vyska-listy', $('lista').offsetHeight + 'px');
@@ -639,6 +664,9 @@
   async function start() {
     document.documentElement.style.setProperty('--vyska-listy', $('lista').offsetHeight + 'px');
     if (matchMedia('(max-width:1000px)').matches) $('btnFiltry').setAttribute('aria-pressed', 'false');
+    const n = MO.navsteva(cti(KLIC_NAVSTEVA), Date.now());
+    zapis(KLIC_NAVSTEVA, n);
+    od = n.predchozi;
     try {
       await nacti();
     } catch (e) {
@@ -653,10 +681,35 @@
     navazUdalosti();
     $('nacitani').hidden = true;
     $('seznamObal').hidden = false;
-    if (!obnovaBezi) $('stari').innerHTML = upozorneniStari();
+    $('stari').innerHTML = upozorneniStari();
+    window.PRACE_MOJE_UI.pripoj(app);
     prepocti();
     if (par.get('id')) otevriDetail(+par.get('id'));
+    hlidejNovinky();
   }
+
+  function hlidejNovinky() {
+    const bylTu = () => { const n = cti(KLIC_NAVSTEVA) || {}; zapis(KLIC_NAVSTEVA, { predchozi: n.predchozi || od, posledni: Date.now() }); };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return bylTu();
+      const n = MO.navsteva(cti(KLIC_NAVSTEVA), Date.now());   // návrat po delší době = nová návštěva
+      zapis(KLIC_NAVSTEVA, n);
+      if (n.predchozi !== od || dnes !== J.dnesDny()) { od = n.predchozi; dnes = J.dnesDny(); prepocti(true); }
+      obnov(false);
+    });
+    addEventListener('pagehide', bylTu);
+    setInterval(() => { if (!document.hidden) { bylTu(); obnov(false); } }, O.KONTROLA_MS);
+    obnov(false);
+  }
+
+  Object.defineProperties(app, {
+    M: { get: () => M }, meta: { get: () => meta }, F: { get: () => F, set: f => { F = f; } }, vysledek: { get: () => vysledek },
+    poprve: { get: () => poprve }, od: { get: () => od }, dnes: { get: () => dnes }, osobni: { get: () => osobni }, vybrane: { get: () => vybrane },
+  });
+  Object.assign(app, {
+    esc, datum, cti, zapis, nazevMista, prepocti, otevriDetail, zavriDetail, zavriNabidky, zobraz, detail, kopiruj, obnov,
+    vseVideno() { od = Date.now(); zapis(KLIC_NAVSTEVA, { predchozi: od, posledni: od }); if (F.jen === 'nove') F.jen = ''; prepocti(true); },
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

@@ -108,6 +108,11 @@
   const rOmez = (r, w, h) => Math.max(0, Math.min(r, w / 2, h / 2));
   /** obdélník (střed v počátku) */
   function tvarObdelnik(w, h, r) { const rr = rOmez(r, w, h); return G.tvarZPrimitiv([obdelnikPrim(-w / 2, -h / 2, w / 2, h / 2, rr)]); }
+  /** výřez otevřený dolů přes hranu y = 0 (šířka w, sahá do výšky vrch, dole přesah e); poloměry omezené tak, aby se na strany vešly */
+  function vyrezPresHranu(w, e, vrch, r, Rf) {
+    const rf = Math.min(Rf, w / 2), rr = Math.max(0, Math.min(r, w / 2, vrch + e - rf));
+    return G.tvarZPrimitiv([obdelnikPrim(-w / 2, -e, w / 2, vrch, [rf, rf, rr, rr])]);
+  }
   /** motýlek: body proti směru hodin, poloměry konce / pas */
   function motylekPrim(L, E, P, rv, rr) {
     return { typ: 'zm', body: [[-L / 2, -E / 2], [0, -P / 2], [L / 2, -E / 2], [L / 2, E / 2], [0, P / 2], [-L / 2, E / 2]], r: [rv, rr, rv, rv, rr, rv] };
@@ -227,6 +232,7 @@
 
   /** deska šablony kolem otvoru: zaoblený obdélník s okrajem, nebo zadaný obrys */
   function deskaKolem(sab, N, venku) {
+    if (!sab.polys.length) return { polys: [], kontury: null, obal: { x0: 0, y0: 0, x1: 0, y1: 0, w: 0, h: 0 } };   // nic nezbylo – navrh() díl vynechá
     const o = G.obal(sab.polys), m = Math.max(5, cislo(N.okrajDesky, 70)), rd = Math.max(0, cislo(N.rDesky, 8));
     const b = venku || { x0: o.x0 - m, y0: o.y0 - m, x1: o.x1 + m, y1: o.y1 + m };
     const prim = obdelnikPrim(b.x0, b.y0, b.x1, b.y1, rOmez(rd, b.x1 - b.x0, b.y1 - b.y0));
@@ -308,7 +314,7 @@
     if (p.typ === 'hrana') {
       // deska (dvířka) nad osou x, hrana y = 0; výřez otevřený dolů přes hranu
       const r = Math.max(0, Math.min(p.r, w / 2, h + e));
-      tvar = G.tvarZPrimitiv([obdelnikPrim(-w / 2, -e, w / 2, h, [V.Rf, V.Rf, r, r])]);
+      tvar = vyrezPresHranu(w, e, h, r, V.Rf);
       const sab = G.ofsetTvaru(tvar, V.o), ob = G.obal(sab.polys), m = Math.max(5, N.okrajDesky);
       o.venku = { x0: ob.x0 - m, x1: ob.x1 + m, y0: -e - V.o - 20, y1: ob.y1 + m };
       o.dorazy = [{ x0: o.venku.x0, x1: o.venku.x1, y0: -16, y1: 0, v: 'hrana' }];
@@ -351,8 +357,7 @@
       tvar = G.tvarZPrimitiv([obdelnikPrim(-L / 2, tl / 2 - Math.min(w, tl - 1) / 2, L / 2, tl / 2 + Math.min(w, tl - 1) / 2, rOmez(p.r, L, Math.min(w, tl - 1)))]);
     } else {
       if (w >= tl) var0.push('Šířka kapsy pantu je větší než tloušťka dveří.');
-      const r = Math.max(0, Math.min(p.r, L / 2, w + e));
-      tvar = G.tvarZPrimitiv([obdelnikPrim(-L / 2, -e, L / 2, Math.min(w, tl), [V.Rf, V.Rf, r, r])]);
+      tvar = vyrezPresHranu(L, e, Math.min(w, tl), p.r, V.Rf);
     }
     const sab = G.ofsetTvaru(tvar, V.o), ob = G.obal(sab.polys), m = Math.max(5, N.okrajDesky), S = 16;
     const venku = { x0: ob.x0 - m, x1: ob.x1 + m, y0: Math.min(ob.y0, 0) - Math.max(m * 0.6, S + 10), y1: Math.max(ob.y1, tl) + Math.max(m * 0.6, S + 10) };
@@ -553,6 +558,9 @@
     for (const k of Object.keys(NASTAVENI)) if (typeof NASTAVENI[k] === 'number') o[k] = cislo(o[k], NASTAVENI[k]);
     o.Df = omez(o.Df, 0.5, 60); o.Dk = omez(o.Dk, 1, 80); o.Dl = omez(o.Dl, 1, 80); o.tlSablony = omez(o.tlSablony, 2, 40); o.okrajDesky = omez(o.okrajDesky, 5, 400);
     o.hloubka = omez(o.hloubka, 0.1, 100); o.tris = omez(o.tris, 0.1, 50); o.stul = omez(o.stul, 60, 1000);
+    o.Dz = omez(o.Dz, 40, 400); o.vyskaKrouzku = omez(o.vyskaKrouzku, 0, 30); o.tlObrobku = omez(o.tlObrobku, 1, 200); o.vulePuzzle = omez(o.vulePuzzle, 0, 1); o.prekryv = omez(o.prekryv, 5, 80);
+    // okraj tisku: na malém papíru musí zbýt aspoň 30 mm na kresbu (jinak by vyšly tisíce listů)
+    o.okrajTisku = omez(o.okrajTisku, 3, Math.min(30, (Math.min(...rozmerPapiru(o)) - PATA - 30) / 2));
     return o;
   }
   /** hlavní výpočet: projekt S, zdroje {pismo (opentype Font)} → {dily, varovani, info, V} */
@@ -568,6 +576,13 @@
     else if (rez === 'rameno') v = navrhRameno(p, N, V);
     else v = navrhVoditko(p, N, V);
     const varovani = (v.varovani || []).slice();
+    // šablona, která nevyšla (vodicí prvek se do tvaru nevejde), nemá obrys ani co tisknout – místo dílu jen vysvětlení
+    v.dily = v.dily.filter((d) => {
+      const o = d.deska.obal;
+      if (d.deska.polys.length && [o.x0, o.y0, o.x1, o.y1].every(Number.isFinite) && !(d.sab && !d.sab.polys.length)) return true;
+      varovani.push(`Díl ${d.id} nelze vyrobit: ${V.lozisko ? 'ložisko' : 'kroužek'} Ø${cz(V.Dv, 2)} s frézou Ø${cz(V.Df, 2)} se do tvaru nevejde – zvolte menší frézu nebo větší tvar.`);
+      return false;
+    });
     for (const d of v.dily) for (const x of d.varovani || []) varovani.push(x);
     // obecné kontroly vedení a hloubky
     if (!V.lozisko && V.Df > V.Dv - 2) varovani.unshift(`Fréza Ø${cz(V.Df, 1)} je skoro stejně velká jako kroužek Ø${cz(V.Dv, 1)} – ověřte, že projde otvorem kroužku (vnitřní Ø kroužku je menší než vnější).`);
@@ -616,6 +631,7 @@
     if (ob.h > S - 2) pres.push(`Díl je i v kratším směru (${cz(ob.h, 0)} mm) větší než tisková plocha – tiskněte na větší tiskárně nebo frézujte z desky.`);
     const n = Math.max(2, Math.ceil((ob.w + 4) / (S - 16))), hlavni = L.find((l) => l.hlavni) || L[0];
     const outer = G.sjednot(hlavni.polys.filter((p) => G.plocha(p) > 0));
+    if (n > 20) throw new Error(`Díl ${cz(ob.w, 0)} × ${cz(ob.h, 0)} mm by se rozdělil na ${n} kusů – na tisk je příliš velký. Zvětšete tiskovou plochu, nebo ho vyřízněte z desky podle DXF.`);
     const masky = [];
     for (let i = 1; i < n; i++) {
       const x0 = ob.x0 + ob.w * i / n;
@@ -626,9 +642,11 @@
         const pas = G.prunik(hlavni.polys, [[[xc - 2, ob.y0 - 1], [xc + h + 2, ob.y0 - 1], [xc + h + 2, ob.y1 + 1], [xc - 2, ob.y1 + 1]]]);
         if (!pas.length) continue;
         const pb = G.obal(pas), cand = [];
+        // čep s odstupem 2,4 mm se celý vejde do tohoto pásu – porovnávat jen s ním (celá deska je u velkých dílů řádově pomalejší)
+        const okoli = G.prunik(hlavni.polys, [[[xc - 3, ob.y0 - 1], [xc + h + 3, ob.y0 - 1], [xc + h + 3, ob.y1 + 1], [xc - 3, ob.y1 + 1]]]);
         for (let y = pb.y0 + b / 2 + 3; y <= pb.y1 - b / 2 - 3; y += 1.5) cand.push(y);
         const cep = (y) => [[xc, y - a / 2], [xc + h, y - b / 2], [xc + h, y + b / 2], [xc, y + a / 2]];
-        const spatne = (y) => G.plochaOblasti(G.rozdil(G.ofset([cep(y)], 2.4), hlavni.polys)) + 0.001 * Math.abs(y - (pb.y0 + pb.y1) / 2);
+        const spatne = (y) => G.plochaOblasti(G.rozdil(G.ofset([cep(y)], 2.4), okoli)) + 0.001 * Math.abs(y - (pb.y0 + pb.y1) / 2);
         let vyb = [];
         const sk = cand.map((y) => ({ y, s: spatne(y) })).sort((p, q) => p.s - q.s);
         for (const c of sk) { if (vyb.length >= (pb.h > 90 ? 2 : 1)) break; if (vyb.every((q) => Math.abs(q.y - c.y) > b + 12)) vyb.push(c); }
@@ -670,7 +688,7 @@
   const PATA = 17, PRAVY_PAS = 13;
   /** rozvrh listů pro oblast (mm modelu) na papír pw × ph → {W, H, uw, uh, uwM, uhM, nx, ny, g, listy, kx, ky} */
   function rozvrhListu(obl, pw, ph, nast) {
-    const n = Object.assign({}, NASTAVENI, nast || {}), K = korekceMeritka(n.kalibX, n.kalibY), ok = cislo(n.okrajTisku, 8);
+    const n = normNast(nast), K = korekceMeritka(n.kalibX, n.kalibY), ok = n.okrajTisku;
     const sw = obl.x1 - obl.x0, sh = obl.y1 - obl.y0;
     const varianta = (W, H) => {
       const uw = W - 2 * ok - PRAVY_PAS, uh = H - 2 * ok - PATA, uwM = uw / K.kx, uhM = uh / K.ky;

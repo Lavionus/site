@@ -719,7 +719,7 @@
   const PREDVOLBY = [
     { nazev: 'Zkušební živý pant (PP)', popis: 'dvě desky, pant 0,4 × 8 mm s rádiusem', p: { typ: 'pant', pVarianta: 'zkusebni', pTvar: 'radius', pT: 0.4, pL: 8, pR: 1, material: 'PP' } },
     { nazev: 'Krabička na drobnosti s pantem', popis: '50 × 30 × 19 mm, PP, víčko s osazením', p: { typ: 'pant', pVarianta: 'krabicka', pTvar: 'radius', pT: 0.4, pR: 1, kDelka: 50, kSirka: 30, kHb: 14, kHv: 5, material: 'PP' } },
-    { nazev: 'Krabička na léky (PETG)', popis: 'nízká, tenký pant 0,4 mm', p: { typ: 'pant', pVarianta: 'krabicka', pTvar: 'radius', pT: 0.4, pR: 1, kDelka: 40, kSirka: 25, kHb: 12, kHv: 12, material: 'PETG' } },
+    { nazev: 'Krabička na léky (PETG)', popis: '40 × 25 × 28 mm, tenký pant 0,4 mm', p: { typ: 'pant', pVarianta: 'krabicka', pTvar: 'radius', pT: 0.4, pR: 1, kDelka: 40, kSirka: 25, kHb: 14, kHv: 14, material: 'PETG' } },
     { nazev: 'Bistabilní přepínač', popis: 'L 60, h 3, t 0,8 mm, PETG', p: { typ: 'bistabil', bL: 60, bH: 3, bT: 0.8, bB: 8, material: 'PETG' } },
     { nazev: 'Šipková spona do panelu 2 mm', popis: 'nerozebíratelná, PETG', p: { typ: 'spona', sL: 14, sT: 1.6, sTk: 1.2, sY: 1, sAlfa: 30, sAlfa2: 90, sStena: 2, material: 'PETG' } },
     { nazev: 'Rozebíratelná spona (PLA)', popis: 'vysouvací úhel 45°, dlouhé rameno', p: { typ: 'spona', sL: 20, sT: 1.6, sTk: 0.8, sY: 0.8, sAlfa: 30, sAlfa2: 45, sStena: 3, sMezera: 2.4, material: 'PLA' } },

@@ -186,6 +186,7 @@ var N3D = globalThis.N3D = globalThis.N3D || {};
     if (z.druh === 'cara') z.body = z.body.map(b => { const [x, y] = f([b.x, b.y]); return { x, y, b: zrcadlo ? -b.b : b.b }; });
     else if (z.druh === 'kruh') [z.x, z.y] = f([z.x, z.y]);
     else if (z.druh === 'kota') { z.a = f(z.a); z.b = f(z.b); }
+    else if (z.druh === 'pozn') z.body = z.body.map(f);
     return z;
   }
   /** Zrcadlí prvky podle přímky (a, b). */

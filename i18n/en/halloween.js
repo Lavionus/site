@@ -150,4 +150,7 @@ I18N.pridej('en', {
   'pavučina': 'spider web',
   'dýně': 'pumpkin',
   'Rozměr': 'Size',
+  '{sirka} × {vyska} mm': '{sirka} × {vyska} mm',
+  '{sirkaDyne} mm': '{sirkaDyne} mm',
+  '{delkaPapiru} × {vyska} mm': '{delkaPapiru} × {vyska} mm',
 });

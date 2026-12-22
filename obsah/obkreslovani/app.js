@@ -373,7 +373,54 @@ function pouzijObrazek({ img, blob }, { ulozit = true, rohy = null } = {}) {
   drzDisplej();
   return true;
 }
+
+// ---------- předloha z jiné stránky a postup po krocích ----------
+// Perspektiva a Kurz kreslení uloží { nazev, svg, w, h (mm), kroky?: [{ nazev, svg }] } do localStorage a přejdou sem.
+const KLIC_PREDLOHY = 'webapp_obkreslovani_predloha';
+let kroky = null;   // { nazev, i, w, h, seznam: [{ nazev, svg }] } – poslední krok je hotová kresba
+const svgBlob = svg => new Blob([svg], { type: 'image/svg+xml' });
+function nastavKroky(k, bezUlozeni) { kroky = k; obnovKroky(); if (!bezUlozeni) P.ulozKroky(k); }
+function obnovKroky() {
+  $('krokNav').hidden = !kroky; if (!kroky) return;
+  const n = kroky.seznam.length, k = kroky.seznam[kroky.i];
+  $('krokNazev').textContent = `${kroky.i + 1}/${n}`; $('krokPopis').textContent = k.nazev;
+  document.querySelector('[data-prikaz="krokPredchozi"]').disabled = kroky.i <= 0;
+  document.querySelector('[data-prikaz="krokDalsi"]').disabled = kroky.i >= n - 1;
+}
+/** Další / předchozí krok: vymění jen obrázek, poloha na papíře zůstane. */
+async function posunKrok(o) {
+  if (!kroky) return;
+  const i = Math.max(0, Math.min(kroky.seznam.length - 1, kroky.i + o)); if (i === kroky.i) return;
+  const tento = kroky; kroky.i = i; obnovKroky();
+  const ok = await nactiObrazek(svgBlob(kroky.seznam[i].svg), { rohy: rohyRef });
+  if (ok && kroky === tento) { P.ulozKroky(kroky); zprava((i + 1) + '. ' + kroky.seznam[i].nazev); }
+}
+/** Rozměr v mm: na zkalibrovaném papíře 1 : 1 (větší se zmenší), jinak se jen přizpůsobí. */
+function rohyMm(w, h) {
+  if (!papir || !(w > 0 && h > 0)) return null;
+  const p = rozmerPapiru(), s = Math.min(1, p.w / w, p.h / h);
+  return J.rohyZRozmeru(p.w / 2, p.h / 2, w * s, h * s, 0);
+}
+async function nactiPredanou() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(KLIC_PREDLOHY) || 'null'); localStorage.removeItem(KLIC_PREDLOHY); } catch (e) { /* poškozená */ }
+  if (!o || typeof o.svg !== 'string' || !/^\s*(<\?xml[^>]*>\s*)?<svg/i.test(o.svg)) return false;
+  const seznam = Array.isArray(o.kroky) ? o.kroky.filter(k => k && typeof k.svg === 'string').map(k => ({ nazev: String(k.nazev || ''), svg: k.svg })) : [];
+  if (seznam.length) seznam.push({ nazev: TT('Hotová kresba'), svg: o.svg });
+  projektId = null; projektNazev = '';
+  // čáry na průhledném podkladu, ať je pod předlohou vidět papír
+  Object.assign(nast, { orez: { l: 0, t: 0, r: 0, b: 0 }, rezim: 'original', negativ: false, kontrast: 0, jas: 0, zrcH: false, zrcV: false, pruhZap: true, pruhBarva: '#ffffff', pruhPrah: 8, zamceno: false });
+  if (nast.pruhlednost < 50) nast.pruhlednost = 70;
+  obnovUpravy();
+  nastavKroky(seznam.length > 1 ? { nazev: String(o.nazev || ''), i: 0, w: o.w, h: o.h, seznam } : null);
+  const ok = await nactiObrazek(svgBlob(seznam.length > 1 ? seznam[0].svg : o.svg), { rohy: rohyMm(+o.w, +o.h) });
+  if (ok) zprava((o.nazev ? o.nazev + ' – ' : '') + TT(seznam.length > 1 ? 'kresli krok po kroku, dál šipkou ▶ dole' : 'předloha je připravená'), 5000);
+  return ok;
+}
+const TT = s => (window.I18N && I18N.t) ? I18N.t(s) : s;
+
 function nactiSoubor(f) {
+  nastavKroky(null);
   projektId = null; projektNazev = '';
   // ořez patří k předchozímu obrázku – nový se ukáže celý ve svém poměru stran
   if (nast.orez.l || nast.orez.r || nast.orez.t || nast.orez.b) { nast.orez = { l: 0, t: 0, r: 0, b: 0 }; obnovUpravy(); }
@@ -385,6 +432,7 @@ async function odebrat(bezPtani) {
   if (!bezPtani && window.Dialog && !(await Dialog.potvrd('Odebrat předlohu?'))) return;
   if (obr && obr.src.startsWith('blob:')) URL.revokeObjectURL(obr.src);
   idNacteni++;   // rozběhnuté načítání starší předlohy už nic nepřepíše
+  nastavKroky(null);
   obr = null; blobPredlohy = null; rohyRef = null; projektId = null; projektNazev = '';
   historie.length = budoucnost.length = 0; obnovHistorii();
   platno.hidden = true; uvod.hidden = false;
@@ -1138,7 +1186,7 @@ async function ulozProjekt(jako) {
   const id = jako || !projektId ? P.noveId() : projektId;
   let puvodni = null;
   if (id === projektId) { try { puvodni = await P.nacti(id); } catch (e) { /* nový */ } }
-  const p = { id, nazev, vytvoreno: puvodni ? puvodni.vytvoreno : Date.now(), upraveno: Date.now(), obrazek: blobPredlohy, nahled: await nahled(), ...stavProjektu() };
+  const p = { id, nazev, vytvoreno: puvodni ? puvodni.vytvoreno : Date.now(), upraveno: Date.now(), obrazek: blobPredlohy, nahled: await nahled(), kroky, ...stavProjektu() };
   try { await P.uloz(p); projektId = id; projektNazev = nazev; uloz(); zprava('💾 Uloženo: ' + nazev); }
   catch (e) { chyba('Projekt se nepodařilo uložit: ' + (e && e.message || e)); }
 }
@@ -1168,6 +1216,7 @@ async function otevriProjekt(p) {
   historie.length = budoucnost.length = 0; obnovHistorii();
   obnovUpravy(); obnovPapirUI(); obnovViditelnost();
   const ok = pouzijObrazek(dek, { rohy });
+  if (ok) nastavKroky(p.kroky && Array.isArray(p.kroky.seznam) && p.kroky.seznam.length && p.kroky.seznam.every(k => k && typeof k.svg === 'string') ? { ...p.kroky, i: Math.max(0, Math.min(p.kroky.seznam.length - 1, p.kroky.i | 0)) } : null);
   if (ok) { projektId = p.id || null; projektNazev = p.nazev || ''; uloz(); }
   return ok;
 }
@@ -1214,7 +1263,7 @@ $('dlgProjekty').addEventListener('close', () => { urlNahledu.forEach(u => URL.r
 async function exportujProjekt() {
   if (!obr) { zprava('Nejdřív nahraj předlohu.'); return; }
   const nazev = projektNazev || 'kresba';
-  const data = { typ: 'obkreslovani-projekt', verze: 1, nazev, ...stavProjektu(), obrazek: await P.naDataUrl(blobPredlohy) };
+  const data = { typ: 'obkreslovani-projekt', verze: 1, nazev, ...stavProjektu(), kroky, obrazek: await P.naDataUrl(blobPredlohy) };
   P.stahni(new Blob([JSON.stringify(data)], { type: 'application/json' }), P.jmenoSouboru(nazev, '.obkres.json'));
 }
 async function importujProjekt(soubor) {
@@ -1366,6 +1415,8 @@ const PRIKAZY = {
   zmensit: () => { if (rohyRef) { zapamatuj(); zmenRef(J.kolemBodu(stredZobrazene(), 1 / 1.1, 0)); } },
   polePoPoli: prepniPole,
   poleDalsi: () => posunPole(1),
+  krokDalsi: () => posunKrok(1),
+  krokPredchozi: () => posunKrok(-1),
   polePredchozi: () => posunPole(-1),
   ztmavit: () => { nast.ztmavit = !nast.ztmavit; obnovUpravy(); vykresli(); uloz(); },
   uchyty: () => { nast.uchyty = !nast.uchyty; obnovUpravy(); vykresli(); uloz(); },
@@ -1392,7 +1443,7 @@ const PRIKAZY = {
     clearTimeout(casUlozeni); ulozeniVypnuto = true;
     vypniKameru(true);
     try { localStorage.removeItem(KLIC); } catch (e) { /* nic */ }
-    await P.smazPosledni();
+    await P.smazPosledni(); await P.ulozKroky(null);
     location.reload();
   }
 };
@@ -1450,7 +1501,7 @@ document.addEventListener('keydown', e => {
   const mapa = {
     o: 'otevrit', k: 'kamera', l: 'zamek', p: 'perspektiva', u: 'uprava', f: 'celaObrazovka', v: 'skryt', c: 'kalibrace', r: 'rozmer',
     g: 'polePoPoli', n: 'poleDalsi', b: 'polePredchozi', s: 'snimek', t: 'casosber', z: 'zmrazit', j: 'cisty', F1: 'napoveda',
-    PageDown: 'poleDalsi', PageUp: 'polePredchozi'
+    PageDown: 'poleDalsi', PageUp: 'polePredchozi', '.': 'krokDalsi', ',': 'krokPredchozi'
   };
   const id = mapa[k] || mapa[k.toLowerCase()];
   if (id) { e.preventDefault(); return prikaz(id); }
@@ -1491,6 +1542,9 @@ $('interval').value = String(nast.interval);
 })();
 obnovUpravy(); obnovKameruUI(); obnovZamek(); obnovViditelnost(); obnovPapirUI(); obnovHistorii(); obnovZaznamUI(); vykresli();
 P.posledni().then(async blob => {
+  if (await nactiPredanou()) return;
+  const k = await P.kroky();
+  if (k && blob && !obr && !idNacteni) nastavKroky(k, true);
   if (!blob || obr || idNacteni) return;   // uživatel mezitím nahrál vlastní obrázek
   const um = ulozeneUmisteni, stara = ulozenaPoloha;
   let rohy = null;
@@ -1502,5 +1556,5 @@ setTimeout(() => { if (!startHotov) { startHotov = true; } }, 5000);   // pojist
 window.addEventListener('pagehide', () => { ulozHned(); vypniKameru(true); });
 
 // pro testy: stav bez sahání do uzávěru
-window.__obkres = { stav: () => ({ rohyRef, papir, cw, ch, W, H, kalibrace, poleRezim, pole, projektId, historie: historie.length }), naScenu, naRef, zobrazeneScena, zobrazeneRef };
+window.__obkres = { stav: () => ({ rohyRef, papir, cw, ch, W, H, kalibrace, poleRezim, pole, projektId, kroky: kroky && { i: kroky.i, n: kroky.seznam.length }, historie: historie.length }), naScenu, naRef, zobrazeneScena, zobrazeneRef };
 })();

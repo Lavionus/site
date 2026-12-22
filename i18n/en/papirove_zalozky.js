@@ -375,4 +375,7 @@ I18N.pridej('en', {
   ', {kusu} ks': ', {kusu} pcs',
   'Kontrolní čtverec 50 × 50 mm': 'Check square 50 × 50 mm',
   'tiskněte bez přizpůsobení (100 %) a změřte': 'print without scaling (100%) and measure',
+  'SVG pro plotr / laser (řez červeně, ohyb modře, kresba černě)': 'SVG for plotter / laser (cut red, fold blue, drawing black)',
+  'SVG pro plotr má vrstvy REZ (červeně), OHYB_HORA (modře – rýhování) a TISK (černě – pero).': 'The plotter SVG has the layers REZ (cut, red), OHYB_HORA (blue – scoring) and TISK (black – pen).',
+  'Záložka – řez červeně, ohyb modře, kresba černě': 'Bookmark – cut red, fold blue, drawing black',
 });

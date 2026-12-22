@@ -15,6 +15,10 @@ I18N.pridej('en', {
   'Hotová, ověřená verze': 'Finished, verified version',
   'Jen česky': 'Czech only',
 
+  // meze.js – hlídač rozsahu číselných polí
+  'Povolený rozsah': 'Allowed range',
+  'Nejméně': 'At least',
+  'Nejvýš': 'At most',
   // dialog.js – výchozí tlačítka
   'Zrušit': 'Cancel',
   'OK': 'OK',

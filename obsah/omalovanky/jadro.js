@@ -358,10 +358,52 @@
     return vys;
   }
 
+  /* ---------- spojovačka: motiv → obrys → očíslované body ---------- */
+  /** Maska motivu: vzdálenost barvy od pozadí (barvy u okraje snímku), Otsuův práh × citlivost, největší kus bez děr. */
+  function motiv(rgba, w, h, citlivost) {
+    const m = Math.max(w, h) / MAX_STRANA, roz = gaussRgba(rgba, w, h, Math.max(1, 5 * m)), b = Math.max(1, Math.round(Math.min(w, h) * 0.02)), okr = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x < b || y < b || x >= w - b || y >= h - b) okr.push(roz[(y * w + x) * 4], roz[(y * w + x) * 4 + 1], roz[(y * w + x) * 4 + 2], 255);
+    const P = posterizuj(Uint8ClampedArray.from(okr), okr.length / 4, 1, 4), poc = new Float64Array(P.paleta.length); for (const i of P.indexy) poc[i]++;
+    const poz = P.paleta.filter((x, i) => poc[i] > P.indexy.length * 0.18 || poc[i] === Math.max(...poc)), n = w * h, d = new Float32Array(n), H = new Float64Array(256);
+    for (let i = 0; i < n; i++) { let v = 1e9; for (const q of poz) v = Math.min(v, Math.hypot(roz[i * 4] - q[0], roz[i * 4 + 1] - q[1], roz[i * 4 + 2] - q[2])); d[i] = v; H[Math.min(255, v | 0)]++; }
+    let s = 0, sB = 0, wB = 0, nej = -1, T = 30; for (let i = 0; i < 256; i++) s += i * H[i];
+    for (let i = 0; i < 256; i++) { wB += H[i]; if (!wB) continue; const wF = n - wB; if (!wF) break; sB += i * H[i]; const v = wB * wF * Math.pow(sB / wB - (s - sB) / wF, 2); if (v > nej) { nej = v; T = i; } }
+    const pr = Math.max(8, T * (citlivost || 1)), M = new Uint8Array(n); for (let i = 0; i < n; i++) M[i] = d[i] > pr ? 1 : 0;
+    return bezDer(nejvetsi(M, w, h), w, h);
+  }
+  function nejvetsi(M, w, h) { const S = oznacSlozky(M, w, h, false), P = S.velikosti, V = new Uint8Array(w * h); let k = 0; for (let i = 1; i < P.length; i++) if (!k || P[i] > P[k]) k = i; if (k) for (let i = 0; i < V.length; i++) if (M[i] && S.stitky[i] === k) V[i] = 1; return V; }
+  function bezDer(M, w, h) { const V = new Uint8Array(w * h).fill(1), F = []; const dej = i => { if (V[i] && !M[i]) { V[i] = 0; F.push(i); } }; for (let x = 0; x < w; x++) { dej(x); dej((h - 1) * w + x); } for (let y = 0; y < h; y++) { dej(y * w); dej(y * w + w - 1); } while (F.length) { const i = F.pop(), x = i % w; if (x) dej(i - 1); if (x < w - 1) dej(i + 1); if (i >= w) dej(i - w); if (i < (h - 1) * w) dej(i + w); } return V; }
+  /** Vnější obrys masky jako uzavřený řetěz bodů po hranách pixelů (po směru hodin). */
+  function obrysMasky(M, w, h) {
+    let z = M.indexOf(1); if (z < 0) return [];
+    const je = (x, y) => x >= 0 && y >= 0 && x < w && y < h && M[y * w + x] === 1, V = [], x0 = z % w, y0 = Math.floor(z / w); let x = x0, y = y0, s = 0; const D = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    // chodí po rozích pixelů, motiv má po pravé ruce
+    const pravy = (X, Y, q) => (q === 0 ? je(X, Y) : q === 1 ? je(X - 1, Y) : q === 2 ? je(X - 1, Y - 1) : je(X, Y - 1)), levy = (X, Y, q) => (q === 0 ? je(X, Y - 1) : q === 1 ? je(X, Y) : q === 2 ? je(X - 1, Y) : je(X - 1, Y - 1));
+    do { V.push([x, y]); x += D[s][0]; y += D[s][1]; if (levy(x, y, s) && pravy(x, y, s)) s = (s + 3) % 4; else if (!pravy(x, y, s)) s = (s + 1) % 4; } while ((x !== x0 || y !== y0 || s !== 0) && V.length < 4 * w * h);
+    return V;
+  }
+  function vyhlad(B, r) { const n = B.length; r = Math.min(r, Math.floor(n / 8)); if (r < 1) return B; const V = []; let sx = 0, sy = 0; for (let i = -r; i <= r; i++) { sx += B[(i + n) % n][0]; sy += B[(i + n) % n][1]; } for (let i = 0; i < n; i++) { V.push([sx / (2 * r + 1), sy / (2 * r + 1)]); const a = B[(i - r + n) % n], b = B[(i + r + 1) % n]; sx += b[0] - a[0]; sy += b[1] - a[1]; } return V; }
+  /** n bodů na uzavřeném obrysu: polovina na nejvýraznějších rozích, zbytek dělí nejdelší mezery; body nejsou blíž než min. */
+  function bodyNaObrysu(B, n, min) {
+    const N = B.length, del = [0]; for (let i = 0; i < N; i++) del.push(del[i] + Math.hypot(B[(i + 1) % N][0] - B[i][0], B[(i + 1) % N][1] - B[i][1]));
+    const L = del[N], mez = Math.max(min || 0, L / n * 0.45), vzd = (i, j) => { const d = Math.abs(del[i] - del[j]); return Math.min(d, L - d); }, k = Math.max(2, Math.round(N / n * 0.5)), X = [];
+    for (let i = 0; i < N; i++) { const a = B[(i - k + N) % N], b = B[i], c = B[(i + k) % N]; X.push([Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / (Math.hypot(c[0] - a[0], c[1] - a[1]) || 1), i]); }
+    let nahore = 0; for (let i = 1; i < N; i++) if (B[i][1] < B[nahore][1]) nahore = i; const V = [nahore];
+    for (const [v, i] of X.sort((a, b) => b[0] - a[0])) { if (V.length >= n * 0.6 || v < L / n * 0.06) break; if (V.every(j => vzd(i, j) >= mez * 1.3)) V.push(i); }
+    while (V.length < n) { V.sort((a, b) => a - b); let nej = -1, kde = 0; for (let i = 0; i < V.length; i++) { const d = i + 1 < V.length ? del[V[i + 1]] - del[V[i]] : L - del[V[i]] + del[V[0]]; if (d > nej) { nej = d; kde = i; } } if (nej < 2 * mez) break; const c = (del[V[kde]] + nej / 2) % L; let a = 0, b = N - 1; while (a < b) { const s = (a + b) >> 1; if (del[s] < c) a = s + 1; else b = s; } if (V.includes(a)) break; V.push(a); }
+    V.sort((a, b) => a - b); const z = V.indexOf(nahore); return V.slice(z).concat(V.slice(0, z)).map(i => B[i].slice());
+  }
+  /** Umístění čísel vedle bodů: směr s nejmenším překryvem s body, čísly a obrysem; fs = výška písma v px obrázku. */
+  function cislaBodu(B, w, h, fs) {
+    const H = [], n = B.length; return B.map((b, i) => { const s = String(i + 1).length * fs * 0.56, a = B[(i + n - 1) % n], c = B[(i + 1) % n]; let nej = null;
+      for (let q = 0; q < 16; q++) { const u = q * Math.PI / 8, x = b[0] + Math.cos(u) * (s / 2 + fs * 0.42), y = b[1] + Math.sin(u) * fs * 0.95, R = [x - s / 2, y - fs / 2, x + s / 2, y + fs / 2]; let c0 = 0; if (R[0] < 0 || R[1] < 0 || R[2] > w || R[3] > h) c0 += 50; for (const p of H) if (R[0] < p[2] && R[2] > p[0] && R[1] < p[3] && R[3] > p[1]) c0 += 20; for (const p of B) if (p !== b && p[0] > R[0] - fs * 0.25 && p[0] < R[2] + fs * 0.25 && p[1] > R[1] - fs * 0.25 && p[1] < R[3] + fs * 0.25) c0 += 20; for (const e of [a, c]) { for (let t = 0.1; t < 1; t += 0.1) { const X = b[0] + (e[0] - b[0]) * t, Y = b[1] + (e[1] - b[1]) * t; if (X > R[0] && X < R[2] && Y > R[1] && Y < R[3]) { c0 += 2; break; } } } const ven = (c[1] - a[1]) * Math.cos(u) - (c[0] - a[0]) * Math.sin(u); if (ven < 0) c0 += 0.6; c0 += Math.abs(Math.sin(2 * u)) * 0.2; if (!nej || c0 < nej.c) nej = { c: c0, x, y, R }; }
+      H.push(nej.R); return { x: b[0], y: b[1], cx: nej.x, cy: nej.y, spatne: nej.c >= 20 }; });
+  }
+
   /* ---------- nastavení a celý převod ---------- */
   function vychozi() {
     return { verze: VERZE, rezim: 'omalovanka', metoda: 'xdog', detail: 5, tloustka: 4, utrzek: 60, kontrast: 1, invert: false,
-      barev: 12, minPlocha: 0.15, vybarvene: false,
+      barev: 12, minPlocha: 0.15, bodu: 40, citlivost: 1, vnitrek: true, plakat: '1x1', vybarvene: false,
       format: 'a4', orientace: 'auto', okraj: 12, ramecek: true, nadpis: '', jmeno: true };
   }
   function migruj(d) {
@@ -386,6 +428,13 @@
       const P = oznacPlochy(ix, w, h);
       return { typ: 'plochy', w, h, maska: zesil(hranicePloch(ix, w, h), w, h, Math.max(1, Math.round(tl * 0.6))),
         indexy: ix, paleta, cisla: plochyACisla(ix, w, h, P) };
+    }
+    if (N.rezim === 'spojovacka') {
+      const M = motiv(rgba, w, h, +N.citlivost), O = vyhlad(obrysMasky(M, w, h), Math.round(9 * m)), fs = Math.max(w, h) * (N.bodu > 70 ? 0.0135 : 0.017), cary = N.vnitrek ? zpracuj(rgba, w, h, Object.assign({}, N, { rezim: 'omalovanka' })).maska : new Uint8Array(w * h);
+      if (N.vnitrek) { const V = new Float32Array(w * h).fill(1e9), od = Math.max(w, h) * 0.022; for (let i = 0; i < M.length; i++) if (!M[i]) V[i] = 0; // vzdálenost od pozadí (dva průchody)
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!x || !y || x === w - 1 || y === h - 1) V[i] = Math.min(V[i], 1); if (x) V[i] = Math.min(V[i], V[i - 1] + 1); if (y) { V[i] = Math.min(V[i], V[i - w] + 1); if (x) V[i] = Math.min(V[i], V[i - w - 1] + 1.414); if (x < w - 1) V[i] = Math.min(V[i], V[i - w + 1] + 1.414); } }
+        for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (x < w - 1) V[i] = Math.min(V[i], V[i + 1] + 1); if (y < h - 1) { V[i] = Math.min(V[i], V[i + w] + 1); if (x) V[i] = Math.min(V[i], V[i + w - 1] + 1.414); if (x < w - 1) V[i] = Math.min(V[i], V[i + w + 1] + 1.414); } if (V[i] < od) cary[i] = 0; } odstranDrobne(cary, w, h, utrzek); }
+      return { typ: 'spojovacka', w, h, maska: cary, fs, body: O.length > 8 ? cislaBodu(bodyNaObrysu(O, Math.max(8, +N.bodu), fs * 1.5), w, h, fs) : [], podil: M.reduce((a, b) => a + b, 0) / (w * h) };
     }
     const g = upravKontrast(sedotonovy(rgba, w, h), N.kontrast);
     if (N.rezim === 'skica') {
@@ -429,13 +478,25 @@
   /* Rozvržení listu v mm: formát, orientace (auto podle poměru obrázku), okraj, místo pro nadpis a legendu. */
   const FORMATY = { a4: [210, 297], a5: [148, 210] };
   function rozvrzeniListu(w, h, o) {
-    let [lw, lh] = FORMATY[o.format] || FORMATY.a4;
+    let [lw, lh] = o.rozmer || FORMATY[o.format] || FORMATY.a4;
     const nasirku = o.orientace === 'nasirku' || (o.orientace === 'auto' && w > h);
-    if (nasirku) [lw, lh] = [lh, lw];
+    if (!o.rozmer && nasirku) [lw, lh] = [lh, lw];
     const okraj = Math.max(0, +o.okraj || 0), dole = (o.nadpis || o.jmeno ? 14 : 0) + (o.legenda ? o.legenda : 0);
     const mw = lw - 2 * okraj, mh = Math.max(10, lh - 2 * okraj - dole), k = Math.min(mw / w, mh / h);
     const iw = w * k, ih = h * k;
     return { list: [lw, lh], nasirku, obr: { x: (lw - iw) / 2, y: okraj + (mh - ih) / 2, w: iw, h: ih }, okraj, dole: lh - okraj - dole };
+  }
+
+  /* Plakát z více listů: mřížka „sl×řad“, listy se překrývají o 10 mm, tiskárna má okraj 7 mm. Natočení listu a mřížky se volí podle poměru obrázku. */
+  const PLAKATY = ['1x1', '1x2', '2x2', '2x3', '3x3', '3x4', '4x4'], PREKRYV = 10, TISK_OKRAJ = 7;
+  function rozvrzeniPlakatu(w, h, o) {
+    const [a, b] = String(o.plakat || '1x1').split('x').map(Number), F = FORMATY[o.format] || FORMATY.a4; let nej = null;
+    for (const [lw, lh] of [F, [F[1], F[0]]]) for (const [sl, rad] of [[a, b], [b, a]]) {
+      const W = sl * (lw - 2 * TISK_OKRAJ) - (sl - 1) * PREKRYV, H = rad * (lh - 2 * TISK_OKRAJ) - (rad - 1) * PREKRYV; if (o.orientace === 'nasirku' && W < H) continue; if (o.orientace === 'navysku' && W > H) continue;
+      const R = rozvrzeniListu(w, h, Object.assign({}, o, { rozmer: [W, H] })); if (!nej || R.obr.w > nej.R.obr.w + 1e-6) nej = { R, W, H, sl, rad, list: [lw, lh] };
+    }
+    const dily = []; for (let j = 0; j < nej.rad; j++) for (let i = 0; i < nej.sl; i++) dily.push({ i, j, x: i * (nej.list[0] - 2 * TISK_OKRAJ - PREKRYV), y: j * (nej.list[1] - 2 * TISK_OKRAJ - PREKRYV), w: nej.list[0] - 2 * TISK_OKRAJ, h: nej.list[1] - 2 * TISK_OKRAJ, nazev: String.fromCharCode(65 + j) + (i + 1) });
+    return Object.assign(nej, { dily, prekryv: PREKRYV, okraj: TISK_OKRAJ });
   }
 
   const API = {
@@ -443,7 +504,7 @@
     sedotonovy, upravKontrast, gauss, gaussRgba, sobel, nemaxima, percentil, prah, hystereze, xdog,
     oznacSlozky, odstranDrobne, ztenci, zesil, posterizuj, modus, oznacPlochy, sloucitMale, hranicePloch,
     vzdalenostOdHranice, plochyACisla, plochyAČisla: plochyACisla,
-    vychozi, migruj, zpracuj, naRgba, pracovniRozmer, rozvrzeniListu
+    vychozi, migruj, zpracuj, naRgba, pracovniRozmer, rozvrzeniListu, rozvrzeniPlakatu, PLAKATY, motiv, obrysMasky, bodyNaObrysu, cislaBodu
   };
   if (typeof module !== 'undefined') module.exports = API;
   else self.OmalovankyJadro = API;

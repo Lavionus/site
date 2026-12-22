@@ -334,6 +334,86 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       ],
     },
     {
+      id: 'postup', ikona: '🧱', nazev: 'Postup stavby – změna staršího kroku', prikaz: 'postup',
+      uvod: 'Hotové těleso jde měnit od začátku: přepíšeš rozměr prvního kroku a díry i zaoblení se přepočítají samy.',
+      kroky: [
+        { nadpis: 'Vyber těleso a otevři postup', text: 'Úpravy → Postup stavby (nebo tlačítko v inspektoru). Panel ukáže kroky od základu po poslední úpravu.',
+          obr: () => obr(3, 120, 105).deska(-32, -26, 32, 26).kvadr(-18, -12, 0, 36, 24, 12, { trida: 'vybrane' }).otvor(4, 0, 12, 5).okno(214, 40, 134, 'Postup stavby', [['Kvádr', '36 × 24'], ['Válec', '− 10'], ['Zaoblení', '2 mm']]).svg('Těleso a jeho kroky') },
+        { nadpis: 'Přepiš rozměr kroku', text: 'Změň třeba délku kvádru. Díra zůstane na svém místě a zaoblené hrany se posunou se stěnou.',
+          obr: () => obr(3, 120, 105).deska(-32, -26, 32, 26).kvadr(-28, -12, 0, 56, 24, 12).otvor(4, 0, 12, 5).okno(214, 40, 134, 'Postup stavby', [['Kvádr', '56 × 24', true], ['Válec', '− 10'], ['Zaoblení', '2 mm']]).svg('Prodloužený kvádr') },
+        { nadpis: 'Vypnout nebo vrátit', text: '👁 krok vypne (zůstane v seznamu), ⏪ ukáže stavbu po něm. Krok, který po změně nejde spočítat, zčervená – uprav ho nebo vypni.',
+          obr: () => obr(3, 120, 105).deska(-32, -26, 32, 26).kvadr(-28, -12, 0, 56, 24, 12).okno(214, 40, 134, 'Postup stavby', [['Kvádr', '56 × 24'], ['Válec', '◌'], ['Zaoblení', '◌']]).svg('Vypnuté kroky') },
+      ],
+    },
+    {
+      id: 'vyztuha', ikona: '📐', nazev: 'Výztuha do koutu', prikaz: 'vyztuha',
+      uvod: 'Trojúhelníkové žebro zpevní úhelník nebo držák, aby se v koutě neulomil.',
+      kroky: [
+        { nadpis: 'Klikni na obě stěny', text: 'Úpravy → Výztuha mezi stěny, klikni na první a pak na druhou stěnu koutu.',
+          obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, 8, 0, 48, 4, 28).kvadr(-24, -16, 0, 48, 24, 4).kvadr(-24, -16, 4, 48, 24, 0.01, { styl: 'zvyr' }).kurzor([4, -6, 4]).svg('Stěny koutu') },
+        { nadpis: 'Nastav žebra', text: 'V panelu uprav ramena, tloušťku a počet. Žebra se rozmístí rovnoměrně a s tělesem se rovnou sloučí.',
+          obr: () => { const o = obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, 8, 0, 48, 4, 28).kvadr(-24, -16, 0, 48, 24, 4); for (const x of [-14, 0, 14]) o.cara([[x, 8, 4], [x, 8, 20], [x, -8, 4]], { styl: 'zvyr silna', uzavrena: true }); return o.svg('Tři žebra v koutě'); } },
+      ],
+    },
+    {
+      id: 'kapsaDil', ikona: '🧲', nazev: 'Kapsa na díl a otvor na konektor', prikaz: 'kapsaDil',
+      uvod: 'Místo měření a kreslení vybereš výrobek: magnet, ložisko, matici, baterii, USB-C, vypínač.',
+      kroky: [
+        { nadpis: 'Vyber výrobek', text: 'Úpravy → Kapsa na díl nebo Otvor na kabel, konektor. Rozměry jsou předvyplněné, vůle se vezme z kalibrace. Svůj kus si přeměř – výrobci se liší.',
+          obr: () => obr(3, 120, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).okno(214, 40, 134, 'Kapsa na díl', [['Výrobek', '608', true], ['Vůle', '0,15'], ['Uložení', 'natěsno']]).svg('Výběr výrobku') },
+        { nadpis: 'Klikni na plochu', text: 'Náhled ukáže kapsu na místě. X a Y jsou vzdálenosti od středu plochy; další klik ji přesune.',
+          obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).valec(0, 0, 12, 9, 0.01, { styl: 'zvyr' }).kurzor([0, 0, 12]).svg('Místo kapsy') },
+        { nadpis: 'Přidej', text: 'Přidat kapsu odečte od dílu. S Přidat a další klikáš jedno místo za druhým, třeba čtyři magnety do rohů.',
+          obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).otvor(0, 0, 12, 9).svg('Hotová kapsa') },
+      ],
+    },
+    {
+      id: 'sesroubovat', ikona: '🔩', nazev: 'Sešroubovat dva díly', prikaz: 'sesroubovat',
+      uvod: 'Jeden klik udělá díru skrz oba díly, zahloubení na hlavu a kapsu na matici nebo vložku.',
+      kroky: [
+        { nadpis: 'Přilož díly k sobě', text: 'Díly musí ležet na sobě tak, jak budou sešroubované. Pomůže Magnet (G).',
+          obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 10, { styl: 'modry' }).kvadr(-24, -16, 10, 48, 32, 7).svg('Dva díly na sobě') },
+        { nadpis: 'Klikni, kde má být hlava', text: 'Úpravy → Sešroubovat dva díly. Vyber šroub, hlavu a co je ve druhém dílu. „Čtyři do rohů“ rozmístí šrouby souměrně.',
+          obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 10, { styl: 'modry' }).kvadr(-24, -16, 10, 48, 32, 7).valec(-14, -8, 17, 4, 0.01, { styl: 'zvyr' }).valec(14, 8, 17, 4, 0.01, { styl: 'zvyr' }).kurzor([14, 8, 17]).svg('Místa šroubů') },
+        { nadpis: 'Kup správný šroub', text: 'Panel řekne délku šroubu z běžné řady a upozorní, když je některý díl tenký.',
+          obr: () => obr(3, 120, 125).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 10, { styl: 'modry' }).kvadr(-24, -16, 10, 48, 32, 7).otvor(-14, -8, 17, 4).otvor(14, 8, 17, 4).okno(214, 40, 134, 'Sešroubovat', [['Šroub', 'M3 × 16'], ['Matice', 'v kapse']]).svg('Hotové díry') },
+      ],
+    },
+    {
+      id: 'popisek', ikona: '🔖', nazev: 'Popisek na dílu', prikaz: 'popisek',
+      uvod: 'Název, rozměr nebo hodnota vyrytá do spodku. Když se díl změní, text se přepočítá sám.',
+      kroky: [
+        { nadpis: 'Vyber díl', text: 'Úpravy → Popisek na dílu. S vybraným dílem se text rovnou umístí doprostřed spodku; jinam ho dáš kliknutím.',
+          obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12, { trida: 'vybrane' }).svg('Vybraný díl') },
+        { nadpis: 'Napiš text', text: 'Tlačítka vloží název, rozměr, variantu nebo proměnnou. Znak | začne nový řádek.',
+          obr: () => obr(3, 120, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).okno(214, 40, 134, 'Popisek', [['Text', '{nazev} {D}', true], ['Písmo', '6 mm'], ['Hloubka', '0,6']]).svg('Text popisku') },
+        { nadpis: 'Varianty mají svůj text', text: 'Změň proměnnou nebo exportuj varianty: každá velikost ponese své číslo.',
+          obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-28, -10, 0, 16, 20, 8).kvadr(-6, -12, 0, 12, 24, 10).kvadr(12, -14, 0, 14, 28, 13).svg('Tři velikosti') },
+      ],
+    },
+    {
+      id: 'drzak', ikona: '🧰', nazev: 'Držák na předmět', prikaz: 'drzak',
+      uvod: 'Z vymodelovaného nebo importovaného předmětu udělá lůžko, ze kterého jde předmět vyndat.',
+      kroky: [
+        { nadpis: 'Natoč předmět', text: 'Postav předmět tak, jak má v držáku stát. Zeď bude vzadu.',
+          obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-12, -4, 0, 24, 9, 36).svg('Předmět') },
+        { nadpis: 'Nastav držák', text: 'Úpravy → Držák na předmět. Zvol zeď nebo stůl, vůli a jak hluboko má předmět sedět.',
+          obr: () => obr(3, 120, 125).deska(-32, -26, 32, 26).kvadr(-12, -4, 0, 24, 9, 36).kvadr(-16, -8, 0, 32, 17, 14, { styl: 'zvyr' }).okno(214, 40, 134, 'Držák', [['Kam', 'na zeď'], ['Vůle', '0,4'], ['Zapuštění', '14']]).svg('Náhled držáku') },
+        { nadpis: 'Vytiskni', text: 'Držák se položí vedle předmětu. Nejdřív zkus jen Zkušební výřez, jestli předmět pasuje.',
+          obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-16, 9, 0, 32, 4, 30).kvadr(-16, -8, 0, 32, 17, 14).svg('Hotový držák') },
+      ],
+    },
+    {
+      id: 'vyrez', ikona: '🧪', nazev: 'Zkušební výřez', prikaz: 'vyrez',
+      uvod: 'Než vytiskneš celý díl, ověř na malém kousku, že to pasuje.',
+      kroky: [
+        { nadpis: 'Klikni na místo', text: 'Dílna → Zkušební výřez a klikni tam, kde má něco pasovat: na díru, západku, závit.',
+          obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-28, -18, 0, 56, 36, 10).otvor(12, 4, 10, 6).kvadr(4, -4, 10, 16, 16, 0.01, { styl: 'zvyr' }).kurzor([12, 4, 10]).svg('Místo zkoušky') },
+        { nadpis: 'Vytiskni kousek', text: 'Vedle modelu vznikne jen malý výřez, natočený jako v modelu. Díl sám se nezmění.',
+          obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-8, -8, 0, 16, 16, 10).otvor(0, 0, 10, 6).svg('Malý kousek') },
+      ],
+    },
+    {
       id: 'magnet', ikona: '🧲', nazev: 'Magnet – přiložit plochou', prikaz: 'magnet',
       uvod: 'Přiloží jedno těleso plochou na plochu druhého – i natočené, bez počítání úhlů.',
       kroky: [

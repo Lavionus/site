@@ -163,6 +163,7 @@
           const pred = n * 10 ** r, l = Math.log10(pred);
           if (l >= b && l <= a) us.znacky.push({ rok: DNES - pred, text: 'před ' + pred.toLocaleString('cs') + ' lety' });
         }
+        us.znacky.reverse();   // zleva doprava: CSS drží první a poslední popisek uvnitř pruhu
       } else {
         const roky = us.x.map(p => p.kdy.rok), krok = us.nazev === 'Dějiny' ? 100 : 5;
         const a = Math.floor(Math.min(...roky) / krok) * krok, b = Math.max(Math.ceil((Math.max(...roky) + 1) / krok) * krok, a + krok);

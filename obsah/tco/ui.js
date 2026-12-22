@@ -329,6 +329,7 @@
   }
 
   function vykresliCitlivost() {
+    if (chybyScenare().length) return;   // počítá se z rozepsaného zadání – dokud v něm je chyba, nechat poslední platný graf
     naplnCitlivostVolby();
     const vyb = $('cVarianta').value || '0', typ = $('cMetrika').value, delta = Number($('cDelta').value);
     const [ia, ib] = vyb.split('-').map(Number);

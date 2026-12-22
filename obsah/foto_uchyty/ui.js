@@ -54,6 +54,7 @@
     zarizeni: { hmotnost: ['Hmotnost', 'g', 'Akční kamera ≈ 120–160 g, kompakt ≈ 300 g, zrcadlovka s objektivem 800–1500 g'], sirka: ['Šířka', 'mm'], hloubka: ['Hloubka', 'mm'], vyska: ['Výška', 'mm'] },
   };
   const barvaClanku = i => ['#2F5FA8', '#E88A2E', '#3E9A62', '#8E5BB5', '#C6503F', '#2E8FA3', '#A88A2F', '#5F6FA8'][i % 8];
+  const textClanku = i => ([1, 2, 5, 6].includes(i % 8) ? '#14181d' : '#fff');   // čitelné číslo i na světlých barvách (≥ 4,5 : 1)
   let podpisKaret = '';
   function kresliKarty(q) {
     const podpis = q.clanky.map(c => c.druh).join(',');
@@ -69,7 +70,7 @@
       if (i > 0) h += `<div class="spoj-znak" id="spoj_${i}"></div>`;
       const otevr = prvni ? i === N - 2 || N === 1 : otevrene.has(i);
       h += `<details class="clanek-karta${i === stavZobr.vybrany ? ' vybrany' : ''}" data-clanek="${i}"${otevr ? ' open' : ''}>
-        <summary><span class="cislo-cl" style="background:${barvaClanku(i)}">${i + 1}</span><span class="jm">${esc(d.nazev)}<span class="sh" id="shCl_${i}"></span></span>
+        <summary><span class="cislo-cl" style="background:${barvaClanku(i)};color:${textClanku(i)}">${i + 1}</span><span class="jm">${esc(d.nazev)}<span class="sh" id="shCl_${i}"></span></span>
           <span class="akce"><button type="button" data-akce="nahoru" title="Posunout výš" aria-label="Posunout výš"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" data-akce="dolu" title="Posunout níž" aria-label="Posunout níž"${i === N - 1 ? ' disabled' : ''}>↓</button><button type="button" data-akce="smaz" title="Odebrat článek" aria-label="Odebrat článek"${N === 1 ? ' disabled' : ''}>✕</button></span></summary>
         <div class="telo-cl"><div class="mrizka">
           <div class="pole"><label for="c${i}_druh">Druh</label><select id="c${i}_druh" data-p="clanky.${i}.druh" data-typ="text">${Object.entries(D).map(([k, x]) => `<option value="${k}">${esc(x.nazev)}</option>`).join('')}</select></div>`;

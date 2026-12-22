@@ -394,6 +394,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         nove.push(n.id);
         uzly.push(n);
       }
+      // vypnuté díly (postup stavby) se neztratí: zůstanou vedle jako skryté
+      for (const x of (u.vypnuto && u.vypnuto.deti) || []) uzly.push(M.normalizujUzel(Object.assign({}, uzelZMatice(x.uzel, G.clone().multiply(M.maticeUzlu(x.uzel))), { skryto: true })));
     }
     return { dok: nove.length ? Object.assign({}, dok, { uzly }) : dok, ids: nove };
   };
@@ -416,6 +418,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return s;
   };
   const PRAZDNY = new Set();
+  /** Dokument, ve kterém tělesa ids nepatří do žádné otevřené skupiny (samostatný díl vytvořený během úpravy: držák, zkušební výřez). */
+  M.mimoSkupinu = function (dok, ids) {
+    const ven = uv => uv && Object.assign({}, uv, { venku: uv.venku.concat(ids), rodic: ven(uv.rodic) || null });
+    return dok.uvnitr ? Object.assign({}, dok, { uvnitr: ven(dok.uvnitr) }) : dok;
+  };
   /** Je těleso mimo právě upravovanou skupinu (zešedlé, nejde vybrat)? */
   M.jeVenku = (dok, id) => M.venkuSkupiny(dok).has(id);
   /** Uzly, se kterými jde pracovat: uvnitř otevřené skupiny jen její díly, jinak všechny. */
@@ -523,6 +530,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }
     const deti = v.deti;
     let gz = v.zakl;
+    const kmStare = gz === g ? [1, 1, 1] : km;
     // role skupiny se mění, jen když se změnilo složení: zbyly jen díry (plné díly smazané) = díra, jako při
     // seskupení; přibyl první plný díl = těleso. Jinak platí, co uživatel skupině nastavil.
     const melaPlne = g.deti.some(d => d.role !== 'dira'), maPlne = deti.some(d => d.role !== 'dira');
@@ -530,7 +538,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     if (role !== gz.role) gz = Object.assign({}, gz, { role });
     // pole (řada, kruh…): „Upravit pole“ bere první díly jako originály – po přidání, smazání nebo přeřazení dílů neplatí
     if (gz.pole && !(deti.length === g.deti.length && deti.every((d, i) => d.id === g.deti[i].id))) { gz = Object.assign({}, gz); delete gz.pole; }
-    return vloz(M.prestavSkupinu(gz, deti));
+    return vloz(M.prestavSkupinu(gz, deti, kmStare));
   };
   /** Podskupina s jedním dílem a měřítkem km kolem počátku nadřazené soustavy (díl se v ní zkosí stejně jako
       v roztažené skupině, ze které pochází). */
@@ -546,21 +554,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Skupina se zapečeným měřítkem km: body přesné úpravy (hrany, plochy) jsou v souřadnicích skupiny před
       měřítkem – přenést je do nových (délka rovné hrany z konců, normála plochy inverzní transpozicí). */
   function zapecOcct(g, km) {
-    const o = g.occt;
-    if (!o || o.operace === 'odsazeni' || !((o.hrany && o.hrany.length) || (o.plochy && o.plochy.length))) return g;
-    const krat = b => b ? b.map((x, i) => zaokr(x * km[i], 1e6)) : b;
+    if (!g.occt && !g.sitUprava && !g.vypnuto) return g;
+    const krat = b => b.map((x, i) => zaokr(x * km[i], 1e6));
     const prumer = Math.cbrt(Math.abs(km[0] * km[1] * km[2]));
-    return Object.assign({}, g, { occt: Object.assign({}, o, {
-      hrany: (o.hrany || []).map(h => {
-        const n = Object.assign({}, h, { stred: krat(h.stred) }, h.bod ? { bod: krat(h.bod) } : {}, h.konce ? { konce: h.konce.map(krat) } : {});
-        n.delka = n.konce && n.konce.length === 2 ? zaokr(Math.hypot(...n.konce[0].map((x, i) => x - n.konce[1][i])), 1e6) : zaokr((h.delka || 0) * prumer, 1e6);
-        return n;
-      }),
-      plochy: (o.plochy || []).map(f => {
-        const nn = f.normala.map((x, i) => x / km[i]), l = Math.hypot(...nn) || 1;
-        return Object.assign({}, f, { stred: krat(f.stred), normala: nn.map(x => x / l) });
-      }),
-    }) });
+    return Object.assign({}, g, M.mapujUpravy(g, krat, v => { const nn = v.map((x, i) => x / km[i]), l = Math.hypot(...nn) || 1; return nn.map(x => x / l); }, (n, h) => {
+      n.delka = n.konce && n.konce.length === 2 ? zaokr(Math.hypot(...n.konce[0].map((x, i) => x - n.konce[1][i])), 1e6) : zaokr((h.delka || 0) * prumer, 1e6);
+      return n;
+    }));
   }
   /** Dokument se všemi otevřenými skupinami zavřenými (pro uložení, export, výkres). */
   M.dokZavreny = function (dok) {

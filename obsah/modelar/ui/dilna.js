@@ -414,6 +414,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       try {
         if (!uzly.length) throw new Error('není co kreslit – žádné viditelné těleso');
         const site = (await Promise.all(uzly.map(u => M.svetovaSit(u, M.sitSkupiny)))).map(o => o.sit);
+        if (c !== pocitano) return;                       // mezitím jiná volba nebo zavřené okno
         const v = await M.spocitejVykres(site, volbyVykresu());
         if (c !== pocitano) return;
         vykres = v;
@@ -448,6 +449,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };
     oknoV.addEventListener('change', e => { if (e.target.closest('.vyk-volby')) spocitej(); });
     $('vykZavrit').onclick = () => oknoV.close();
+    // zavřené okno: výkres mnoha závitů trvá i desítky sekund, dál se nepočítá
+    oknoV.addEventListener('close', () => { pocitano++; M.zrusVykres(); $('vykNahled').classList.remove('ceka'); });
     $('vykStahnoutSvg').onclick = () => {
       if (!vykres) return;
       M.stahniSoubor(M.vykresSvg(vykres), M.jmenoSouboru(volbyVykresu().nazev, '.svg'), 'image/svg+xml');

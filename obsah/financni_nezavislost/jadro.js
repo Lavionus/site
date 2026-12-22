@@ -82,6 +82,7 @@
       if (!isFinite(n)) n = VYCHOZI[k];
       o[k] = Math.min(MEZE[k][1], Math.max(MEZE[k][0], n));
     }
+    for (const k of ['vek', 'vekKonec']) o[k] = Math.round(o[k]);   // simulace jde po celých letech
     if (o.vekKonec <= o.vek) o.vekKonec = o.vek + 1;
     if (o.vekOdchodu && o.vekOdchodu < o.vek) o.vekOdchodu = o.vek;
     return o;

@@ -98,8 +98,17 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
               <div class="role"><button type="button" class="tl" id="inspUpravitPole">▦ Upravit pole…</button>
               <button type="button" class="tl tl-navod" data-navod="pole" title="Názorný návod">❔</button></div></div>`;
           }
-          if (u.occt) {
-            const o = u.occt, n = o.operace === 'skorepina' ? (o.plochy.length ? `otevřené plochy: ${o.plochy.length}` : 'uzavřená')
+          h += `<button type="button" class="tl siroke-tl" id="inspPostup" title="Kroky, ze kterých je těleso postavené – starší krok jde změnit a zbytek se přepočítá">🧱 Postup stavby…</button>`;
+          if (u.sitUprava) {
+            const s = u.sitUprava, ukos = s.typ === 'ukos';
+            h += `<div class="skupina"><div class="nadpis">${ukos ? 'Úkos stěn' : 'Odlehčený vnitřek'}</div>
+              <div class="pozn" id="inspSit">${ukos ? `<span>${M.mm(s.uhel, 2)}°</span> · <span>${s.plochy.length ? 'vybrané stěny: ' + s.plochy.length : 'všechny svislé stěny'}</span>`
+              : `<span>${M.VZORY_VYPLNE[s.vzor]}</span> · <span>buňka ${M.mm(s.bunka, 2)} mm</span> · <span>stěna ${M.mm(s.stena, 2)} mm</span> · <span>plášť ${M.mm(s.plast, 2)} mm</span>`}</div>
+              <div class="role"><button type="button" class="tl" id="inspSitUpravit">✎ Upravit…</button>
+              <button type="button" class="tl" id="inspSitOdebrat" title="Vrátit těleso bez úpravy">✕ Odebrat úpravu</button></div></div>`;
+          }
+          if (M.vrstvaUzlu(u)) {
+            const o = M.vrstvaUzlu(u), n = o.operace === 'skorepina' ? (o.plochy.length ? `otevřené plochy: ${o.plochy.length}` : 'uzavřená')
               : o.operace === 'odsazeni' ? (o.hodnota > 0 ? 'zvětšené' : 'zmenšené') : `hrany: ${o.hrany.length}`;
             const co = { zaobleni: 'Zaoblení r', srazeni: 'Sražení', skorepina: 'Skořepina, stěna', odsazeni: 'Odsazení stěn (offset)' }[o.operace];
             // hrany různé velikosti: všechny velikosti od největší (6 / 4 mm)
@@ -107,7 +116,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
             const txt = x => { const a = x.hodnota != null ? x.hodnota : o.hodnota; return [a, M.mm(a, 2) + (x.hodnota2 != null ? (o.operace === 'srazeni' ? '×' : '→') + M.mm(x.hodnota2, 2) : '')]; };
             const vel = [...new Map((o.hrany || []).map(txt).map(([a, t]) => [t, a]))].sort((x, y) => y[1] - x[1]).map(x => x[0]);
             const velikost = vel.length > 1 || (vel.length === 1 && vel[0] !== M.mm(o.hodnota, 2)) ? vel.join(' / ') : M.mm(o.hodnota, 2);
-            h += `<div class="skupina"><div class="nadpis">Přesná úprava <span class="pozn">(OpenCascade)</span></div>
+            h += `<div class="skupina"><div class="nadpis">Úprava tělesa</div>
               <div class="pozn" id="inspOcct">${co} ${o.operace === 'odsazeni' && o.hodnota > 0 ? '+' : ''}${velikost} mm · ${n}</div>
               <div class="role"><button type="button" class="tl" id="inspOcctUpravit">✎ Upravit…</button>
               <button type="button" class="tl" id="inspOcctOdebrat" title="Vrátit těleso bez úpravy">✕ Odebrat úpravu</button></div></div>`;
@@ -115,7 +124,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         }
         // parametry tvaru: čísla, volby (seznam), přepínače; u skici jen ty pro zvolený režim
         // průměr vlastního závitu jen u volby „Vlastní průměr“; vlastní okraje puzzle jen u volby „Vlastní“
-        const param = t.parametry.filter(d => (!d.rezim || d.rezim === u.param.rezim) && (!d.draha || d.draha === u.param.draha)
+        const param = t.parametry.filter(d => (!d.rezim || d.rezim === u.param.rezim) && (!d.draha || d.draha === u.param.draha) && (!d.jen || d.jen(u.param))
           && !(d.klic === 'prumer' && 'velikost' in u.param && u.param.velikost !== 'vlastni')
           && !(d.klic === 'hrany' && u.druh === 'puzzle' && u.param.vystupky !== 'vlastni'));
         if (param.length || u.druh === 'skica') {
@@ -133,8 +142,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
                   { krok: d.krok, des: d.cele ? 0 : 2, jednotka: d.jednotka || '', min: d.min, max: d.max, klic: 'param.' + d.klic })).join('')
             + (u.druh === 'skica' ? `<button type="button" class="tl siroke-tl" id="inspSkica">✏️ Upravit skicu</button>` : '')
             + (M.varovaniTazeni && M.varovaniTazeni(u) ? `<p class="dil-tip varovani-tazeni">⚠ ${esc(M.varovaniTazeni(u))}</p>` : '')
+            + (M.DILY && M.DILY[u.druh] && M.DILY[u.druh].stav ? `<p class="stav-dilu" id="inspStavDilu" aria-live="polite"></p>` : '')
             + (M.DILY && M.DILY[u.druh] && M.DILY[u.druh].tip ? `<p class="dil-tip">💡 ${esc(M.DILY[u.druh].tip)}</p>` : '')
-            + (u.vazba && M.protikusy(M.app.dok, u).length ? `<p class="vazba-info">🔗 Propojeno s: ${M.protikusy(M.app.dok, u).map(x => esc(x.nazev) + (x.zamceno ? ' (🔒 zamčený – nemění se)' : '')).join(', ')} – ${['krabice', 'vicko'].includes(u.druh) ? 'rozměry, stěna a zaoblení' : 'závit'} se mění spolu.
+            + (u.vazba && M.protikusy(M.app.dok, u).length ? `<p class="vazba-info">🔗 Propojeno s: ${M.protikusy(M.app.dok, u).map(x => esc(x.nazev) + (x.zamceno ? ' (🔒 zamčený – nemění se)' : '')).join(', ')} – ${['krabice', 'vicko'].includes(u.druh) ? 'rozměry, stěna a zaoblení se mění spolu' : /^zapadka/.test(u.druh) ? 'rozměry se mění spolu' : 'závit se mění spolu'}.
                 <button type="button" class="odkaz-tl" id="inspRozpojit">Zrušit propojení</button></p>` : '')
             + (u.druh === 'kolo' && u.param.druh !== 'vnitrni' ? `<button type="button" class="tl siroke-tl" id="inspProtikolo" title="Druhé kolo ve správné osové vzdálenosti, natočené tak, aby zuby zapadly">⚙ Přidat protikolo…</button>` : '')
             + `</div>`;
@@ -154,7 +164,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         // víc těles stejného druhu (dílky skládačky, šrouby…): společné parametry – změna platí pro všechna
         const druh = uzly[0].druh, td = uzly.every(x => x.druh === druh) && druh !== 'skica' && (M.TVARY[druh] || (M.DILY && M.DILY[druh]));
         if (td) {
-          const spol = td.parametry.filter(d => !d.odvozeny && !d.text && d.klic !== 'segmentu'
+          const spol = td.parametry.filter(d => !d.odvozeny && !d.text && d.klic !== 'segmentu' && (!d.jen || uzly.every(x => d.jen(x.param)))
             && !(d.klic === 'prumer' && 'velikost' in uzly[0].param && uzly.some(x => x.param.velikost !== 'vlastni')));
           if (spol.length) h += `<div class="skupina"><div class="nadpis">Společné parametry (${esc(td.nazev)})</div>`
             + spol.map(d => d.volby
@@ -307,8 +317,26 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (tlPole) tlPole.onclick = () => M.upravPole(u.id);
       const tlOcct = karta.querySelector('#inspOcctUpravit');
       if (tlOcct) {
-        tlOcct.onclick = () => u.occt.operace === 'odsazeni' ? M.otevriOdsazeni() : M.otevriUpravuHran(u.occt.operace);
+        tlOcct.onclick = () => { const o = M.vrstvaUzlu(u).operace; if (o === 'odsazeni') M.otevriOdsazeni(); else M.otevriUpravuHran(o); };
         karta.querySelector('#inspOcctOdebrat').onclick = () => M.odeberUpravu(u.id);
+      }
+      const tlPost = karta.querySelector('#inspPostup');
+      if (tlPost) tlPost.onclick = () => M.otevriPostup();
+      const tlSit = karta.querySelector('#inspSitUpravit');
+      if (tlSit) {
+        tlSit.onclick = () => u.sitUprava.typ === 'ukos' ? M.otevriUkos() : M.otevriVypln();
+        karta.querySelector('#inspSitOdebrat').onclick = () => {
+          const k = M.postupUzlu(u).find(x => x.klic === u.id + '.sit');
+          let dok = M.odeberKrok(M.app.dok, k);
+          // obal, který vznikl jen kvůli úpravě, zmizí – těleso pod ním (i s vlastním zaoblením) je zase navrchu, se stejným id
+          const n = M.najdiUzel(dok, u.id);
+          if (n && n.deti.length === 1 && !n.occt && !n.vypnuto && !n.pole && !(n.promenne && n.promenne.length) && !u.zamceno && /\((?:[^()]*, )?(?:zaoblení|sražení|skořepina|odsazení|úkos|odlehčení)\)$/.test(u.nazev)) {
+            const r = M.rozdelSkupiny(dok, [u.id]);
+            if (r.ids.length === 1) dok = Object.assign({}, r.dok, { uzly: r.dok.uzly.map(x => x.id === r.ids[0] ? Object.assign({}, x, { id: u.id }) : x) });
+          }
+          M.zmenDokument(dok, u.sitUprava.typ === 'ukos' ? 'Odebrat úkos' : 'Odebrat odlehčení');
+          M.nastavVyber([u.id]);
+        };
       }
       const tlOpr = karta.querySelector('#inspOpravit');
       if (tlOpr) tlOpr.onclick = () => M.opravSitUzlu(u.id);
@@ -376,6 +404,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (!i_aktivni && document.activeElement === p.input) continue;
         p.input.value = M.mm(p.cti(u), p.des);
         p.input.disabled = zamceno;
+      }
+      const stavDilu = karta.querySelector('#inspStavDilu');
+      if (stavDilu && M.DILY[u.druh].stav) {
+        // výpočet z parametrů dílu (ohyb jazýčku západky)
+        const s = M.DILY[u.druh].stav(u.param), text = (s.ok ? '✓ ' : '⚠ ') + s.text;
+        if (stavDilu.textContent !== text) stavDilu.textContent = text;
+        stavDilu.classList.toggle('spatny', !s.ok);
       }
       karta.querySelectorAll('[data-pdil]').forEach(el => {
         const p = u.promenne && u.promenne[+el.dataset.pdil];
@@ -515,8 +550,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Inspektor se staví znovu, když se změní výběr, druh nebo režim skici. */
     function klicInspektoru() {
       const u = M.vybraneUzly()[0];
-      return M.app.vyber.join(',') + '|' + (M.app.vyber.length > 1 ? M.vybraneUzly().map(x => x.druh + (x.param && x.param.velikost === 'vlastni' ? 'v' : '')).join(',') : '') + '|' + (M.app.vyber.length === 1 && u ? u.druh + (u.druh === 'skica' ? u.param.rezim + (u.param.rezim === 'tazeni' ? u.param.draha + (M.varovaniTazeni ? M.varovaniTazeni(u) || '' : '') : '') : '')
-        + (u.param && u.param.velikost === 'vlastni' ? '|vlastni' : '') + (u.param && u.param.vystupky === 'vlastni' ? '|vlastniOkraje' : '') + (u.druh === 'sit' ? u.zdroj : '') + (u.druh === 'skupina' ? JSON.stringify(u.occt) + (u.promenne || []).map(p => p.jmeno + (p.popis || '')).join(',') : '')
+      return M.app.vyber.join(',') + '|' + (M.app.vyber.length > 1 ? M.vybraneUzly().map(x => x.druh + (x.param && x.param.velikost === 'vlastni' ? 'v' : '') + (x.druh === 'kapsa' ? x.param.vyrobek + x.param.poloha : '')).join(',') : '') + '|' + (M.app.vyber.length === 1 && u ? u.druh + (u.druh === 'skica' ? u.param.rezim + (u.param.rezim === 'tazeni' ? u.param.draha + (M.varovaniTazeni ? M.varovaniTazeni(u) || '' : '') : '') : '')
+        + (u.param && u.param.velikost === 'vlastni' ? '|vlastni' : '') + (u.druh === 'kapsa' ? '|' + u.param.vyrobek + u.param.poloha : '') + (u.param && u.param.vystupky === 'vlastni' ? '|vlastniOkraje' : '') + (u.druh === 'sit' ? u.zdroj : '') + (u.druh === 'skupina' ? JSON.stringify(M.vrstvaUzlu(u)) + (u.sitUprava ? JSON.stringify(u.sitUprava) : '') + (u.promenne || []).map(p => p.jmeno + (p.popis || '')).join(',') : '')
         + (u.vazba ? '|' + u.vazba + M.protikusy(M.app.dok, u).map(x => x.nazev + (x.zamceno ? '🔒' : '')).join(',') : '') : '');
     }
 

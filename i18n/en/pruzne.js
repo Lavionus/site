@@ -318,7 +318,7 @@ I18N.pridej('en', {
   'Krabička na drobnosti s pantem': 'Hinged box for small items',
   '50 × 30 × 19 mm, PP, víčko s osazením': '50 × 30 × 19 mm, PP, lid with lip',
   'Krabička na léky (PETG)': 'Pill box (PETG)',
-  'nízká, tenký pant 0,4 mm': 'low, thin 0.4 mm hinge',
+  '40 × 25 × 28 mm, tenký pant 0,4 mm': '40 × 25 × 28 mm, thin 0.4 mm hinge',
   'L 60, h 3, t 0,8 mm, PETG': 'L 60, h 3, t 0.8 mm, PETG',
   'Šipková spona do panelu 2 mm': 'Arrow clip for a 2 mm panel',
   'nerozebíratelná, PETG': 'permanent, PETG',

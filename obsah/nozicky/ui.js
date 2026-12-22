@@ -93,7 +93,10 @@
     nahled.stav.uhel = p.tisk.previs;
     if (w) {
       const t0 = performance.now();
-      try { model = NOZ.postav(w, p); chybaStavby = null; } catch (e) { model = null; chybaStavby = e.message; }
+      try { model = NOZ.postav(w, p); chybaStavby = null; } catch (e) {
+        // když rozměry nejdou dohromady, vysvětlí to kontrola – hláška geometrického jádra by jen mátla
+        model = null; chybaStavby = NOZ.kontroly(p).some(x => x.uroven === 'chyba') ? 'opravte chybu v záložce Kontrola' : e.message;
+      }
       stavMs = performance.now() - t0;
       if (model) nahled.nastav(model);
     }
@@ -132,7 +135,7 @@
   }
   function vypisKontroly() {
     const H = NOZ.kontroly(p).map(x => Object.assign({}, x, { pole: x.pole ? [x.pole] : [] }));
-    app.hlaseni(H, { chybaStavby: chybaJadra || (chybaStavby ? 'Díl nelze sestavit: ' + chybaStavby : ''), boxy: ['boxVstup', 'boxVystup'] });
+    app.hlaseni(H, { chybaStavby: chybaJadra || (chybaStavby ? 'Díl nelze sestavit – ' + chybaStavby + '.' : ''), boxy: ['boxVstup', 'boxVystup'] });
   }
 
   /* ---------- výsledky ---------- */

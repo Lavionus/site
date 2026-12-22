@@ -151,7 +151,9 @@
     } else {
       const Rf = n.tvar === 'kuzel' ? n.d2 / 2 : Rm;
       const c = Math.min(n.srazeni, H * 0.8, Rf * 0.8);
-      if (c > 0.01) { pts.push([Rf + (Rm - Rf) * c / H, H - c]); pts.push([Rf - c, H]); } else pts.push([Rf, H]);
+      // u kužele zúženého k podlaze je sražení o něco vyšší, aby mělo přesně 45° (jinak by se u nožičky s čepem tisklo do převisu)
+      const sk = Math.max(0, (Rm - Rf) / H), cz = Math.min(H * 0.9, c / (1 - Math.min(0.8, sk)));
+      if (c > 0.01) { pts.push([Rf + (Rm - Rf) * cz / H, H - cz]); pts.push([Rf - c, H]); } else pts.push([Rf, H]);
     }
     pts.push([0, H]);
     return pts;

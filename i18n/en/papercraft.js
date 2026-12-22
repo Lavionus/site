@@ -269,4 +269,11 @@ I18N.pridej('en', {
   'nebo': 'or',
   'znovu,': 'redo,',
   'spojit,': 'join,',
+  'číslo se vytiskne na chlopeň a po slepení není vidět': 'the number is printed on the tab and is hidden after gluing',
+  'čísla na chlopně': 'numbers on tabs',
+  'k číslu dílu vytiskne i krok lepení': 'also prints the gluing step next to the part number',
+  'pořadí lepení u dílů': 'gluing order on parts',
+  'Čísla spojů jdou po sobě tak, jak se model lepí: 1, 2, 3…': 'Joint numbers follow the order in which the model is glued: 1, 2, 3…',
+  'SVG pro řezací plotr / laser: vrstvy řez, ohyb hora, ohyb údolí, tisk': 'SVG for a cutting plotter / laser: layers cut, mountain fold, valley fold, print',
+  'díl {n} · krok {k}': 'part {n} · step {k}',
 });

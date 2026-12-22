@@ -488,4 +488,10 @@ I18N.pridej('en', {
   '{P}: {n}× ostrý vnitřní kout obrysu šablony (poloměr < {Rv} mm = poloměr {nazev}): {nazev2} do koutu nedosáhne a řez tam zůstane zaoblený ({mista}). Kouty tvaru zaoblete na ≥ {Rf} mm.': '{P}: {n}× sharp inside corner on the template outline (radius < {Rv} mm = {nazev} radius): the {nazev2} cannot reach the corner and the cut stays rounded there ({mista}). Round the shape\'s inside corners to ≥ {Rf} mm.',
   '{P}: {n}× ostrý vnitřní roh otvoru šablony (poloměr < {Rv} mm = poloměr {nazev}): {nazev2} do rohu nedosáhne a kapsa tam bude zaoblená ({mista}). Rohy tvaru zaoblete na ≥ {Rf} mm, nebo je dočistěte dlátem.': '{P}: {n}× sharp inside corner in the template opening (radius < {Rv} mm = {nazev} radius): the {nazev2} cannot reach the corner and the pocket will be rounded there ({mista}). Round the shape\'s corners to ≥ {Rf} mm, or clean them up with a chisel.',
   '{P}: {nazev} se do otvoru šablony nevejde – tvar je užší než průměr frézy.': '{P}: the {nazev} does not fit into the template opening – the shape is narrower than the bit diameter.',
+  'Díl {id} nelze vyrobit: {lozisko} Ø{Dv} s frézou Ø{Df} se do tvaru nevejde – zvolte menší frézu nebo větší tvar.': 'Part {id} cannot be made: {lozisko} Ø{Dv} with bit Ø{Df} does not fit the shape – choose a smaller bit or a larger shape.',
+  '{o} mm': '{o} mm',
+  '{max2} mm': '{max2} mm',
+  'lišta {distancni})': 'spacer {distancni})',
+  '{celkem2} šablon + strana s výpočtem a kusovníkem.{listy}': '{celkem2} of templates + a page with the calculation and parts list.{listy}',
+  'Díl {w} × {h} mm by se rozdělil na {n} kusů – na tisk je příliš velký. Zvětšete tiskovou plochu, nebo ho vyřízněte z desky podle DXF.': 'Part {w} × {h} mm would be split into {n} pieces – too large for printing. Increase the print bed size or cut it from sheet material using the DXF.',
 });

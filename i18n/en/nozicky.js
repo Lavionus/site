@@ -396,4 +396,6 @@ I18N.pridej('en', {
   'průměr 1,75 mm, se zadanou výplní': '1.75 mm diameter, with the set infill',
   'Geometrické jádro se nenačetlo (': 'The geometry kernel failed to load (',
   'Kontroly fungují, náhled a export ne.': 'Checks work, preview and export do not.',
+  'opravte chybu v záložce Kontrola': 'fix the error on the Check tab',
+  'Díl nelze sestavit – {chybaStavby}.': 'The part cannot be built – {chybaStavby}.',
 });

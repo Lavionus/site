@@ -254,7 +254,6 @@ I18N.pridej('en', {
   'Krabička na drobnosti s pantem': null,
   '50 × 30 × 19 mm, PP, víčko s osazením': null,
   'Krabička na léky (PETG)': null,
-  'nízká, tenký pant 0,4 mm': null,
   'L 60, h 3, t 0,8 mm, PETG': null,
   'Šipková spona do panelu 2 mm': null,
   'nerozebíratelná, PETG': null,
@@ -272,4 +271,5 @@ I18N.pridej('en', {
   'Soubor není platný JSON: {message}': null,
   'Soubor není projekt pružného mechanismu (chybí "format": "webapp_pruzne").': null,
   'Nepodporovaná verze projektu {verze}.': null,
+  '40 × 25 × 28 mm, tenký pant 0,4 mm': '40 × 25 × 28 mm, thin 0.4 mm hinge',
 });

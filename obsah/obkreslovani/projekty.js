@@ -1,5 +1,5 @@
 /* Obkreslování kamerou – úložiště v IndexedDB: rozpracovaná předloha a pojmenované projekty.
-   Databáze 'webapp_obkreslovani': store 'predlohy' (klíč 'posledni' = Blob), store 'projekty' (keyPath id). */
+   Databáze 'webapp_obkreslovani': store 'predlohy' (klíč 'posledni' = Blob, 'kroky' = postup kreslení), store 'projekty' (keyPath id). */
 (function () {
   'use strict';
   let spojeni = null;
@@ -41,6 +41,10 @@
     async posledni() { try { return await operace('predlohy', 'readonly', s => s.get('posledni')); } catch (e) { return null; } },
     async ulozPosledni(blob) { try { await operace('predlohy', 'readwrite', s => s.put(blob, 'posledni')); } catch (e) { /* plné úložiště – nevadí */ } },
     async smazPosledni() { try { await operace('predlohy', 'readwrite', s => s.delete('posledni')); } catch (e) { /* nic */ } },
+
+    /** Postup kreslení po krocích k rozpracované předloze: { nazev, i, w, h, seznam: [{ nazev, svg }] } nebo null. */
+    async kroky() { try { return await operace('predlohy', 'readonly', s => s.get('kroky')); } catch (e) { return null; } },
+    async ulozKroky(k) { try { await operace('predlohy', 'readwrite', s => k ? s.put(k, 'kroky') : s.delete('kroky')); } catch (e) { /* nic */ } },
 
     async seznam() {
       const vse = await operace('projekty', 'readonly', s => s.getAll());

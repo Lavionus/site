@@ -1058,18 +1058,18 @@
     const m = 2, W = B[2] - B[0] + 2 * m, H = B[3] - B[1] + 2 * m, X = x => n(x - B[0] + m), Y = y => n(B[3] - y + m);
     const rez = cary.map(({ c, z }) => `<${z ? 'polygon' : 'polyline'} points="${c.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`).join('');
     const pop = popisky.map(q => `<text x="${X(q.x)}" y="${Y(q.y)}" font-size="4" text-anchor="middle">${q.t}</text>`).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(W)}mm" height="${n(H)}mm" viewBox="0 0 ${n(W)} ${n(H)}">`
-      + `<g id="REZ" fill="none" stroke="#ff0000" stroke-width="0.1">${rez}</g><g id="POPIS" fill="#0000ff" font-family="Arial">${pop}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${n(W)}mm" height="${n(H)}mm" viewBox="0 0 ${n(W)} ${n(H)}">`
+      + `<g id="TISK" inkscape:groupmode="layer" inkscape:label="TISK" fill="#000000" font-family="Arial">${pop}</g><g id="REZ" inkscape:groupmode="layer" inkscape:label="REZ" fill="none" stroke="#ff0000" stroke-width="0.1">${rez}</g></svg>`;
   }
   function dxfObrysy(p, o, rezim = 'skladanka') {
     const L = [], g = (c, v) => L.push(String(c), String(v)), n = x => (Math.round(x * 10000) / 10000).toString();
     g(0, 'SECTION'); g(2, 'HEADER'); g(9, '$INSUNITS'); g(70, 4); g(0, 'ENDSEC');
     g(0, 'SECTION'); g(2, 'TABLES'); g(0, 'TABLE'); g(2, 'LAYER'); g(70, 2);
-    for (const [jm, bar] of [['REZ', 1], ['POPIS', 5]]) { g(0, 'LAYER'); g(2, jm); g(70, 0); g(62, bar); g(6, 'CONTINUOUS'); }
+    for (const [jm, bar] of [['REZ', 1], ['TISK', 7]]) { g(0, 'LAYER'); g(2, jm); g(70, 0); g(62, bar); g(6, 'CONTINUOUS'); }
     g(0, 'ENDTAB'); g(0, 'ENDSEC'); g(0, 'SECTION'); g(2, 'ENTITIES');
     const kresli = (c, z) => { g(0, 'POLYLINE'); g(8, 'REZ'); g(66, 1); g(70, z ? 1 : 0); g(10, 0); g(20, 0); g(30, 0); for (const q of c) { g(0, 'VERTEX'); g(8, 'REZ'); g(10, n(q[0])); g(20, n(q[1])); g(30, 0); } g(0, 'SEQEND'); g(8, 'REZ'); };
     if (rezim === 'skladanka') for (const c of rezneCary(o)) kresli(c, false);
-    else for (const d of obrysyDilku(p, o)) { kresli(d.P, true); g(0, 'TEXT'); g(8, 'POPIS'); g(10, n(d.c[0])); g(20, n(d.c[1])); g(30, 0); g(40, 3); g(1, String(d.cislo)); }
+    else for (const d of obrysyDilku(p, o)) { kresli(d.P, true); g(0, 'TEXT'); g(8, 'TISK'); g(10, n(d.c[0])); g(20, n(d.c[1])); g(30, 0); g(40, 3); g(1, String(d.cislo)); }
     g(0, 'ENDSEC'); g(0, 'EOF');
     return L.join('\n') + '\n';
   }

@@ -138,7 +138,7 @@
   }
 
   // "K5:13" → "kniha V, 13. Únik" (nebo název povídky); "0" → ""
-  const RIM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const RIM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
   function popisMista(token, data) {
     if (!token || token === '0') return '';
     if (token.startsWith('P:')) {

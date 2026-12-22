@@ -1,7 +1,7 @@
 /* ============================================================
    sliceform/vystup.js – výstupy řezného plánu bez DOM:
    SVG desky (náhled se třídami dílů i soubor pro laser/plotr ve vrstvách
-   „rez“ a „gravir“, 1:1 v mm), DXF R12 (vrstvy REZ, GRAVIR, DESKA),
+   REZ a TISK, 1:1 v mm), DXF R12 (vrstvy REZ, TISK, POMOCNE),
    PDF přes jsPDF – deska na stranu 1:1 nebo rozdělená na listy A4/A3
    s přesahem a značkami, volitelně s návodem a kusovníkem.
    Souřadnice desky v mm, osa y dolů. V prohlížeči window.SLF_VYSTUP.
@@ -36,7 +36,7 @@
   const cestaCara = c => 'M' + c.map(q => F(q[0]) + ' ' + F(q[1])).join('L');
 
   /**
-   * SVG jedné desky. volby.vrstvy = soubor pro laser/plotr (červený řez, modrý gravír, vlasová čára);
+   * SVG jedné desky. volby.vrstvy = soubor pro laser/plotr (společné vrstvy: REZ červeně, TISK = gravír černě, POMOCNE = deska);
    * jinak náhled: bílá deska, díly vyplněné barvou sady, skupiny <g class="dil" data-id>.
    */
   function svgDesky(v, di, volby = {}) {
@@ -46,11 +46,11 @@
     if (volby.vrstvy) {
       const sir = volby.sirkaCary || 0.1;
       s.push(`<title>${esc((v.p.nazev || 'sliceform') + ' – deska ' + (di + 1) + '/' + v.rozmisteni.desky.length)}</title>`);
-      s.push(`<g id="deska" inkscape:groupmode="layer" inkscape:label="Deska (neřezat)" style="display:${volby.deska ? 'inline' : 'none'}"><rect x="0" y="0" width="${F(W)}" height="${F(H)}" fill="none" stroke="#999999" stroke-width="${sir}"/></g>`);
-      s.push(`<g id="gravir" inkscape:groupmode="layer" inkscape:label="Gravír" fill="none" stroke="#0000ff" stroke-width="${sir}" stroke-linecap="round" stroke-linejoin="round">`);
+      s.push(`<g id="POMOCNE" inkscape:groupmode="layer" inkscape:label="POMOCNE" style="display:${volby.deska ? 'inline' : 'none'}"><rect x="0" y="0" width="${F(W)}" height="${F(H)}" fill="none" stroke="#999999" stroke-width="${sir}"/></g>`);
+      s.push(`<g id="TISK" inkscape:groupmode="layer" inkscape:label="TISK" fill="none" stroke="#000000" stroke-width="${sir}" stroke-linecap="round" stroke-linejoin="round">`);
       for (const d of prv) if (d.gravir.length) s.push(`<path data-id="${esc(d.id)}" d="${d.gravir.map(cestaCara).join('')}"/>`);
       s.push('</g>');
-      s.push(`<g id="rez" inkscape:groupmode="layer" inkscape:label="Řez" fill="none" stroke="#ff0000" stroke-width="${sir}">`);
+      s.push(`<g id="REZ" inkscape:groupmode="layer" inkscape:label="REZ" fill="none" stroke="#ff0000" stroke-width="${sir}">`);
       for (const d of prv) s.push(`<path data-id="${esc(d.id)}" d="${d.rez.map(cestaSm).join('')}"/>`);
       s.push('</g></svg>');
       return s.join('\n');
@@ -68,23 +68,23 @@
     return s.join('');
   }
 
-  /** DXF R12: desky vedle sebe (mezera 20 mm), vrstvy REZ (červená), GRAVIR (modrá), DESKA (šedá). Osa y nahoru. */
+  /** DXF R12: desky vedle sebe (mezera 20 mm), vrstvy REZ (červená), TISK (gravír), POMOCNE (deska). Osa y nahoru. */
   function dxf(v) {
     const L = [], kod = (c, x) => { L.push(String(c)); L.push(String(x)); };
     const W = v.arch.w, H = v.arch.h;
     kod(0, 'SECTION'); kod(2, 'HEADER'); kod(9, '$INSUNITS'); kod(70, 4); kod(9, '$MEASUREMENT'); kod(70, 1); kod(0, 'ENDSEC');
     kod(0, 'SECTION'); kod(2, 'TABLES'); kod(0, 'TABLE'); kod(2, 'LAYER'); kod(70, 3);
-    for (const [n, c] of [['REZ', 1], ['GRAVIR', 5], ['DESKA', 8]]) { kod(0, 'LAYER'); kod(2, n); kod(70, 0); kod(62, c); kod(6, 'CONTINUOUS'); }
+    for (const [n, c] of [['REZ', 1], ['TISK', 7], ['POMOCNE', 8]]) { kod(0, 'LAYER'); kod(2, n); kod(70, 0); kod(62, c); kod(6, 'CONTINUOUS'); }
     kod(0, 'ENDTAB'); kod(0, 'ENDSEC');
     kod(0, 'SECTION'); kod(2, 'ENTITIES');
     const usecka = (vr, a, b, dx) => { kod(0, 'LINE'); kod(8, vr); kod(10, F(a[0] + dx)); kod(20, F(H - a[1])); kod(30, 0); kod(11, F(b[0] + dx)); kod(21, F(H - b[1])); kod(31, 0); };
     v.rozmisteni.desky.forEach((_, di) => {
       const dx = di * (W + 20);
       const r = [[0, 0], [W, 0], [W, H], [0, H]];
-      for (let k = 0; k < 4; k++) usecka('DESKA', r[k], r[(k + 1) % 4], dx);
+      for (let k = 0; k < 4; k++) usecka('POMOCNE', r[k], r[(k + 1) % 4], dx);
       for (const d of prvkyDesky(v, di)) {
         for (const sm of d.rez) for (let k = 0; k < sm.length; k++) usecka('REZ', sm[k], sm[(k + 1) % sm.length], dx);
-        for (const c of d.gravir) for (let k = 1; k < c.length; k++) usecka('GRAVIR', c[k - 1], c[k], dx);
+        for (const c of d.gravir) for (let k = 1; k < c.length; k++) usecka('TISK', c[k - 1], c[k], dx);
       }
     });
     kod(0, 'ENDSEC'); kod(0, 'EOF');

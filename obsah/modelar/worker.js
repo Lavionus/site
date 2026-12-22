@@ -10,7 +10,7 @@
    ho načte importScripts i v prohlížečích bez import() ve workeru. */
 /* global importScripts, MDL */
 importScripts('../lib/three.0.160.0.min.js', 'spolecne.js', 'jadro/sit.js', 'jadro/tvary.js',
-  'jadro/model.js', 'jadro/skica.js', 'jadro/vazby.js', 'jadro/tazeni.js', 'jadro/dily.js', 'jadro/booleany.js', 'jadro/vykres.js', 'jadro/zjednoduseni.js', '../lib/manifold/manifold.klasicky.js');
+  'jadro/model.js', 'jadro/skica.js', 'jadro/vazby.js', 'jadro/tazeni.js', 'jadro/dily.js', 'jadro/spoje.js', 'jadro/kapsy.js', 'jadro/drzak.js', 'jadro/naSiti.js', 'jadro/booleany.js', 'jadro/vykres.js', 'jadro/zjednoduseni.js', '../lib/manifold/manifold.klasicky.js');
 
 let B = null, chybaStartu = null;
 const pripraveno = (async () => {
@@ -51,6 +51,18 @@ self.onmessage = async e => {
     if (typ === 'barvy') {
       const casti = B.vysledekPodleBarev(uzel).map(c => ({ barva: c.barva, poz: c.sit.poz, idx: c.sit.idx, objem: c.objem }));
       self.postMessage({ id, ok: true, casti }, casti.flatMap(c => [c.poz.buffer, c.idx.buffer]));
+      return;
+    }
+    if (typ === 'uprava') {
+      // skořepina nebo odsazení na síti (jadro/naSiti.js), když je nezvládlo přesné jádro
+      const r = B.upravaNaSiti(uzel, e.data.volby);
+      self.postMessage({ id, ok: true, poz: r.poz, idx: r.idx, objem: r.objem }, [r.poz.buffer, r.idx.buffer]);
+      return;
+    }
+    if (typ === 'luzko') {
+      // lůžko držáku podle předmětu (jadro/drzak.js)
+      const l = B.luzko(uzel, e.data.volby);
+      self.postMessage({ id, ok: true, luzko: l }, [l.sit.poz.buffer, l.sit.idx.buffer]);
       return;
     }
     if (typ !== 'skupina') throw new Error('neznámý požadavek ' + typ);

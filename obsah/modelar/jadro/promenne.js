@@ -167,8 +167,17 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }
     if (n.deti) {
       const r2 = n.promenne && n.promenne.length ? M.vyhodnotPromenne(n.promenne, rozsah).hodnoty : rozsah;
-      const deti = n.deti.map(d => prepocitejUzel(d, r2, chyby));
-      if (deti.some((d, i) => d !== n.deti[i])) n = M.prestavSkupinu(n, deti);
+      let deti = n.deti.map(d => prepocitejUzel(d, r2, chyby));
+      if (deti.some((d, i) => d !== n.deti[i])) {
+        // díry jdou se stěnami změněných dílů (jako při ruční úpravě); díra, kterou změnil vlastní vzorec, zůstává
+        const vlastni = new Set(deti.filter((d, i) => d !== n.deti[i] && d.role === 'dira').map(d => d.id));
+        n.deti.forEach((s, i) => {
+          if (deti[i] === s || s.role === 'dira') return;
+          const po = M.dirySDilem(deti, s, deti[i]);
+          deti = po.map((d, j) => vlastni.has(d.id) ? deti[j] : d);
+        });
+        n = M.prestavSkupinu(n, deti);
+      }
     }
     return n;
   }
@@ -179,7 +188,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const rozsah = M.hodnotyPromennych(dok), chyby = [];
     let zmenenych = 0;
     const uzly = dok.uzly.map(u => { const n = prepocitejUzel(u, rozsah, chyby); if (n !== u) zmenenych++; return n; });
-    return { dok: zmenenych ? Object.assign({}, dok, { uzly }) : dok, chyby, zmenenych };
+    // vyryté popisky s hodnotou proměnné nebo rozměrem (jadro/kapsy.js)
+    const p = M.aktualizujPopisky ? M.aktualizujPopisky(zmenenych ? Object.assign({}, dok, { uzly }) : dok) : { dok: zmenenych ? Object.assign({}, dok, { uzly }) : dok, zmenenych: 0 };
+    return { dok: p.dok, chyby, zmenenych: zmenenych + p.zmenenych };
   };
 
   /** Dokument s novými proměnnými projektu a přepočtenými vzorci. */
@@ -207,10 +218,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (u.promenne) n = Object.assign({}, n, { promenne: pp(u.promenne) });
       if (u.druh === 'skica' && u.param.vazby) n = Object.assign({}, n, { param: Object.assign({}, n.param, { vazby: u.param.vazby.map(v => v.vyraz ? Object.assign({}, v, { vyraz: f(v.vyraz) }) : v) }) });
       if (u.deti) n = Object.assign({}, n, { deti: u.deti.map(uzel) });
+      if (u.vypnuto && u.vypnuto.deti) n = M.mapujVypnuteDeti(n, uzel);
       return n === u ? u : M.normalizujUzel(n);
     };
     const d = Object.assign({}, dok, { uzly: dok.uzly.map(uzel) });
     if (dok.promenne) d.promenne = pp(dok.promenne);
+    if (dok.varianty) d.varianty = dok.varianty.map(v => Object.assign({}, v, { hodnoty: Object.fromEntries(Object.entries(v.hodnoty).map(([k, x]) => [k, f(x)])) }));
     return d;
   }
   const nahradJmeno = (text, stare, nove) => String(text).replace(/[\p{L}_][\p{L}\p{N}_]*/gu, (m, i, s) =>
@@ -224,6 +237,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       throw new Error(`proměnná „${nove}“ už existuje`);
     const d = prepisVyrazy(dok, t => nahradJmeno(t, s, nove));
     d.promenne = (d.promenne || []).map(p => p.jmeno.toLowerCase() === s ? Object.assign({}, p, { jmeno: nove }) : p);
+    if (d.varianty && M.variantySPrejmenovanou) d.varianty = M.variantySPrejmenovanou(d.varianty, s, nove);
     return d;
   };
 
@@ -253,10 +267,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (!n.vzorce) delete n.vzorce;
       }
       if (u.deti) n = Object.assign({}, n, { deti: u.deti.map(zjednodus) });
+      if (u.vypnuto && u.vypnuto.deti) n = M.mapujVypnuteDeti(n, zjednodus);
       return n === u ? u : M.normalizujUzel(n);
     };
     d = Object.assign({}, d, { uzly: d.uzly.map(zjednodus) });
     if (!d.promenne.length) delete d.promenne;
+    if (d.varianty && M.variantySPrejmenovanou) d.varianty = M.variantySPrejmenovanou(d.varianty, s, null);
     return d;
   };
 
@@ -268,6 +284,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (u.vzorce) Object.values(u.vzorce).forEach(pridej);
       if (u.druh === 'skica' && u.param.vazby) u.param.vazby.forEach(v => v.vyraz && pridej(v.vyraz));
       if (u.deti) u.deti.forEach(uzel);
+      if (u.vypnuto && u.vypnuto.deti) u.vypnuto.deti.forEach(x => uzel(x.uzel));
     };
     uzly.forEach(uzel);
     return [...out];

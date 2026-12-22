@@ -396,4 +396,7 @@ I18N.pridej('en', {
   'Chybí parsery STL/OBJ (papercraft/jadro.js).': 'STL/OBJ parsers are missing (papercraft/jadro.js).',
   '{n} drážek': '{n} slots',
   'Srdce – žebra na dvou tyčích': 'Heart – ribs on two rods',
+  'vrstvy REZ, TISK': 'layers REZ (cut), TISK (print)',
+  'Paprsek odpaří pruh široký 0,1–0,25 mm (kerf). Obrys se proto v souboru posune o půl kerfu ven a drážka je v souboru o kerf užší – po řezu mají díl i drážka správný rozměr. SVG i DXF mají vrstvy': 'The beam burns away a strip 0.1–0.25 mm wide (kerf). The outline in the file is therefore offset outwards by half the kerf and the slot is narrower by the kerf – after cutting both part and slot have the right size. SVG and DXF have the layers',
+  'černě – popisky a rysky, gravírovat malým výkonem nebo kreslit perem).': 'black – labels and marks, engrave at low power or draw with a pen).',
 });

@@ -181,12 +181,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     S.prikazy = M.vytvorPrikazy(S);
     const stavRezim = $('stavRezim');
     const ukazRezim = () => {
-      stavRezim.textContent = M.app.rezim === 'rovina' ? 'Klikni na stěnu tělesa pro pracovní rovinu (vedle = deska, Esc = zpět)'
+      const nastroj = M.nastrojeNaPlose && M.nastrojeNaPlose[M.app.rezim];
+      stavRezim.textContent = nastroj ? nastroj.text : M.app.rezim === 'rovina' ? 'Klikni na stěnu tělesa pro pracovní rovinu (vedle = deska, Esc = zpět)'
         : M.app.rezim === 'plochou' ? 'Klikni na stěnu, která má ležet dole (Esc = zpět)'
         : M.app.rezim === 'textNaPlochu' ? 'Text: klikni na těleso, kam patří střed textu – nalepí se i na zaoblenou plochu (Esc = zpět)'
         : M.app.rezim === 'magnet' ? 'Magnet: klikni na plochu tělesa, kterou chceš přisadit (Esc = zpět)'
         : M.app.rezim === 'poleKrivka' ? 'Pole: klikni na rovnou plochu kousek od okraje, podél kterého mají být kopie (Esc = zpět do okna)'
         : M.app.rezim === 'magnet2' ? 'Magnet: teď klikni na plochu, ke které se má přisadit – dosedne tam středem (Esc = zrušit)'
+        : M.app.rezim === 'vyztuha' ? 'Výztuha: klikni na první stěnu koutu (Esc = zpět)'
+        : M.app.rezim === 'vyztuha2' ? 'Výztuha: teď klikni na druhou stěnu koutu (Esc = zrušit)'
+        : M.app.rezim === 'ukosPlochy' ? 'Úkos: klikej na stěny, které se mají naklonit; další klik stěnu vrátí (Esc = zrušit)'
         : M.app.rezim === 'vzorDer' ? 'Klikni na rovnou plochu tělesa, do které se vyvrtají díry (Esc = zpět)'
         : M.app.rezim === 'skicaNaPlose' ? 'Klikni na rovnou plochu tělesa – otevře se skica na ní (Esc = zpět)'
         : M.app.rezim === 'kapsaNaPlose' ? 'Klikni na rovnou plochu tělesa – nakreslíš tvar kapsy nebo otvoru (Esc = zpět)'
@@ -234,12 +238,21 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     M.vytvorTisk(S, S.telesa);
     M.vytvorKoty(S);
     M.vytvorPromenne();
+    M.vytvorVarianty();
     M.vytvorSestavu(S);
     M.vytvorZjednoduseni();
     M.vytvorObrazek(S);
     M.vytvorTazeni();
     M.vytvorRychleKoty(S);
     M.vytvorMagnet(S, S.telesa);
+    M.vytvorNaSiti(S);
+    M.vytvorVyztuhu(S);
+    M.vytvorPostup(S);
+    M.vytvorKapsy(S);
+    M.vytvorPopisky(S);
+    M.vytvorSroubovani(S);
+    M.vytvorVyrez(S);
+    M.vytvorDrzak(S);
     M.vytvorSkupinu(S, S.telesa);
     if (M.vytvorPrurez) M.vytvorPrurez(S, S.telesa);
     if (M.vytvorOpravu) M.vytvorOpravu();

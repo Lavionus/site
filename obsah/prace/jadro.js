@@ -11,7 +11,9 @@
   }
 
   function dnesDny(datum) {
-    return Math.floor((datum ? new Date(datum) : new Date()).getTime() / DEN_MS);
+    if (datum) return Math.floor(new Date(datum).getTime() / DEN_MS);
+    const d = new Date();   // místní datum (po půlnoci platí nový den hned, ne až od jedné)
+    return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DEN_MS);
   }
 
   function datumZDnu(d) {
@@ -70,7 +72,7 @@
     q: '', kraj: '', okres: '', domov: null, okruh: 0, celaCR: true,
     isco: '', obor: 0, mzda: 0, nadMinimum: false, vzdelani: -1, smennost: [], vztahy: 0,
     vhodnost: 0, vyhody: 0, priznaky: 0, bezAgentur: false, bezAnonymnich: false,
-    nove: 0, jazyky: null, razeni: 'nove',
+    nove: 0, jazyky: null, jen: '', razeni: 'nove',   // jen: '' | 'nove' (od minula) | 'oblibene'
   };
 
   function novyFiltr(f) {
@@ -90,7 +92,13 @@
     };
   }
 
-  function filtruj(mista, f, meta, dnes) {
+  /* Firma pro skrývání: IČO, jinak název. */
+  function klicFirmy(m) {
+    return m.ico || bezDiakritiky(m.firma);
+  }
+
+  /* osobni (nepovinné): { skryte: Set id, firmy: Set klíčů firem, oblibene: Set id, nove: m => bool } */
+  function filtruj(mista, f, meta, dnes, osobni) {
     f = novyFiltr(f);
     const dotaz = rozlozDotaz(f.q);
     const kraj = f.kraj ? +f.kraj : 0;
@@ -102,6 +110,11 @@
     const odDne = f.nove ? (dnes != null ? dnes : dnesDny()) - f.nove : 0;
     const ven = [];
     for (const m of mista) {
+      if (osobni) {
+        if (f.jen === 'oblibene') { if (!osobni.oblibene.has(m.id)) continue; }
+        else if (osobni.skryte.has(m.id) || (osobni.firmy.size && osobni.firmy.has(klicFirmy(m)))) continue;
+        if (f.jen === 'nove' && !osobni.nove(m)) continue;
+      }
       const celaCR = m.presnost === 'c';
       if (celaCR && !f.celaCR) continue;
       if (kraj && !celaCR && !m.kraje.includes(kraj)) continue;
@@ -131,7 +144,13 @@
       }
       ven.push(km == null ? m : Object.assign(Object.create(m), { km }));
     }
-    return seradit(ven, f.razeni);
+    seradit(ven, f.razeni);
+    // „nejnovější“: co přibylo od minula, je nahoře i se starším datem vložení
+    if (osobni && f.razeni === 'nove') {
+      const nove = ven.filter(osobni.nove);
+      if (nove.length) return nove.concat(ven.filter(m => !osobni.nove(m)));
+    }
+    return ven;
   }
 
   const RAZENI = {
@@ -177,6 +196,57 @@
     return f;
   }
 
+  function kvantil(serazene, q) {
+    if (!serazene.length) return 0;
+    const p = (serazene.length - 1) * q, i = Math.floor(p);
+    return serazene[i] + (p - i) * ((serazene[i + 1] === undefined ? serazene[i] : serazene[i + 1]) - serazene[i]);
+  }
+
+  /* Měsíční mzda do statistiky: střed rozpětí, jen plné úvazky (≥ 35 h týdně nebo neuvedeno). 0 = nepočítat. */
+  function mzdaDoStatistiky(m) {
+    if (!m.mzdaMes || (m.hodin && m.hodin < 35)) return 0;
+    return m.mzdaMesDo > m.mzdaMes ? (m.mzdaMes + m.mzdaMesDo) / 2 : m.mzdaMes;
+  }
+
+  const PASMA = [0, 25000, 30000, 35000, 40000, 50000, 60000, 80000, Infinity];
+
+  /* Přehled trhu nad (vyfiltrovanými) inzeráty. Skupiny řazené podle počtu inzerátů; median = 0, když je mezd málo (< 5). */
+  function prehled(mista, meta) {
+    const skup = () => new Map();
+    const kraje = skup(), okresy = skup(), obory = skup(), profese = skup(), firmy = skup(), dovednosti = skup(), jazyky = skup();
+    const pridej = (mapa, k, m, mzda) => {
+      let z = mapa.get(k);
+      if (!z) mapa.set(k, z = { k, pocet: 0, mist: 0, mzdy: [] });
+      z.pocet++; z.mist += m.pocet;
+      if (mzda) z.mzdy.push(mzda);
+    };
+    const mzdy = [];
+    let mist = 0;
+    for (const m of mista) {
+      const mzda = mzdaDoStatistiky(m);
+      mist += m.pocet;
+      if (mzda) mzdy.push(mzda);
+      m.kraje.forEach(k => pridej(kraje, k, m, mzda));
+      m.okresy.forEach(k => pridej(okresy, k, m, mzda));
+      for (const k in meta.obory) if (m.obory & (1 << k)) pridej(obory, +k, m, mzda);
+      if (m.isco) pridej(profese, m.isco.slice(0, 4), m, mzda);
+      if (m.firma) pridej(firmy, m.firma, m, mzda);
+      new Set(m.dovednosti).forEach(k => pridej(dovednosti, k, m, mzda));
+      new Set(m.jazyky.map(j => j[0])).forEach(k => pridej(jazyky, k, m, mzda));
+    }
+    const cisla = (a, b) => a - b;
+    mzdy.sort(cisla);
+    const hotovo = mapa => [...mapa.values()].map(z => ({ k: z.k, pocet: z.pocet, mist: z.mist,
+      median: z.mzdy.length >= 5 ? Math.round(kvantil(z.mzdy.sort(cisla), 0.5)) : 0 })).sort((a, b) => b.pocet - a.pocet || b.mist - a.mist);
+    return {
+      pocet: mista.length, mist, sMzdou: mzdy.length,
+      median: Math.round(kvantil(mzdy, 0.5)), q1: Math.round(kvantil(mzdy, 0.25)), q3: Math.round(kvantil(mzdy, 0.75)),
+      pasma: PASMA.slice(0, -1).map((od, i) => ({ od, do: PASMA[i + 1], pocet: mzdy.filter(x => x >= od && x < PASMA[i + 1]).length })),
+      kraje: hotovo(kraje), okresy: hotovo(okresy), obory: hotovo(obory), profese: hotovo(profese), firmy: hotovo(firmy),
+      dovednosti: hotovo(dovednosti), jazyky: hotovo(jazyky),
+    };
+  }
+
   function davkaDetailu(id, meta) {
     return String(id % meta.davky).padStart(2, '0');
   }
@@ -194,7 +264,7 @@
 
   const api = {
     bezDiakritiky, dnesDny, datumZDnu, mesicni, vzdalenostKm, vzdalenost, priprav,
-    novyFiltr, filtruj, seradit, doUrl, zUrl, davkaDetailu, kc, textMzdy, PRAZDNY,
+    novyFiltr, filtruj, seradit, doUrl, zUrl, davkaDetailu, kc, textMzdy, klicFirmy, kvantil, prehled, PRAZDNY,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else koren.PRACE_JADRO = api;

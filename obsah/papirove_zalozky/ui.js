@@ -325,10 +325,11 @@
     const o = [], pod = m.podlozky || m.podlozka || [];
     if (styl === 'rez') {
       const rez = m.cesty.concat(pod);
-      if (rez.length) o.push({ t: 'cary', cesty: rez, barva: '#ff0000', w: 0.1 });
-      if (m.otevrene.length) o.push({ t: 'cary', cesty: m.otevrene, barva: '#ff0000', w: 0.1, otevrene: true });
-      if (m.kresba.length) o.push({ t: 'cary', cesty: m.kresba, barva: '#0000ff', w: 0.1, otevrene: true });
-      for (const x of m.pomocne) if (!x.magnet) o.push({ t: 'cary', cesty: x.cesty, barva: '#0000ff', w: 0.1, otevrene: true });
+      // společné vrstvy papírových stránek; pořadí = pořadí práce (kreslit, rýhovat, řezat)
+      if (m.kresba.length) o.push({ t: 'cary', cesty: m.kresba, barva: '#000000', w: 0.1, otevrene: true, vrstva: 'TISK' });
+      for (const x of m.pomocne) if (!x.magnet) o.push({ t: 'cary', cesty: x.cesty, barva: '#0000ff', w: 0.1, otevrene: true, vrstva: 'OHYB_HORA' });
+      if (rez.length) o.push({ t: 'cary', cesty: rez, barva: '#ff0000', w: 0.1, vrstva: 'REZ' });
+      if (m.otevrene.length) o.push({ t: 'cary', cesty: m.otevrene, barva: '#ff0000', w: 0.1, otevrene: true, vrstva: 'REZ' });
       return o;
     }
     const tiskem = styl === 'tisk', obrysy = tiskem && tisk.obrysy;
@@ -540,8 +541,8 @@
     pdf, png, stl, odkaz, sadaPridat,
     sadaSmazat: async () => { if (!sada.length || !(await Dialog.potvrd('Vyprázdnit celou sadu?'))) return; sada = []; ulozSadu(); vypisSadu(); prepocet(true, true); },
     svg: async () => { const x = await vykres('nahled'); if (x) stahni(V.svg(x.S, x.prim, t('Záložka')), jmeno() + '.svg', 'image/svg+xml'); },
-    svgRez: async () => { const x = await vykres('rez'); if (x) stahni(V.svg(x.S, x.prim, t('Záložka – řez červeně, kresba a ohyby modře')), jmeno() + '_rez.svg', 'image/svg+xml'); },
-    dxf: async () => { const x = await vykres('rez'); if (x) stahni(V.dxf({ sirka: x.S.sirka, vyska: x.S.vyska, cesty: x.S.cesty.concat(x.S.podlozky), otevrene: x.S.otevrene }), jmeno() + '.dxf', 'application/dxf'); },
+    svgRez: async () => { const x = await vykres('rez'); if (x) stahni(V.svg(x.S, x.prim, t('Záložka – řez červeně, ohyb modře, kresba černě')), jmeno() + '_rez.svg', 'image/svg+xml'); },
+    dxf: async () => { const x = await vykres('rez'); if (x) stahni(V.dxf({ sirka: x.S.sirka, vyska: x.S.vyska, cesty: x.S.cesty.concat(x.S.podlozky), otevrene: x.S.otevrene, kresba: x.S.kresba, ohyby: x.S.pomocne.filter(q => !q.magnet).flatMap(q => q.cesty) }), jmeno() + '.dxf', 'application/dxf'); },
     nahratObr: () => $('souborObr').click(),
     ukMeritko: () => { zobraz.meritko = !zobraz.meritko; },
     ukMustek: () => { zobraz.mustek = !zobraz.mustek; },

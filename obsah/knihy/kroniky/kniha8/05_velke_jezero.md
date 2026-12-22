@@ -10,7 +10,7 @@ Ilwe se nadzvedla na lokti a chvíli nevěděla, kde je. Udu stála nad ní, shr
 
 „Tak vyrazíme hned, ať jsme tam do poledne.“ Udu šťouchla holí do kožešiny vedle Ilwe, kde spala Miu. „A ona jde s námi.“
 
-Za pět let se Udu nevzdálila od Kořenové studny dál než k Ptačí. Ilwe to věděla a Udu věděla, že to Ilwe ví. Ilwe se nezeptala proč. Vstala, zabalila do listů sušené maso, nabrala vodu do dvou vaků a vzbudila Miu.
+Kromě cesty k velké síni se Udu za pět let nevzdálila od Kořenové studny dál než k Ptačí. Ilwe to věděla a Udu věděla, že to Ilwe ví. Ilwe se nezeptala proč. Vstala, zabalila do listů sušené maso, nabrala vodu do dvou vaků a vzbudila Miu.
 
 Tabo spal. Kašlal tu noc sedmkrát a Ilwe ho nechala spát.
 

@@ -20,12 +20,97 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   const PI = Math.PI;
   const MAX_TROJ_PLOCH = 6000;
   const MAX_TROJ_STEP = 12000;
+  const MAX_KUSU = 400;                        // síť z více kusů se dělí na samostatná tělesa nejvýš do tohoto počtu
   let proStep = false;                         // brep se staví pro export STEP (jiná hláška u velké sítě)                 // síť jako trojúhelníky do STEP: nejvýš ~60 MB
+
+  /** Nejbližší hrana k popisu {stred, delka} ze seznamu hran (nebo null). */
+  function nejblizsiHrana(vse, h) {
+    // rovná hrana: na stejné přímce s největším překryvem (po zvětšení skupiny s vnořenou úpravou se konce
+    // posunou – zaoblení uvnitř zůstává ve skutečné velikosti)
+    if (h.konce) {
+      const [A, B] = h.konce, ab = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], L = Math.hypot(...ab);
+      if (L > 1e-9) {
+        const u = ab.map(c => c / L);
+        let nej = null, skore = 0;
+        for (const e of vse) {
+          if (!e.konce) continue;
+          const t = e.konce.map(p => { const w = [p[0] - A[0], p[1] - A[1], p[2] - A[2]], q = w[0] * u[0] + w[1] * u[1] + w[2] * u[2];
+            return { q, dist: Math.hypot(w[0] - q * u[0], w[1] - q * u[1], w[2] - q * u[2]) }; });
+          if (t.some(x => x.dist > 1e-3 + 1e-5 * L)) continue;
+          const prekryv = Math.min(L, Math.max(t[0].q, t[1].q)) - Math.max(0, Math.min(t[0].q, t[1].q));
+          if (prekryv > 0.2 * Math.min(L, e.delka) && prekryv > skore) { skore = prekryv; nej = e; }
+        }
+        if (nej) return nej;
+      }
+    }
+    // jinak podle bodu uprostřed hrany (ten se při zvětšení skupiny zobrazí přesně)
+    if (h.bod) {
+      let nej = null, d0 = Infinity;
+      for (const e of vse) {
+        if (!e.bod) continue;
+        const d = Math.hypot(e.bod[0] - h.bod[0], e.bod[1] - h.bod[1], e.bod[2] - h.bod[2]);
+        if (d < d0) { d0 = d; nej = e; }
+      }
+      if (nej && d0 <= 1e-3 + 1e-4 * (h.delka || 10)) return nej;
+    }
+    let nej = null, d0 = Infinity;
+    for (const e of vse) {
+      const d = Math.hypot(e.stred[0] - h.stred[0], e.stred[1] - h.stred[1], e.stred[2] - h.stred[2]);
+      if (d < d0 && (h.delka == null || Math.abs(e.delka - h.delka) <= 0.05 * h.delka + 0.01)) { d0 = d; nej = e; }
+    }
+    // délka neznámá (zvětšená skupina – hrana se natáhla podle směru): jen podle středu
+    if (nej && d0 <= (h.delka != null ? 0.05 * h.delka + 0.05 : 0.1)) return nej;
+    // skupina zvětšená po výběru hran a vnořená úprava (zaoblení uvnitř) zůstala ve skutečné velikosti: hrany se
+    // posunuly – nejbližší hrana stejného druhu (rovná ve stejném směru / oblá) v okolí do 15 % velikosti tělesa
+    if (h.delka != null && !h.odhad) return null;
+    // opakování v měřítku 1: rovná hrana jen na své přímce (výše) – soused o kus vedle by se zaoblil místo ní
+    if (h.bezDelky && h.konce && !h.odhad) return null;
+    let x0 = Infinity, x1 = -Infinity;
+    for (const e of vse) for (let i = 0; i < 3; i++) { x0 = Math.min(x0, e.stred[i]); x1 = Math.max(x1, e.stred[i]); }
+    // posun vnitřních hran roste se zvětšením (stěna zůstává ve skutečné velikosti): okolí úměrné odchylce měřítka,
+    // ať se při malém zvětšení nevezme sousední hrana místo zmizelé
+    const tol = 0.15 * Math.max(1, x1 - x0) * Math.min(1, 4 * (h.odchylka != null && !h.odhad ? h.odchylka : 1)) + 0.05;
+    const smer = h.konce ? (() => { const [A, B] = h.konce, v = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...v) || 1; return v.map(c => c / l); })() : null;
+    nej = null; d0 = Infinity;
+    for (const e of vse) {
+      if (!!smer !== !!e.konce) continue;
+      if (smer) {
+        const [A, B] = e.konce, v = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...v) || 1;
+        if (Math.abs(v[0] * smer[0] + v[1] * smer[1] + v[2] * smer[2]) / l < 0.999) continue;
+      }
+      const c = h.bod && e.bod ? [e.bod, h.bod] : [e.stred, h.stred];
+      const d = Math.hypot(c[0][0] - c[1][0], c[0][1] - c[1][1], c[0][2] - c[1][2]);
+      if (d < d0) { d0 = d; nej = e; }
+    }
+    return nej && d0 <= tol ? nej : null;
+  }
+  M.nejblizsiHrana = nejblizsiHrana;
 
   M.vytvorOcct = function (m) {
     const k = new m.OcctKernel();
     const vec32 = a => { const v = new m.VectorUint32(); for (const x of a) v.push_back(x); return v; };
     const vecD = a => { const v = new m.VectorDouble(); for (const x of a) v.push_back(x); return v; };
+    /** Plochy u hrany e tělesa t. Jádro na každý dotaz projde celé těleso (u tisíců plošek desítky sekund), proto se
+        u větších těles sestaví seznam jednou; při shodě otisků se ptá jádra jako dřív. Mezipaměť platí do úklidu těles. */
+    const sousedstvi = new Map();
+    function prilehle(t, e) {
+      let s = sousedstvi.get(t);
+      if (!s) {
+        s = { dotazu: 0, mapa: null };
+        sousedstvi.set(t, s);
+      }
+      if (s.dotazu++ === 40) {
+        try {
+          const MAX = 2147483647, hrany = new Map(), hr = new Set();
+          let jasne = true;
+          for (const x of pole(k.getSubShapes(t, 'edge'))) { const h = k.hashCode(x, MAX); if (hr.has(h)) jasne = false; hr.add(h); }
+          for (const f of pole(k.getSubShapes(t, 'face'))) for (const h of new Set(pole(k.getSubShapes(f, 'edge')).map(x => k.hashCode(x, MAX)))) { if (!hrany.has(h)) hrany.set(h, []); hrany.get(h).push(f); }
+          if (jasne) s.mapa = hrany;
+        } catch (x) { s.mapa = null; }
+      }
+      if (s.mapa) { const f = s.mapa.get(k.hashCode(e, 2147483647)); if (f && f.length === 2) return f; }
+      return pole(k.adjacentFaces(t, e));
+    }
     const pole = v => { const o = []; for (let i = 0; i < v.size(); i++) o.push(v.get(i)); v.delete(); return o; };
     const zprava = e => {
       if (m.getExceptionMessage) { try { return m.getExceptionMessage(e)[1]; } catch (x) { /* nic */ } }
@@ -40,23 +125,24 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** THREE.Matrix4 → 12 čísel 3×4 po řádcích (formát occt-wasm). */
     const radky = mat => { const e = mat.elements; return [e[0], e[4], e[8], e[12], e[1], e[5], e[9], e[13], e[2], e[6], e[10], e[14]]; };
     /** Převede těleso maticí: tuhá → transform (přesné), jinak generalTransform. */
-    function preved(id, mat) {
+    function preved(id, mat, srovnano = false) {
       const e = mat.elements;
       const sl = [0, 1, 2].map(c => Math.hypot(e[c * 4], e[c * 4 + 1], e[c * 4 + 2]));
       // tuhá nebo podobnost (stejné měřítko ve všech osách) → transform: roviny zůstanou rovinami, úsečky
       // úsečkami (generalTransform dělá ze všeho B-spline, na kterém pak selžou zaoblení i záložní postupy)
       // (rozdíl pod 1e-6 je zaokrouhlení rozměru na miliontiny, ne skutečné nerovnoměrné zvětšení)
       const stejne = sl.every(x => Math.abs(x - sl[0]) < 1e-6 * Math.max(1, sl[0]));
-      if (stejne && sl.some(x => x !== sl[0])) {
+      // (jen jednou: po srovnání se měřítka můžou lišit na posledním místě znovu a volání by se zacyklilo)
+      if (stejne && !srovnano && sl.some(x => x !== sl[0])) {
         // srovnat na průměrné měřítko – transform chce přesnou podobnost
         const s0 = (sl[0] + sl[1] + sl[2]) / 3, m2 = mat.clone(), e2 = m2.elements;
         for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) e2[c * 4 + r] *= s0 / sl[c];
-        return preved(id, m2);
+        return preved(id, m2, true);
       }
       // zrcadlení se stejným měřítkem: nejdřív přesné zrcadlo přes rovinu x = 0, pak zbytek jako podobnost
       if (stejne && mat.determinant() < 0) {
         const z = occ('zrcadlení', () => k.mirror(id, 0, 0, 0, 1, 0, 0));
-        return preved(z, mat.clone().multiply(new THREE.Matrix4().makeScale(-1, 1, 1)));
+        return preved(z, mat.clone().multiply(new THREE.Matrix4().makeScale(-1, 1, 1)), srovnano);
       }
       const podobnost = stejne && mat.determinant() > 0;
       const v = vecD(radky(mat));
@@ -66,6 +152,74 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const posun = (id, x, y, z) => preved(id, new THREE.Matrix4().makeTranslation(x, y, z));
 
     // ------------------------------------------------------------ síť → těleso z rovinných ploch
+    /** Roviny sítě {shluky: [{n, d, troj}], body(i) → [x, y, z]}. Šikmé stěny mají vrcholy zaokrouhlené na float32, takže
+        v rovině přesně neleží a jádro z nich plochu nepostaví: trojúhelníky se zařadí do roviny podle vzdálenosti
+        vrcholů (mez = zaokrouhlení) a každý vrchol se posune přesně do průsečíku svých rovin. */
+    function rovinySite(p, idx) {
+      const nt = idx.length / 3, V = i => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      let nejv = 1;
+      for (let i = 0; i < p.length; i++) nejv = Math.max(nejv, Math.abs(p[i]));
+      const tol = 4e-7 * nejv + 2e-6, troj = [];
+      for (let f = 0; f < nt; f++) {
+        const a = V(idx[f * 3]), b = V(idx[f * 3 + 1]), c = V(idx[f * 3 + 2]);
+        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n);
+        // jehlicovitý trojúhelník (earcut + zaokrouhlení na float32 mu může otočit normálu): vynechat,
+        // jinak by tvořil vlastní „plochu“ s opačnou normálou a sešití by se rozpadlo
+        const e2 = Math.max(dot(u, u), dot(w, w));
+        if (l < 1e-12 || l < 1e-7 * e2) continue;
+        troj.push({ f, a, b, c, l, n: n.map(x => x / l) });
+      }
+      // od největšího: rovinu určují velké trojúhelníky, malé (s nepřesnou normálou) se jen přidají
+      troj.sort((x, y) => y.l - x.l);
+      const shluky = [], mrizka = new Map(), G = 50, bunka = n => n.map(x => Math.floor(x * G));
+      for (const t of troj) {
+        const m = bunka(t.n);
+        let s = null;
+        for (let i = -1; i <= 1 && !s; i++) for (let j = -1; j <= 1 && !s; j++) for (let h = -1; h <= 1 && !s; h++) {
+          for (const q of mrizka.get((m[0] + i) + ',' + (m[1] + j) + ',' + (m[2] + h)) || []) {
+            if (dot(q.n0, t.n) > 0.9998 && Math.abs(dot(q.n0, t.a) - q.d0) < tol && Math.abs(dot(q.n0, t.b) - q.d0) < tol && Math.abs(dot(q.n0, t.c) - q.d0) < tol) { s = q; break; }
+          }
+        }
+        if (!s) {
+          s = { n0: t.n, d0: dot(t.n, t.a), troj: [], sn: [0, 0, 0], sd: 0, sl: 0 };
+          shluky.push(s);
+          const kl = m.join(',');
+          if (!mrizka.has(kl)) mrizka.set(kl, []);
+          mrizka.get(kl).push(s);
+        }
+        s.troj.push(t.f); s.sl += t.l;
+        for (let i = 0; i < 3; i++) s.sn[i] += t.n[i] * t.l;
+      }
+      const roviny = new Map(), klic = i => p[i * 3] + ',' + p[i * 3 + 1] + ',' + p[i * 3 + 2];
+      for (const s of shluky) {
+        const l = Math.hypot(...s.sn);
+        s.n = s.sn.map(x => x / l);
+        let sd = 0, sw = 0;
+        for (const f of s.troj) for (let j = 0; j < 3; j++) { const i = idx[f * 3 + j], kl = klic(i); sd += dot(s.n, V(i)); sw++; if (!roviny.has(kl)) roviny.set(kl, new Set()); roviny.get(kl).add(s); }
+        s.d = sd / sw;
+      }
+      const hotove = new Map();
+      const body = i => {
+        const kl = klic(i);
+        if (hotove.has(kl)) return hotove.get(kl);
+        const v = V(i), osy = [], o = v.slice();
+        // nejmenší posun, po kterém bod leží v rovinách (největší roviny napřed; skoro rovnoběžné se přeskočí)
+        for (const s of [...(roviny.get(kl) || [])].sort((x, y) => y.sl - x.sl)) {
+          let q = s.n.slice(), r = s.d - dot(s.n, v);
+          for (const e of osy) { const k0 = dot(s.n, e.q); q = q.map((x, j) => x - k0 * e.q[j]); r -= k0 * e.a; }
+          const l = Math.hypot(...q);
+          if (l < 1e-3 || osy.length === 3) continue;
+          const a = r / l;
+          if (Math.abs(a) > 50 * tol) continue;
+          q = q.map(x => x / l); osy.push({ q, a });
+          for (let j = 0; j < 3; j++) o[j] += a * q[j];
+        }
+        hotove.set(kl, o);
+        return o;
+      };
+      return { shluky, body };
+    }
     /** Těleso ze sítě: koplanární trojúhelníky = jedna plocha (s otvory), sešité do tělesa. */
     let zeSite = 0;              // kolik těles se při stavbě postavilo z trojúhelníků sítě (filtr mělkých hran)
     function zRovinnychPloch(sit, nazev) {
@@ -73,27 +227,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const p = sit.poz, idx = sit.idx, nt = idx.length / 3;
       if (nt > MAX_TROJ_PLOCH) throw new Error(`${nazev || 'tvar'} je pro přesnou úpravu příliš složitý (${nt} trojúhelníků, nejvýš ${MAX_TROJ_PLOCH})`);
       const CL = globalThis.ClipperLib, S = 1e5;
-      const V = (i) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]];
-      const shluky = new Map();
-      for (let f = 0; f < nt; f++) {
-        const a = V(idx[f * 3]), b = V(idx[f * 3 + 1]), c = V(idx[f * 3 + 2]);
-        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-        const l = Math.hypot(...n);
-        // jehlicovitý trojúhelník (earcut + zaokrouhlení na float32 mu může otočit normálu): vynechat,
-        // jinak by tvořil vlastní „plochu“ s opačnou normálou a sešití by se rozpadlo
-        const e2 = Math.max(u[0] * u[0] + u[1] * u[1] + u[2] * u[2], w[0] * w[0] + w[1] * w[1] + w[2] * w[2]);
-        if (l < 1e-12 || l < 1e-7 * e2) continue;
-        n = n.map(x => x / l);
-        const d = n[0] * a[0] + n[1] * a[1] + n[2] * a[2];
-        // přísná tolerance: na zakřivené ploše musí být každý trojúhelník zvlášť, jinak drát není rovinný
-        const klic = n.map(x => Math.round(x * 1e6)).join(',') + '|' + Math.round(d * 1e4);
-        let s = shluky.get(klic);
-        if (!s) shluky.set(klic, s = { n, d, troj: [] });
-        s.troj.push(f);
-      }
+      const { shluky, body: V } = rovinySite(p, idx);
       const plochy = [];
-      for (const s of shluky.values()) {
+      for (const s of shluky) {
         // báze roviny; body 2D na celá čísla, zpětné mapování na přesné vrcholy sítě
         const n = s.n;
         let u = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
@@ -240,12 +376,63 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     /** Díly, které jde postavit přesně (válce místo plošek sítě): díra pro šroub. V přirozených souřadnicích
         dílu (síť z manifoldu minus stred). Jinak null – díl půjde jako síť. */
+    /** Výztuha: každé žebro samostatné těleso, vydutá přepona jedna hladká plocha (v síti je z 24 plošek a na jejich
+        drobných hranách by zaoblení selhalo). */
+    function vyztuhaPresne(u) {
+      const p = Object.assign({}, M.DILY.vyztuha.param, u.param), obrys = M.profilVyztuhy(Object.assign({}, p, { profil: 'rovny' }));
+      const y0 = -((p.pocet - 1) * p.roztec + p.tloustka) / 2, zebra = [];
+      const A = obrys.findIndex(q => Math.abs(q[0] - p.a) < 1e-9 && Math.abs(q[1]) < 1e-9);
+      for (let i = 0; i < p.pocet; i++) {
+        const y = y0 + i * p.roztec;
+        const vh = vec32(obrys.map((a, j) => {
+          const b = obrys[(j + 1) % obrys.length];
+          if (j !== A || p.profil !== 'vyduty') return k.makeLineEdge(a[0], y, a[1], b[0], y, b[1]);
+          const v = vecD([a[0], y, a[1], (a[0] + b[0]) * 0.2, y, (a[1] + b[1]) * 0.2, b[0], y, b[1]]);
+          try { return k.makeBezierEdge(v); } finally { v.delete(); }
+        }));
+        try { zebra.push(occ('výztuha', () => k.extrude(k.makeFace(k.makeWire(vh)), 0, p.tloustka, 0))); } finally { vh.delete(); }
+      }
+      let t;
+      if (p.pocet > 1 && p.roztec <= p.tloustka + 1e-6) {      // splývající žebra = jedno těleso
+        const v = vec32(zebra);
+        try { t = occ('výztuha', () => k.unifySameDomain(k.fuseAll(v))); } finally { v.delete(); }
+      } else t = slozit(zebra);
+      return posun(t, -u.stred[0], -u.stred[1], -u.stred[2]);
+    }
     function dilPresne(u) {
       if (u.druh === 'sloupek' && M.rozmerySloupku && u.stred) {
         const p = Object.assign({}, M.DILY.sloupek.param, u.param), r = M.rozmerySloupku(p);
         let t = k.makeCylinder(r.R, p.vyska);
         const hloubka = Math.max(0, p.vyska - Math.min(p.dno, p.vyska - 0.5));
         if (hloubka >= 0.2) t = occ('sloupek', () => k.cut(t, posun(k.makeCylinder(r.r, hloubka + 0.5), 0, 0, p.vyska - hloubka)));
+        return posun(t, -u.stred[0], -u.stred[1], -u.stred[2]);
+      }
+      if (u.druh === 'vyztuha' && M.profilVyztuhy && u.stred) return vyztuhaPresne(u);
+      if (u.druh === 'kolik' && u.stred) {
+        const p = Object.assign({}, M.DILY.kolik.param, u.param), r = p.prumer / 2, c = p.konce === 'zadny' ? 0 : Math.min(p.srazeni, 0.8 * r, 0.45 * p.delka);
+        let t = k.makeCylinder(r, p.delka);
+        if (c > 1e-6) {
+          // sražené konce: průnik válce se dvěma kužely by nechal švy – hrany konců srazit přímo
+          const kr = pole(k.getSubShapes(t, 'edge')).filter(e => !jeUsecka(e) && (p.konce === 'oba' || stredHrany(e)[2] > p.delka / 2)), vh = vec32(kr);
+          try { t = occ('kolík', () => k.chamfer(t, vh, c)); } finally { vh.delete(); }
+        }
+        return posun(t, -u.stred[0], -u.stred[1], -u.stred[2]);
+      }
+      if (u.druh === 'kapsa' && M.presnyDil && M.presnyDil(u) && u.stred) {
+        const p = Object.assign({}, M.DILY.kapsa.param, u.param), r = M.rozmeryKapsy(p), P = 0.5;       // stejný přesah nad povrch jako v jadro/kapsy.js
+        const spoj = (a, b) => occ('kapsa', () => k.fuse(a, b));
+        let t;
+        if (r.lezi) {
+          const osa = r.R - r.h;
+          t = preved(k.makeCylinder(r.R, r.delka), new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(-r.delka / 2, 0, osa));
+          if (osa < P) t = spoj(t, posun(k.makeBox(r.delka, 2 * r.R, P - osa), -r.delka / 2, -r.R, osa));
+        } else {
+          const vrch = r.zakryti > 0 ? -r.zakryti : P;
+          t = posun(k.makeCylinder(r.R, vrch + r.zakryti + r.h), 0, 0, -r.zakryti - r.h);
+          if (r.srazeni > 1e-6) t = spoj(t, posun(k.makeCone(r.R, r.R + r.srazeni + P, r.srazeni + P), 0, 0, -r.srazeni));
+          if (r.pruchod > 1e-6) t = spoj(t, posun(k.makeCylinder(r.pruchodR, r.pruchod + 0.1), 0, 0, r.dno));
+        }
+        try { t = k.unifySameDomain(t); } catch (e) { /* nechat */ }
         return posun(t, -u.stred[0], -u.stred[1], -u.stred[2]);
       }
       if (u.druh !== 'diraSroub' || !M.rozmeryDiry || !u.stred) return null;
@@ -278,6 +465,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         na kterém zaoblení B-spline ploch selhávalo a skořepina trvala desítky sekund. Skupina více těles
         zvětšení nepropouští: děti v přirozené velikosti, zvětšení lineárně – stejně jako zobrazení (manifold),
         takže úprava přidaná vnější skupině nezmění tvar ničeho uvnitř. */
+    let starsiHrany = false;     // těleso pod právě počítanou úpravou už má zaoblené nebo sražené hrany (prodluzVyber)
+    const maUpravuHran = u => u.druh === 'skupina' && (!!(u.occt && HRANOVE.has(u.occt.operace)) || (u.deti || []).some(maUpravuHran));
     function brepR(u, site, S) {
       if (u.druh !== 'skupina') {
         if (u.druh === 'sit' && M.zdroje.get(u.zdroj) && M.zdroje.get(u.zdroj).step) {
@@ -295,7 +484,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
       // konvexní obal přesné jádro nepočítá: těleso ze sítě manifoldu (vypocty.js ji dodá pod klíčem skupiny
       // bez úpravy), případná úprava hran / skořepina už běží přesně nad ním
-      const jeObal = u.operace === 'obal';
+      const naSiti = u.occt && site[M.klicOcct(u)];         // úprava spočítaná na síti (M.upravaNaSiti)
+      if (naSiti) return { t: zRovinnychPlochNeboTrojuhelniky(naSiti, u.nazev, proStep), z: S };
+      const jeObal = M.jenSiti(u);
       const prohozene = jeObal ? null : prohozeneVrstvy(u, site, S);
       if (prohozene) return prohozene;
       const obal = u.deti.length === 1;
@@ -325,7 +516,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           const r = brepR(d, site, sc);
           t = preved(r.t, tuha(d.poloha, r.z));
         }
-        (d.role === 'dira' ? diry : plne).push(t);
+        // díl z více oddělených kusů (řada žeber, text, import): sjednocení chce každý kus zvlášť, se složeninou selže
+        const cil = d.role === 'dira' ? diry : plne;
+        if (u.operace === 'prunik' && cil === plne) cil.push(t); else cil.push(...telesa(t));
       }
       let t;
       if (jeObal) {
@@ -343,6 +536,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       // zaoblení a sražení na takové hraně selže („no suitable edges“) a výběr hran je zmatený
       if (u.deti.length > 1 && !jeObal) { try { t = k.unifySameDomain(t); } catch (e) { /* nechat jak je */ } }
       if (!u.occt) return { t, z: zbyva };
+      starsiHrany = u.deti.some(maUpravuHran);
       // úprava ve skutečné velikosti (stěna 2 mm zůstane 2 mm i po roztažení): hrany a plochy úpravy jsou
       // v přirozených souřadnicích skupiny – do Diag(S)
       if (!jeJedna(zbyva)) t = meritko(t, ...zbyva);
@@ -356,7 +550,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       }
       const o = Object.assign({}, u.occt, {
         hrany: (u.occt.hrany || []).map(h => ({ stred: krat(h.stred, S), delka: null, bod: h.bod ? krat(h.bod, S) : null,
-          konce: h.konce ? h.konce.map(p => krat(p, S)) : null, odchylka: Math.max(...S.map(x => Math.abs(1 - 1 / x))), hodnota: h.hodnota, hodnota2: h.hodnota2 })),
+          konce: h.konce ? h.konce.map(p => krat(p, S)) : null, odchylka: Math.max(...S.map(x => Math.abs(1 - 1 / x))), hodnota: h.hodnota, hodnota2: h.hodnota2, ...(h.odhad ? { odhad: true, klic: h.klic } : {}) })),
         plochy: (u.occt.plochy || []).map(f => {
           const n = f.normala.map((x, i) => x / S[i]), l = Math.hypot(...n) || 1;
           return { stred: krat(f.stred, S), normala: n.map(x => x / l) };
@@ -387,7 +581,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const q = x => x && x.map((c, i) => c * f[i] + (p0 ? p0[i] : 0));
         const odch = jeJedna(f) ? {} : { odchylka: Math.max(...f.map(x => Math.abs(1 - 1 / x))) };
         return Object.assign({}, o, { hrany: o.hrany.map(h => Object.assign({}, h, { stred: q(h.stred), bod: q(h.bod), konce: h.konce && h.konce.map(q) },
-          { delka: null, bezDelky: true }, odch)) });
+          { delka: null, bezDelky: true, odhad: false }, odch)) });
       };
       try {
         const z = brepR(Object.assign({}, d, { occt: null }), site, Sd);
@@ -428,8 +622,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       return { t: r.t, f: r.z.map((x, i) => x / s[i]) };
     }
     /** Síť přesného tělesa převedená lineárně do přirozených souřadnic. */
-    function sitPrirozena(r) {
-      const s = sitZTelesa(r.t);
+    function sitPrirozena(r, presnost) {
+      const s = sitZTelesa(presnost ? k.copy(r.t) : r.t, presnost);
       if (!jeJedna(r.f)) for (let i = 0; i < s.poz.length; i += 3) for (let j = 0; j < 3; j++) s.poz[i + j] *= r.f[j];
       return s;
     }
@@ -447,7 +641,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       // ho zaoblit neumí („no suitable edges“) a jen by mátl
       const nevhodna = e => {
         try {
-          const f = pole(k.adjacentFaces(t, e));
+          const f = prilehle(t, e);
           if (f.length < 2 || (f.length === 2 && k.isSame(f[0], f[1]))) return true;
           if (f.length !== 2) return false;
           // bod NA hraně (těžiště kruhové hrany je střed kruhu – normály by vyšly nesmyslné)
@@ -513,67 +707,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         return { id: f, stred, normala, rovina, plocha: k.getSurfaceArea(f) };
       });
     }
-    /** Nejbližší hrana k popisu {stred, delka} ze seznamu hran (nebo null). */
-    function nejblizsiHrana(vse, h) {
-      // rovná hrana: na stejné přímce s největším překryvem (po zvětšení skupiny s vnořenou úpravou se konce
-      // posunou – zaoblení uvnitř zůstává ve skutečné velikosti)
-      if (h.konce) {
-        const [A, B] = h.konce, ab = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], L = Math.hypot(...ab);
-        if (L > 1e-9) {
-          const u = ab.map(c => c / L);
-          let nej = null, skore = 0;
-          for (const e of vse) {
-            if (!e.konce) continue;
-            const t = e.konce.map(p => { const w = [p[0] - A[0], p[1] - A[1], p[2] - A[2]], q = w[0] * u[0] + w[1] * u[1] + w[2] * u[2];
-              return { q, dist: Math.hypot(w[0] - q * u[0], w[1] - q * u[1], w[2] - q * u[2]) }; });
-            if (t.some(x => x.dist > 1e-3 + 1e-5 * L)) continue;
-            const prekryv = Math.min(L, Math.max(t[0].q, t[1].q)) - Math.max(0, Math.min(t[0].q, t[1].q));
-            if (prekryv > 0.2 * Math.min(L, e.delka) && prekryv > skore) { skore = prekryv; nej = e; }
-          }
-          if (nej) return nej;
-        }
-      }
-      // jinak podle bodu uprostřed hrany (ten se při zvětšení skupiny zobrazí přesně)
-      if (h.bod) {
-        let nej = null, d0 = Infinity;
-        for (const e of vse) {
-          if (!e.bod) continue;
-          const d = Math.hypot(e.bod[0] - h.bod[0], e.bod[1] - h.bod[1], e.bod[2] - h.bod[2]);
-          if (d < d0) { d0 = d; nej = e; }
-        }
-        if (nej && d0 <= 1e-3 + 1e-4 * (h.delka || 10)) return nej;
-      }
-      let nej = null, d0 = Infinity;
-      for (const e of vse) {
-        const d = Math.hypot(e.stred[0] - h.stred[0], e.stred[1] - h.stred[1], e.stred[2] - h.stred[2]);
-        if (d < d0 && (h.delka == null || Math.abs(e.delka - h.delka) <= 0.05 * h.delka + 0.01)) { d0 = d; nej = e; }
-      }
-      // délka neznámá (zvětšená skupina – hrana se natáhla podle směru): jen podle středu
-      if (nej && d0 <= (h.delka != null ? 0.05 * h.delka + 0.05 : 0.1)) return nej;
-      // skupina zvětšená po výběru hran a vnořená úprava (zaoblení uvnitř) zůstala ve skutečné velikosti: hrany se
-      // posunuly – nejbližší hrana stejného druhu (rovná ve stejném směru / oblá) v okolí do 15 % velikosti tělesa
-      if (h.delka != null) return null;
-      // opakování v měřítku 1: rovná hrana jen na své přímce (výše) – soused o kus vedle by se zaoblil místo ní
-      if (h.bezDelky && h.konce) return null;
-      let x0 = Infinity, x1 = -Infinity;
-      for (const e of vse) for (let i = 0; i < 3; i++) { x0 = Math.min(x0, e.stred[i]); x1 = Math.max(x1, e.stred[i]); }
-      // posun vnitřních hran roste se zvětšením (stěna zůstává ve skutečné velikosti): okolí úměrné odchylce měřítka,
-      // ať se při malém zvětšení nevezme sousední hrana místo zmizelé
-      const tol = 0.15 * Math.max(1, x1 - x0) * Math.min(1, 4 * (h.odchylka != null ? h.odchylka : 1)) + 0.05;
-      const smer = h.konce ? (() => { const [A, B] = h.konce, v = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...v) || 1; return v.map(c => c / l); })() : null;
-      nej = null; d0 = Infinity;
-      for (const e of vse) {
-        if (!!smer !== !!e.konce) continue;
-        if (smer) {
-          const [A, B] = e.konce, v = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...v) || 1;
-          if (Math.abs(v[0] * smer[0] + v[1] * smer[1] + v[2] * smer[2]) / l < 0.999) continue;
-        }
-        const c = h.bod && e.bod ? [e.bod, h.bod] : [e.stred, h.stred];
-        const d = Math.hypot(c[0][0] - c[1][0], c[0][1] - c[1][1], c[0][2] - c[1][2]);
-        if (d < d0) { d0 = d; nej = e; }
-      }
-      return nej && d0 <= tol ? nej : null;
-    }
+    let ztracene = new Set();                    // hrany (h.klic), které po změně tělesa zanikly a úprava je vynechala
     function nejblizsiPlocha(vse, h) {
       let nej = null, d0 = Infinity;
       for (const f of vse) {
@@ -714,7 +848,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (h.konce && Math.hypot(...z.map((c, i) => c - h.konce[1][i])) < Math.hypot(...z.map((c, i) => c - h.konce[0][i]))) [a, b] = [b, a];
         y = occC(zprava, () => k.filletVariable(x, e.id, a, b));
       } else {
-        const f = pole(k.adjacentFaces(x, e.id));
+        const f = prilehle(x, e.id);
         if (!f.length) throw new Error(zprava);
         const c = e.stred;
         const nz = f.map(g => { try { const uv = k.uvFromPoint(g, c[0], c[1], c[2]), n = k.surfaceNormal(g, uv.get(0), uv.get(1)); uv.delete(); const r = [n.get(0), n.get(1), n.get(2)]; n.delete(); return r; } catch (z) { return [0, 0, 0]; } });
@@ -722,7 +856,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const ref = nz.map((n, i) => [Math.abs(n[2]) * 10 + Math.abs(n[0]), i]).sort((a, b) => b[0] - a[0])[0][1];
         y = occC(zprava, () => k.chamferAsymmetric(x, e.id, d1, d2, f[ref]));
       }
-      if (!k.isValid(y) || telesa(y).length !== 1 || !zdravaSit(y)) throw new Error(zprava);
+      if (!k.isValid(y) || telesa(y).length !== 1 || !zdravaSit(y, Math.max(d1, d2))) throw new Error(zprava);
       return slozit(tl.map((v, i) => i === kde ? y : v));
     }
     /** Nevybrané hrany daleko od vybraných zůstaly netknuté: body kousek pod nimi (uvnitř tělesa t) jsou i v y.
@@ -746,7 +880,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const prah = 1.6 * rmax, eps = Math.min(0.05, 0.05 * rmax);
       for (const e of pole(k.getSubShapes(t, 'edge'))) {
         let f, a, b;
-        try { f = pole(k.adjacentFaces(t, e)); const pr = k.curveParameters(e); a = pr.get(0); b = pr.get(1); pr.delete(); } catch (x) { continue; }
+        try { f = prilehle(t, e); const pr = k.curveParameters(e); a = pr.get(0); b = pr.get(1); pr.delete(); } catch (x) { continue; }
         if (f.length !== 2) continue;
         for (const s of [0.15, 0.5, 0.85]) {
           let p;
@@ -775,6 +909,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (o.operace === 'odsazeni') {
         // odsazení stěn: kladné zvětší (vypouklé rohy zaoblí), záporné zmenší; objem se musí změnit správným směrem
         const odsad = x => {
+          if (pole(k.getSubShapes(x, 'face')).length > 150) return null;       // desítky sekund a skoro nikdy nevyjde – spočítá se na síti
           const v0 = k.getVolume(x);
           for (const spoj of [0, 1]) {
             try {
@@ -852,7 +987,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
               return y;
             }, v0);
           } catch (e) {
-            const y = otevrenaDutina(x, vybrane[i], o.hodnota, v0);
+            // (u mnoha ploch trvá průraz desítky sekund a skoro nikdy nevyjde – takové těleso se dopočítá na síti)
+            const y = pole(k.getSubShapes(x, 'face')).length > 80 ? null : otevrenaDutina(x, vybrane[i], o.hodnota, v0);
             if (y && otevrena(y)) return y;
             if (pole(k.getSubShapes(x, 'face')).some(f => { try { return k.surfaceType(f) === 'bspline'; } catch (z) { return false; } }))
               throw new Error('skořepina u oblých ploch po nerovnoměrném roztažení (eliptický válec, roztažená koule) v přesném jádru nejde – udělej ji před roztažením, nebo použij kruhový tvar');
@@ -878,6 +1014,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           // není – přeskočit, vrátí se jako navazující řetěz (tečný / prodluzVyber) při opakování starší úpravy
           if ((jenNativne && !h.konce) || jenNativne === 'pohlcene') { chybi++; continue; }
           // nová data (s bodem hrany) chybu ohlásí – tiše vynechaná hrana by dala jiný tvar
+          // těleso pod úpravou se změnilo a hrana zanikla: ostatní upravit, o chybějící se dozví uživatel
+          if (h.odhad) { chybi++; if (h.klic != null) ztracene.add(h.klic); continue; }
           if (h.bod) throw new Error('vybraná hrana se v tělese nenašla (změnil se tvar?) – otevři úpravu a vyber hrany znovu');
           chybi++; continue;
         }
@@ -889,7 +1027,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (!vybrane[i].length) return x;
         // hrana, která v rohu pokračuje ostrou hranou po dřívější úpravě (svislá hrana → průsečnice dvou zaoblení
         // nebo dvou sražení nahoře): upravit i pokračování, jinak roh zůstane se špičkou nebo zářezem
-        const rozsirene = prodluzVyber(hrany[i], vybrane[i]);
+        const rozsirene = prodluzVyber(x, hrany[i], vybrane[i], starsiHrany || !!jenNativne);
         if (rozsirene.length > vybrane[i].length) {
           try { return hranyNativne(x, rozsirene, o.operace, o.hodnota); } catch (e) { /* bez pokračování jako dřív */ }
         }
@@ -951,7 +1089,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Zaoblení / sražení přímo jádrem OCCT, s kontrolou výsledku (OCCT občas vrátí bez chyby rozbité těleso –
         překrývající se zaoblení na tenké stěně; isValid ho nepozná, ale vypouklé hrany musí objem zmenšit,
         vyduté zvětšit). */
+    let nejdele = Infinity;      // kdy přestat zkoušet další náhradní postupy (jinak u těles z tisíců plošek i minuty)
     function hranyNativne(x, hrany, op, h) {
+      if (Date.now() > nejdele) throw new Error(op === 'srazeni' ? ZPRAVA.srazeni : ZPRAVA.zaobleni);
       const v = vec32(hrany);
       try {
         const y = op === 'srazeni' ? occC(ZPRAVA.srazeni, () => k.chamfer(x, v, h)) : occC(ZPRAVA.zaobleni, () => k.fillet(x, v, h));
@@ -965,7 +1105,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         } catch (x2) { /* bez kontroly */ }
         // u smíšených hran objem nic neřekne: rozbité těleso pozná až síť (děravá); síť nejde = rozbité.
         // Síť z kopie – triangulace v tělese by rozbila pozdější nerovnoměrné měřítko (zvětšená skupina)
-        if (platne && !zdravaSit(y)) platne = false;
+        if (platne && !zdravaSit(y, h)) platne = false;
         if (!platne) throw new Error(op === 'srazeni' ? ZPRAVA.srazeni : ZPRAVA.zaobleni);
         return y;
       } finally { v.delete(); }
@@ -975,11 +1115,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         zaoblením nebo přeloženou rohovou ploškou (isValid ani vodotěsnost to nepoznají) – na obrazovce zubatá „čočka“
         nebo rozbitý plášť. Takový výsledek se zahodí a zkusí se jiný postup. Síť z kopie (triangulace v tělese by
         rozbila pozdější nerovnoměrné měřítko). */
+    const DROBNE = 20;           // poloměr do tolika odchylek tessellace je „drobný“
     const MEZ_ZVRASNENI = +(globalThis.MEZ_ZVRASNENI || 45);
-    function zdravaSit(y) {
+    function zdravaSit(y, h = Infinity) {
       try {
-        const s = sitZTelesa(k.copy(y));
-        return M.zkontrolujSit(s).vodotesna && M.samopruniky(s, 1) === 0 && zvrasneniPloch(y) <= MEZ_ZVRASNENI;
+        // jemnější síť smí rozhodnout jen u zaoblení srovnatelného s odchylkou tessellace – u velkého poloměru je
+        // zubatá výchozí síť známka opravdu přeložené plošky
+        const pr = h <= DROBNE * odchylkaSite(y) ? presnostSite(y, MEZ_ZVRASNENI) : undefined, s = sitZTelesa(k.copy(y), pr);
+        return M.zkontrolujSit(s).vodotesna && M.samopruniky(s, 1) === 0 && zvrasneniPloch(y, false, pr) <= MEZ_ZVRASNENI;
       } catch (e) { return false; }
     }
 
@@ -1023,7 +1166,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     function vypuklost(x, e) {
       try {
         if (!jeUsecka(e)) return 0;
-        const f = pole(k.adjacentFaces(x, e));
+        const f = prilehle(x, e);
         if (f.length !== 2 || f.some(g => !jeRovina(g))) return 0;
         const c = k.getLinearCenterOfMass(e), q = [c.get(0), c.get(1), c.get(2)]; c.delete();
         const n = f.map(g => { const v = k.surfaceNormal(g, 0, 0), o = [v.get(0), v.get(1), v.get(2)]; v.delete(); return o; });
@@ -1072,7 +1215,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const svisle = [...Array(n).keys()].filter(i => svisla(i) > 0.7);
       const poradi = svisle.map(i => [i]).concat([...skupiny.values()].map(g => g.filter(i => !svisle.includes(i))).filter(g => g.length));
       let y = x;
+      const do_ = Date.now() + 10000;                      // (těleso z mnoha plošek: neúspěch radši po pár sekundách než po minutě)
       for (const g of poradi) {
+        if (Date.now() > do_) throw new Error(op === 'srazeni' ? ZPRAVA.srazeni : ZPRAVA.zaobleni);
         const ed = g.map(i => dohledejHranu(y, popisy[i]));
         if (ed.some(e => e == null)) throw new Error('hranu po předchozím kroku nejde dohledat');
         try { y = hranyNativne(y, ed, op, h); continue; } catch (e) { /* menší hodnota nebo po hranách */ }
@@ -1097,8 +1242,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     /** Výběr hran prodloužený o pokračování v rozích: v každém konci vybrané hrany nejvýš jedna nevybraná hrana,
         která plynule pokračuje (odklon tečen do 60°, jednoznačně nejlepší) – průsečnice dvou zaoblení nebo dvou
         sražení, kterou po dřívější úpravě pokračuje svislá hrana. Jen jeden krok (žádné řetězení dál), hladké
-        přechody a švy popisHran vůbec nenabízí. seznam = popisHran tělesa, vybrane = id (z téhož seznamu). */
-    function prodluzVyber(seznam, vybrane) {
+        přechody a švy popisHran vůbec nenabízí. Bez starší úpravy hran (starsi) se hrana na téže stěně nepřidává:
+        je to jiná hrana tvaru (přepona výztuhy u kraje), ne pokračování v rohu. x = těleso, seznam = jeho popisHran, vybrane = id (z téhož seznamu). */
+    function prodluzVyber(x, seznam, vybrane, starsi) {
+      const plochyH = new Map(), plochy = e => { if (!plochyH.has(e)) { let f = []; try { f = prilehle(x, e); } catch (z) { /* bez ploch */ } plochyH.set(e, f); } return plochyH.get(e); };
+      const spolecna = (a, b) => plochy(a).some(f => plochy(b).some(g => { try { return k.isSame(f, g); } catch (z) { return false; } }));
       const vyb = new Set(vybrane), kon = new Map();
       const konce = e => { if (!kon.has(e)) kon.set(e, konceSTecnou(e)); return kon.get(e); };
       const delka = seznam.reduce((m, e) => Math.max(m, e.delka || 0), 1), tol = Math.max(1e-5, delka * 1e-6);
@@ -1119,7 +1267,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
             }
           }
           kand.sort((p, q) => q.cos - p.cos);
-          if (kand.length && kand[0].cos > 0.5 && (kand.length === 1 || kand[0].cos - kand[1].cos > 0.15) && !pridat.includes(kand[0].id)) pridat.push(kand[0].id);
+          if (kand.length && kand[0].cos > 0.5 && (kand.length === 1 || kand[0].cos - kand[1].cos > 0.15) && (starsi || !spolecna(s, kand[0].id)) && !pridat.includes(kand[0].id)) pridat.push(kand[0].id);
         }
       }
       return vybrane.concat(pridat);
@@ -1154,7 +1302,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const kon = new Map(vse.map(f => [f, konceSTecnou(f)]));        // tečny konců jednou pro všechny vybrané hrany
       for (const e of hrany) {
         try {
-          const f = pole(k.adjacentFaces(x, e));
+          const f = prilehle(x, e);
           if (f.length !== 2) return Infinity;
           const q = bodHrany(e);
           const n = f.map(g => {
@@ -1173,14 +1321,17 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     function hranyBooleanem(x, hrany, op, h) {
       const T = THREE.Vector3;
       const pole3 = v => { const o = new T(v.get(0), v.get(1), v.get(2)); v.delete(); return o; };
-      const uvnitr = p => { try { return k.containsPoint(x, p.x, p.y, p.z, 1e-6); } catch (e) { return true; } };
-      const nastroje = [];
+      // u tělesa jen z rovin (síť ho popisuje přesně) se bod hledá v síti – dotaz na jádro trvá i 4 ms a jsou jich stovky
+      let vSiti = null;
+      if (hrany.length > 4) try { if (pole(k.getSubShapes(x, 'face')).every(jeRovina)) vSiti = M.indexBodVSiti(sitZTelesa(k.copy(x))); } catch (e) { vSiti = null; }
+      const uvnitr = p => { if (vSiti) return vSiti([p.x, p.y, p.z]); try { return k.containsPoint(x, p.x, p.y, p.z, 1e-6); } catch (e) { return true; } };
+      const nastroje = [], do_ = Date.now() + 10000;
       try {
         // záloha umí jen úsečky mezi dvěma rovinami: ověřit u všech hran dopředu – jinak by kontrola šířky
         // u první hrany ohlásila „větší než plocha“, i když opravdovou překážkou je jiná (oblá) hrana
         for (const e of hrany) {
           if (!jeUsecka(e)) return null;
-          const f = pole(k.adjacentFaces(x, e));
+          const f = prilehle(x, e);
           if (f.length !== 2 || f.some(g => !jeRovina(g))) return null;
         }
         // konce všech vybraných hran (pro pokos tam, kde se dvě upravované hrany potkají)
@@ -1196,7 +1347,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           const L = A.distanceTo(B);
           if (L < 1e-9) return null;
           const smer = B.clone().sub(A).normalize();
-          const plochy = pole(k.adjacentFaces(x, e));
+          const plochy = prilehle(x, e);
           if (plochy.length !== 2 || plochy.some(f => !jeRovina(f))) return null;
           const stred = A.clone().add(B).multiplyScalar(0.5);
           const normaly = plochy.map(f => pole3(k.surfaceNormal(f, 0, 0)));
@@ -1231,6 +1382,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           // plný = souvislý materiál (rameno L, sousední stěna) → tam klín končí
           const presah = (P, sm) => {
             if (!vypukla) return 0;
+            if (Date.now() > do_) throw new Error(op === 'srazeni' ? ZPRAVA.srazeni : ZPRAVA.zaobleni);
             const krok = Math.max(t / 3, 0.05), max = 4 * t + 2 * h + 1;
             const vzorky = [[0.02, 0.02], [0.9, 0.05], [0.05, 0.9], [0.33, 0.33], [0.6, 0.2], [0.2, 0.6]];
             for (let d = krok; d <= max + 1e-9; d += krok) {
@@ -1309,7 +1461,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const v = k.getVolume(y);
         if (s.length !== 1 || !(v > 1e-9) || Math.abs(v - v0) > v0 * 0.5) return null;
         if (Math.abs(v - v0) > mezZmenyObjemu(x, hrany, op, h)) return null;
-        if (!zdravaSit(s[0])) return null;
+        if (!zdravaSit(s[0], h)) return null;
         try { if (!k.isValid(s[0])) return null; } catch (e) { /* bez kontroly */ }
         return s[0];
       } catch (e) {
@@ -1324,7 +1476,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const bb = occC(PRAZDNE, () => k.getBoundingBox(t, false));
       if (![bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax].every(isFinite) || bb.xmax < bb.xmin) throw new Error(PRAZDNE);
       const vel = Math.hypot(bb.xmax - bb.xmin, bb.ymax - bb.ymin, bb.zmax - bb.zmin);
-      const r = occ('tessellace', () => k.tessellate(t, presnost || Math.max(0.005, vel * 0.0012), 0.25));
+      const r = occ('tessellace', () => k.tessellate(t, ...(presnost || [Math.max(0.005, vel * 0.0012), 0.25])));
       try {
         const poz = new Float32Array(m.HEAPF32.buffer.slice(r.getPositionsPtr(), r.getPositionsPtr() + r.positionCount * 4));
         const idx = new Uint32Array(m.HEAPU32.buffer.slice(r.getIndicesPtr(), r.getIndicesPtr() + r.indexCount * 4));
@@ -1336,10 +1488,23 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         zlomy do úhlové přesnosti tessellace (~14°); OCCT ale v rozích, kde se potká zaoblení se sražením, občas
         postaví rohovou plošku zvlněnou – na obrazovce zubatá „čočka“ (samoprůnik to není, síť je v pořádku).
         Trojúhelníky každé plochy mají vlastní vrcholy (skupiny tessellace), sousedé = společná hrana ve skupině. */
-    function zvrasneniPloch(t, sMistem = false) {
+    /** Výchozí odchylka tessellace tělesa (mm). */
+    function odchylkaSite(t) {
+      const bb = k.getBoundingBox(t, false);
+      return Math.max(0.005, Math.hypot(bb.xmax - bb.xmin, bb.ymax - bb.ymin, bb.zmax - bb.zmin) * 0.0012);
+    }
+    /** Přesnost tessellace [odchylka, úhel], při které vyjde hladce i drobné zaoblení na velkém tělese (výchozí odchylka je podíl
+        velikosti – u zaoblení 0,5 mm na kuželu Ø 30 by trojúhelníky plochu zubatě překlápěly); undefined = výchozí. */
+    function presnostSite(t, mez) {
+      if (zvrasneniPloch(t) <= mez) return undefined;
+      const p0 = odchylkaSite(t);
+      for (const p of [[p0, 0.12], [Math.max(0.002, p0 / 4), 0.25], [p0, 0.06]]) if (zvrasneniPloch(t, false, p) <= mez) return p;
+      return undefined;
+    }
+    function zvrasneniPloch(t, sMistem = false, presnost) {
       const bb = k.getBoundingBox(t, false);
       const vel = Math.hypot(bb.xmax - bb.xmin, bb.ymax - bb.ymin, bb.zmax - bb.zmin);
-      const r = k.tessellate(t, Math.max(0.005, vel * 0.0012), 0.25);
+      const r = k.tessellate(presnost ? k.copy(t) : t, ...(presnost || [Math.max(0.005, vel * 0.0012), 0.25]));
       try {
         const poz = new Float32Array(m.HEAPF32.buffer.slice(r.getPositionsPtr(), r.getPositionsPtr() + r.positionCount * 4));
         const idx = new Uint32Array(m.HEAPU32.buffer.slice(r.getIndicesPtr(), r.getIndicesPtr() + r.indexCount * 4));
@@ -1381,13 +1546,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const z = zprava(e);
         console.warn('OpenCascade:', z);
         throw new Error(/no geometry|null shape|is null|empty/i.test(z) ? PRAZDNE : 'přesné jádro výpočet nezvládlo (' + z + ')');
-      } finally { k.releaseSince(znacka); }
+      } finally { sousedstvi.clear(); k.releaseSince(znacka); }
     }
 
     return {
       kernel: k, modul: m,
       /** Pro testy a ladění: zvrásnění ploch tělesa uzlu (°). */
-      zvrasneni: (u, site, sMistem) => sUklidem(() => { const r = brepSkut(u, site), z = zvrasneniPloch(r.t, sMistem); if (z.misto) z.misto = z.misto.map((c, i) => c * r.f[i]); return z; }),
+      /** (zobrazena = v síti, jakou dává sitUzlu – drobné zaoblení má jemnější než výchozí) */
+      zvrasneni: (u, site, sMistem, zobrazena) => sUklidem(() => { const r = brepSkut(u, site), z = zvrasneniPloch(r.t, sMistem, zobrazena ? presnostSite(r.t, MEZ_ZVRASNENI) : undefined); if (z.misto) z.misto = z.misto.map((c, i) => c * r.f[i]); return z; }),
       brep: (u, site) => sUklidem(() => { const r = brepSkut(u, site); return { objem: occC(PRAZDNE, () => k.getVolume(r.t)) * r.f[0] * r.f[1] * r.f[2] }; }),
       hrany: (u, site) => sUklidem(() => {
         zeSite = 0;
@@ -1414,13 +1580,15 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         });
       }),
       sitUzlu: (u, site) => sUklidem(() => {
-        const r = brepSkut(u, site), s = sitPrirozena(r);
+        ztracene = new Set(); nejdele = Date.now() + 40000;
+        const cislovane = u.occt && (u.occt.hrany || []).some(h => h.odhad) ? Object.assign({}, u, { occt: Object.assign({}, u.occt, { hrany: u.occt.hrany.map((h, i) => Object.assign({}, h, { klic: i })) }) }) : u;
+        const r = brepSkut(cislovane, site), s = sitPrirozena(r, u.occt && maUpravuHran(u) ? presnostSite(r.t, MEZ_ZVRASNENI) : undefined);
         // přesná úprava, ze které vyjde děravá síť (OCCT ji „povolil“): chyba místo rozbitého tělesa
         if (u.occt && !M.zkontrolujSit(s).vodotesna) throw new Error({ zaobleni: ZPRAVA.zaobleni, srazeni: ZPRAVA.srazeni, skorepina: ZPRAVA.skorepina }[u.occt.operace] || 'přesná úprava dala děravé těleso');
         // getVolume u těles z generalTransform (B-spline po nerovnoměrném zvětšení) ujede až o procento:
         // když se od sítě liší víc než o půl procenta, platí síť
         const vo = occC(PRAZDNE, () => k.getVolume(r.t)) * Math.abs(r.f[0] * r.f[1] * r.f[2]), vs = Math.abs(M.objemSite(s));
-        return Object.assign(s, { objem: Math.abs(vo - vs) > 0.005 * vs ? vs : vo });
+        return Object.assign(s, { objem: Math.abs(vo - vs) > 0.005 * vs ? vs : vo }, ztracene.size ? { ztraceno: ztracene.size } : {});
       }),
       step: polozky => sUklidem(() => {
         proStep = true;
@@ -1448,6 +1616,52 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     /** Pro STEP: síť z rovinných ploch, a když je moc složitá, jako trojúhelníky (STL). */
     function zRovinnychPlochNeboTrojuhelniky(sit, nazev, proStep = true) {
+      // síť z více oddělených kusů: každý kus vlastní těleso (sešité dohromady by neměly platný „solid“ a zaoblení by selhalo)
+      if (sit.idx.length / 3 <= MAX_TROJ_STEP) {
+        const kusy = kusySite(sit);
+        if (kusy.length <= MAX_KUSU && (kusy.length > 1 || kusy[0].dutiny)) return slozit(kusy.map(x => {
+          // dutina = odečtené těleso (sešitá spolu s pláštěm by dala neplatný „solid“ a při sjednocení by se kus ztratil)
+          let t = zJednohoKusu(x, nazev, proStep);
+          if (x.dutiny) { const v = vec32(x.dutiny.map(d => zJednohoKusu(d, nazev, proStep))); try { t = occ('dutina', () => k.cutAll(t, v)); } finally { v.delete(); } }
+          return t;
+        }));
+      }
+      return zJednohoKusu(sit, nazev, proStep);
+    }
+    /** Oddělené kusy sítě (podle společných vrcholů); dutina (záporný objem) je v poli dutiny kusu, ve kterém
+        leží, už otočená na kladný objem. */
+    function kusySite(sit) {
+      const p = sit.poz, t = sit.idx, otec = [], klice = new Map(), vrchol = new Int32Array(p.length / 3);
+      for (let i = 0; i < vrchol.length; i++) {
+        const kl = Math.round(p[i * 3] * 1e4) + ',' + Math.round(p[i * 3 + 1] * 1e4) + ',' + Math.round(p[i * 3 + 2] * 1e4);
+        if (!klice.has(kl)) { klice.set(kl, otec.length); otec.push(otec.length); }
+        vrchol[i] = klice.get(kl);
+      }
+      const koren = i => { while (otec[i] !== i) { otec[i] = otec[otec[i]]; i = otec[i]; } return i; };
+      for (let i = 0; i < t.length; i += 3) { const a = koren(vrchol[t[i]]); otec[koren(vrchol[t[i + 1]])] = a; otec[koren(vrchol[t[i + 2]])] = a; }
+      const casti = new Map();
+      for (let i = 0; i < t.length; i += 3) { const a = koren(vrchol[t[i]]); if (!casti.has(a)) casti.set(a, []); casti.get(a).push(t[i], t[i + 1], t[i + 2]); }
+      if (casti.size < 2) return [sit];
+      const vse = [...casti.values()].map(idx => {
+        let V = 0;
+        for (let i = 0; i < idx.length; i += 3) {
+          const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3];
+          V += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]);
+        }
+        return { poz: p, idx, V: V / 6 };
+      });
+      const plne = vse.filter(x => x.V > 0).sort((a, b) => a.V - b.V);
+      if (!plne.length) return [sit];
+      for (const d of vse) if (!(d.V > 0)) {
+        const q = [0, 1, 2].map(i => p[d.idx[0] * 3 + i]), v = plne.find(x => M.bodVSiti(x, q));
+        if (!v) return [sit];                            // převrácený kus mimo ostatní: neznámá síť, nechat vcelku
+        const idx = [];
+        for (let i = 0; i < d.idx.length; i += 3) idx.push(d.idx[i], d.idx[i + 2], d.idx[i + 1]);
+        (v.dutiny = v.dutiny || []).push({ poz: p, idx });
+      }
+      return plne;
+    }
+    function zJednohoKusu(sit, nazev, proStep) {
       zeSite++;
       if (sit.idx.length / 3 <= MAX_TROJ_PLOCH) { try { return zRovinnychPloch(sit, nazev); } catch (e) { /* zkusit trojúhelníky */ } }
       // ve STEP je každý trojúhelník samostatná plocha (~5 kB): šroub se závitem by měl stovky MB

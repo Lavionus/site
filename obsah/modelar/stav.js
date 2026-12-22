@@ -116,10 +116,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     // sada šroub + matice = dva samostatné objekty se sladěnou vůlí
     const kv = M.kvalitaNovych ? M.kvalitaNovych() : 'stredni';
     const sKv = u => kv === 'stredni' || (prepis.param && 'segmentu' in prepis.param) ? u : M.sKvalitou(u, kv);
-    if ((druh === 'sadaSroub' && M.uzlySadySroubu) || (druh === 'krabiceSVikem' && M.uzlyKrabice)) {
+    const DVOJICE = { sadaSroub: [M.uzlySadySroubu, 'Přidat šroub a matici'], krabiceSVikem: [M.uzlyKrabice, 'Přidat krabičku s víkem'], zapadka: [M.uzlyZapadky, 'Přidat západku s okénkem'] };
+    if (DVOJICE[druh] && DVOJICE[druh][0]) {
       const vlastniVule = prepis.param && 'vule' in prepis.param;
-      const uzly = (druh === 'sadaSroub' ? M.uzlySadySroubu : M.uzlyKrabice)(prepis, M.app.dok).map(sKv).map(u => M.sMojiVuli && !vlastniVule ? M.sMojiVuli(u) : u);
-      M.zmenDokument(M.pridejUzly(M.app.dok, uzly), druh === 'sadaSroub' ? 'Přidat šroub a matici' : 'Přidat krabičku s víkem');
+      const uzly = DVOJICE[druh][0](prepis, M.app.dok).map(sKv).map(u => M.sMojiVuli && !vlastniVule ? M.sMojiVuli(u) : u);
+      M.zmenDokument(M.pridejUzly(M.app.dok, uzly), DVOJICE[druh][1]);
       M.nastavVyber(uzly.map(u => u.id));
       return uzly[0];
     }

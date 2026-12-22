@@ -1,7 +1,7 @@
 /* Držák a adaptér cívky filamentu – výkres A4 naležato (bez DOM, běží i v node).
    Redukce: řez osou (pravá polovina, šrafy, kapsa ložiska, kóty průměrů a výšek; dvoudílná = díly A a B).
    Stojan: bočnice zboku s cívkou, ložisky a kótami (rozteč ložisek, výška osy, cívka nad stolem a nad lištou).
-   Vodítko: bokorys s otvorem a dírami pro šrouby.
+   Vodítko: bokorys s otvorem a dírami pro šrouby. Průchodka: podélný řez stěnou boxu.
    Vpravo parametry, dole kusovník a razítko, kontrolní úsečka 50 mm.
    vykres(p, o, meta) → {W, H, prvky}; meta = {datum, kusovnik: [[název, ks, pozn.]], obrysy (z postav), hmotnost, material}
    svg(v) → text SVG v mm; pdf(jsPDF, v, {pismo, nazev}) → dokument jsPDF. */
@@ -116,6 +116,35 @@
         ['Cívka nad stolem', `${f(o.vuleStul, 1)} mm, nad lištou ${f(o.vuleLista, 1)} mm`], ['Bočnice', `${f(o.sirkaDesky, 0)} × ${f(o.vyskaDesky, 0)} × ${f(o.t, 1)} mm${o.deleni ? ', ze dvou půlek' : ''}, ${o.desek} ks`],
         ['Spojení', p.stojan.spoj === 'zamek' ? `lišty ${f(p.stojan.lista)} × ${f(p.stojan.vyskaListy)}, délka ${f(o.Lb, 1)} mm${o.segmentu > 1 ? ` z ${o.segmentu} dílů` : ''}` : `2× závitová tyč M8 × ${o.lTyc}`],
         ['Rozteč bočnic', `${f(o.P, 1)} mm (šířka cívky + 2 × ${f(p.stojan.mezera, 1)} + bočnice)`]);
+    } else if (p.vodidlo.typ === 'pruchodka') {
+      /* ---------- průchodka: podélný řez (vlevo vně boxu, vpravo uvnitř) ---------- */
+      const v = p.vodidlo, r = K.rezPruchodky(p, o), R = o.rp, zk = Math.max(o.H, o.tf + o.tw + (v.pojistka === 'matice' ? o.hn : o.tf));
+      const m = mHl = MERITKA.find(q => (zk + 30 / q) * q <= A.w && (2 * R + 6) * q + 20 <= A.h) || MERITKA[MERITKA.length - 1];
+      const cx = A.x + A.w / 2 - zk / 2 * m, cy = A.y + A.h / 2 - 4;
+      const F = (z, y) => [cx + z * m, cy - y * m], Rs = R + 3;
+      for (const s of [1, -1]) {
+        const T1 = r.telo.map(([q, z]) => F(z, s * q)), P1 = r.prit.map(([q, z]) => F(z, s * q));
+        L(T1, 0.5, true); srafy(T1, 2);
+        L(P1, 0.5, true); srafy(P1, 3.2);
+        // stěna boxu s přerušeným okrajem
+        L([F(o.tf, s * Rs), F(o.tf, s * o.diraSteny / 2), F(o.tf + o.tw, s * o.diraSteny / 2), F(o.tf + o.tw, s * Rs)], 0.35);
+        if (v.pojistka === 'matice') L([F(o.tf, s * (o.rT - K.ZAVIT.h)), F(o.H, s * (o.rT - K.ZAVIT.h))], 0.18);
+        else L([F(-3, s * o.rDer), F(zk + 3, s * o.rDer)], 0.18, false, 'o');
+        if (o.oring) { const b = o.oring / 2; Kr(...F(o.tf - o.hg / 2, s * (o.rg0 + b)), Math.min(b, o.hg / 2) * m, 0.35); }
+      }
+      L([F(-2, 0), F(zk + 2, 0)], 0.18, false, 'o');
+      for (const [q, z] of [[r.telo[0][0], 0], [o.rT - 1, o.H]]) L([F(z, -q), F(z, q)], 0.25);
+      kota(F(0, -R), F(o.H, -R), -12, f(o.H, 1));
+      kota(F(0, -R), F(o.tf, -R), -6, f(o.tf, 1));
+      kota(F(0, -R), F(0, R), 8, `Ø ${f(2 * R, 1)}`);
+      kota(F(o.H, -o.rT), F(o.H, o.rT), -((zk - o.H) * m + 9), v.pojistka === 'matice' ? `závit Ø ${f(2 * o.rT, 1)} × ${f(K.ZAVIT.p)}` : `Ø ${f(2 * o.rT, 1)}`);
+      kota(F(o.tf, Rs), F(o.tf + o.tw, Rs), 4, f(o.tw, 1));
+      T(A.x, A.y - 3, `Průchodka stěnou – podélný řez · ${nazevM(m)}`, 3.4);
+      radky.push(['Druh', K.NAZVY.vtyp.pruchodka + ` pro filament ${f(v.filament, 2)}`], ['Pojištění', K.NAZVY.pojistka[v.pojistka]],
+        ['Díra ve stěně', `Ø ${f(o.diraSteny, 1)}, stěna ${f(o.tw, 1)} mm`], ['Vývrt', `PTFE Ø ${f(2 * o.rPtfe, 2)} skrz${o.rS ? `, předvrt spojky Ø ${f(2 * o.rS, 1)} × ${f(o.lS)}` : ''}`]);
+      if (v.pojistka === 'matice') radky.push(['Závit', `Ø ${f(2 * o.rT, 1)} × ${f(K.ZAVIT.p)}, matice na klíč ${f(o.sMat)}`]);
+      else radky.push(['Šrouby', `3× M3 × ${o.lM3} na kružnici Ø ${f(2 * o.rDer, 1)}, díry Ø ${f(2 * o.rM3, 1)}`]);
+      if (o.oring) radky.push(['Drážka O-kroužku', `Ø ${f(2 * o.rg0, 1)} / Ø ${f(2 * o.rg1, 1)}, hloubka ${f(o.hg, 2)}`]);
     } else {
       /* ---------- vodítko bokorys ---------- */
       const v = p.vodidlo, prof = K.profilVodidla(o);

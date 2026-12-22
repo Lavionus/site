@@ -9,7 +9,7 @@
  * Při vydání nové verze zvyš VERZE – stará cache se při aktivaci smaže.
  */
 const PREFIX = 'cviceni-';
-const VERZE = 'v4';
+const VERZE = 'v5';
 const CACHE = PREFIX + VERZE;
 const SOUBORY = [
   './',

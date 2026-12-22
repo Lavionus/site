@@ -228,7 +228,68 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     // ------------------------------------------------------------ rozdělit rovinou
     const oknoRez = $('oknoRez');
-    let rez = null, rovinaMesh = null;
+    let rez = null, rovinaMesh = null, planSpojek = 0;
+    const volbySpojek = () => ({ typ: $('rezSpojky').value, prumer: M.omez(cti('rezPrumer') || 6, 1, 100), hloubka: M.omez(cti('rezHloubka') || 8, 1, 200),
+      vule: M.omez(cti('rezVule') || 0, 0, 2), pocet: M.omez(Math.round(cti('rezPocet') || 0), 0, 30), velikost: $('rezVelikost').value, zavit: $('rezZavit').value,
+      sirka: M.omez(cti('rezSirka') || 0, 0, 1000), uhel: M.omez(cti('rezUhel') || 0, 0, 45), smer: $('rezSmer').value });
+    /** Náhled řezu se spojkami: klik do obrysu spojku přidá, klik na spojku ji odebere. */
+    function aktualizujSpojky(znovuMista) {
+      planSpojek = 0;
+      if (!rez) return;
+      const v = volbySpojek(), info = $('rezInfo');
+      $('rezSpojkyVolby').hidden = v.typ === 'zadne';
+      for (const el of oknoRez.querySelectorAll('[data-spojky]')) el.hidden = !el.dataset.spojky.split(' ').includes(v.typ);
+      $('rezOk').disabled = false;
+      if (v.typ === 'zadne') return;
+      const sit = S.telesa.svetovaSit(rez.id);
+      const chyba = t => { info.textContent = '⚠ ' + t; $('rezOk').disabled = true; };
+      if (!sit || !sit.idx.length) { $('rezNahled').innerHTML = ''; chyba('Těleso se ještě počítá – zkus to za chvíli.'); planSpojek = setTimeout(() => aktualizujSpojky(true), 500); return; }
+      try {
+        const klic = JSON.stringify(rez.rovina);
+        if (!rez.pomoc || rez.klic !== klic || rez.sit !== sit.poz.length) { rez.pomoc = M.rezProSpojky(sit, rez.rovina); rez.klic = klic; rez.sit = sit.poz.length; znovuMista = true; }
+        const R = rez.pomoc;
+        if (!R.kontury.length) { $('rezNahled').innerHTML = ''; chyba('Rovina těleso neprotíná.'); return; }
+        // osy řezu popsat podle světových os (u nakloněné roviny nejbližší)
+        const osa = o => 'XYZ'[o.map(Math.abs).indexOf(Math.max(...o.map(Math.abs)))];
+        $('rezSmer').options[0].textContent = osa(R.rovina.osy[0]); $('rezSmer').options[1].textContent = osa(R.rovina.osy[1]);
+        const vrstvy = [{ trida: 'oblast', kontury: R.kontury.flat() }];
+        if (v.typ === 'rybina') {
+          nahled2D($('rezNahled'), vrstvy);
+          const q = M.rybinaVRezu(R, v), a = q.delka / 2, b = q.sirka / 2, k = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([x, y]) => [q.stred[0] + (q.podelU ? x : y), q.stred[1] + (q.podelU ? y : x)]);
+          nahled2D($('rezNahled'), vrstvy.concat({ trida: 'diry', kontury: [k] }));
+          info.textContent = `Hrdlo rybiny ${M.mm(q.sirka, 1)} mm · pero je na dílu ${popisStrany(-1)}`;
+          return;
+        }
+        const auto = znovuMista || !rez.mista ? M.mistaSpojek(R, v) : null;
+        if (auto) { rez.mista = auto.mista; rez.rMax = auto.rMax; }
+        const r = v.typ === 'srouby' ? parseFloat(v.velikost.slice(1)) * 0.75 : v.prumer / 2, hl = rez.mista.map(m => M.hloubkaSpojkyVMiste(R, m, v));
+        const dobre = rez.mista.filter((m, i) => hl[i] > 0), spatne = rez.mista.filter((m, i) => !(hl[i] > 0));
+        nahled2D($('rezNahled'), vrstvy.concat({ trida: 'diry', kontury: dobre.map(([x, y]) => M.obrysDiry('kruh', x, y, 2 * r)) }, { trida: 'spatne', kontury: spatne.map(([x, y]) => M.obrysDiry('kruh', x, y, 2 * r)) }));
+        if (!rez.mista.length) { chyba(`Spojka se do řezu nevejde. Nejširší místo snese průměr asi ${M.mm(Math.max(0, 2 * (rez.rMax - v.vule)), 1)} mm; kolem i za ní musí zbýt 1,2 mm stěny.`); return; }
+        if (spatne.length) { chyba('Červená spojka by vyšla z materiálu ven – klikni na ni (odebere se) nebo ji zmenši.'); return; }
+        const kratke = v.typ === 'srouby' ? 0 : hl.filter(h => h < v.hloubka - 1e-6).length;
+        info.textContent = [`Spojky: ${rez.mista.length}`, ...(kratke ? [`zkrácené podle tloušťky materiálu: ${kratke}`] : []), v.typ === 'koliky' ? `kolíky jsou na dílu ${popisStrany(-1)}` : v.typ === 'srouby' ? `hlavy jsou na dílu ${popisStrany(1)}` : 'kolíky se vloží vedle tělesa',
+          'klikem do obrysu spojku přidáš nebo odebereš'].join(' · ');
+      } catch (e) { chyba(e.message.charAt(0).toUpperCase() + e.message.slice(1) + '.'); }
+    }
+    /** Kterou část řezu má strana (±1): slovo podle hlavní osy normály, stejně jako názvy částí. */
+    function popisStrany(strana) {
+      const n = rez.rovina.normala, i = n.map(Math.abs).indexOf(Math.max(...n.map(Math.abs))), kl = n[i] * strana > 0;
+      return [['vlevo', 'vpravo'], ['vpředu', 'vzadu'], ['dole', 'nahoře']][i][kl ? 1 : 0];
+    }
+    const naplanujSpojky = znovu => { rez.znovu = rez.znovu || znovu; clearTimeout(planSpojek); planSpojek = setTimeout(() => { const z = rez && rez.znovu; if (rez) rez.znovu = false; aktualizujSpojky(z); }, 120); };
+    $('rezNahled').addEventListener('click', e => {
+      const svg = $('rezNahled').querySelector('svg');
+      if (!rez || !svg || !rez.mista || $('rezSpojky').value === 'rybina' || $('rezSpojky').value === 'zadne') return;
+      const b = svg.createSVGPoint(); b.x = e.clientX; b.y = e.clientY;
+      const p = b.matrixTransform(svg.getScreenCTM().inverse()), x = Math.round(p.x * 10) / 10, y = Math.round(-p.y * 10) / 10, v = volbySpojek();
+      const r = v.typ === 'srouby' ? parseFloat(v.velikost.slice(1)) * 0.75 : v.prumer / 2;
+      const i = rez.mista.findIndex(m => Math.hypot(m[0] - x, m[1] - y) <= Math.max(r, 1.5));
+      if (i >= 0) rez.mista = rez.mista.filter((m, k) => k !== i);
+      else if (rez.pomoc.uvnitr(x, y)) rez.mista = rez.mista.concat([[x, y]]);
+      else return;
+      aktualizujSpojky(false);
+    });
     function aktualizujRez() {
       const u = M.najdiUzel(M.app.dok, rez.id);
       const r = M.rovinaRozdeleni(u, vybrano(oknoRez, 'rezOsa'), cti('rezPoloha') || 0, [cti('rezA') || 0, cti('rezB') || 0]);
@@ -244,30 +305,44 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       rovinaMesh.position.set(...r.bod);
       rovinaMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...r.normala));
       M.prekresli();
+      naplanujSpojky(false);
     }
     function zavriRez(ok) {
       if (!rez) return;
-      const r = rez; rez = null;
+      const r = rez, sp = volbySpojek();
+      if (ok && sp.typ !== 'zadne') { clearTimeout(planSpojek); aktualizujSpojky(!!r.znovu); r.znovu = false; if ($('rezOk').disabled) return; }
+      rez = null; clearTimeout(planSpojek);
       oknoRez.close();
       if (rovinaMesh) { S.scena.remove(rovinaMesh); rovinaMesh.geometry.dispose(); rovinaMesh.material.dispose(); rovinaMesh = null; M.prekresli(); }
       if (!ok) return;
       let v;
-      try { v = M.rozdelRovinou(M.app.dok, r.id, r.rovina, M.omez(cti('rezMezera') || 0, 0, 1000)); }
+      const mezera = M.omez(cti('rezMezera') || 0, 0, 1000);
+      try {
+        v = sp.typ === 'zadne' ? M.rozdelRovinou(M.app.dok, r.id, r.rovina, mezera)
+          : M.rozdelSeSpojkami(M.app.dok, r.id, r.rovina, mezera, Object.assign(sp, { mista: r.mista }), r.pomoc);
+      }
       catch (e) { Dialog.chyba(e.message); return; }
       if (!v.ids.length) return;
       M.zmenDokument(v.dok, 'Rozdělit rovinou');
-      M.nastavVyber(v.ids);
+      M.nastavVyber(v.ids.concat(v.volne || []));
+      if (v.info) { Dialog.info(`Rozděleno · ${v.info}`); return; }
       Dialog.info('Těleso rozděleno na dvě části (skupiny – jdou dál upravovat; zrušením seskupení se vrátí jejich části).');
     }
     M.otevriRez = function () {
       const u = M.vybraneVolne();
       if (u.length !== 1) { Dialog.chyba('Vyber jedno těleso, které chceš rozdělit.'); return; }
       rez = { id: u[0].id };
+      const dira = u[0].role === 'dira';                  // do díry spojky nepatří
+      if (dira) $('rezSpojky').value = 'zadne';
+      $('rezSpojky').disabled = dira;
+      if (M.mojeVule && M.mojeVule() != null) $('rezVule').value = M.mm(M.mojeVule(), 3);
       oknoRez.showModal();
       aktualizujRez();
     };
-    oknoRez.addEventListener('input', () => { if (rez) aktualizujRez(); });
-    oknoRez.addEventListener('change', () => { if (rez) aktualizujRez(); });
+    // změna spojky (typ, průměr, počet…) rozmístí spojky znovu; posun roviny je přepočítá sám
+    const zmenaRezu = e => { if (!rez) return; const s = e.target.closest('#rezSpojkyVolby') || e.target.id === 'rezSpojky'; aktualizujRez(); if (s) naplanujSpojky(true); };
+    oknoRez.addEventListener('input', zmenaRezu);
+    oknoRez.addEventListener('change', zmenaRezu);
     $('rezOk').onclick = () => zavriRez(true);
     $('rezZrusit').onclick = () => zavriRez(false);
     oknoRez.addEventListener('cancel', e => { e.preventDefault(); zavriRez(false); });

@@ -75,8 +75,8 @@
   function primitiva(m, styl) {
     const o = [], barva = p.barvy[p.druh][0];
     if (styl === 'rez') {
-      if (m.cesty.length) o.push({ t: 'cary', cesty: m.cesty, barva: '#ff0000', w: 0.1 });
-      if (m.otevrene.length) o.push({ t: 'cary', cesty: m.otevrene, barva: '#ff0000', w: 0.1, otevrene: true });
+      if (m.cesty.length) o.push({ t: 'cary', cesty: m.cesty, barva: '#ff0000', w: 0.1, vrstva: 'REZ' });
+      if (m.otevrene.length) o.push({ t: 'cary', cesty: m.otevrene, barva: '#ff0000', w: 0.1, otevrene: true, vrstva: 'REZ' });
       return o;
     }
     if (m.cesty.length) o.push(styl === 'tisk' ? { t: 'plocha', cesty: m.cesty, vypln: m.otevrene.length ? '#000000' : '#d2d2d2', cara: '#000000', w: 0.25 } : { t: 'plocha', cesty: m.cesty, vypln: barva });

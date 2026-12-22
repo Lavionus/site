@@ -409,6 +409,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return { bod: bod.toArray(), normala: n.toArray().map(x => zaokr(x, 1e9)) };
   };
 
+  /** Čerstvě seskupený průnik (bez natočení a měřítka): seskupení vzalo obálku plných částí (i s obřím poloprostorem)
+      – střed a základ podle obálky průniku; ve světě se nic nepohne. */
+  M.srovnejObalkuSkupiny = function (g) {
+    const v = M.vrcholyUzlu(g), mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < v.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], v[i + k]); mx[k] = Math.max(mx[k], v[i + k]); }
+    const st = [0, 1, 2].map(k => zaokr((mn[k] + mx[k]) / 2)), zaklad = [0, 1, 2].map(k => Math.max(0.01, zaokr(mx[k] - mn[k])));
+    return M.normalizujUzel(Object.assign({}, g, { deti: g.deti.map(d => Object.assign({}, d, { poloha: d.poloha.map((x, k) => zaokr(x - st[k])) })),
+      poloha: g.poloha.map((x, k) => zaokr(x + st[k])), zaklad, rozmer: zaklad }));
+  };
+
   /** Rozdělí uzel rovinou na dvě skupiny (kladná strana = kam míří normála).
       Každá část je průnik tělesa s poloprostorem – obálka průniku sedí na skutečný díl
       (u řezu podél osy přesně), takže inspektor, položení i kontrola tisku vidí skutečnou velikost.
@@ -447,17 +457,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const d0 = M.pridejUzly(M.novyDokument(), [kopie, poloprostor(znamenko)]);
       const r = M.seskupUzly(d0, d0.uzly.map(x => x.id), { nazev, operace: 'prunik' });
       let g = M.najdiUzel(r.dok, r.id);
-      // seskupení vzalo obálku i s obřím poloprostorem: střed a základ podle obálky průniku
-      const v = M.vrcholyUzlu(g), mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-      for (let i = 0; i < v.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], v[i + k]); mx[k] = Math.max(mx[k], v[i + k]); }
-      const st = [0, 1, 2].map(k => zaokr((mn[k] + mx[k]) / 2));
-      const zaklad = [0, 1, 2].map(k => Math.max(0.01, zaokr(mx[k] - mn[k])));
+      g = M.srovnejObalkuSkupiny(g);
       const posun = znamenko === odsunout ? znamenko * mezera : 0;
-      g = M.normalizujUzel(Object.assign({}, g, {
-        deti: g.deti.map(d => Object.assign({}, d, { poloha: d.poloha.map((x, k) => zaokr(x - st[k])) })),
-        poloha: g.poloha.map((x, k) => zaokr(x + st[k] + n.getComponent(k) * posun)),
-        zaklad, rozmer: zaklad, barva: u.barva, role: u.role,
-      }));
+      g = M.normalizujUzel(Object.assign({}, g, { poloha: g.poloha.map((x, k) => zaokr(x + n.getComponent(k) * posun)), barva: u.barva, role: u.role }));
       return g;
     };
     // názvy podle polohy: u vodorovného řezu horní a spodní, jinak podle hlavní osy normály
@@ -641,10 +643,95 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   };
 
   // ------------------------------------------------------------ přesné úpravy (zaoblení, sražení, skořepina)
+  // Odlehčení vnitřku zůstává vždy poslední: další úprava (hrany, skořepina, odsazení, úkos) patří plnému tělesu pod
+  // ním. Vnější plášť je stejný, takže hrany a plochy sedí – a přesné jádro nedostane tisíce plošek výplně, plášť je
+  // všude stejně silný i po zaoblení a na úkosu nezůstanou prořízlé buňky.
+  M.jeOdlehcene = u => !!(u && u.druh === 'skupina' && !u.occt && u.sitUprava && u.sitUprava.typ === 'vypln');
+  /** Plné těleso pod odlehčením v souřadnicích skupiny u (střed v počátku nebo poblíž, nenatočené). */
+  function podOdlehcenim(u) {
+    const rovne = d => d.rotace.every(x => Math.abs(x) < 1e-9) && !d.zrcadlo.some(Boolean);
+    if (u.deti.length === 1 && u.deti[0].role !== 'dira' && !(u.vypnuto && u.vypnuto.deti)) {
+      const d = u.deti[0];
+      return d.druh !== 'skupina' || rovne(d) ? d : M.obalUpravou(d, null, true);
+    }
+    const g = { druh: 'skupina', id: M.noveId(), nazev: u.nazev, deti: u.deti, zaklad: u.zaklad, rozmer: u.zaklad, poloha: [0, 0, 0], rotace: [0, 0, 0], role: 'teleso', barva: u.barva,
+      operace: u.operace, barevne: u.barevne, occt: null };
+    if (u.vypnuto && u.vypnuto.deti) g.vypnuto = { deti: u.vypnuto.deti };
+    return M.normalizujUzel(g);
+  }
+  /** Odlehčená skupina u s jiným plným tělesem v (v souřadnicích u); střed a rozměry se dopočítají. */
+  function sOdlehcenim(u, v, nazev) {
+    const vyp = u.vypnuto ? Object.assign({}, u.vypnuto) : null;
+    if (vyp) delete vyp.deti;
+    const z = { operace: 'sjednoceni', nazev: nazev || u.nazev, vypnuto: vyp && Object.keys(vyp).length ? vyp : undefined };
+    // (úpravy s body – vypnutý úkos či hrany – se posunou se středem jako při každé přestavbě skupiny)
+    return M.prestavSkupinu(Object.assign({}, u, z, { deti: [v] }), [v]);
+  }
+  /** Rámec odlehčené skupiny pro výběr hran a ploch: těleso v (nenatočené v u) postavené tam, kde stojí u. */
+  function ramVOdlehceni(u, v) {
+    const k = M.meritkoUzlu(u), p = new THREE.Vector3(...v.poloha).applyMatrix4(M.maticeUzlu(u));
+    return M.normalizujUzel(Object.assign({}, v, { id: u.id, poloha: p.toArray().map(x => zaokr(x)), rotace: u.rotace, zrcadlo: u.zrcadlo, rozmer: v.rozmer.map((x, i) => x * k[i]), role: u.role }));
+  }
+  /** Odlehčené těleso, do kterého se potom vyvrtaly díry (skupina: odlehčený díl + samé díry): totéž těleso s dírami pod
+      odlehčením. Vnější tvar je stejný, stěny děr navíc dostanou plášť, takže buňky nejsou prořízlé. Jinak vrátí u. */
+  M.odlehceniNavrch = function (u) {
+    if (!u || u.druh !== 'skupina' || u.occt || u.sitUprava || u.vypnuto || (u.operace && u.operace !== 'sjednoceni')) return u;
+    const plne = u.deti.filter(d => d.role !== 'dira');
+    if (plne.length !== 1 || u.deti.length < 2) return u;
+    const L = M.odlehceniNavrch(plne[0]);
+    if (!M.jeOdlehcene(L) || L.rotace.some(x => Math.abs(x) > 1e-9) || L.zrcadlo.some(Boolean) || M.meritkoUzlu(L).some(x => Math.abs(x - 1) > 1e-9)) return u;
+    const posun = d => M.normalizujUzel(Object.assign({}, d, { poloha: d.poloha.map((x, i) => zaokr(x - L.poloha[i])) }));
+    const deti = u.deti.map(d => d === plne[0] ? podOdlehcenim(L) : posun(d)), P = M.normalizujUzel({ druh: 'skupina', id: M.noveId(), nazev: u.nazev, deti, zaklad: L.zaklad, rozmer: L.zaklad,
+      poloha: [0, 0, 0], rotace: [0, 0, 0], role: 'teleso', barva: u.barva, barevne: u.barevne, occt: null });
+    const n = ramVOdlehceni(u, sOdlehcenim(L, M.prestavSkupinu(P, deti), u.nazev));
+    return M.normalizujUzel(Object.assign({}, n, { barva: u.barva, skryto: u.skryto, zamceno: u.zamceno, promenne: u.promenne, vzorce: u.vzorce }));
+  };
+  const PRIPONY = 'zaoblení|sražení|skořepina|odsazení|úkos|odlehčení';
+  const RE_PRIPONA = new RegExp('\\((?:[^()]*, )?(?:' + PRIPONY + ')\\)$');
+  const sPriponou = (nazev, n) => RE_PRIPONA.test(nazev) ? nazev.replace(/\)$/, `, ${n})`) : `${nazev} (${n})`;
+  const bezPripony = (nazev, n) => { const t = nazev.replace(new RegExp(` \\(${n}\\)$`), ''); return t !== nazev ? t : nazev.replace(new RegExp(`\\((.*)\\)$`), (c, x) => { const a = x.split(', '), i = a.lastIndexOf(n); if (i < 0) return c; a.splice(i, 1); return `(${a.join(', ')})`; }); };
+  const NAZVY_OCCT = { zaobleni: 'zaoblení', srazeni: 'sražení', skorepina: 'skořepina', odsazeni: 'odsazení' };
+
+  /** Uzel, který nese vrchní přesnou úpravu tělesa (u odlehčeného ten pod odlehčením), nebo null. */
+  M.uzelVrstvy = function (u) {
+    if (!u || u.druh !== 'skupina') return null;
+    if (u.occt) return u;
+    const d = M.jeOdlehcene(u) && u.deti.length === 1 ? u.deti[0] : null;
+    return d && d.druh === 'skupina' && d.occt && d.role !== 'dira' && d.rotace.every(x => Math.abs(x) < 1e-9) && !d.zrcadlo.some(Boolean) ? d : null;
+  };
+  /** Vrchní přesná úprava tělesa {operace, hodnota, hrany, plochy}, nebo null. */
+  M.vrstvaUzlu = u => { const n = M.uzelVrstvy(u); return n ? n.occt : null; };
+  /** Rámec pro výběr hran a ploch úpravy operace: má-li ji těleso navrchu, totéž těleso bez ní, jinak obal. */
+  M.ramUpravy = function (u, operace) {
+    const n = M.uzelVrstvy(u);
+    if (!n || n.occt.operace !== operace) return M.obalUpravou(u, null);
+    return n === u ? M.bezUpravy(u) : ramVOdlehceni(u, M.bezUpravy(n));
+  };
+  /** Těleso s přesnou úpravou occt: nahradí vrchní úpravu téhož druhu, jinak přidá další vrstvu. */
+  M.sUpravou = function (u, occt) {
+    const n = M.uzelVrstvy(u);
+    if (!n || n.occt.operace !== occt.operace) return M.obalUpravou(u, occt);
+    const n2 = M.normalizujUzel(Object.assign({}, n, { occt }));
+    return n === u ? n2 : sOdlehcenim(u, n2);
+  };
+  /** Odlehčené těleso bez vrchní přesné úpravy; obal, který vznikl jen kvůli ní, zmizí. */
+  M.odlehceneBezUpravy = function (u) {
+    const n = M.uzelVrstvy(u), nazev = bezPripony(u.nazev, NAZVY_OCCT[n.occt.operace]);
+    if (n.occt.operace === 'odsazeni') return sOdlehcenim(u, M.odsadUzel(n, 0), nazev);
+    let v = M.bezUpravy(n);
+    if (v.deti.length === 1 && !v.vypnuto && M.meritkoUzlu(v).every(x => Math.abs(x - 1) < 1e-9)) { const d = v.deti[0]; v = M.normalizujUzel(Object.assign({}, d, { poloha: d.poloha.map((x, i) => zaokr(x + v.poloha[i])) })); }
+    return sOdlehcenim(u, v, nazev);
+  };
+
   /** Obalí uzel skupinou s jedním dítětem a přesnou úpravou occt (null = jen obal pro výběr hran).
       Souřadnice hran a ploch v occt jsou v přirozených souřadnicích této skupiny. Vrací uzel skupiny. */
-  M.obalUpravou = function (u, occt) {
-    if (u.druh === 'skupina' && !u.occt) {
+  M.obalUpravou = function (u, occt, vzdy = false) {
+    if (!vzdy) u = M.odlehceniNavrch(u);
+    if (!vzdy && M.jeOdlehcene(u)) {
+      const v = M.obalUpravou(podOdlehcenim(u), occt);
+      return occt ? sOdlehcenim(u, v, sPriponou(u.nazev, NAZVY_OCCT[occt.operace])) : ramVOdlehceni(u, v);
+    }
+    if (u.druh === 'skupina' && !u.occt && !(u.vypnuto && u.vypnuto.occt) && !vzdy) {
       // existující skupina bez úpravy: úprava rovnou na ni (bez dalšího obalu) – i rámec pro výběr hran je ona
       return M.normalizujUzel(Object.assign({}, u, { occt: occt || null }));
     }
@@ -653,18 +740,55 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const zaklad = [0, 1, 2].map(k => Math.max(0.01, zaokr(ob.max[k] - ob.min[k])));
     const dite = Object.assign(M.noveIdHluboko(u), { poloha: u.poloha.map((x, k) => zaokr(x - c[k])), skryto: false, zamceno: false });
     // přípona podstatným jménem (bez shody v rodě: „Válec 1 (skořepina)“), další úprava se přidá do téže závorky
-    const NAZ = { zaobleni: 'zaoblení', srazeni: 'sražení', skorepina: 'skořepina', odsazeni: 'odsazení' };
-    const nazev = !occt ? u.nazev : /\((?:zaoblení|sražení|skořepina|odsazení)(?:, (?:zaoblení|sražení|skořepina|odsazení))*\)$/.test(u.nazev)
-      ? u.nazev.replace(/\)$/, `, ${NAZ[occt.operace]})`) : `${u.nazev} (${NAZ[occt.operace]})`;
+    const nazev = occt ? sPriponou(u.nazev, NAZVY_OCCT[occt.operace]) : u.nazev;
     return M.normalizujUzel({
       druh: 'skupina', id: u.id, nazev, deti: [dite], zaklad, rozmer: zaklad,
       poloha: c, rotace: [0, 0, 0], role: u.role, barva: u.barva, occt,
     });
   };
+  const NAZVY_SIT = { ukos: 'úkos', vypln: 'odlehčení' };
+  /** Uzel s úkosem stěn nebo odlehčením vnitřku (jadro/naSiti.js). Přímo na skupinu jde jen, když je bez úprav,
+      nenatočená a v původní velikosti (úprava počítá se svislou osou skupiny); jinak se uzel obalí novou skupinou. */
+  M.obalSitUpravou = function (u, sitUprava) {
+    if (sitUprava.typ === 'ukos') u = M.odlehceniNavrch(u);
+    if (sitUprava.typ === 'ukos' && M.jeOdlehcene(u)) return sOdlehcenim(u, M.obalSitUpravou(podOdlehcenim(u), sitUprava), sPriponou(u.nazev, NAZVY_SIT.ukos));
+    const prima = u.druh === 'skupina' && !u.occt && !u.sitUprava && !u.vypnuto && u.rotace.every(x => Math.abs(x) < 1e-9) && !u.zrcadlo.some(Boolean)
+      && M.meritkoUzlu(u).every(x => Math.abs(x - 1) < 1e-9);
+    const g = prima ? u : M.obalUpravou(u, null, true), n = NAZVY_SIT[sitUprava.typ];
+    const nazev = sPriponou(u.nazev, n);
+    return M.normalizujUzel(Object.assign({}, g, { sitUprava, nazev, skryto: u.skryto, zamceno: u.zamceno }));
+  };
+  /** Úkos, který má těleso navrchu (u odlehčeného pod odlehčením), nebo null. */
+  M.ukosUzlu = function (u) {
+    if (!u || u.druh !== 'skupina') return null;
+    if (u.sitUprava && u.sitUprava.typ === 'ukos') return u.sitUprava;
+    const v = M.jeOdlehcene(u) ? podOdlehcenim(u) : null;
+    return v && v.druh === 'skupina' && v.sitUprava && v.sitUprava.typ === 'ukos' ? v.sitUprava : null;
+  };
+  /** Těleso s jiným úkosem místo toho, který má (M.ukosUzlu). */
+  M.sUkosem = function (u, sitUprava) {
+    const zmen = g => M.normalizujUzel(Object.assign({}, g, { sitUprava }));
+    return u.sitUprava.typ === 'ukos' ? zmen(u) : sOdlehcenim(u, zmen(podOdlehcenim(u)));
+  };
+  /** Těleso bez úkosu na stejném místě: do něj se kliká při výběru stěn. */
+  M.ramUkosu = function (u) {
+    u = M.odlehceniNavrch(u);
+    const v = M.jeOdlehcene(u) ? podOdlehcenim(u) : u, ma = v.druh === 'skupina' && v.sitUprava && v.sitUprava.typ === 'ukos';
+    const g = M.bezUpravy(M.bezSitUpravy(ma ? v : M.obalSitUpravou(v, { typ: 'ukos', uhel: 1, plochy: [] })));
+    return v === u ? g : ramVOdlehceni(u, g);
+  };
+  /** Rámec, ve kterém se vybírají stěny úkosu – stejné souřadnice, jaké bude mít výsledek M.obalSitUpravou. */
+  M.bezSitUpravy = g => { const n = Object.assign({}, g); delete n.sitUprava; return M.normalizujUzel(n); };
   /** Odsazení stěn (vůle) o h mm (kladné zvětší, záporné zmenší; 0 = odebrat). Uzel, který už má navrchu
       odsazení, dostane jen novou hodnotu. Základ a rozměr skupiny zahrnou odsazení (inspektor ukazuje skutečnou
       velikost, položení na desku sedí). Vrací nový uzel (stejné id). */
   M.odsadUzel = function (u, h) {
+    if (Math.abs(h) > 1e-9) u = M.odlehceniNavrch(u);
+    if (M.jeOdlehcene(u)) {
+      const n = M.uzelVrstvy(u), ma = !!n && n.occt.operace === 'odsazeni';
+      if (Math.abs(h) < 1e-9) return ma ? M.odlehceneBezUpravy(u) : u;
+      return sOdlehcenim(u, M.odsadUzel(podOdlehcenim(u), h), ma ? u.nazev : sPriponou(u.nazev, NAZVY_OCCT.odsazeni));
+    }
     const sk = u.druh === 'skupina' ? M.meritkoUzlu(u) : [1, 1, 1];
     let zaklad, rozmer, g;
     if (u.druh === 'skupina' && u.occt && u.occt.operace === 'odsazeni') {

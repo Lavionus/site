@@ -52,6 +52,26 @@
     return w !== 0;
   }
 
+  /**
+   * první volné místo pro obdélník w × h (s odstupem o) uvnitř oblasti, shora a zleva po kroku; [x, y] nebo null.
+   * Přesný rozdíl přes Clipper je drahý, proto se poloha nejdřív levně vylučuje: vrchol obrysu uvnitř obdélníku
+   * (rovnou se přeskočí za něj) nebo roh mimo oblast.
+   */
+  function volneMisto(polys, w, h, m) {
+    const E = 0.05, body = polys.flat(), o = m.o;
+    for (let y = m.y1; y >= m.y0; y -= m.krok) {
+      const pas = body.filter((q) => q[1] > y - o + E && q[1] < y + h + o - E).map((q) => q[0]).sort((a, b) => b - a);
+      for (let x = m.x0; x + w <= m.x1; x += m.krok) {
+        const vx = pas.find((q) => q < x + w + o - E);
+        if (vx !== undefined && vx > x - o + E) { x += Math.max(0, Math.ceil((vx + o - E - x) / m.krok) - 1) * m.krok; continue; }
+        const a = x - o, b = y - o, c = x + w + o, d = y + h + o;
+        if (![[a + E, b + E], [c - E, b + E], [c - E, d - E], [a + E, d - E]].every((q) => uvnitr(q, polys))) continue;
+        if (plochaOblasti(rozdil([[[a, b], [c, b], [c, d], [a, d]]], polys)) < m.tol) return [x, y];
+      }
+    }
+    return null;
+  }
+
   /* ---------------- Clipper ---------------- */
   const doC = (polys) => polys.filter((p) => p.length >= 3).map((p) => p.map((q) => ({ X: Math.round(q[0] * SK), Y: Math.round(q[1] * SK) })));
   const zC = (paths) => paths.map((p) => p.map((q) => [q.X / SK, q.Y / SK])).filter((p) => p.length >= 3 && Math.abs(plocha(p)) > 1e-7);
@@ -489,7 +509,7 @@
 
   const API = {
     SK, TOL, pricti, odecti, nasob, delka, jednot, skal, vekt, vzd, smer,
-    plocha, plochaOblasti, obal, posun, transformuj, uvnitr,
+    plocha, plochaOblasti, obal, posun, transformuj, uvnitr, volneMisto,
     sjednot, operace, rozdil, prunik, sjednoceni, ofset, podstatne, komponenty,
     useku, konturaNaBody, delkaKontury, obratKonturu, konturaNaVyduti, konturaNaSvg, zacatek, konec,
     zmCCW, zmKontura, zmOfset, kruhKontura, drazkaKontura, elipsaBody, primOfset, primKontura, tvarZPrimitiv, tvarZOblasti, ofsetTvaru,

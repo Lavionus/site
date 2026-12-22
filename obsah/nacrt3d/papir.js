@@ -12,6 +12,7 @@
     skryta: { barva: '#1a1a1a', sila: 0.35, carky: [2.5, 1.5] },
     osa: { barva: '#1a1a1a', sila: 0.25, carky: [6, 1.5, 1, 1.5] },
     kota: { barva: '#d0302a', sila: 0.3 },
+    poznamka: { barva: '#4a5a8a', sila: 0.4 },
   };
   N.STYL_PER = STYL;
   const MAX_ZPET = 100, MAX_BODU_TAHU = 3000;
@@ -102,7 +103,7 @@
         const c = pozadi.getContext('2d');
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.fillStyle = '#ffffff'; c.fillRect(0, 0, rv.w * s, rv.h * s);
-        N.kresliList(rv, N.kreslicPlatna(c, s), { pole: { tloustka: model.vykres.tloustka } });
+        N.kresliList(rv, N.kreslicPlatna(c, s), { pole: { tloustka: model.vykres.tloustka }, nazev: model.vykres.nazev });
         pozadiKlic = klic;
       }
       ctx.drawImage(pozadi, ox, oy, rv.w * s, rv.h * s);
@@ -165,9 +166,16 @@
     /** zvyrazni = barva zvýraznění (guma, výběr) nebo nic */
     function kresliPrvek(p, zvyrazni) {
       if (p.druh === 'kota') return kresliKotu(p, zvyrazni);
+      const anim = model.animace && model.animace.get(p.id);          // ✨ učesání: mezikrok mezi rukou a srovnaným tvarem
       const st = zvyrazni ? Object.assign({}, STYL[p.pero] || STYL.obrys, { barva: zvyrazni }) : STYL[p.pero] || STYL.obrys;
+      if (anim) return cara(anim, st);
       if (model.nast.surove && p.tah) return cara(p.tah, st);
       cara(N.lomenaPrvku(p), st);
+      if (p.zavit || p.hloubka) {                        // popisek závitu / hloubky kapsy u tvaru
+        const o = N.obalkaPrvku([p]);
+        ctx.font = '600 ' + max(10, 3 * s) + 'px "Liberation Sans", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = MODRA;
+        ctx.fillText([p.zavit, p.hloubka ? '↧' + String(p.hloubka).replace('.', ',') : ''].filter(Boolean).join(' '), ox + (o[0] + o[2]) / 2 * s, oy + o[3] * s + 3);
+      }
     }
 
     function kresli() {
@@ -181,10 +189,17 @@
       ctx.restore();
       if (!kresliPozadi()) {
         ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, rv.w * s, rv.h * s); ctx.clip();
-        N.kresliList(rv, N.kreslicPlatna(ctx, s, ox, oy), { pole: { tloustka: model.vykres.tloustka } });
+        N.kresliList(rv, N.kreslicPlatna(ctx, s, ox, oy), { pole: { tloustka: model.vykres.tloustka }, nazev: model.vykres.nazev });
         ctx.restore();
       }
+      if (model.podklad && model.nast.podklad !== false) {               // narovnaná fotka listu pod kresbou
+        ctx.save(); ctx.globalAlpha = 0.45; ctx.drawImage(model.podklad, ox, oy, rv.w * s, rv.h * s); ctx.restore();
+      }
       if (model.nast.vysledek !== false) kresliVysledek();
+      if (model.nast.prumet && model.prumet) for (const P of model.prumet) {   // hotový model promítnutý zpět na list
+        for (const [a, b, c, d] of P.skryte) cara([[a, b], [c, d]], { barva: 'rgba(16,140,90,.75)', sila: 0.2, carky: [1.6, 1] }, max(1, 0.2 * s));
+        for (const [a, b, c, d] of P.viditelne) cara([[a, b], [c, d]], { barva: 'rgba(16,140,90,.9)', sila: 0.3 }, max(1.4, 0.35 * s));
+      }
       if (model.nast.voditka !== false) kresliVoditka();
       const vyb = new Set(vybrane());
       for (const p of model.vykres.prvky) kresliPrvek(p, p === nahoreNad ? '#ff7a00' : vyb.has(p.id) ? MODRA : null);
@@ -464,6 +479,7 @@
     function posunPrvek(dst, src, dx, dy) {
       if (dst.druh === 'cara') dst.body = src.body.map(b => ({ x: b.x + dx, y: b.y + dy, b: b.b }));
       else if (dst.druh === 'kruh') { dst.x = src.x + dx; dst.y = src.y + dy; }
+      else if (dst.druh === 'pozn') dst.body = src.body.map(q => [q[0] + dx, q[1] + dy]);
       else { dst.a = [src.a[0] + dx, src.a[1] + dy]; dst.b = [src.b[0] + dx, src.b[1] + dy]; if (src.m) dst.m = src.m.map(q => [q[0] + dx, q[1] + dy]); }
       delete dst.tah;
     }
@@ -500,6 +516,11 @@
       const t = tah; tah = null;
       if (!t || t.pero === 'guma') { prekresli(); return; }
       const surove = t.body.map(([x, y]) => [round(x * 10) / 10, round(y * 10) / 10]);
+      if (t.pero === 'poznamka') {                       // poznámka zůstane, jak je napsaná (do modelu se nepočítá)
+        if (surove.length < 2) surove.push([surove[0][0] + 0.1, surove[0][1]]);
+        zapamatuj(); model.vykres.prvky.push({ id: noveId(), druh: 'pozn', pero: 'poznamka', body: surove });
+        model.zmena('poznamka'); prekresli(); return;
+      }
       const body = N.bodyPrvku(model.vykres.prvky);
       if (t.pero === 'kota') {
         const a = t.body[0], b = t.body[t.body.length - 1];
@@ -538,6 +559,7 @@
     vstup.setAttribute('aria-label', 'Hodnota kóty v mm'); vstup.hidden = true;
     obal.appendChild(vstup);
     let kotaVeVstupu = null, kotaNova = false;
+    const pero = N.vytvorPsaniCisla ? N.vytvorPsaniCisla(obal, vstup, () => zavriKotu(true)) : null;   // číslo napsané rukou (psani.js)
     // ---------------------------------------------------------- obecné políčko na číslo (tvary, roh)
     const vstupCisla = document.createElement('input');
     vstupCisla.type = 'text'; vstupCisla.className = 'vstup-koty vstup-cisla'; vstupCisla.hidden = true;
@@ -593,12 +615,14 @@
       vstup.style.top = max(4, min(h - 36, my - 40)) + 'px';
       vstup.hidden = false;
       vstup.focus(); vstup.select();
+      if (pero) pero.otevri(maPero);
       model.info('Napište rozměr v mm a potvrďte Enterem (Esc = zrušit).');
     }
     function zavriKotu(potvrdit) {
       const k = kotaVeVstupu;
       if (!k) return;
       kotaVeVstupu = null; vstup.hidden = true;
+      if (pero) pero.zavri(potvrdit ? vstup.value : null);
       const v = parseFloat(vstup.value.replace(',', '.').replace(/[^\d.\-]/g, ''));
       if (potvrdit && isFinite(v) && v > 0) {
         if (k.hodnota !== v) { if (!kotaNova) zapamatuj(); k.hodnota = round(v * 1000) / 1000; }
@@ -614,7 +638,7 @@
       if (e.key === 'Enter') { e.preventDefault(); zavriKotu(true); platno.focus(); }
       else if (e.key === 'Escape') { e.preventDefault(); zavriKotu(false); platno.focus(); }
     });
-    vstup.addEventListener('blur', () => { if (kotaVeVstupu) zavriKotu(true); });
+    vstup.addEventListener('blur', e => { if (kotaVeVstupu && !(pero && pero.obsahuje(e.relatedTarget))) zavriKotu(true); });
 
     // ---------------------------------------------------------- ukazatel
     function zacniPosun(e, c) { posun = { x: c[0], y: c[1], ox, oy, id: e.pointerId }; vlastniPohled = true; platno.style.cursor = 'grabbing'; }
@@ -861,6 +885,7 @@
       znovu: () => vrat(vpred, zpet),
       lzeZpet: () => zpet.length > 0, lzeZnovu: () => vpred.length > 0,
       zapamatuj,
+      zapomen() { zpet.length = vpred.length = 0; kon = tah = tazeni = presun = null; zavriKotu(false); },     // jiný výkres = jiná historie
       zoom: k => zoom(k, w / 2, h / 2),
       pohled: () => ({ s, ox, oy }),
     };

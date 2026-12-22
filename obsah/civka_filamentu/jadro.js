@@ -15,7 +15,7 @@
   const uzel = typeof module !== 'undefined';
   const G = uzel ? require('../gen3d/zaklad.js') : window.G3D;
   const LJ = uzel ? require('../loziska/jadro.js') : window.LoziskaJadro;
-  const ZG = uzel ? require('../ibc/geometrie.js') : window.IBC_GEOM;    // zavitovaTyc (závit průchodky a matice)
+  const ZG = uzel ? require('../ibc/geometrie.js') : window.IBC_GEOM;    // profilZavitu (závit průchodky a matice)
   const fmt = G.fmt, kopie = G.kopie;
   const rad = s => s * Math.PI / 180;
   const AKTUALIZACE = '11/2026';
@@ -51,8 +51,8 @@
   const CASTA = ['608', '6000', '6001', '623', '624', '625', '626', '688', '6200'];
   /** Hustota filamentu (g/cm³) pro odhad zbytku na cívce. */
   const FILAMENTY = { PLA: 1.24, PETG: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21, PA: 1.14, PC: 1.2 };
-  /** Závit průchodky: stoupání 2 mm, boky 45° (tiskne se nastojato bez podpor), hloubka 0,9 mm. */
-  const ZAVIT = { p: 2, h: 0.9, bok: 45 };
+  /** Závit průchodky: stoupání 2 mm, hloubka 0,8 mm; boky 48° od kolmice k ose = převis pod 45° i s náhradou šroubovice trojúhelníky. */
+  const ZAVIT = { p: 2, h: 0.8, bok: 48 };
   /** Rybinový zámek lišty: délka, šířka krčku a konce jako podíl šířky lišty. */
   const ZAMEK = { delka: 4, krk: 0.45, konec: 0.68 };
 
@@ -147,6 +147,7 @@
   function popis(p) {
     const o = odvozene(p);
     if (p.druh === 'stojan') return `stojan · cívka Ø ${fmt(p.civka.prumer)} × ${fmt(p.civka.sirka)} · ${p.stojan.civek}× · ${o.L.o} · ${NAZVY.spoj[p.stojan.spoj]}`;
+    if (p.druh === 'vodidlo' && p.vodidlo.typ === 'pruchodka') return `${NAZVY.vtyp.pruchodka} · filament ${fmt(p.vodidlo.filament, 2)} · ${NAZVY.pojistka[p.vodidlo.pojistka]}`;
     if (p.druh === 'vodidlo') return `vodítko · ${NAZVY.vtyp[p.vodidlo.typ]} · filament ${fmt(p.vodidlo.filament, 2)} · ${NAZVY.uchyt[p.vodidlo.uchyt]}`;
     return `redukce · otvor ${fmt(p.civka.otvor)} → ${o.L ? o.L.o : 'trn Ø ' + fmt(p.ulozeni.trn)}${p.redukce.dvoudilna ? ' · dvoudílná' : ''}`;
   }
@@ -315,7 +316,11 @@
     o.rDer = (o.oring ? o.rg1 : o.rT + 1) + 3.5;                                    // kružnice děr M3 (protipříruba)
     o.rp = v.pojistka === 'priruba' ? o.rDer + 4.2 : Math.max(o.rT + 5, (o.oring ? o.rg1 : o.rT) + 3);
     o.Lt = o.tw + (v.pojistka === 'matice' ? o.hn + 1.5 : o.tf + 1);                 // trubka nad přírubou
-    o.H = o.tf + o.Lt;
+    o.H = o.tf + o.Lt;                                                               // celá délka průchodky
+    o.ploska = v.pojistka === 'matice' ? o.rp - 1.2 : 0;                             // dvě plošky příruby na klíč (drží proti matici)
+    o.zOsa = o.rp + 15;                                                              // osa nad podkladem (sestava v boku)
+    o.rM3 = 1.7; o.rTp = o.rT + 0.25;                                                // díry M3 a otvor protipříruby
+    o.lM3 = v.pojistka === 'priruba' ? delkaSroubu(2 * o.tf + o.tw + SROUBY.M3.tp + SROUBY.M3.mn + 1) : 0;
     o.diraSteny = 2 * o.rT + 0.6;
     o.krouzek = null;
     if (o.oring) {
@@ -404,8 +409,10 @@
         if (o.tk < 2 * o.gv + 1.2) chyba(['ulozeni.lozisko'], 'Kladka je na drážku pro filament tenká – zvolte širší ložisko.');
       }
       if (v.typ === 'pruchodka') {
-        info(['vodidlo.stenaTl'], `Do stěny vyvrtejte díru Ø ${fmt(o.diraSteny, 1)} mm (stupňovitý vrták), průchodka se vsune zvenku a ${v.pojistka === 'matice' ? 'zevnitř se dotáhne maticí' : 'zevnitř se přišroubuje protipřírubou'}.`);
-        if (o.oring && !o.krouzek) info(['vodidlo.oring'], `O-kroužek Ø ${fmt(2 * o.rg0, 1)} × ${fmt(o.oring, 1)} v katalogu není – použijte nejbližší nebo plochým těsněním.`);
+        info(['vodidlo.stenaTl'], `Do stěny vyvrtejte díru Ø ${fmt(o.diraSteny, 1)} mm (stupňovitý vrták), průchodka se vsune zvenku.`);
+        info(['vodidlo.pojistka'], v.pojistka === 'matice' ? 'Zevnitř boxu se průchodka dotáhne tištěnou maticí; přírubu přidržte klíčem za plošky.' : 'Zevnitř boxu se průchodka stáhne protipřírubou a třemi šrouby M3.');
+        if (v.pojistka === 'priruba') info(['vodidlo.pojistka'], `Pro šrouby M3 vyvrtejte ještě 3 díry Ø ${fmt(2 * o.rM3, 1)} mm na kružnici Ø ${fmt(2 * o.rDer, 1)} mm – jako šablona poslouží protipříruba.`);
+        if (o.oring && !o.krouzek) info(['vodidlo.oring'], `O-kroužek Ø ${fmt(2 * o.rg0, 1)} × ${fmt(o.oring, 1)} v katalogu není – použijte nejbližší rozměr nebo ploché těsnění.`);
         if (v.stenaTl > 12) var_(['vodidlo.stenaTl'], `Stěna ${fmt(v.stenaTl)} mm je silná – průchodka bude dlouhá, zvažte tenčí místo (víko).`);
         if (!naPodlozku(2 * o.rp, 2 * o.rp, p)) chyba(['vodidlo.oring'], 'Příruba průchodky se nevejde na podložku.');
       } else {
@@ -463,6 +470,7 @@
       let vys;
       if (p.druh === 'redukce') vys = postavRedukci(ctx, p, o);
       else if (p.druh === 'stojan') vys = postavStojan(ctx, p, o);
+      else if (p.vodidlo.typ === 'pruchodka') vys = postavPruchodku(ctx, p, o);
       else vys = postavVodidlo(ctx, p, o);
       const kalibrace = volby.kalibrace ? postavKalibraci(ctx, p, o) : [];
       const sestava = [];
@@ -795,6 +803,102 @@
     return { dily, kontext, obrysy: { profil: profilVodidla(o) } };
   }
 
+  /* ---------- průchodka stěnou ---------- */
+  /** Řezy průchodkou (pravá polovina, [r, z]; z = 0 vnější čelo příruby, stěna boxu z = tf … tf + tw).
+      jadro = true: trubka jen po dno závitu (závit se přidává zvlášť). Pro rotaci i výkres. */
+  function rezPruchodky(p, o, jadro) {
+    const v = p.vodidlo, H = o.H, c = 0.6, rT = o.rT, ch = 1;
+    // vývrt: předvrt spojky zvenku, 45° přechod na trubičku (tiskne se přírubou dolů), trubička skrz
+    const vnitrek = [[o.rPtfe + 0.5, 0], [o.rPtfe, 0.5], [o.rPtfe, H]];
+    if (o.rS > o.rPtfe + 0.01) {
+      const zk = Math.min(H, o.lS + o.rS - o.rPtfe);
+      vnitrek.splice(0, 3, [o.rS + 0.5, 0], [o.rS, 0.5], [o.rS, o.lS], [o.rS - (zk - o.lS), zk]);
+      if (zk < H) vnitrek.push([o.rPtfe, H]);
+    }
+    const konec = jadro ? [[rT - ZAVIT.h - ch + 0.4, H], [rT - ZAVIT.h, H - ch + 0.4]] : [[rT - ch, H], [rT, H - ch]];
+    const drazka = o.oring ? [[o.rg0, o.tf], [o.rg0, o.tf - o.hg], [o.rg1, o.tf - o.hg], [o.rg1, o.tf]] : [];
+    const telo = vnitrek.concat(konec, [[jadro ? rT - ZAVIT.h : rT, o.tf]], drazka, [[o.rp - c, o.tf], [o.rp, o.tf - c], [o.rp, c], [o.rp - c, 0]]);
+    const z1 = o.tf + o.tw, prit = v.pojistka === 'matice'
+      ? [[rT, z1], [o.sMat / 2, z1], [o.sMat / 2, z1 + o.hn], [rT, z1 + o.hn]]
+      : [[o.rTp, z1], [o.rp, z1], [o.rp, z1 + o.tf], [o.rTp, z1 + o.tf]];
+    const stena = [[o.diraSteny / 2, o.tf], [o.rp + 15, o.tf], [o.rp + 15, z1], [o.diraSteny / 2, z1]];
+    return { telo, prit, stena };
+  }
+  /** Závitová tyč od z = 0: každá vrstva vytlačení se pootočí o jeden vrchol průřezu, trojúhelníky tak sledují šroubovici
+      (jinak boky hlásí falešné převisy – stejně to řeší adaptér na vysavač). Oba konce vybíhají kuželem. */
+  function zavitTyc(ctx, rMaj, delka, N) {
+    const { CS, km } = ctx, z = { p: ZAVIT.p, h: ZAVIT.h, bok: ZAVIT.bok, rMaj }, ot = delka / z.p, b = [];
+    for (let i = 0; i < N; i++) { const a = 2 * Math.PI * i / N, r = ZG.profilZavitu(i / N, z); b.push([r * Math.cos(a), r * Math.sin(a)]); }
+    const tyc = km(km(new CS([b], 'NonZero')).extrude(delka, Math.max(1, Math.round(ot * N)), 360 * ot));
+    const c = 1.2 * z.h, R = rMaj + 0.3, hc = 1.2 * (c + 0.3);
+    return km(tyc.intersect(ctx.otoc([[0, 0], [rMaj - c, 0], [R, hc], [R, delka - hc], [rMaj - c, delka], [0, delka]], N)));
+  }
+  function postavPruchodku(ctx, p, o) {
+    const { M, km, otoc, valec, hranol, kvadr, rozdil, tr } = ctx;
+    const v = p.vodidlo, H = o.H, N = 96, z1 = o.tf + o.tw, matice = v.pojistka === 'matice';
+    const dily = [], kontext = [], minus = [];
+    // osa tělesa Z (přírubou dolů) → sestava: bokem = osa Y vodorovně, víkem = shora dolů
+    const zo = H + 25;
+    const doS = v.stena === 'viko' ? z0 => (x, y, z) => [x, -y, zo - z - z0] : z0 => (x, y, z) => [x, z + z0, o.zOsa - y];
+    const diryM3 = [0, 1, 2].map(i => { const a = Math.PI / 2 + i * 2 * Math.PI / 3; return [o.rDer * Math.cos(a), o.rDer * Math.sin(a)]; });
+    const zavit = (rMaj, z0, z2) => tr(zavitTyc(ctx, rMaj, z2 - z0, N), [0, 0, z0]);
+    const zz = o.tf - 0.5;                               // začátek závitu (kořen v přírubě) – stejný pro tělo i matici, aby seděla fáze
+
+    /* tělo */
+    const rez = rezPruchodky(p, o, matice);
+    let m;
+    if (matice) {
+      // závit jako plná tyč bez vývrtu; vývrt má z profilu přesně jádro
+      const vyvrt = rez.telo.slice(0, rez.telo.findIndex(q => q[1] === H) + 1);
+      const dutina = otoc([[0, -1], [vyvrt[0][0], -1]].concat(vyvrt, [[vyvrt[vyvrt.length - 1][0], H + 1], [0, H + 1]]), 64);
+      m = km(M.union([otoc(rez.telo, N), rozdil(zavit(o.rT, zz, H), [dutina])]));
+      const R = o.rp + 5;
+      for (const s of [-1, 1]) minus.push(s > 0 ? kvadr(o.ploska, -R, -1, R, R, o.tf + 0.01) : kvadr(-R, -R, -1, -o.ploska, R, o.tf + 0.01));
+    } else {
+      m = otoc(rez.telo, N);
+      for (const [x, y] of diryM3) minus.push(valec(o.rM3, -1, o.tf + 1, x, y));
+    }
+    const telo = sit(km, rozdil(m, minus), 'vodidlo', 'Průchodka', BARVY.dil);
+    telo.umisteni = [doS(0)]; telo.zrcadlo = [false];
+    dily.push(telo);
+
+    /* matice / protipříruba – postavené v poloze na průchodce, na podložku posunuté dolů */
+    let q;
+    if (matice) {
+      const Rv = o.sMat / Math.sqrt(3), sest = [0, 1, 2, 3, 4, 5].map(i => [Rv * Math.cos(i * Math.PI / 3 + Math.PI / 6), Rv * Math.sin(i * Math.PI / 3 + Math.PI / 6)]);
+      const rM = o.rT + v.vuleZavitu, rd = rM - ZAVIT.h, c = ZAVIT.h + 0.3, zk = z1 + o.hn;
+      q = rozdil(hranol([sest], z1, zk), [
+        zavit(rM, zz - ZAVIT.p, zk + 2),
+        otoc([[0, z1 - 1], [rd + c + 1, z1 - 1], [rd, z1 + c], [rd, zk - c], [rd + c + 1, zk + 1], [0, zk + 1]], N),
+      ]);
+    } else {
+      const R = o.rp, c = 0.6;
+      q = rozdil(otoc([[o.rTp, z1], [R - c, z1], [R, z1 + c], [R, z1 + o.tf - c], [R - c, z1 + o.tf], [o.rTp, z1 + o.tf]], N), diryM3.map(([x, y]) => valec(o.rM3, z1 - 1, z1 + o.tf + 1, x, y)));
+    }
+    const prit = sit(km, tr(q, [0, 0, -z1]), matice ? 'matice' : 'protipriruba', matice ? 'Matice průchodky' : 'Protipříruba', BARVY.dil2);
+    prit.umisteni = [doS(z1)]; prit.zrcadlo = [false];
+    dily.push(prit);
+
+    /* okolí (jen náhled): stěna boxu s výřezem, O-kroužek, šrouby M3, trubička a filament */
+    const f = doS(0), ctxDil = (b, jm, nazev, barva) => { kontext.push(preved(kontextDil(ctx, b, jm, nazev, barva), f)); };
+    const a = o.rp + 15, diry = [valec(o.diraSteny / 2, o.tf - 1, z1 + 1, 0, 0, N)];
+    if (!matice) for (const [x, y] of diryM3) diry.push(valec(o.rM3, o.tf - 1, z1 + 1, x, y));
+    diry.push(kvadr(0, -a - 1, o.tf - 1, a + 1, 0, z1 + 1));
+    ctxDil(rozdil(kvadr(-a, -a, o.tf, a, a, z1), diry), 'stena', v.stena === 'viko' ? 'Víko boxu (výřez)' : 'Stěna boxu (výřez)', BARVY.kontext);
+    if (o.oring) {
+      const r0 = o.rg0 + 0.05, r1 = r0 + 1.2 * o.oring, y0 = o.tf - o.hg + 0.01, y1 = o.tf - 0.01, s = 0.25 * o.hg;
+      ctxDil(otoc([[r0 + s, y0], [r1 - s, y0], [r1, y0 + s], [r1, y1 - s], [r1 - s, y1], [r0 + s, y1], [r0, y1 - s], [r0, y0 + s]], N), 'oring', 'O-kroužek', BARVY.loz);
+    }
+    if (!matice) for (const [x, y] of diryM3) {
+      const S = SROUBY.M3, zm = z1 + o.tf;
+      ctxDil(km(M.union([valec(2.75, -S.k, -0.01, x, y), valec(1.45, -0.5, -S.k + o.lM3 + S.k, x, y), valec(3, zm + 0.01, zm + S.mn, x, y, 6)])), 'sroub', 'Šroub M3 s maticí', BARVY.kontext);
+    }
+    const rf = v.filament / 2, rt = v.ptfe / 2 - 0.02, ri = Math.max(rf + 0.1, rt - 1);
+    if (rt > ri + 0.05) ctxDil(rozdil(valec(rt, -20, H + 15, 0, 0, 32), [valec(ri, -21, H + 16, 0, 0, 32)]), 'ptfe', 'PTFE trubička', BARVY.ptfe);
+    ctxDil(valec(rf, -40, H + 24, 0, 0, 16), 'filament', 'Filament', BARVY.filament);
+    return { dily, kontext, obrysy: { rez: rezPruchodky(p, o) } };
+  }
+
   /* ---------- kalibrační vzorek: 5 otvorů s vůlí −2 … +2 kroky (číslo = počet zářezů) ---------- */
   /** Co se lícuje u daného druhu: [{jmeno, nazev, jmen (jmenovitý Ø), vule, h, pole}] */
   function licovani(p, o) {
@@ -804,7 +908,7 @@
       else a.push({ jmeno: 'kal_trn', nazev: `Kalibrace – otvor na trn Ø ${fmt(u.trn)}`, jmen: u.trn, vule: u.vuleTrnu, h: 6, pole: 'ulozeni.vuleTrnu' });
     }
     if (p.druh === 'stojan') a.push({ jmeno: 'kal_osa', nazev: `Kalibrace – díra osy Ø ${fmt(o.L.d)}`, jmen: o.L.d, vule: u.vuleTrnu, h: 6, pole: 'ulozeni.vuleTrnu' });
-    if (p.druh === 'vodidlo' && p.vodidlo.typ === 'ptfe') a.push({ jmeno: 'kal_ptfe', nazev: `Kalibrace – otvor PTFE Ø ${fmt(p.vodidlo.ptfe)}`, jmen: p.vodidlo.ptfe, vule: p.vodidlo.vulePtfe, h: 6, pole: 'vodidlo.vulePtfe' });
+    if (p.druh === 'vodidlo' && (p.vodidlo.typ === 'ptfe' || p.vodidlo.typ === 'pruchodka')) a.push({ jmeno: 'kal_ptfe', nazev: `Kalibrace – otvor PTFE Ø ${fmt(p.vodidlo.ptfe)}`, jmen: p.vodidlo.ptfe, vule: p.vodidlo.vulePtfe, h: 6, pole: 'vodidlo.vulePtfe' });
     return a;
   }
   function postavKalibraci(ctx, p, o) {
@@ -897,9 +1001,12 @@
       nakup('Protiskluzové nožičky (pryžové, samolepicí)', 4 * 2, 'volitelně pod bočnice');
     } else {
       const v = p.vodidlo;
-      if (v.uchyt === 'profil') { nakup('Šroub M5 × 10 ISO 7380 + T-matice pro drážku 6 mm', 1); }
+      if (v.typ === 'pruchodka') {
+        if (o.oring) nakup(o.krouzek ? `O-kroužek ${fmt(o.krouzek.d1, 2)} × ${fmt(o.krouzek.d2, 2)}` : `O-kroužek vnitřní Ø ${fmt(2 * o.rg0, 1)} × ${fmt(o.oring, 1)}`, 1, 'do drážky v přírubě');
+        if (v.pojistka === 'priruba') { nakup(`Šroub M3 × ${o.lM3} ISO 4762`, 3, 'zvenku skrz stěnu a protipřírubu'); nakup('Matice samojistná M3 ISO 7040', 3); nakup('Podložka M3 ISO 7089', 3, 'pod matici'); }
+      } else if (v.uchyt === 'profil') { nakup('Šroub M5 × 10 ISO 7380 + T-matice pro drážku 6 mm', 1); }
       else nakup(v.dira >= 8 ? `pod šroub / matici M${Math.round(v.dira - 0.4)} (stávající)` : `Vrut / šroub Ø ${fmt(Math.max(2, v.dira - 0.5), 1)}`, v.der);
-      if (v.typ === 'ptfe') {
+      if (v.typ === 'ptfe' || v.typ === 'pruchodka') {
         if (v.spojka !== 'zadna') nakup(`Rychlospojka na trubičku ${fmt(v.ptfe)} mm, závit ${v.spojka}`, 1);
         nakup(`PTFE trubička ${fmt(v.ptfe)} / ${fmt(v.filament > 2 ? v.ptfe - 2 : 2)} mm`, 1, 'délka podle cesty k extruderu');
       }
@@ -916,7 +1023,7 @@
   const API = {
     AKTUALIZACE, MATERIALY, CIVKY, SROUBY, SPOJKY, LOZISKA, CASTA, NAZVY, VYCHOZI, MEZE, VYCTY, PREDVOLBY, ZAMEK,
     normalizuj, predvolba, popis, ulozProjekt, nactiProjekt, lozisko, odvozene, kontroly, postav, kontrolyModelu,
-    FILAMENTY, ZAVIT, kusyTisku, podlozky, kusovnik, licovani, rezRedukce, obrysBocnice, profilVodidla, preved, kruh, obalka2, rybina, naPodlozku,
+    FILAMENTY, ZAVIT, kusyTisku, podlozky, kusovnik, licovani, rezRedukce, obrysBocnice, profilVodidla, rezPruchodky, preved, kruh, obalka2, rybina, naPodlozku,
     sroubNa, delkaSroubu, segmenty, kopie, vezmi: G.vezmi, poloz: G.poloz, fmt,
   };
   if (uzel) module.exports = API; else window.CIVKA = API;

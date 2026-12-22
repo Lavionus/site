@@ -344,6 +344,7 @@
   function svgPrvek(e) {
     const Y = (y) => -y, s = n3(Math.max(0.03, e.s || 0.1));
     const dash = e.d === 'c' ? ` stroke-dasharray="${n3(e.s * 8)} ${n3(e.s * 5)}"` : e.d === 'o' ? ` stroke-dasharray="${n3(e.s * 24)} ${n3(e.s * 6)} ${n3(e.s * 3)} ${n3(e.s * 6)}"` : '';
+    if (e.t === 'r' && !(e.w > 0 && e.h > 0)) return '';   // dílec, který se do rozměrů nevešel (hlásí ho upozornění)
     if (e.t === 'r') return `<rect x="${n3(e.x)}" y="${n3(Y(e.y + e.h))}" width="${n3(e.w)}" height="${n3(e.h)}" fill="${e.f || 'none'}" stroke="${e.c}" stroke-width="${s}"${dash}/>`;
     if (e.t === 'l') return `<path d="${e.b.map((q, i) => (i ? 'L' : 'M') + n3(q[0]) + ' ' + n3(Y(q[1]))).join('')}${e.z ? 'Z' : ''}" fill="none" stroke="${e.c}" stroke-width="${s}" stroke-linecap="round"${dash}/>`;
     if (e.t === 'k') return `<circle cx="${n3(e.x)}" cy="${n3(Y(e.y))}" r="${n3(e.r)}" fill="${e.f || 'none'}" stroke="${e.c}" stroke-width="${s}"${e.d ? ` stroke-dasharray="${n3(e.r * 0.45)} ${n3(e.r * 0.35)}"` : ''}/>`;

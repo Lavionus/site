@@ -199,4 +199,9 @@ I18N.pridej('en', {
   'tiskněte bez přizpůsobení (100 %) a změřte': 'print without scaling (100 %) and measure',
   'Dečka ⌀ {x} mm': 'Doily ⌀ {x} mm',
   'Pás {x} × {y} mm': 'Strip {x} × {y} mm',
+  '{nasobek} × {rady} · {od} mm': '{nasobek} × {rady} · {od} mm',
+  '{sirka} × {vyska} mm': '{sirka} × {vyska} mm',
+  '{delkaRapportu} mm': '{delkaRapportu} mm',
+  '{dx} × {dy} mm': '{dx} × {dy} mm',
+  '{vyska} mm': '{vyska} mm',
 });

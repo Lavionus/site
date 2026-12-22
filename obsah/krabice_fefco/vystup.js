@@ -16,6 +16,9 @@
     FLUTE: { nazev: 'Směr vlny', barva: '#8a8a8a', dxf: 9, styl: 'plna' }
   };
 
+  // jména a barvy vrstev v souborech pro plotr – společné pro papírové stránky (viz papir2d/vystup.js)
+  const EXPORT = { CUT: ['REZ', '#ff0000', 1], CREASE: ['OHYB_HORA', '#0000ff', 5], PERF: ['PERFORACE', '#ff00ff', 6], GLUE: ['LEPIDLO', '#c27c00', 30], STITCH: ['SITI', '#7a3db8', 200], DIM: ['POMOCNE', '#888888', 8], TEXT: ['TISK', '#000000', 7], FLUTE: ['SMER_VLNY', '#8a8a8a', 9] };
+
   // spojí úseky do lomených čar (navazující konce)
   function retezy(useky) {
     const k = (p) => Math.round(p[0] * 1e3) + ',' + Math.round(p[1] * 1e3);
@@ -146,8 +149,8 @@
       if (!povol(vr)) continue;
       const cs = sc.cary.filter(c => c.vrstva === vr), ts = sc.texty.filter(t => t.vrstva === vr);
       if (!cs.length && !ts.length) continue;
-      const V = VRSTVY[vr], tl = vr === 'DIM' || vr === 'GLUE' || vr === 'FLUTE' ? o.tloustka * 0.6 : o.tloustka;
-      out.push(`<g id="${vr}" inkscape:groupmode="layer" inkscape:label="${vr}" fill="none" stroke="${V.barva}" stroke-width="${tl}" stroke-linecap="round" stroke-linejoin="round"${dash[V.styl] ? ` stroke-dasharray="${dash[V.styl]}"` : ''}>`);
+      const V = o.nahled ? VRSTVY[vr] : Object.assign({}, VRSTVY[vr], { barva: EXPORT[vr][1] }), jm = o.nahled ? vr : EXPORT[vr][0], tl = vr === 'DIM' || vr === 'GLUE' || vr === 'FLUTE' ? o.tloustka * 0.6 : o.tloustka;
+      out.push(`<g id="${jm}" inkscape:groupmode="layer" inkscape:label="${jm}" fill="none" stroke="${V.barva}" stroke-width="${tl}" stroke-linecap="round" stroke-linejoin="round"${dash[V.styl] ? ` stroke-dasharray="${dash[V.styl]}"` : ''}>`);
       for (const c of cs) {
         const d = c.body.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1])).join('') + (c.uzavrena ? 'Z' : '');
         out.push(`<path d="${d}"/>`);
@@ -178,22 +181,22 @@
     g(0, 'ENDTAB');
     const vrs = Object.keys(VRSTVY).filter(povol);
     g(0, 'TABLE'); g(2, 'LAYER'); g(70, vrs.length);
-    for (const vr of vrs) { const V = VRSTVY[vr]; g(0, 'LAYER'); g(2, vr); g(70, 0); g(62, V.dxf); g(6, V.styl === 'carkovana' ? 'DASHED' : V.styl === 'tecky' ? 'DOT' : 'CONTINUOUS'); }
+    for (const vr of vrs) { const V = VRSTVY[vr]; g(0, 'LAYER'); g(2, EXPORT[vr][0]); g(70, 0); g(62, EXPORT[vr][2]); g(6, V.styl === 'carkovana' ? 'DASHED' : V.styl === 'tecky' ? 'DOT' : 'CONTINUOUS'); }
     g(0, 'ENDTAB'); g(0, 'ENDSEC');
     g(0, 'SECTION'); g(2, 'ENTITIES');
     for (const c of sc.cary) {
       if (!povol(c.vrstva)) continue;
       if (c.body.length === 2 && !c.uzavrena) {
-        g(0, 'LINE'); g(8, c.vrstva); g(10, n(c.body[0][0])); g(20, n(c.body[0][1])); g(30, 0); g(11, n(c.body[1][0])); g(21, n(c.body[1][1])); g(31, 0);
+        g(0, 'LINE'); g(8, EXPORT[c.vrstva][0]); g(10, n(c.body[0][0])); g(20, n(c.body[0][1])); g(30, 0); g(11, n(c.body[1][0])); g(21, n(c.body[1][1])); g(31, 0);
       } else {
-        g(0, 'POLYLINE'); g(8, c.vrstva); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, c.uzavrena ? 1 : 0);
-        for (const p of c.body) { g(0, 'VERTEX'); g(8, c.vrstva); g(10, n(p[0])); g(20, n(p[1])); g(30, 0); }
-        g(0, 'SEQEND'); g(8, c.vrstva);
+        g(0, 'POLYLINE'); g(8, EXPORT[c.vrstva][0]); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, c.uzavrena ? 1 : 0);
+        for (const p of c.body) { g(0, 'VERTEX'); g(8, EXPORT[c.vrstva][0]); g(10, n(p[0])); g(20, n(p[1])); g(30, 0); }
+        g(0, 'SEQEND'); g(8, EXPORT[c.vrstva][0]);
       }
     }
     if (o.texty) for (const t of sc.texty) {
       if (!povol(t.vrstva)) continue;
-      g(0, 'TEXT'); g(8, t.vrstva); g(10, n(t.x)); g(20, n(t.y)); g(30, 0); g(40, n(t.vel)); g(1, prepisDxf(t.text)); if (t.uhel) g(50, n(t.uhel));
+      g(0, 'TEXT'); g(8, EXPORT[t.vrstva][0]); g(10, n(t.x)); g(20, n(t.y)); g(30, 0); g(40, n(t.vel)); g(1, prepisDxf(t.text)); if (t.uhel) g(50, n(t.uhel));
       if (t.zarovnani === 'stred') { g(72, 1); g(11, n(t.x)); g(21, n(t.y)); g(31, 0); }
     }
     g(0, 'ENDSEC'); g(0, 'EOF');

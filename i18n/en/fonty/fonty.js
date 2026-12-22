@@ -51,6 +51,7 @@ I18N.pridej('en', {
   'Cinzel Decorative': 'Cinzel Decorative',
   'Metamorphous': 'Metamorphous',
   'Grenze Gotisch (švabach)': 'Grenze Gotisch (Schwabacher)',
+  'Český švabach (stará kniha)': 'Czech Schwabacher (old book)',
   'Jacquard 24 (tkaná gotika)': 'Jacquard 24 (woven blackletter)',
   'Fondamento': 'Fondamento',
   'IM Fell English': 'IM Fell English',
