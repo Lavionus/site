@@ -8,10 +8,11 @@ const MUDRY_JADRO = (function () {
     const slova = bez(filtr.text || '').split(/\s+/).filter(Boolean);
     return polozky.filter(m => {
       if (filtr.sk && m.sk !== filtr.sk) return false;
+      if (filtr.pro && !(m.pro || []).includes(filtr.pro)) return false;
       if (filtr.ruce && m.ruce !== +filtr.ruce) return false;
       if (filtr.jen && !filtr.jen.has(m.id)) return false;
       if (!slova.length) return true;
-      const texty = [m.nazev, m.vyznam, m.popis, m.tradice];
+      const texty = [m.nazev, m.vyznam, m.popis, m.tradice, ...(m.prinosy || [])];
       const kde = bez([m.iast, m.deva, m.jina || '', ...texty, ...texty.map(t)].join(' '));
       return slova.every(s => kde.includes(s));
     });
@@ -58,6 +59,16 @@ const MUDRY_JADRO = (function () {
   const zacatek = (kroky, i) => kroky.slice(0, i).reduce((a, k) => a + k[1] * 60000, 0);
   const mmss = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
+  /** vedený dech: nádech 4 s, výdech 6 s (6 dechů za minutu) */
+  const NADECH = 4000, VYDECH = 6000;
+  const dech = ms => { const f = ms % (NADECH + VYDECH); return f < NADECH ? 'nadech' : 'vydech'; };
+
+  const den = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  /** posledních 7 dní včetně dneška: [{datum: Date, minut}] */
+  function tyden(historie, dnes) {
+    return [6, 5, 4, 3, 2, 1, 0].map(k => { const d = new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - k); return { datum: d, minut: historie[den(d)] || 0 }; });
+  }
+
   /** uložená data z localStorage – cokoli vadného zahodit */
   function ocisti(d, polozky) {
     const zna = new Set(polozky.map(m => m.id)); d = d && typeof d === 'object' ? d : {};
@@ -66,9 +77,12 @@ const MUDRY_JADRO = (function () {
       oblibene: [...new Set(pole(d.oblibene).filter(x => zna.has(x)))],
       sestava: pole(d.sestava).filter(k => Array.isArray(k) && zna.has(k[0]) && k[1] >= 1 && k[1] <= 60).map(k => [k[0], Math.round(k[1])]),
       zvuk: d.zvuk !== false,
+      dech: d.dech !== false,
+      historie: Object.fromEntries(Object.entries(d.historie && typeof d.historie === 'object' ? d.historie : {})
+        .filter(([k, m]) => /^\d{4}-\d\d-\d\d$/.test(k) && m > 0 && m <= 1440).sort().slice(-60).map(([k, m]) => [k, Math.round(m)])),
       rekord: d.rekord >= 0 && d.rekord <= 10 ? Math.round(d.rekord) : 0
     };
   }
-  return { hledej, podlePrstu, kviz, zamenitelne, poloha, zacatek, mmss, ocisti, bez };
+  return { hledej, podlePrstu, kviz, zamenitelne, poloha, zacatek, mmss, dech, den, tyden, ocisti, bez };
 })();
 if (typeof module !== 'undefined') module.exports = MUDRY_JADRO;

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☢️ Simulátor atomového výbuchu</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="atomovy_vybuch/styl.css">
+</head>
+<body>
+<header class="lista zalomit">
+  <h1>☢️ Atomový výbuch</h1>
+  <div class="skup"><span class="skup-nazev">Zobrazit</span><div class="skup-tl" id="zalozky">
+    <button class="tl" data-zal="mapa" title="Dosah účinků na mapě">🗺️ <span class="txt">Mapa</span></button>
+    <button class="tl" data-zal="bok" title="Ohnivá koule, tlaková vlna a hřib ve skutečném měřítku">☁️ <span class="txt">Z boku</span></button>
+    <button class="tl" data-zal="ochrana" title="Co dělat při výbuchu a po něm">🛡️ <span class="txt">Ochrana</span></button>
+    <button class="tl" data-zal="vyklad" title="Jak výbuch probíhá a odkud jsou čísla">📖 <span class="txt">Výklad</span></button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Výbuch</span><div class="skup-tl">
+    <button class="tl" data-nab="nabZbrane" title="Známé nálože a historické výbuchy" aria-haspopup="true" aria-expanded="false">💣 <span class="txt">Nálož</span> ▾</button>
+    <button class="tl" data-nab="nabKruhy" title="Které účinky kreslit do mapy" aria-haspopup="true" aria-expanded="false">◎ <span class="txt">Účinky</span> ▾</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Místo</span><form class="skup-tl" id="hledej">
+    <input type="search" class="vstup" id="hledat" placeholder="město, adresa…" aria-label="Hledat místo výbuchu">
+    <button class="tl" title="Najít místo" aria-label="Najít místo">🔍</button>
+  </form></div>
+  <div class="vpravo"><button class="tl" id="odkaz" title="Zkopírovat odkaz na toto nastavení">🔗 <span class="txt">Odkaz</span></button></div>
+</header>
+<div class="nabidka" id="nabZbrane" hidden></div>
+<div class="nabidka" id="nabKruhy" hidden></div>
+<div class="nabidka" id="nabHledat" hidden></div>
+
+<main class="plocha" id="plocha">
+  <section class="scena">
+    <div id="mapa" class="jeviste"></div>
+    <canvas id="bok" class="jeviste" hidden></canvas>
+    <div class="cas-lista">
+      <div class="prepinac osa" id="osa" role="group" aria-label="Časová osa">
+        <button data-osa="vybuch" title="Prvních 10 minut: tlaková vlna a hřib">💥 <span class="txt">Výbuch</span></button>
+        <button data-osa="spad" title="Tři dny po výbuchu: kudy jde mrak a kam padá prach">☢️ <span class="txt">Spad</span></button>
+      </div>
+      <button class="tl hlavni-tl" id="spust">▶ <span>Spustit</span></button>
+      <input type="range" id="cas" min="0" max="1000" step="1" value="1000" aria-label="Čas od výbuchu">
+      <output id="casText"></output>
+      <label class="skutecny"><input type="checkbox" id="skutecny"> <span>skutečný čas</span></label>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="karta">
+      <div class="radek"><label for="mocnost">Mocnost</label><output id="mocnostText"></output></div>
+      <input type="range" id="mocnost" min="0" max="1000" step="1">
+      <p class="tlumeny" id="srovnani"></p>
+      <div class="prepinac" id="typ" role="group" aria-label="Výška výbuchu">
+        <button data-typ="vzduch" title="Výška, při níž domy boří na největší ploše">☁️ Ve vzduchu</button>
+        <button data-typ="zem" title="Vznikne kráter a radioaktivní spad">⛰️ Na zemi</button>
+      </div>
+      <p class="tlumeny" id="typPopis"></p>
+    </div>
+    <div class="karta">
+      <h2>🌬️ Vítr a déšť</h2>
+      <div class="prepinac" id="poc" role="group" aria-label="Odkud vzít počasí">
+        <button data-poc="rucni" title="Vítr a déšť si nastavíte sami">✋ Nastavit ručně</button>
+        <button data-poc="skutecne" title="Vítr v různých výškách a srážky z předpovědi Open-Meteo">🛰️ Skutečné počasí</button>
+      </div>
+      <div id="pocRucni">
+        <div class="radek"><label for="vitr">Vítr</label><output id="vitrText"></output></div>
+        <input type="range" id="vitr" min="5" max="100" step="5">
+        <div class="radek"><label for="smer">Vane od</label><output id="smerText"></output></div>
+        <input type="range" id="smer" min="0" max="345" step="15">
+        <div class="radek"><label for="dest">Déšť</label><output id="destText"></output></div>
+        <input type="range" id="dest" min="0" max="5" step="1">
+        <div id="destCas">
+          <div class="radek"><label for="destOd">Začne po výbuchu za</label><output id="destOdText"></output></div>
+          <input type="range" id="destOd" min="0" max="24" step="1">
+          <div class="radek"><label for="destTrva">Prší</label><output id="destTrvaText"></output></div>
+          <input type="range" id="destTrva" min="1" max="48" step="1">
+        </div>
+      </div>
+      <div id="pocSkutecne" hidden>
+        <div class="radek kdy"><label for="kdy">Čas výbuchu</label><span><input type="datetime-local" class="vstup" id="kdy"> <button class="tl" id="kdyTed" title="Počítat s počasím od této chvíle">Teď</button></span></div>
+        <p class="tlumeny" id="pocStav" role="status"></p>
+      </div>
+      <label class="volba"><input type="checkbox" id="pocMapa"> <span>Kreslit vítr a déšť do mapy</span></label>
+    </div>
+    <div class="karta" id="kartaSpad">
+      <h2>☢️ Spad a následky</h2>
+      <div class="prepinac" id="velicina" role="group" aria-label="Co kreslit do mapy">
+        <button data-vel="prikon" title="Jak silně právě teď září spadlý prach">Záření teď</button>
+        <button data-vel="davka" title="Kolik záření by od výbuchu dostal člověk, který zůstal venku">Dávka venku</button>
+      </div>
+      <p class="tlumeny" id="spadUvod"></p>
+      <div id="spadPasy"></div>
+      <p class="tlumeny" id="spadBilance"></p>
+      <button class="tl" id="spadSleduj">▶ <span>Sledovat spad v čase</span></button>
+    </div>
+    <div class="karta"><h2>Dosah účinků</h2><div id="dosahy"></div><p class="tlumeny" id="dosahPocasi"></p></div>
+    <div class="karta" id="kartaMisto">
+      <h2>📍 Co by se dělo v místě</h2>
+      <div class="tlacitka"><button class="tl" id="zvolBod" aria-pressed="false">📍 <span>Vybrat místo v mapě</span></button><button class="tl" id="zrusBod" hidden>✖ <span>Zrušit</span></button></div>
+      <div id="mistoText"></div>
+    </div>
+    <p class="tlumeny mensi">Výukový odhad pro rovný terén. Skutečné účinky mění kopce, zástavba a počasí i o desítky procent.</p>
+  </aside>
+</main>
+
+<main class="clanek" id="ochrana" hidden>
+  <h2>🛡️ Co dělat při jaderném výbuchu</h2>
+  <p>Mimo nejbližší okolí výbuchu rozhodují o přežití hlavně první minuty a první den. Nejdůležitější je schovat se a zůstat uvnitř.</p>
+  <div class="kroky">
+    <div class="karta"><h3>⚡ Záblesk</h3><p>Nedívejte se do něj. Okamžitě si lehněte tváří k zemi za pevnou překážku, zakryjte si hlavu a kůži a zavřete oči.</p></div>
+    <div class="karta"><h3>💨 Tlaková vlna</h3><p>Přijde později než světlo – podle vzdálenosti za vteřiny až minuty. Nechoďte k oknům. Zůstaňte ležet, dokud vlna nepřejde, může přijít i podtlaková vlna zpátky.</p></div>
+    <div class="karta"><h3>🏢 Úkryt</h3><p>Do několika minut se schovejte do sklepa nebo doprostřed velké zděné či betonové budovy, dál od střechy a obvodových zdí. Spad začne padat obvykle nejdřív za 10–15 minut.</p></div>
+    <div class="karta"><h3>🚿 Očista</h3><p>Kdo byl venku, svlékne svrchní oděv (odstraní tím většinu prachu), dá ho do pytle a omyje se vodou a mýdlem. Vlasy bez kondicionéru, kůži nedrhnout.</p></div>
+    <div class="karta"><h3>📻 Čekání</h3><p>Zůstaňte uvnitř nejméně 24 hodin, pokud úřady neřeknou jinak. Poslouchejte rádio na baterie. Jezte a pijte jen to, co bylo uvnitř zavřené.</p></div>
+    <div class="karta"><h3>💊 Jód</h3><p>Jodové tablety chrání jen štítnou žlázu před radioaktivním jódem. Nechrání před zářením z výbuchu ani spadu. Berte je jen na pokyn úřadů.</p></div>
+  </div>
+  <h3>Pravidlo sedmi a deseti</h3>
+  <p>Každé sedminásobné prodloužení doby od výbuchu sníží záření spadu asi na desetinu. Proto má první den v úkrytu tak velký význam.</p>
+  <div class="tab-obal"><table><thead><tr><th>Doba od výbuchu</th><th>Záření spadu</th></tr></thead><tbody id="tabDeset"></tbody></table></div>
+  <h3>Kolik záření zastaví úkryt</h3>
+  <div class="tab-obal"><table><thead><tr><th>Kde jste</th><th>Dávka proti pobytu venku</th></tr></thead><tbody>
+    <tr><td>Auto</td><td>asi polovina</td></tr><tr><td>Přízemí rodinného domu</td><td>asi třetina</td></tr>
+    <tr><td>Sklep zděného domu</td><td>desetina až čtyřicetina</td></tr><tr><td>Střed velké betonové budovy, metro</td><td>setina a méně</td></tr></tbody></table></div>
+  <p class="tlumeny">V Česku varuje sirénami a zprávami v rozhlase a televizi Hasičský záchranný sbor. Pokyny úřadů mají vždy přednost před touto stránkou.</p>
+</main>
+
+<main class="clanek" id="vyklad" hidden>
+  <h2>📖 Jak atomový výbuch probíhá</h2>
+  <ol>
+    <li><b>Zlomek vteřiny:</b> <span>štěpení uvolní ohromnou energii. Vzduch se rozžhaví na miliony stupňů a vznikne ohnivá koule. První vlna záření zasáhne okolí.</span></li>
+    <li><b>Vteřiny:</b> <span>tepelné záření nese asi třetinu energie. Zapaluje a působí popáleniny na velkou dálku, u silných náloží dál než cokoli jiného.</span></li>
+    <li><b>Vteřiny až minuty:</b> <span>tlaková vlna nese asi polovinu energie. Zprvu letí rychleji než zvuk, pak zeslábne. Boří domy a láme okna.</span></li>
+    <li><b>Minuty:</b> <span>horká koule stoupá a nasává prach a vzduch – vzniká hřib. U silných náloží prorazí až do stratosféry.</span></li>
+    <li><b>Hodiny až týdny:</b> <span>při výbuchu na zemi padá po větru radioaktivní prach. Při výbuchu vysoko ve vzduchu je místního spadu málo, pokud mrakem neprší.</span></li>
+  </ol>
+  <h3>Proč desetkrát větší nálož neničí desetkrát dál</h3>
+  <p>Tlaková vlna se rozpíná do prostoru, takže její dosah roste jen s třetí odmocninou mocnosti. Tisíckrát silnější nálož ničí domy desetkrát dál, tedy na stokrát větší ploše.</p>
+  <h3>Co se spadem udělá vítr a déšť</h3>
+  <p>Hrubá zrna spadnou do hodiny pár kilometrů od výbuchu, jemný prach letí stovky kilometrů. V každé výšce fouká jinak, proto bývá skutečný pás spadu zahnutý a roztažený, ne rovný.</p>
+  <p>Déšť prach z mraku vymývá. Dál po větru ho pak dopadne méně, ale v místě deště vznikne silně zamořená skvrna, třeba i daleko od výbuchu. V Hirošimě tak spadl „černý déšť“, přestože puma vybuchla vysoko ve vzduchu.</p>
+  <h3>Proč vítr nenatáhne i kruhy</h3>
+  <p>Tlaková vlna letí rychleji než zvuk, přes 1 200 km/h. Vítr ji proto jen o kousek posune, obvykle o jednotky procent. Žár letí rychlostí světla a vítr na něj nemá vliv vůbec, zato mlha a déšť ho pohlcují a jeho dosah zkracují. Po větru se natahuje až mrak a spad.</p>
+  <h3>Kilotuna</h3>
+  <p>Jedna kilotuna odpovídá výbuchu tisíce tun TNT, to je 4,2 terajoulu. Hirošimská puma měla asi 15 kilotun a do konce roku 1945 na její následky zemřelo zhruba 140 tisíc lidí, v Nagasaki asi 70 tisíc.</p>
+  <h3>Srovnání náloží</h3>
+  <div class="tab-obal"><table id="tabZbrane"><thead><tr><th>Nálož</th><th>Rok</th><th>Mocnost</th><th>Zřícení domů do</th><th>Popáleniny 3. st. do</th><th>Výška hřibu</th><th></th></tr></thead><tbody></tbody></table></div>
+  <h3>Odkud jsou čísla</h3>
+  <ul>
+    <li>Tlaková vlna: tabulky The Effects of Nuclear War (Úřad pro hodnocení technologií Kongresu USA, 1979).</li>
+    <li>Teplo, ohnivá koule, kráter, hřib a spad: S. Glasstone, P. J. Dolan – The Effects of Nuclear Weapons (1977).</li>
+    <li>Pohyb spadu: vlastní výpočet, 600 dávek prachu různé velikosti a výšky unášených větrem. Pro stálý vítr vychází dosah i plocha nejvýš asi dvakrát jinak než v Glasstonových tabulkách.</li>
+    <li>Vymývání deštěm je jen řádový odhad, skutečnost může být i desetkrát jiná.</li>
+    <li><span>Skutečné počasí:</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> <span>– vítr v devíti výškách a srážky po hodinách, licence CC BY 4.0.</span></li>
+    <li>Pronikavé záření: srovnáno s rekonstrukcí dávek v Hirošimě (DS02).</li>
+    <li>Co stránka nepočítá: počty obětí, ohnivou bouři, stínění kopci a budovami, elektromagnetický impulz a jadernou zimu.</li>
+  </ul>
+</main>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="atomovy_vybuch/jadro.js"></script>
+<script src="atomovy_vybuch/spad.js"></script>
+<script src="atomovy_vybuch/bok.js"></script>
+<script src="atomovy_vybuch/ui.js"></script>
+</body>
+</html>

@@ -1105,6 +1105,13 @@ const KATALOG_SEKCE = [
         "tagy": ["krevní tlak", "hypertenze", "cholesterol", "LDL", "cukrovka", "diabetes", "prediabetes", "civilizační choroby", "obezita", "nadváha", "ztučnění jater", "ledviny", "dna", "kyselina močová", "spánková apnoe", "infarkt", "mrtvice", "prevence", "preventivní prohlídka", "životní styl", "zdravá strava", "průvodce"]
       },
       {
+        "soubor": "obsah/kostra_svaly.html",
+        "nazev": "💀 Kostra a svaly – 3D atlas",
+        "popis": "3D model těla: kosti, svaly, nervy, cévy a orgány, pohyby a kvíz",
+        "stav": "vyvoj",
+        "tagy": ["kostra", "kosti", "svaly", "nervy", "tepny", "žíly", "cévy", "orgány", "mozek", "srdce", "anatomie", "3D model", "lidské tělo", "biceps", "páteř", "obratle", "žebra", "lebka", "klouby", "šlachy", "latinské názvy", "pohyby", "cvičení", "biologie", "kvíz", "atlas"]
+      },
+      {
         "soubor": "obsah/oko.html",
         "nazev": "👁️ Oko – interaktivní model",
         "popis": "3D model oka s řezem, výklad částí, nemoci a simulátor vidění",
@@ -1144,7 +1151,7 @@ const KATALOG_SEKCE = [
         "nazev": "🙏 Mudry – gesta rukou",
         "popis": "36 gest s obrázky a postupem, určení podle prstů, časovač a kvíz",
         "stav": "vyvoj",
-        "tagy": ["mudra", "mudry", "gesta", "ruce", "prsty", "jóga", "meditace", "relaxace", "buddhismus", "namasté", "gyan mudra", "pránajáma", "indický tanec", "hasta", "pět živlů", "časovač", "kvíz"]
+        "tagy": ["mudra", "mudry", "zdraví", "zdravotní přínosy", "stres", "spánek", "gesta", "ruce", "prsty", "jóga", "meditace", "relaxace", "buddhismus", "namasté", "gyan mudra", "pránajáma", "indický tanec", "hasta", "pět živlů", "časovač", "kvíz"]
       },
       {
         "soubor": "obsah/relaxsounds.html",
@@ -3151,6 +3158,13 @@ const KATALOG_SEKCE = [
         "popis": "Sledujte evoluci populace organismů s dědičnými geny a selekcí",
         "stav": "beta",
         "tagy": ["biologie", "evoluce", "simulace", "genetika", "přírodní výběr", "výuka", "statistika", "experimenty", "selekční gradient"]
+      },
+      {
+        "soubor": "obsah/atomovy_vybuch.html",
+        "nazev": "☢️ Simulátor atomového výbuchu",
+        "popis": "Dosah výbuchu na mapě, spad ve skutečném větru a dešti, hřib a ochrana",
+        "stav": "vyvoj",
+        "tagy": ["atomová bomba", "jaderný výbuch", "nukleární", "atomovka", "radioaktivní spad", "tlaková vlna", "hřib", "Hirošima", "Nagasaki", "Car-bomba", "radiace", "ozáření", "kilotuna", "megatuna", "mapa", "simulace", "fyzika", "ochrana obyvatelstva", "úkryt"]
       },
       {
         "soubor": "obsah/epidemie.html",
@@ -5761,18 +5775,10 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/kniha_ai_svet.html",
         "nazev": "🤖 Svět, který tě zná",
-        "popis": "Detektivní série z Brna 70. let s osobní AI a roboty, ke čtení i poslechu",
+        "popis": "Akční a humorné povídky z Ostravy roku 2075, ke čtení i poslechu",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["kniha", "román", "detektivka", "série", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Brno", "Brožová", "Ota", "Přistěhovalec", "Druhá já", "Potřebná", "Osm hodin ticha", "výpadek", "budoucnost", "Svět, který tě zná"]
-      },
-      {
-        "soubor": "obsah/ai_svet_atlas.html",
-        "nazev": "🦾 Atlas a bestiář Světa",
-        "popis": "Stroje, osobní AI, postavy, místa a pojmy série bez spoilerů",
-        "stav": "vyvoj",
-        "jen_cs": true,
-        "tagy": ["atlas", "bestiář", "Svět, který tě zná", "roboti", "humanoidi", "stroje", "osobní AI", "PAI", "postavy", "místa", "Brno", "časová osa", "slovníček", "pojmy", "Hestia", "Ota", "Sabr", "bez spoilerů", "encyklopedie"]
+        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "budoucnost", "Svět, který tě zná"]
       }
     ]
   },

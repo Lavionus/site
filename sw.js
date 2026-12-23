@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1222';
+const CACHE = PREFIX + 'v1237';
 const JADRO = [
   './',
   './index.html',
@@ -555,7 +555,9 @@ self.addEventListener('fetch', e => {
   // Společná čtečka knih (stránky děl kroniky.html / kniha_*.html, Čtečka knih ctecka_knih.html, obsah/ctecka/, texty v obsah/knihy/ a moje_knihy/):
   // nejdřív ze sítě, cache jen offline. Rukopis se průběžně mění a SWR míchal verze –
   // nová kapitola s ilustrací ![…](…) + starý jadro.js = obrázek jako text.
-  if (/\/obsah\/((kroniky|kniha_[^/]+|ctecka_knih)\.html|ctecka\/.+\.(js|css)|knihy\/.+\.(json|md))$|\/moje_knihy\/.+\.(json|md|txt)$/.test(url.pathname)) {
+  // Modelář 3D (stránka a obsah/modelar/) stejně: desítky skriptů na sobě závisí a SWR po nahrání nové verze míchal nové se starými
+  // (23. 12. 2026: „M.cestaSkupin is not a function“, stránka se nespustila).
+  if (/\/obsah\/((kroniky|kniha_[^/]+|ctecka_knih|modelar)\.html|modelar\/.+\.js|ctecka\/.+\.(js|css)|knihy\/.+\.(json|md))$|\/moje_knihy\/.+\.(json|md|txt)$/.test(url.pathname)) {
     // klíč bez dotazu: čtečka přidává ?h=<otisk> / ?t=<čas>, cache drží jen poslední verzi souboru (i pro offline)
     const klicK = url.origin + url.pathname;
     e.respondWith(caches.open(CACHE).then(cache => {

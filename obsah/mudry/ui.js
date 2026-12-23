@@ -1,6 +1,7 @@
 // Mudry – rozhraní stránky obsah/mudry.html
 (function () {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  for (const m of MUDRY.polozky) { const p = MUDRY.prinosy[m.id]; m.pro = p.pro.split(' '); m.prinosy = p.seznam; m.studie = MUDRY.studie[p.studie]; }
   const P = MUDRY.polozky, J = MUDRY_JADRO, podle = Object.fromEntries(P.map(m => [m.id, m]));
   const KLIC = 'webapp_mudry';
   const tr = x => (window.I18N && I18N.t ? I18N.t(x) : x);
@@ -22,7 +23,7 @@
   $('#zalozky').onclick = e => { const b = e.target.closest('button'); if (b) zalozka(b.dataset.zal); };
 
   /* ---------- přehled ---------- */
-  const filtr = { text: '', sk: '', ruce: '', oblibene: false };
+  const filtr = { text: '', sk: '', ruce: '', pro: '', oblibene: false };
   let videne = [];
   function dlazdice(m, seznam) {
     const b = el('button', { className: 'dlazdice', type: 'button' },
@@ -37,29 +38,35 @@
     videne = J.hledej(P, { ...filtr, jen: filtr.oblibene ? new Set(data.oblibene) : null }, tr);
     $('#mrizka').replaceChildren(...videne.map(m => dlazdice(m, videne)));
     $('#prazdno').hidden = videne.length > 0;
-    $('#denni').hidden = !!(filtr.text || filtr.sk || filtr.ruce || filtr.oblibene);
-    const sk = MUDRY.skupiny.find(s => s.id === filtr.sk);
-    $('#popisSk').hidden = !sk; $('#popisSk').textContent = sk ? sk.popis : '';
-    $('#filtrNazev').textContent = sk ? sk.nazev : filtr.ruce === '1' ? 'Jednou rukou' : filtr.ruce === '2' ? 'Oběma rukama' : 'Všechny druhy';
+    $('#denni').hidden = !!(filtr.text || filtr.sk || filtr.ruce || filtr.pro || filtr.oblibene);
+    const sk = MUDRY.skupiny.find(s => s.id === filtr.sk), te = MUDRY.temata.find(t => t.id === filtr.pro);
+    $('#popisSk').hidden = !sk && !te; $('#popisSk').textContent = sk ? sk.popis : te ? 'Výběr podle tradičně připisovaných přínosů. Nenahrazuje léčbu.' : '';
+    $('#filtrNazev').textContent = sk ? sk.nazev : te ? te.nazev : filtr.ruce === '1' ? 'Jednou rukou' : filtr.ruce === '2' ? 'Oběma rukama' : 'Všechny druhy';
     $('#tlOblibene').setAttribute('aria-pressed', filtr.oblibene);
   }
   $('#hledat').oninput = e => { filtr.text = e.target.value; prehled(); };
   $('#tlOblibene').onclick = () => { filtr.oblibene = !filtr.oblibene; prehled(); };
-  $('#zrusFiltr').onclick = () => { Object.assign(filtr, { text: '', sk: '', ruce: '', oblibene: false }); $('#hledat').value = ''; prehled(); };
+  $('#zrusFiltr').onclick = () => { Object.assign(filtr, { text: '', sk: '', ruce: '', pro: '', oblibene: false }); $('#hledat').value = ''; prehled(); };
   $('#tlTisk').onclick = () => { $$('#mrizka img').forEach(i => { i.loading = 'eager'; }); Promise.all($$('#mrizka img').map(i => i.decode().catch(() => {}))).then(() => print()); };
 
   const nab = $('#nabidka'), tlF = $('#tlFiltr');
   const zavriNab = () => { nab.hidden = true; tlF.setAttribute('aria-expanded', 'false'); };
   tlF.onclick = () => {
     if (!nab.hidden) return zavriNab();
-    const polozka = (text, sk, ruce) => { const b = el('button', { className: 'tl', type: 'button', textContent: text }); b.setAttribute('aria-pressed', filtr.sk === sk && filtr.ruce === ruce); b.onclick = () => { filtr.sk = sk; filtr.ruce = ruce; zavriNab(); prehled(); tlF.focus(); }; return b; };
-    nab.replaceChildren(polozka('Všechny druhy', '', ''), ...MUDRY.skupiny.map(s => polozka(s.ikona + ' ' + s.nazev, s.id, '')), el('hr'), polozka('Jednou rukou', '', '1'), polozka('Oběma rukama', '', '2'));
+    const polozka = (text, sk, ruce, pro = '') => { const b = el('button', { className: 'tl', type: 'button', textContent: text }); b.setAttribute('aria-pressed', filtr.sk === sk && filtr.ruce === ruce && filtr.pro === pro); b.onclick = () => { Object.assign(filtr, { sk, ruce, pro }); zavriNab(); prehled(); tlF.focus(); }; return b; };
+    nab.replaceChildren(polozka('Všechny druhy', '', ''), ...MUDRY.skupiny.map(s => polozka(s.ikona + ' ' + s.nazev, s.id, '')), el('hr'), polozka('Jednou rukou', '', '1'), polozka('Oběma rukama', '', '2'), el('hr'), el('div', { className: 'titulek', textContent: 'S čím má pomáhat' }), ...MUDRY.temata.map(t => polozka(t.nazev, '', '', t.id)));
     nab.hidden = false; tlF.setAttribute('aria-expanded', 'true');
     const r = tlF.getBoundingClientRect();
     nab.style.top = r.bottom + 4 + 'px'; nab.style.left = Math.max(6, Math.min(r.left, innerWidth - nab.offsetWidth - 6)) + 'px';
-    nab.querySelector('button').focus();
+    nab.style.maxHeight = Math.max(120, innerHeight - r.bottom - 12) + 'px';
+    nab.querySelector('button').focus({ preventScroll: true });
   };
   addEventListener('pointerdown', e => { if (!nab.hidden && !nab.contains(e.target) && !tlF.contains(e.target)) zavriNab(); });
+  nab.onkeydown = e => {
+    if (e.key === 'Escape') { zavriNab(); tlF.focus(); }
+    const t = [...nab.querySelectorAll('button')], k = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (k) { e.preventDefault(); t[(t.indexOf(document.activeElement) + k + t.length) % t.length].focus(); }
+  };
   addEventListener('scroll', zavriNab, { passive: true });
 
   { const d = new Date(), m = P[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % P.length];
@@ -68,6 +75,7 @@
 
   /* ---------- detail ---------- */
   const dlg = $('#detail');
+  let zrcadlo = false;
   function detail(id, seznam) {
     const m = podle[id], i = seznam.indexOf(m), sk = MUDRY.skupiny.find(s => s.id === m.sk);
     const tl = (text, fce, popis) => { const b = el('button', { className: 'tl', type: 'button', textContent: text }); b.onclick = fce; if (popis) { b.title = popis; b.setAttribute('aria-label', popis); } return b; };
@@ -78,21 +86,36 @@
       data.oblibene = je ? data.oblibene.filter(x => x !== id) : [...data.oblibene, id]; uloz(); prehled(); detail(id, seznam);
     });
     srdce.id = 'dSrdce'; srdce.setAttribute('aria-pressed', je);
+    const zrc = tl('⇄ Zrcadlit', () => { zrcadlo = !zrcadlo; dlg.querySelector('.obr').classList.toggle('zrcadlo', zrcadlo); zrc.setAttribute('aria-pressed', zrcadlo); });
+    zrc.title = 'Ukázat totéž pro druhou ruku'; zrc.setAttribute('aria-pressed', zrcadlo); zrc.hidden = m.ruce === 2;
+    const hned = tl('▶ Cvičit teď', async () => {
+      if (beh && !await Dialog.potvrd('Ukončit běžící cvičení a začít toto?')) return;
+      dlg.close(); zalozka('cviceni'); if (beh) konec(); zacni([[id, m.min]], false);
+    });
+    hned.id = 'dHned'; hned.classList.add('hlavni-tl');
     const sans = el('p', { className: 'sans', textContent: `${m.deva} · ${m.iast}` }); sans.dataset.i18n = 'ne'; sans.lang = 'sa';
     const minuty = el('span', {}, el('span', { textContent: 'Doporučeno minut:', style: 'all:unset' }), ` ${m.min}`);
+    // obsah se překresluje celý – fokus vrátit na stejné tlačítko, jinak by přestaly fungovat šipky i Tab
+    const a = document.activeElement, fokus = dlg.open && dlg.contains(a) ? a.id || a.title || a.textContent : '';
+    dlg._id = id;
     $('#detailTelo').replaceChildren(
       el('div', { className: 'nahore' }, el('div', {}, tl('◀', () => jdi(-1), 'Předchozí mudra'), tl('▶', () => jdi(1), 'Další mudra')), tl('✕', () => dlg.close(), 'Zavřít')),
-      el('div', {}, el('img', { className: 'obr', src: obr(id), alt: m.nazev }),
-        el('div', { className: 'tlacitka' }, srdce, tl('➕ Do sestavy', () => { data.sestava.push([id, m.min]); zmenaSestavy(); Dialog.info('Přidáno do sestavy v záložce Cvičení'); }))),
+      el('div', {}, el('img', { className: 'obr' + (zrcadlo ? ' zrcadlo' : ''), src: obr(id), alt: m.nazev }),
+        el('div', { className: 'tlacitka' }, hned, srdce, tl('➕ Do sestavy', () => { data.sestava.push([id, m.min]); zmenaSestavy(); Dialog.info('Přidáno do sestavy v záložce Cvičení'); }), zrc)),
       el('div', {}, el('h2', { id: 'dNazev', textContent: m.nazev }), sans, el('p', {}, el('b', { textContent: m.vyznam })),
         el('div', { className: 'stitky' }, el('span', { textContent: sk.nazev }), el('span', { textContent: m.ruce === 1 ? 'Jednou rukou' : 'Oběma rukama' }), m.sk === 'tanec' ? null : minuty),
         el('p', { textContent: m.popis }),
         el('h3', { textContent: 'Jak na to' }), el('ol', {}, ...m.postup.map(x => el('li', { textContent: x }))),
         el('h3', { textContent: 'Tradiční výklad' }), el('p', { textContent: m.tradice }),
+        el('h3', { textContent: 'Zdravotní přínosy' }),
+        el('p', { className: 'tlumeny', textContent: m.sk === 'tanec' ? 'Co gesto procvičuje:' : 'Tradičně se jí připisuje:' }), el('ul', { id: 'dPrinosy' }, ...m.prinosy.map(x => el('li', { textContent: x }))),
+        el('p', { className: 'studie' }, el('b', { textContent: 'Co říkají studie:' }), ' ', el('span', { textContent: m.studie.text }), m.studie.odkaz ? ' ' : null, m.studie.odkaz ? el('a', { href: m.studie.odkaz, target: '_blank', rel: 'noopener', textContent: 'Zdroj (PubMed)' }) : null),
         m.pozor ? el('p', { className: 'pozor', textContent: m.pozor }) : null));
     if (!dlg.open) dlg.showModal();
+    else { const tlac = $$('#detail button'); (tlac.find(b => fokus && [b.id, b.title, b.textContent].includes(fokus)) || tlac[1]).focus({ preventScroll: true }); }
     dlg.scrollTop = 0;
   }
+  dlg.onclose = () => { const d = $(`main > section:not([hidden]) .dlazdice[data-id="${dlg._id}"]`); if (d) d.focus(); };
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
   dlg.onkeydown = e => { if (e.key === 'ArrowLeft') dlg._jdi(-1); if (e.key === 'ArrowRight') dlg._jdi(1); };
 
@@ -130,7 +153,7 @@
   $('#ruka').onkeydown = e => { const g = e.target.closest('.prst'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); dalsiStav(g); } };
 
   /* ---------- cvičení ---------- */
-  // beh = {kroky, od (čas startu), pauza (uplynulé ms, když stojí), krok}
+  // beh = {kroky, od (čas startu), pauza (uplynulé ms, když stojí), krok, zeSestavy, cviceno (skutečně odcvičené ms), tik (poslední odečet)}
   let beh = null, tik = 0, zamek = null, zvukCtx = null;
   function gong() {
     if (!data.zvuk) return;
@@ -163,21 +186,33 @@
     if ($('#cvStart').dataset.cs !== text) { $('#cvStart').dataset.cs = text; $('#cvStart').textContent = text; }
     $('#cvStart').disabled = !kroky.length;
     $('#cvZpet').disabled = $('#cvDal').disabled = $('#cvStop').disabled = !beh;
-    $$('#sestava li').forEach((li, i) => li.classList.toggle('ted', !!beh && i === p.krok));
+    $$('#sestava li').forEach((li, i) => li.classList.toggle('ted', !!beh && beh.zeSestavy && i === p.krok));
+    const faze = beh && beh.pauza == null && data.dech ? J.dech(uplynulo()) : '';
+    if ($('.kruh').dataset.dech !== faze) { $('.kruh').dataset.dech = faze; $('#cvDech').textContent = faze === 'nadech' ? 'Nádech' : faze === 'vydech' ? 'Výdech' : ''; }
     return p;
   }
   function krokCasu() {
     if (!beh || beh.pauza != null) return;
+    odecti();
     const p = J.poloha(beh.kroky, uplynulo());
     if (p.hotovo) { gong(); konec(); Dialog.info('Cvičení je hotové. Chvíli ještě zůstaňte v klidu.'); return; }
     if (p.krok !== beh.krok) { beh.krok = p.krok; gong(); }
     kresliCviceni();
   }
-  function konec() { clearInterval(tik); beh = null; bdelost(false); kresliSestavu(); }
+  function odecti() { const t = Date.now(); if (beh.pauza == null) beh.cviceno += t - beh.tik; beh.tik = t; }
+  function konec() {
+    clearInterval(tik); odecti();
+    const min = Math.round(beh.cviceno / 60000), d = J.den(new Date());
+    if (min) { data.historie[d] = Math.min(1440, (data.historie[d] || 0) + min); uloz(); }
+    beh = null; kresliTyden(); bdelost(false); kresliSestavu(); }
+  function zacni(kroky, zeSestavy) {
+    beh = { kroky: kroky.map(k => k.slice()), od: Date.now(), pauza: null, krok: 0, zeSestavy, cviceno: 0, tik: Date.now() };
+    tik = setInterval(krokCasu, 250); gong(); bdelost(true); kresliSestavu();
+  }
   $('#cvStart').onclick = () => {
-    if (!beh) { beh = { kroky: data.sestava.map(k => k.slice()), od: Date.now(), pauza: null, krok: 0 }; tik = setInterval(krokCasu, 250); gong(); bdelost(true); kresliSestavu(); }
-    else if (beh.pauza != null) { beh.od = Date.now() - beh.pauza; beh.pauza = null; bdelost(true); }
-    else { beh.pauza = uplynulo(); bdelost(false); }
+    if (!beh) zacni(data.sestava, true);
+    else if (beh.pauza != null) { beh.od = Date.now() - beh.pauza; beh.pauza = null; beh.tik = Date.now(); bdelost(true); }
+    else { odecti(); beh.pauza = uplynulo(); bdelost(false); }
     kresliCviceni();
   };
   function skoc(k) {
@@ -188,6 +223,8 @@
     kresliCviceni();
   }
   $('#cvZpet').onclick = () => skoc(-1); $('#cvDal').onclick = () => skoc(1); $('#cvStop').onclick = konec;
+  // běžící cvičení: rozcestník kvůli tomu záložku neuspí a zavření se zeptá
+  addEventListener('beforeunload', e => { if (beh) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && beh && beh.pauza == null) { bdelost(true); krokCasu(); } });
 
   // změna sestavy během cvičení by rozhodila čas, proto se úpravy na tu dobu zamknou
@@ -212,6 +249,17 @@
   $('#pridejVyber').append(...MUDRY.skupiny.filter(s => s.id !== 'tanec').map(s => el('optgroup', { label: s.nazev }, ...P.filter(m => m.sk === s.id).map(m => el('option', { value: m.id, textContent: m.nazev })))));
   $('#pridej').onclick = () => { const id = $('#pridejVyber').value; data.sestava.push([id, podle[id].min]); zmenaSestavy(); };
   $('#vyprazdni').onclick = async () => { if (data.sestava.length && await Dialog.potvrd('Vyprázdnit celou sestavu?')) { data.sestava = []; zmenaSestavy(); } };
+  function kresliTyden() {
+    const t = J.tyden(data.historie, new Date()), max = Math.max(10, ...t.map(x => x.minut)), jazyk = document.documentElement.lang || 'cs';
+    $('#tyden').replaceChildren(...t.map(x => {
+      const s = el('div', { className: 'sloupek' }); s.style.height = x.minut / max * 75 + '%';
+      const nazev = el('small', { textContent: x.datum.toLocaleDateString(jazyk, { weekday: 'short' }) }); nazev.dataset.i18n = 'ne';
+      return el('div', { className: 'den' }, el('div', { className: 'draha' }, el('small', { textContent: x.minut || '' }), s), nazev);
+    }));
+    const celkem = t.reduce((a, x) => a + x.minut, 0);
+    $('#tydenMinut').textContent = celkem; $('#tydenBox').hidden = !celkem;
+  }
+  $('#dech').checked = data.dech; $('#dech').onchange = e => { data.dech = e.target.checked; uloz(); kresliCviceni(); };
   $('#zvuk').checked = data.zvuk; $('#zvuk').onchange = e => { data.zvuk = e.target.checked; uloz(); };
 
   /* ---------- kvíz ---------- */
@@ -222,7 +270,7 @@
     const b = el('button', { className: 'tl hlavni-tl', id: 'kvStart', type: 'button', textContent: 'Začít kvíz' }); b.onclick = kvizStart;
     $('#kviz').replaceChildren(el('h2', { textContent: 'Poznáte mudru?' }), el('p', { textContent: 'Deset otázek: střídavě hledáte název k obrázku a obrázek k názvu.' }), rekord(), b);
   }
-  function kvizStart() { kv = { otazky: J.kviz(P, POCET), i: 0, body: 0 }; otazka(); }
+  function kvizStart() { kv = { otazky: J.kviz(P, POCET), i: 0, body: 0, chyby: [] }; otazka(); }
   function otazka() {
     const q = kv.otazky[kv.i], m = podle[q.spravne], obrazky = q.typ === 'obrazky';
     const dal = el('button', { className: 'tl hlavni-tl', id: 'kvDal', type: 'button', textContent: kv.i + 1 < POCET ? 'Další otázka' : 'Výsledek' }); dal.style.visibility = 'hidden';
@@ -232,7 +280,7 @@
       if (obrazky) b.setAttribute('aria-label', 'Obrázek ' + (n + 1));
       b.dataset.id = id;
       b.onclick = () => {
-        const dobre = id === m.id; if (dobre) kv.body++;
+        const dobre = id === m.id; if (dobre) kv.body++; else kv.chyby.push(m);
         volby.forEach(v => { v.disabled = true; if (v.dataset.id === m.id) v.classList.add('dobre'); }); if (!dobre) b.classList.add('spatne');
         vysl.replaceChildren(el('b', { textContent: dobre ? '✓ Správně.' : '✗ Vedle.' }), ' ', el('span', { textContent: m.vyznam }));
         $('#kvBody').textContent = kv.body; dal.style.visibility = ''; dal.focus({ preventScroll: true });
@@ -249,11 +297,12 @@
     if (kv.body > data.rekord) { data.rekord = kv.body; uloz(); }
     $('#kviz').replaceChildren(el('h2', { textContent: 'Hotovo' }), el('div', { className: 'velke', id: 'kvVysledek', textContent: `${kv.body} / ${POCET}` }),
       el('p', { textContent: kv.body === POCET ? 'Bez jediné chyby!' : kv.body >= 6 ? 'Pěkný výsledek.' : 'Projděte si přehled a zkuste to znovu.' }), rekord(), b);
+    if (kv.chyby.length) { const ch = kv.chyby; $('#kviz').append(el('h2', { textContent: 'Zopakujte si' }), el('div', { className: 'mrizka mala', id: 'kvChyby' }, ...ch.map(m => dlazdice(m, ch)))); }
   }
 
   /* ---------- o mudrách ---------- */
   $('#zivly').append(el('tbody', {}, ...MUDRY.zivly.map(z => el('tr', {}, el('td', { textContent: z.prst }), el('td', { textContent: z.ikona + ' ' + z.zivel })))));
 
-  prehled(); prsty(); kresliSestavu(); zalozka('prehled');
-  window.MUDRY_UI = { data: () => data, beh: () => beh, kviz: () => kv, posun: ms => { beh.od -= ms; krokCasu(); } };
+  prehled(); prsty(); kresliSestavu(); kresliTyden(); zalozka('prehled');
+  window.MUDRY_UI = { data: () => data, beh: () => beh, kviz: () => kv, posun: ms => { beh.od -= ms; beh.tik -= ms; krokCasu(); } };
 })();

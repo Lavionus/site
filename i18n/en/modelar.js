@@ -2890,4 +2890,5 @@ I18N.pridej('en', {
   'výpočet už není potřeba': 'the calculation is no longer needed',
   'Díry vyvrtané do odlehčeného tělesa dostaly uvnitř plášť – vnitřní vzor kvůli úpravě hran končí před nimi.': 'Holes drilled into the lightened solid now have an inner shell – because of the edge operation, the internal pattern stops short of them.',
   'Hodnota změněná ručně už nesleduje proměnné – její vzorec se zrušil (Zpět ho vrátí).': 'The value you changed by hand no longer follows the variables – its formula was removed (Undo brings it back).',
+  'Modelář se nepodařilo spustit. Zkus stránku načíst znovu, uložené projekty zůstaly zachované.': 'The Modeller could not start. Try reloading the page; your saved projects are safe.',
 });

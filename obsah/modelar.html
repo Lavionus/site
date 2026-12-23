@@ -1684,6 +1684,11 @@
   <span class="siroke">projekce: <span id="stavProjekce">perspektiva</span></span>
 </footer>
 
+<script>
+// chyba při načítání skriptů: nejspíš se po nahrání nové verze webu potkaly nové soubory se starými z cache (viz konec stránky)
+var modelarChyba = null, modelarHlidej = e => { if (!modelarChyba && e.error) modelarChyba = e.error; };
+addEventListener('error', modelarHlidej);
+</script>
 <script src="lib/three.0.160.0.min.js"></script>
 <script src="lib/opentype.min.js"></script>
 <script src="lib/clipper.min.js"></script>
@@ -1780,7 +1785,25 @@
 <script src="modelar/ui/prurez.js"></script>
 <script src="modelar/ui/ikony.js"></script>
 <script src="modelar/ui.js"></script>
-<script>MDL.spust();</script>
+<script>
+try { MDL.spust(); } catch (e) { modelarChyba = modelarChyba || e; console.error(e); }
+removeEventListener('error', modelarHlidej);
+// nepovedený start: jednou stáhnout všechny skripty Modeláře znovu (mimo cache) a stránku načíst; projekty zůstanou, kde jsou
+if (modelarChyba) (async () => {
+  const hlaska = () => window.Dialog && Dialog.chyba('Modelář se nepodařilo spustit. Zkus stránku načíst znovu, uložené projekty zůstaly zachované.');
+  try {
+    if (!location.protocol.startsWith('http') || !navigator.onLine || Date.now() - (+sessionStorage.getItem('modelar-obnova') || 0) < 60000) return hlaska();
+    sessionStorage.setItem('modelar-obnova', Date.now());
+    const adresy = [location.href.split(/[?#]/)[0], ...[...document.scripts].map(s => s.src).filter(s => s.startsWith(location.origin))];
+    const nove = await Promise.all(adresy.map(async u => [u, await fetch(u, { cache: 'reload' })]));
+    if (window.caches) for (const n of await caches.keys()) if (n.startsWith('webapp-')) {
+      const c = await caches.open(n);
+      for (const [u, r] of nove) if (r.ok) await c.put(u, r.clone());
+    }
+    location.reload();
+  } catch (e) { hlaska(); }
+})();
+</script>
 <script>
 // offline: service worker webu docachuje celý Modelář (přes server, z file:// to nejde)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

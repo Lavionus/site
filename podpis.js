@@ -182,7 +182,7 @@
 }
 @media print {
   #${ID} { position: static; border: 0; background: none; color: #444; }
-  #${ID} .podpis-zpet { display: none; }
+  #${ID} .podpis-zpet, #${ID}-stav { display: none !important; }
 }`;
 
   // Rozměry počítané z celé výšky okna (height: 100vh) o pruhu nevědí —
