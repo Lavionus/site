@@ -308,6 +308,20 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return plne.length === casti.length ? m : plne.length ? s(w.Manifold.compose(plne)) : s(m.subtract(m));
   }
 
+  /** Plocha f = 0 v kvádru min–max. Knihovna Manifold 3.5.3 spadne (čte před začátkem pole a rozbije si paměť), když se její tabulka
+      vrcholů naplní dřív, než se první vrchol posune na povrch – stačí rovná stěna na začátku mřížky v ose x. Před těleso se proto
+      přidá malá kostka, na jejíž stěnách vrcholy vzniknou hned, a z výsledku se zase odřízne. */
+  function plochaPole(w, s, f, min, max, krok) {
+    const PRED = 9, a = min.map(x => x - krok), b = max.map(x => x + krok), stred = i => (min[i] + max[i]) / 2;
+    a[0] -= PRED * krok;
+    const sp = (b[0] - a[0]) / Math.max(1, Math.floor((b[0] - a[0]) / krok + 1) - 1);       // skutečná rozteč rovin v x
+    const x1 = a[0] + 2 * sp - 0.1 * sp, x2 = a[0] + 5 * sp + 0.1 * sp, cx = (x1 + x2) / 2, px = (x2 - x1) / 2, cy = stred(1), cz = stred(2), pul = 1.6 * krok, za = x2 + 1.2 * sp;
+    const kostka = q => Math.min(px - Math.abs(q[0] - cx), pul - Math.abs(q[1] - cy), pul - Math.abs(q[2] - cz));
+    // (před tělesem se jeho pole neptáme: mimo své meze by nemuselo platit)
+    const r = s(w.Manifold.levelSet(q => q[0] < za ? kostka(q) : f(q), { min: a, max: b }, krok));
+    return s(r.trimByPlane([1, 0, 0], za));
+  }
+  M.plochaPole = plochaPole;
   function dutinaVyplne(w, m, s, u) {
     const { Manifold, CrossSection } = w, b = m.boundingBox(), roz = [0, 1, 2].map(i => b.max[i] - b.min[i]);
     if (2 * (u.plast + 0.2) >= Math.min(...roz.slice(0, 2)) || (u.otevrit === 'nic' && 2 * (u.plast + 0.2) >= roz[2])) throw new Error('plášť je na tohle těleso moc tlustý – uvnitř nic nezbude');
@@ -321,7 +335,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const telo = kusy.length > 1 ? s(Manifold.union(kusy)) : m, me = telo.getMesh(), bb = telo.boundingBox();
       const V = [0, 1, 2].reduce((a, i) => a * (bb.max[i] - bb.min[i]), 1), krok = Math.max(Math.min(0.5 * u.plast, Math.max(...roz) / 60), Math.cbrt(V / 1.2e6));
       const f = vzdalenostniPole(me.vertProperties, me.numProp, me.triVerts, bb.min, bb.max, krok, u.plast + 2.5 * krok);
-      vnitrek = s(Manifold.levelSet(q => f(q[0], q[1], q[2]) - u.plast, { min: bb.min.map(x => x - krok), max: bb.max.map(x => x + krok) }, krok));
+      vnitrek = plochaPole(w, s, q => f(q[0], q[1], q[2]) - u.plast, bb.min, bb.max, krok);
       if (vnitrek.isEmpty() || vnitrek.volume() < 1e-6) throw new Error('plášť je na tohle těleso moc tlustý – uvnitř nic nezbude');
     }
     const c = [0, 1, 2].map(i => (b.min[i] + b.max[i]) / 2), z0 = b.min[2] - 4 * u.plast - 3, z1 = b.max[2] + 4 * u.plast + 3;
@@ -481,7 +495,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   function polemSten(w, m, s, S, h) {
     const b = m.boundingBox(), o = Math.max(0, h), min = b.min.map(x => x - o), max = b.max.map(x => x + o), roz = max.map((x, i) => x - min[i]);
     const krok = Math.max(Math.min(0.5 * Math.abs(h), Math.max(...roz) / 100), Math.cbrt(roz[0] * roz[1] * roz[2] / 1.5e6)), f = vzdalenostniPole(S.p, S.k, S.t, min, max, krok, Math.abs(h) + 2.5 * krok);
-    return s(w.Manifold.levelSet(q => f(q[0], q[1], q[2]) + h, { min: min.map(x => x - krok), max: max.map(x => x + krok) }, krok));
+    return plochaPole(w, s, q => f(q[0], q[1], q[2]) + h, min, max, krok);
   }
   function odsazene(w, m, s, h) {
     const S = svarena(m), R = M.rovinnePlochySite(S.p, S.t, S.k), vp = plochyVrcholu(S.p, S.t, S.k, R);

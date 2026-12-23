@@ -119,14 +119,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   };
 
   /** Skupina id s novými díly (a vypnutými); vlastní přepočet přes M.prestavSkupinu, i když je hluboko ve stromu. */
-  const sDily = (dok, id, f) => M.upravVnorene(dok, id, g => { const r = f(g); const n = M.prestavSkupinu(Object.assign({}, g, { vypnuto: r.vypnuto }), r.deti); return Object.assign({}, n, { vypnuto: n.vypnuto }); });
+  const sDily = (dok, id, f) => M.upravVnorene(dok, id, g => { const r = f(g); const n = M.prestavSkupinu(Object.assign({}, g, { vypnuto: r.vypnuto }), r.deti); return Object.assign({}, n, { vypnuto: n.vypnuto }); }, { diryStoji: true });
 
   /** Zapne nebo vypne krok. */
   M.prepniKrok = function (dok, krok, zapnout) {
     if (zapnout === !krok.vypnuto || !krok.lzeVypnout) return dok;
     if (krok.typ !== 'dil') {
       const pole = krok.typ === 'occt' ? 'occt' : 'sitUprava';
-      return M.upravVnorene(dok, krok.id, u => zapnout ? { [pole]: u.vypnuto[pole], vypnuto: vypnute(u, { [pole]: null }) } : { [pole]: null, vypnuto: vypnute(u, { [pole]: u[pole] }) });
+      return M.upravVnorene(dok, krok.id, u => zapnout ? { [pole]: u.vypnuto[pole], vypnuto: vypnute(u, { [pole]: null }) } : { [pole]: null, vypnuto: vypnute(u, { [pole]: u[pole] }) }, { diryStoji: true });
     }
     return sDily(dok, krok.skupina, g => {
       const v = (g.vypnuto && g.vypnuto.deti) || [];

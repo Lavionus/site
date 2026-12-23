@@ -389,6 +389,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       for (const d of u.deti) {
         const W = G.clone().multiply(M.maticeUzlu(d));
         let n = uzelZMatice(d, W);
+        if (u.deti.length === 1 && M.prevezmiVzorceMista) n = M.prevezmiVzorceMista(n, u);       // obal úpravy pryč: vzorce polohy zpět dílu
         // skupina přepnutá na díru: po rozdělení jsou dírou i její části (jinak by z díry byla tělesa)
         if (u.role === 'dira' && n.role !== 'dira') n = M.normalizujUzel(Object.assign({}, n, { role: 'dira' }));
         nove.push(n.id);

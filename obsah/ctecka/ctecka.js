@@ -23,6 +23,9 @@
   stav.nast = { ...VYCHOZI_NAST, ...stav.nast };
   let data = { zalozky: [], zvyrazneni: [], cizi: [], ...cti(KLIC_P) };
   const nast = () => stav.nast;
+  // moje rychlost čtení je společná pro všechny knihy: {wpm (nastavená), mereni: [[slov, sekund]…]}
+  const KLIC_R = 'webapp_ctecka_rychlost';
+  if (cti(KLIC_R).wpm) stav.nast.wpm = cti(KLIC_R).wpm;
   let casUlozeni = 0;
   function ulozStav(hned) {
     clearTimeout(casUlozeni);
@@ -142,7 +145,7 @@
   /* ---------- vykreslení kapitoly ---------- */
   const htmlBloku = (b, i, knihaId = kniha.id) => b.typ === 'hr' ? `<hr data-i="${i}">`
     : b.typ === 'img' ? `<figure data-i="${i}"><img src="${J.esc(sOtiskem(knihaPodleId(knihaId) || kniha, b.src))}" alt="${J.esc(b.popis)}" loading="lazy" decoding="async">${b.popis ? `<figcaption>${J.esc(b.popis)}</figcaption>` : ''}</figure>`
-    : b.typ === 'h' ? `<h1 data-i="${i}">${J.inline(b.md)}</h1>` : `<p data-i="${i}">${J.inline(b.md)}</p>`;
+    : b.typ === 'h' ? `<h1 data-i="${i}">${J.inline(b.md)}</h1>` : `<p data-i="${i}"${J.atributy(b)}>${J.inline(b.md)}</p>`;
   const prvekBloku = i => text.querySelector(`[data-i="${i}"]`);
 
   async function otevri(kIdx, cIdx, blok = 0, volby = {}) {
@@ -167,7 +170,7 @@
     text.innerHTML = bloky.map((b, i) => htmlBloku(b, i)).join('');
     kotvy = new WeakMap();
     prekresliText();
-    zavriVyber();
+    zavriVyber(); zavriPozn();
     $('zahlavi').textContent = `${kniha.nazev} · ${kniha.podtitul}`;
     $('tlKniha').title = `${kniha.nazev} – výběr knihy a pokrok čtení`;
     $('nabKnihaNazev').textContent = kniha.nazev;
@@ -283,6 +286,7 @@
     for (const [uzel0, start] of uzly) {
       const a = Math.max(od, start), b = Math.min(do_, start + uzel0.length);
       if (a >= b) continue;
+      if (uzel0.data === '\t' && uzel0.parentNode.classList.contains('tr')) continue;   // mezera mezi buňkami tabulky (obalená by byla další buňka)
       let uzel = uzel0;
       if (b - start < uzel.length) uzel.splitText(b - start);
       if (a - start > 0) uzel = uzel.splitText(a - start);
@@ -580,6 +584,58 @@
     vyznacBlok(z ? z.blok : v.blok);
     if (stav.panel === 'poznamky') vykresliPanel();
   });
+  /* ---------- poznámky pod čarou a odkazy v textu (knihy převedené ze souborů) ---------- */
+  async function najdiKotvu(cil) {
+    const obsahy = await nactiKnihu(kniha);
+    for (let c = 0; c < obsahy.length; c++) {
+      const blok = obsahy[c].bloky.findIndex(b => b.kotvy && b.kotvy.includes(cil));
+      if (blok >= 0) return { c, blok, bloky: obsahy[c].bloky };
+    }
+    return null;
+  }
+  const oknoPozn = $('oknoPozn');
+  let odkazPozn = null;
+  function zavriPozn() {
+    if (oknoPozn.hidden) return;
+    const mel = oknoPozn.contains(document.activeElement);
+    oknoPozn.hidden = true;
+    if (mel && odkazPozn && odkazPozn.isConnected) odkazPozn.focus({ preventScroll: true });
+  }
+  async function ukazPozn(a) {
+    const m = await najdiKotvu(a.dataset.cil);
+    if (!m) { Dialog.info('Text poznámky v knize není.'); return; }
+    // poznámka = odstavec s cílem odkazu a její další odstavce (bez vlastního cíle)
+    const casti = [m.bloky[m.blok]];
+    for (let i = m.blok + 1; casti.length < 12 && m.bloky[i] && m.bloky[i].poznamka && !m.bloky[i].kotvy; i++) casti.push(m.bloky[i]);
+    odkazPozn = a;
+    $('poznText').innerHTML = casti.map(b => `<p${J.atributy(b)}>${J.inline(b.md)}</p>`).join('');
+    $('poznText').querySelectorAll('a.odk[data-cil]').forEach(z => z.replaceWith(...z.childNodes));   // zpětný odkaz v bublině nemá smysl
+    $('poznPrejit').onclick = () => { zavriPozn(); skok(kniha.id, kniha.kapitoly[m.c].soubor, m.blok); };
+    oknoPozn.hidden = false;
+    const r = a.getBoundingClientRect(), p = plocha.getBoundingClientRect(), w = oknoPozn.offsetWidth, h = oknoPozn.offsetHeight;
+    const dole = r.bottom + 8 + h <= p.bottom || r.top - p.top < h + 8;
+    oknoPozn.style.top = Math.max(6, Math.min(innerHeight - h - 6, dole ? r.bottom + 8 : r.top - h - 8)) + 'px';
+    oknoPozn.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+    $('poznZavrit').focus({ preventScroll: true });
+  }
+  async function otevriOdkaz(cil) {
+    const m = await najdiKotvu(cil);
+    if (!m) { Dialog.info('Toto místo v knize není.'); return; }
+    skok(kniha.id, kniha.kapitoly[m.c].soubor, m.blok);
+  }
+  $('poznZavrit').onclick = zavriPozn;
+  text.addEventListener('click', e => {
+    const a = e.target.closest('a.pozn, a.odk');
+    if (!a) return;
+    if (!a.dataset.cil) { if (Date.now() - dotyk.konec < 700 || !getSelection().isCollapsed) e.preventDefault(); return; }   // odkaz na web otevře prohlížeč
+    e.preventDefault();
+    if (Date.now() - dotyk.konec < 700 || !getSelection().isCollapsed || e.target.closest('mark')) return;
+    if (a.classList.contains('pozn')) { e.stopPropagation(); if (odkazPozn === a && !oknoPozn.hidden) zavriPozn(); else { zavriNabidky(); ukazPozn(a); } } else otevriOdkaz(a.dataset.cil);
+  });
+  text.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('a.pozn')) { e.preventDefault(); e.stopPropagation(); ukazPozn(e.target); } });
+  plocha.addEventListener('scroll', zavriPozn, { passive: true });
+  document.addEventListener('click', e => { if (!e.target.closest('#oknoPozn')) zavriPozn(); });
+
   const citace = t => `„${t.trim()}“\n— ${DILO.nazev}, ${kniha.nazev}, ${kap().nazev}`;
 
   /* ---------- význam slova a překlad (Wikislovník přes jeho API, ostatní odkazem) ---------- */
@@ -692,7 +748,7 @@
       });
     } else if (stav.panel === 'poznamky') {
       const z = [...data.zvyrazneni].sort(podlePoradi);
-      h = `<div class="panel-akce"><button class="tl" data-prikaz="odeslat-poznamky">📤 Odeslat autorovi</button><button class="tl" data-prikaz="exp-poznamky">⬇ Markdown</button><button class="tl" data-prikaz="nacist-poznamky">📂 Načíst od čtenáře</button></div>`;
+      h = `<div class="panel-akce"><button class="tl" data-prikaz="odeslat-poznamky">📤 Odeslat autorovi</button><button class="tl" data-prikaz="exp-poznamky">⬇ Markdown</button><button class="tl" data-prikaz="vypisky" title="Poznámky a zvýraznění ze všech knih na jednom místě">🗃 Všechny výpisky</button><button class="tl" data-prikaz="nacist-poznamky">📂 Načíst od čtenáře</button></div>`;
       if (!z.length) h += '<p class="prazdne">Zatím žádné poznámky. Označte v textu pár slov a vyberte barvu nebo 📝.</p>';
       let skupina = '';
       z.forEach(x => {
@@ -1095,13 +1151,56 @@
   setInterval(() => {
     ukazCasovac();
     const cte = (tts.aktivni && !tts.pauza) || Date.now() - posledniAktivita < 120000;
-    if (document.visibilityState !== 'visible' || !cte || !kniha) return;
+    if (document.visibilityState !== 'visible' || !cte || !kniha) { mereni = null; return; }
     stav.cas += 15;
     stav.dny[dnes()] = (stav.dny[dnes()] || 0) + 15;
+    zmerRychlost();
     const dny = Object.keys(stav.dny).sort();
     while (dny.length > 400) delete stav.dny[dny.shift()];
     ulozStav();
   }, 15000);
+
+  // Skutečná rychlost: kolik slov uteklo nad horní hranou obrazovky za aspoň 3 minuty souvislého čtení. Úsek se skokem,
+  // předčítáním, návratem zpět nebo s nesmyslnou rychlostí (listování, odložený tablet) se zahodí.
+  const USEK = 180, MIN_MERENI = 600;
+  let mereni = null;   // {k, slov, t}
+  const mistoSlov = () => {
+    if (naKonciKapitoly()) return slovPred(kniha, kapIdx) + kap().slov;
+    const i = aktualniBlok(), el = prvekBloku(i);
+    const podil = el ? Math.min(1, Math.max(0, (plocha.scrollTop - el.offsetTop) / Math.max(1, el.offsetHeight))) : 0;
+    return slovPred(kniha, kapIdx) + (kum[i] || 0) + podil * (bloky[i] ? J.slov(bloky[i].text) : 0);
+  };
+  function zmerRychlost() {
+    if (tts.aktivni) { mereni = null; return; }
+    const ted = Date.now(), slov = mistoSlov();
+    if (!mereni || mereni.k !== kniha.id || slov < mereni.slov - 30) { mereni = { k: kniha.id, slov, t: ted }; return; }
+    const s = (ted - mereni.t) / 1000, w = slov - mereni.slov;
+    if (s < USEK) return;
+    if (s < USEK * 2 && w / s * 60 >= 80 && w / s * 60 <= 600) {
+      const r = cti(KLIC_R);
+      r.mereni = [...(Array.isArray(r.mereni) ? r.mereni : []), [Math.round(w), Math.round(s)]].slice(-60);
+      try { localStorage.setItem(KLIC_R, JSON.stringify(r)); } catch (e) {}
+    }
+    mereni = { k: kniha.id, slov, t: ted };
+  }
+  function zmerenaRychlost() {
+    const m = cti(KLIC_R).mereni, [w, s] = (Array.isArray(m) ? m : []).reduce(([a, b], [x, y]) => [a + x, b + y], [0, 0]);
+    return { sekund: s, wpm: s >= MIN_MERENI ? Math.round(w / s * 60 / 5) * 5 : 0 };
+  }
+  function nastavRychlost(v) {
+    nast().wpm = v; ulozStav();
+    try { localStorage.setItem(KLIC_R, JSON.stringify({ ...cti(KLIC_R), wpm: v })); } catch (e) {}
+    poScrollu(); if (stav.panel === 'obsah') vykresliPanel(); ukazStatistiky();
+  }
+  function ukazZmerenou() {
+    const z = zmerenaRychlost();
+    $('wpmZmereno').innerHTML = z.wpm ? `<span>Změřeno při čtení: asi ${z.wpm} slov za minutu (z ${Math.round(z.sekund / 60)} min čtení).</span>`
+      : `<span>Skutečná rychlost se měří sama při čtení (změřeno ${Math.floor(z.sekund / 60)} z ${MIN_MERENI / 60} min).</span>`;
+    $('wpmPrevzit').hidden = !z.wpm || z.wpm === nast().wpm;
+    $('wpmZnovu').hidden = !z.sekund;
+  }
+  $('wpmPrevzit').onclick = () => { const z = zmerenaRychlost(); if (z.wpm) nastavRychlost(z.wpm); };
+  $('wpmZnovu').onclick = () => { const { mereni: _, ...r } = cti(KLIC_R); try { localStorage.setItem(KLIC_R, JSON.stringify(r)); } catch (e) {} mereni = null; ukazZmerenou(); };
 
   function ukazStatistiky() {
     const t = s => s < 60 ? '0 min' : J.formatCas(s / 60);
@@ -1115,9 +1214,10 @@
     h += `<tr><td>Záložky</td><td>${data.zalozky.length}</td></tr><tr><td>Zvýraznění / s poznámkou</td><td>${data.zvyrazneni.length} / ${data.zvyrazneni.filter(z => z.poznamka).length}</td></tr></table>`;
     $('statObsah').innerHTML = h;
     $('wpm').value = nast().wpm;
+    ukazZmerenou();
     otevriModal('statistiky');
   }
-  $('wpm').addEventListener('change', e => { const v = Math.round(+e.target.value); if (v >= 80 && v <= 600) { nast().wpm = v; ulozStav(); poScrollu(); ukazStatistiky(); } });
+  $('wpm').addEventListener('change', e => { const v = Math.round(+e.target.value); if (v >= 80 && v <= 600) nastavRychlost(v); else e.target.value = nast().wpm; });
 
   /* ---------- export, tisk, offline, záloha ---------- */
   // Kroniky_vyhnanstvi_I_Posledni_drak; dílo s jedinou knihou stejného jména jen jednou (ne treti_breh_treti_breh)
@@ -1142,7 +1242,7 @@
         if (format === 'epub') stahni(souborNazev(kniha) + '.epub', J.epub(kniha, kapitoly, obrazky, DILO.autor, DILO.nazev), 'application/epub+zip');
         else stahni(souborNazev(kniha) + '.mobi', J.mobi(kniha, kapitoly, obrazky, DILO.autor, DILO.nazev), 'application/x-mobipocket-ebook');
       } else {
-        const md = `# ${DILO.nazev} – ${kniha.nazev}\n\n_${kniha.podtitul}_\n\n` + obsahy.map(o => o.md.replace(/^# /, '## ')).join('\n\n');
+        const md = `# ${DILO.nazev} – ${kniha.nazev}\n\n_${kniha.podtitul}_\n\n` + (vse => obsahy.map(o => o.md.includes('{:') || o.md.includes('\\\n') ? J.naMarkdown(o.bloky, vse) : o.md.replace(/^# /, '## ')))(obsahy.flatMap(o => o.bloky)).join('\n\n');
         stahni(souborNazev(kniha) + '.md', md, 'text/markdown;charset=utf-8');
       }
     } catch (e) { Dialog.chyba('Knihu se nepodařilo načíst celou. Jste offline?'); }
@@ -1255,7 +1355,7 @@
       const z = JSON.parse(await soubor.text());
       if (z.format !== 'kroniky-zaloha' || (z.dilo || 'kroniky') !== (DILO.id || 'kroniky')) throw new Error();
       if (!(await Dialog.potvrd('Nahradit současné poznámky, záložky a pokrok obsahem zálohy?'))) return;
-      stav = { ...stav, ...z.stav, nast: { ...VYCHOZI_NAST, ...z.stav.nast } };
+      stav = { ...stav, ...z.stav, nast: { ...VYCHOZI_NAST, ...z.stav.nast, ...(cti(KLIC_R).wpm ? { wpm: cti(KLIC_R).wpm } : {}) } };
       data = { zalozky: [], zvyrazneni: [], cizi: [], ...z.data };
       ulozStav(true); ulozData(); pouzijNastaveni(); obnovPozici();
       Dialog.info('Záloha obnovena');
@@ -1296,6 +1396,7 @@
     dalsi: () => posun(1),
     // atlas díla (DILO.atlas): v rozcestníku jako jeho stránka, jinak přímo
     atlas: () => { if (window.parent !== window) window.parent.postMessage({ otevri: 'obsah/' + DILO.atlas }, location.origin); else location.href = DILO.atlas; },
+    vypisky: () => { ulozStav(true); if (window.parent !== window) window.parent.postMessage({ otevri: 'obsah/vypisky.html' }, location.origin); else location.href = 'vypisky.html'; },
     'od-zacatku': () => { const pred = mistoCteni(); otevri(stav.kniha, 0).then(() => poSkoku(pred)); },
     'panel-obsah': () => prepniPanel('obsah'),
     'panel-zalozky': () => prepniPanel('zalozky'),
@@ -1357,6 +1458,7 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (!$('lupa').hidden) { $('lupa').hidden = true; return; }
+      if (!oknoPozn.hidden) { zavriPozn(); return; }
       if (otevrenyModal()) { otevrenyModal().hidden = true; return; }
       if (!lista.hidden) { zavriVyber(); return; }
       if (document.querySelector('.nabidka:not([hidden])')) { zavriNabidky(); return; }
@@ -1399,6 +1501,7 @@
   const mistoCteni = () => kniha && { k: stav.kniha, c: kapIdx, blok: aktualniBlok(), top: plocha.scrollTop };
   // pred = místo před skokem, cilTop = kam skok vede (plynulé posouvání ještě nedojelo); bližší skok než o obrazovku se nenabízí
   function poSkoku(pred, cilTop = plocha.scrollTop) {
+    mereni = null;   // skok není čtení
     if (!pred || !kniha) return;
     if (pred.k === stav.kniha && pred.c === kapIdx && Math.abs(cilTop - pred.top) < plocha.clientHeight) return;
     navrat = pred;

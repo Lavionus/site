@@ -1,7 +1,8 @@
 /* Čtečka knih – data knihovny bez UI (window.KNIH_DATA): IndexedDB, uložení převedené knihy, pokrok,
    série, knihy z webu (moje_knihy/seznam.json v kořeni webu, generuje tools/vlastni_knihy.py), záloha celé knihovny do ZIP, čtenářský deník.
    IndexedDB webapp_ctecka_knih: „meta“ = údaje o knize (+ obalkaBlob), „obsah“ = {id, md: {soubor: text}, obrazky: {jméno: Blob}}.
-   localStorage: webapp_ctecka_knih (nastavení knihovny), webapp_ctecka_knih_<id> (+ _poznamky) = stav čtečky. */
+   localStorage: webapp_ctecka_knih (nastavení knihovny), webapp_ctecka_knih_<id> (+ _poznamky) = stav čtečky,
+   webapp_ctecka_rychlost = moje rychlost čtení společná pro všechny knihy (píše ctecka.js). */
 (function (koren) {
   'use strict';
   const J = koren.KRONIKY_JADRO, P = koren.CTECKA_PREVOD;
@@ -66,6 +67,7 @@
       autor: rucne.autor ? p.autor : (k.autor || '').trim(),
       serie: rucne.serie ? p.serie : (k.serie || (odhad && odhad.serie) || ''),
       dil: rucne.serie ? p.dil : (k.serie ? k.dil : odhad ? odhad.dil : null),
+      prevod: P.VERZE,   // starší verzi převodu nabídne knihovna převést znovu
       format: k.format, soubor: k.soubor, velikost: k.velikost,
       pridano: p.pridano || Date.now(), otevreno: p.otevreno || 0,
       kapitoly: seznam, slov: seznam.reduce((s, c) => s + c.slov, 0),
@@ -75,6 +77,108 @@
     await ulozObsah({ id: meta.id, md, obrazky: k.obrazky || {} });
     await ulozMeta(meta);
     return meta;
+  }
+
+  /* ---------- nový převod téže knihy: pozice, záložky a poznámky se najdou podle textu ---------- */
+  // Text se porovnává jen po písmenech (bez mezer, číslic a znamének): jiné rozdělení na kapitoly a odstavce,
+  // spojené verše ani čísla poznámek nevadí. Kniha = jeden dlouhý řetězec písmen, místo = pořadí písmene v něm.
+  const PISMENO = /\p{L}/u;
+  function retezecKnihy(kapitoly, md) {
+    const useky = [];   // {soubor, blok, od (pořadí prvního písmene), text, slov (slova před odstavcem v kapitole)}
+    let pis = '';
+    for (const c of kapitoly) {
+      let slov = 0;
+      J.rozeber(md[c.soubor] || '').forEach((b, blok) => {
+        useky.push({ soubor: c.soubor, blok, od: pis.length, text: b.text, slov });
+        for (const z of J.normalizuj(b.text)) if (PISMENO.test(z)) pis += z;
+        slov += J.slov(b.text);
+      });
+    }
+    return { useky, pis };
+  }
+  const pismenDo = (text, znak) => { let n = 0; for (const z of text.slice(0, znak)) if (PISMENO.test(z)) n++; return n; };
+  // pořadí písmene → {úsek, znak}; konec = pozice za písmenem (konec zvýraznění)
+  function mistoPismene(r, n, konec = false) {
+    let lo = 0, hi = r.useky.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (r.useky[m].od <= n) lo = m; else hi = m - 1; }
+    const u = r.useky[lo];
+    let zbyva = n - u.od, i = 0;
+    for (const z of u.text) { if (PISMENO.test(z) && zbyva-- === 0) return { u, znak: konec ? i + z.length : i }; i += z.length; }
+    return { u, znak: 0 };
+  }
+  function hledejMisto(stary, novy, od) {
+    const cekam = od / Math.max(1, stary.pis.length) * novy.pis.length;
+    for (const n of [80, 40, 20, 12]) {
+      const kus = stary.pis.slice(od, od + n);
+      if (kus.length < Math.min(n, 12)) continue;
+      let nej = -1;
+      for (let p = novy.pis.indexOf(kus); p >= 0; p = novy.pis.indexOf(kus, p + 1)) if (nej < 0 || Math.abs(p - cekam) < Math.abs(nej - cekam)) nej = p;
+      if (nej >= 0) return nej;
+    }
+    return -1;
+  }
+  // stare, nove = {kapitoly, md} → počet záložek a zvýraznění, které se v novém textu nenašly (zůstanou v seznamu)
+  function prenesCteni(id, stare, nove) {
+    const s = stavKnihy(id), d = cti(klicKnihy(id) + '_poznamky');
+    const A = retezecKnihy(stare.kapitoly, stare.md), B = retezecKnihy(nove.kapitoly, nove.md);
+    const usek = new Map(A.useky.map(u => [u.soubor + '|' + u.blok, u]));
+    if (!A.pis || !B.pis) return 0;
+    const najdi = (soubor, blok, znak) => { const u = usek.get(soubor + '|' + blok); return u ? { u, n: hledejMisto(A, B, Math.min(A.pis.length - 1, u.od + pismenDo(u.text, znak))) } : { n: -1 }; };
+    const priblizne = u => mistoPismene(B, Math.round((u ? u.od : 0) / A.pis.length * (B.pis.length - 1))).u;
+    let ztraceno = 0;
+    const p = s.pozice && s.pozice.kniha;
+    if (p) {
+      const kap = stare.kapitoly.findIndex(c => c.soubor === p.soubor), posledni = nove.kapitoly[nove.kapitoly.length - 1];
+      const doctena = kap === stare.kapitoly.length - 1 && (p.slov || 0) >= stare.kapitoly[kap].slov;
+      if (doctena) s.pozice.kniha = { soubor: posledni.soubor, blok: Math.max(0, B.useky.filter(u => u.soubor === posledni.soubor).length - 1), slov: posledni.slov };
+      else if (kap >= 0) {
+        const m = najdi(p.soubor, p.blok, 0), u = m.n >= 0 ? mistoPismene(B, m.n).u : priblizne(m.u);
+        s.pozice.kniha = { soubor: u.soubor, blok: u.blok, slov: u.slov };
+      }
+      // přečtené kapitoly: stejně pojmenované zůstanou, přejmenované a sloučené podle toho, kde čtenář je
+      const prec = (s.precteno && s.precteno.kniha) || {}, kde = nove.kapitoly.findIndex(c => c.soubor === s.pozice.kniha.soubor), znam = new Set(stare.kapitoly.map(c => c.soubor));
+      s.precteno = { ...s.precteno, kniha: Object.fromEntries(nove.kapitoly.filter((c, i) => znam.has(c.soubor) ? prec[c.soubor] : i < kde || doctena).map(c => [c.soubor, true])) };
+    }
+    const zv = z => {
+      const m = najdi(z.soubor, z.blok, z.od || 0);
+      const pismen = pismenDo(z.text || '', Infinity);
+      if (m.n < 0 || !pismen) { ztraceno++; const u = priblizne(m.u); return { ...z, soubor: u.soubor, blok: u.blok }; }
+      const a = mistoPismene(B, m.n), b = mistoPismene(B, m.n + pismen - 1, true), konec = b.u === a.u ? b.znak : a.u.text.length;
+      // koncové znaménko patřilo k výběru („…konec.“)
+      const ocas = (z.text.match(/[^\p{L}\p{N}\s]+$/u) || [''])[0], do_ = ocas && a.u.text.startsWith(ocas, konec) ? konec + ocas.length : konec;
+      return { ...z, soubor: a.u.soubor, blok: a.u.blok, od: a.znak, do: do_, text: a.u.text.slice(a.znak, do_) };
+    };
+    const zal = z => {
+      const m = najdi(z.soubor, z.blok, z.od || 0), mu = m.n >= 0 ? mistoPismene(B, m.n) : null, w = mu && J.slovoKolem(mu.u.text, mu.znak);
+      if (!w) { ztraceno++; const u = priblizne(m.u); return { ...z, soubor: u.soubor, blok: u.blok }; }
+      const t = mu.u.text, v = J.vetaKolem(t, w.od);
+      return { ...z, soubor: mu.u.soubor, blok: mu.u.blok, od: w.od, do: w.do, slovo: t.slice(w.od, w.do), veta: t.slice(v.od, v.do), vOd: w.od - v.od };
+    };
+    if (d.zvyrazneni) d.zvyrazneni = d.zvyrazneni.map(zv);
+    if (d.zalozky) d.zalozky = d.zalozky.map(zal);
+    const moje = ztraceno;
+    (d.cizi || []).forEach(c => { c.zvyrazneni = (c.zvyrazneni || []).map(zv); c.zalozky = (c.zalozky || []).map(zal); });
+    try {
+      if (Object.keys(s).length) localStorage.setItem(klicKnihy(id), JSON.stringify(s));
+      if (Object.keys(d).length) localStorage.setItem(klicKnihy(id) + '_poznamky', JSON.stringify(d));
+    } catch (e) { /* plné úložiště */ }
+    return moje;
+  }
+  // kniha m převedená znovu z téhož souboru (k z P.nactiSoubor / knihaZWebu) → {meta, ztraceno}
+  async function prevedZnovu(m, k, navic = {}) {
+    const stary = await obsahKnihy(m.id), stare = { kapitoly: m.kapitoly, md: (stary && stary.md) || {} };
+    const { kapitoly, ...rucne } = m.rucne || {};   // ruční úpravy kapitol nový převod nahrazuje
+    const nova = await ulozKnihu(k, { ...m, rucne }, navic), { md } = kapitolySeJmeny(k.kapitoly);
+    return { meta: nova, ztraceno: prenesCteni(m.id, stare, { kapitoly: nova.kapitoly, md }) };
+  }
+  const staryPrevod = m => (m.prevod || 1) < P.VERZE;
+
+  /* ---------- rychlost čtení ---------- */
+  const KLIC_RYCHLOST = 'webapp_ctecka_rychlost';
+  // společná rychlost ze Statistik čtení, jinak nastavení té knihy nebo naposledy čtené, jinak 220 slov za minutu
+  function rychlost(m) {
+    const z = id => id && (stavKnihy(id).nast || {}).wpm;
+    return cti(KLIC_RYCHLOST).wpm || z(m && m.id) || z(cti(KLIC).posledni) || 220;
   }
 
   /* ---------- pokrok a stav ---------- */
@@ -155,6 +259,10 @@
         if (!m.web.chybi) { m.web = { ...m.web, chybi: Date.now() }; await ulozMeta(m); }
         continue;
       }
+      if (pol.otisk === m.web.otisk && staryPrevod(m)) {   // text stejný, jen lepší převod: potichu, bez značky „nová verze“
+        try { Object.assign(m, (await prevedZnovu(m, await knihaZWebu(pol), { web: webInfo(pol) })).meta); } catch (e) { /* zkusí se příště */ }
+        continue;
+      }
       if (pol.otisk === m.web.otisk && pol.id === m.web.id && !m.web.chybi) continue;
       if (pol.otisk === m.web.otisk) { m.web = webInfo(pol); await ulozMeta(m); continue; }   // jen přejmenovaný soubor
       try {
@@ -217,7 +325,7 @@
       stavy[m.id] = { stav: localStorage.getItem(klicKnihy(m.id)), poznamky: localStorage.getItem(klicKnihy(m.id) + '_poznamky') };
     }
     const metaBez = knihy.map(({ obalkaBlob, ...m }) => ({ ...m, obalkaTyp: obalkaBlob ? obalkaBlob.type : null }));
-    soubory.unshift({ name: 'knihovna.json', data: JSON.stringify({ format: 'ctecka-knih-zaloha', verze: 1, cas: Date.now(), nast: cti(KLIC), knihy: metaBez, stavy }) });
+    soubory.unshift({ name: 'knihovna.json', data: JSON.stringify({ format: 'ctecka-knih-zaloha', verze: 1, cas: Date.now(), nast: cti(KLIC), rychlost: cti(KLIC_RYCHLOST), knihy: metaBez, stavy }) });
     prubeh(knihy.length - 1, knihy.length, 'skládám ZIP…');
     return zipBlob(soubory);
   }
@@ -255,6 +363,7 @@
       } catch (e) { /* plné úložiště – kniha je obnovená i bez pokroku */ }
       n++;
     }
+    try { if (data.rychlost && data.rychlost.wpm && !cti(KLIC_RYCHLOST).wpm) localStorage.setItem(KLIC_RYCHLOST, JSON.stringify(data.rychlost)); } catch (e) { /* plné úložiště */ }
     return { n, vadne };
   }
 
@@ -307,8 +416,7 @@
   // → počet dní do dočtení (1 = dnes/zítra) nebo null, když tempo neznám (méně než 5 min denně)
   function dniDoKonce(m, podil, tempo) {
     if (!tempo || tempo < 300 || podil >= 0.999) return null;
-    const wpm = (stavKnihy(m.id).nast || {}).wpm || 220;
-    return Math.max(1, Math.ceil(m.slov * (1 - podil) / wpm * 60 / tempo));
+    return Math.max(1, Math.ceil(m.slov * (1 - podil) / rychlost(m) * 60 / tempo));
   }
 
   /* ---------- čtenářský deník ---------- */
@@ -332,6 +440,7 @@
   koren.KNIH_DATA = {
     KLIC, klicKnihy, WEB, cti, vsechnyMeta, metaKnihy, obsahKnihy, ulozMeta, ulozObsah, smazKnihu, ulozKnihu, kapitolySeJmeny,
     slovMd, stavKnihy, pokrok, docteno, kapitolaNaPozici, seznamWeb, knihaZWebu, pridejZWebu, aktualizujZWebu, polozkaWebu, novaVerze,
+    prenesCteni, prevedZnovu, staryPrevod, rychlost, KLIC_RYCHLOST,
     zaloha, zipBlob, prectiZalohu, obnovZalohu, preklopKapitoly, preklopPrejmenovane, poznamkyVKapitolach, tempoCteni, dniDoKonce, denik, slug,
   };
 })(window);

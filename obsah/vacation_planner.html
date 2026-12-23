@@ -19,7 +19,7 @@
       /* Zakladni vysky boxu a posun casove osy (tahnutim mysi).
          Kladny posun = osa nize = vetsi denni boxy, mensi nocni. */
       --day-base-height: 300px;
-      --night-base-height: 245px;
+      --night-base-height: 260px;
       --axis-offset: 0px;
       /* Barvy karet - tmave tema */
       --vp-day-bg: #353535;
@@ -1708,7 +1708,13 @@
 
     .move-line select {
       flex: none;
-      width: 44px;
+      /* na ose je vidět jen ikona, název až v nabídce */
+      appearance: none;
+      width: 30px;
+      padding: 0 5px;
+      overflow: hidden;
+      text-overflow: clip;
+      cursor: pointer;
       background-color: var(--vp-field);
       border: 1px solid var(--vp-day-border);
       border-radius: 6px;
@@ -1717,7 +1723,9 @@
     }
 
     .list-layout .move-line select {
-      width: 64px;
+      appearance: auto;
+      width: auto;
+      max-width: 45%;
     }
 
     .leg-info {
@@ -1853,6 +1861,16 @@
       padding-right: 34px;
     }
 
+    .dlg-line.money input[type="text"]:not(.amount) {
+      min-width: 150px;
+    }
+
+    .dlg-section h3 small {
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
     .fuel-line,
     .rate-line {
       display: flex;
@@ -1917,7 +1935,24 @@
         display: none !important;
       }
 
-      body.print-itin .container {
+      body.print-itin .container,
+      body.print-itin #autor-podpis-stav {
+        display: none !important;
+      }
+
+      body.print-itin {
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      /* Tmavé pozadí tématu by se vytisklo i do okrajů stránky */
+      html {
+        background: #fff !important;
+        color-scheme: light !important;
+      }
+
+      html::before {
         display: none !important;
       }
 
@@ -2248,7 +2283,7 @@
         </span>
         <button id="planModeBtn" onclick="togglePlanMode()">✏️ Plánovat klikáním do mapy</button>
         <button id="undoNightBtn" onclick="removeLastNight()" hidden>↶ Odebrat poslední noc</button>
-        <span>🌙 <b>cislo</b> = ubytování, 🔵 = přesun kam. Špatně umístěný bod lze přetáhnout myší nebo vybrat jiné místo v seznamu.</span>
+        <span>🌙 <b>číslo</b> = ubytování, 🔵 = přesun kam. Špatně umístěný bod lze přetáhnout myší nebo vybrat jiné místo v seznamu.</span>
         <span id="mapStatus"></span>
         <span class="map-plan-hint" id="planHint" hidden>👉 Klikněte do mapy, kde budete spát další noc - adresa se doplní sama.
           Klik na existující bod = ještě jedna noc tamtéž. Když noci dojdou, dovolená se prodlouží.</span>
@@ -2295,9 +2330,9 @@
       <label class="dlg-line">👥 Počet osob
         <input type="number" id="bdPersons" min="1" max="99" class="dlg-input" style="flex:0 0 80px" oninput="setPersons(this.value)">
       </label>
-      <h3>🌙 Ubytování</h3>
+      <h3>🌙 Ubytování <small>(datum = zaplatit do)</small></h3>
       <div class="dlg-list" id="bdAcc" data-i18n="ne"></div>
-      <h3>🧾 Další náklady</h3>
+      <h3>🧾 Další náklady <small>(datum = zaplatit do)</small></h3>
       <div class="dlg-list" id="bdCosts" data-i18n="ne"></div>
       <div class="dlg-chips" id="bdChips">
         <button class="pm-btn" onclick="addCost('')">+ Položka</button>
@@ -2773,7 +2808,9 @@
       if (writeStore()) showSaveIndicator();
       renderTabs();
       updateDateRangeDisplay();
+      renderLegInfo();
       scheduleMapUpdate();
+      scheduleRoutes();
     }
 
     // Nacteni aktivni dovolene do stranky
@@ -3400,7 +3437,10 @@
         nightNo++;
         if (!query) return;
         const size = mergedNights[d] || 1;
-        stops.push({ kind: 'night', query, no: nightNo, d, mode: plan.nights[`night-mode-${d}`] || '', field: `night-mode-${d}`,
+        stops.push({ kind: 'night', query, no: nightNo, d,
+                     // Bez „Přesun kam“ platí pro cestu na ubytování doprava zvolená u dne
+                     ...(move ? { mode: plan.nights[`night-mode-${d}`] || '', field: `night-mode-${d}` }
+                              : { mode: plan.days[`day-mode-${d}`] || '', field: `day-mode-${d}` }),
                      title: `🌙 ${formatDate(day)} - ${formatDate(days[d + size])}`,
                      text: [n('name'), [n('street'), n('city')].filter(Boolean).join(', '), n('price') && '💰 ' + n('price')]
                            .filter(Boolean).join('\n') });
@@ -3529,7 +3569,11 @@
       const home = (plan.home || '').trim();
       if (home && list.length) {
         list.unshift({ pos: pos(home), mode: '', d: 0, i: -1, name: home });
-        if (!plan.oneWay) list.push({ pos: pos(home), mode: plan.homeMode, field: 'home', d: VP.dayDiff(plan.startDate, plan.endDate), i: 'end', name: home });
+        if (!plan.oneWay) {
+          const last = VP.dayDiff(plan.startDate, plan.endDate), hasMove = !!(plan.days[`day-move-${last}`] || '').trim();
+          list.push({ pos: pos(home), d: last, i: 'end', name: home, mode: hasMove ? plan.homeMode : plan.days[`day-mode-${last}`],
+                      field: hasMove ? 'home' : `day-mode-${last}` });
+        }
       }
       return VP.buildLegs(list);
     }
@@ -3551,7 +3595,7 @@
     function renderLegInfo() {
       const legs = planLegs();
       document.querySelectorAll('.leg-info[data-day]').forEach(el => {
-        el.textContent = totalsText(legs.filter(l => l.d === +el.dataset.day));
+        el.textContent = totalsText(legs.filter(l => l.d === +el.dataset.day && !l.gap));  // přes nenalezené místo by km neseděly
       });
     }
 
@@ -3613,13 +3657,10 @@
                                  legs: legs.map(l => [Math.round(l.distance / 100) / 10, time ? Math.round((l.duration || 0) / 60) : 0]) };
     }
 
-    // Nakreslí všechny etapy a uloží jejich délky; bez sítě zůstanou rovné čárkované čáry
-    async function drawLegs(run) {
-      const legs = planLegs(), plan = activePlan();
-      const straight = new Map(legs.map(l => [l, L.polyline([l.from.pos, l.to.pos],
-        { color: LEG_COLORS[l.mode], weight: 3, dashArray: '6 8' }).addTo(mapLayer)]));
-      const routes = {};
-      const old = plan.routes || {};
+    // Zjistí délky etap a uloží je do plánu. onRun(úsek, výsledek) kreslí, stale() = mezitím se plán změnil.
+    let routingFailed = false;  // služba nedostupná (na rozdíl od trasy, která neexistuje)
+    async function computeRoutes(legs, stale, onRun) {
+      const plan = activePlan(), old = plan.routes || {}, routes = {};
       legs.forEach(l => { if (old[l.key]) routes[l.key] = old[l.key]; });
       let offline = false;
       const queue = VP.legRuns(legs);
@@ -3628,29 +3669,58 @@
         if (offline && VP.MODES[r.mode].routed) continue;
         try {
           const result = await routeRun(r);
-          if (run !== mapRun) return;
+          if (stale()) return false;
           r.legs.forEach((l, i) => { routes[l.key] = result.legs[i]; });
-          if (!result.straight) {
-            r.legs.forEach(l => mapLayer.removeLayer(straight.get(l)));
-            L.polyline(result.line, { color: LEG_COLORS[r.mode], weight: 4, opacity: 0.8 }).addTo(mapLayer);
-          }
+          onRun(r, result);
         } catch (err) {
-          if (run !== mapRun) return;
+          if (stale()) return false;
           // Jedna nesjízdná etapa nesmí pokazit celý úsek - zkusit je po jedné
           if (err.noRoute && r.legs.length > 1) queue.unshift(...r.legs.map(l => ({ mode: r.mode, legs: [l] })));
           else if (!err.noRoute) offline = true;
         }
       }
+      if (stale()) return false;
+      routingFailed = offline;
       plan.routes = routes;
       writeStore(false);
-      showLegResults(legs);
+      return true;
+    }
+
+    // Nakreslí všechny etapy; bez sítě zůstanou rovné čárkované čáry
+    async function drawLegs(run) {
+      const legs = planLegs();
+      const straight = new Map(legs.map(l => [l, L.polyline([l.from.pos, l.to.pos],
+        { color: LEG_COLORS[l.mode], weight: 3, dashArray: '6 8' }).addTo(mapLayer)]));
+      const done = await computeRoutes(legs, () => run !== mapRun, (r, result) => {
+        if (result.straight) return;
+        r.legs.forEach(l => mapLayer.removeLayer(straight.get(l)));
+        L.polyline(result.line, { color: LEG_COLORS[r.mode], weight: 4, opacity: 0.8 }).addTo(mapLayer);
+      });
+      if (done) showLegResults(legs);
+    }
+
+    // Úprava na časové ose (jiná doprava, prohozené dny): dopočítat kilometry i bez otevření mapy, pokud jsou místa už nalezená
+    let routesTimer = null;
+    function scheduleRoutes() {
+      clearTimeout(routesTimer);
+      if (view === 'map') return;
+      routesTimer = setTimeout(async () => {
+        const legs = planLegs(), known = activePlan().routes || {}, id = store.active;
+        if (view === 'map' || !legs.some(l => !known[l.key]) || legs.some(l => l.gap)) return;
+        const keys = legs.map(l => l.key).join();
+        const stale = () => view === 'map' || store.active !== id || planLegs().map(l => l.key).join() !== keys;
+        if (!await computeRoutes(legs, stale, () => {})) return;
+        renderLegInfo();
+        if (document.getElementById('budgetDialog').open) renderBudgetSummary();
+      }, 1200);
     }
 
     function showLegResults(legs) {
       const routes = activePlan().routes || {};
       document.querySelectorAll('.leg-row').forEach(row => {
         const l = legs.find(x => x.key === row.dataset.key && x.field === row.dataset.field);
-        if (l) row.querySelector('.leg-km').textContent = routes[l.key] ? legText(l.mode, ...routes[l.key]) : 'trasa nenalezena';
+        if (l) row.querySelector('.leg-km').textContent = routes[l.key] ? legText(l.mode, ...routes[l.key])
+          : routingFailed ? 'trasu teď nejde zjistit' : 'trasa nenalezena';
       });
       const info = document.getElementById('routeInfo');
       info.textContent = '';
@@ -4268,8 +4338,8 @@
     // Same prvky (input/textarea) zustavaji, aby zalamovani textu i rozmery
     // byly presne stejne jako na strance.
     function copyFieldValues(source, clone) {
-      const srcFields = source.querySelectorAll('input, textarea');
-      const cloneFields = clone.querySelectorAll('input, textarea');
+      const srcFields = source.querySelectorAll('input, textarea, select');
+      const cloneFields = clone.querySelectorAll('input, textarea, select');
 
       cloneFields.forEach((field, i) => {
         const src = srcFields[i];
@@ -4277,6 +4347,8 @@
         if (field.tagName === 'TEXTAREA') {
           field.textContent = src.value;
           field.scrollTop = src.scrollTop;
+        } else if (field.tagName === 'SELECT') {
+          [...field.options].forEach((o, n) => o.toggleAttribute('selected', n === src.selectedIndex));
         } else if (field.type === 'checkbox') {
           field.toggleAttribute('checked', src.checked);
         } else {
@@ -4316,7 +4388,7 @@
       clone.style.overflow = 'visible';
       // Tlacitka pro slucovani noci se nekresli, ale musi si nechat sve misto,
       // jinak by se sloupce posunuly a text by se zalomil jinak
-      clone.querySelectorAll('.merge-btn').forEach(el => { el.style.visibility = 'hidden'; });
+      clone.querySelectorAll('.merge-btn, .day-move-btn').forEach(el => { el.style.visibility = 'hidden'; });
 
       // Obal se stavi pres DOM, aby XMLSerializer korektne osetril uvozovky a entity
       const bodyStyle = getComputedStyle(document.body);
@@ -4503,11 +4575,16 @@
       }
       preparePrint();
     });
-    window.addEventListener('afterprint', () => {
-      printing = false;
+    // Některé mobilní prohlížeče afterprint nepošlou - úklid se proto volá i před dalším tiskem
+    function clearItinerary() {
       itinPrint = false;
       document.body.classList.remove('print-itin');
       document.getElementById('itinPage')?.remove();
+    }
+
+    window.addEventListener('afterprint', () => {
+      printing = false;
+      clearItinerary();
       if (forcedLayout) {
         forcedLayout = '';
         generateTimeline(true);
@@ -4519,7 +4596,7 @@
       closeCalendar();
       saveToStorage();
       updatePrintDialog();
-      document.getElementById('printDialog').showModal();
+      if (!document.getElementById('printDialog').open) document.getElementById('printDialog').showModal();
     }
 
     function updatePrintDialog() {
@@ -4528,6 +4605,7 @@
 
     function confirmPrint() {
       closeDialog('printDialog');
+      clearItinerary();
       if (document.querySelector('[name="prWhat"]:checked').value === 'osa') {
         printPlan();
         return;
@@ -4605,7 +4683,7 @@
 
     function formatDateFull(date) {
       const days = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
-      const dayName = days[date.getDay()];
+      const dayName = tr(days[date.getDay()]);
       const day = date.getDate();
       const month = date.getMonth() + 1;
       return `${dayName} ${day}.${month}.`;
@@ -4613,7 +4691,7 @@
 
     function formatDateWithYear(date) {
       const days = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
-      const dayName = days[date.getDay()];
+      const dayName = tr(days[date.getDay()]);
       const day = date.getDate();
       const month = date.getMonth() + 1;
       const year = date.getFullYear();
@@ -4906,7 +4984,8 @@
     // Součet rozpočtu: s kurzy převedený (≈), bez kurzu po měnách "1 800 Kč + 100 €"
     function sumText(b, key) {
       if (!b.missing.length) return (b.mixed ? '≈ ' : '') + money(b[key], b.unit);
-      return Object.entries(b.by).map(([cur, c]) => money(key === 'remaining' ? c.total - c.paid : c[key], cur)).join(' + ');
+      return Object.entries(b.by).map(([cur, c]) => [key === 'remaining' ? c.total - c.paid : c[key], cur])
+        .filter(([v]) => Math.abs(v) > 0.005).map(([v, cur]) => money(v, cur)).join(' + ') || money(0, 'Kč');
     }
 
     // Pod cenou ukázat, jak ji plánovač pochopil, když to není zřejmé
@@ -5097,8 +5176,10 @@
     // V seznamu roste pole s textem, na ose má pevnou výšku
     function fitText(el) {
       if (renderedLayout !== 'seznam' || !el.offsetParent) return;
+      const y = window.scrollY;
       el.style.height = 'auto';
       el.style.height = el.scrollHeight + 2 + 'px';
+      if (window.scrollY !== y) window.scrollTo(0, y);  // zmenšení pole nesmí poskočit stránkou
     }
 
     // ---- Přesun a prohození dnů ----
@@ -5136,6 +5217,7 @@
       Object.assign(activePlan(), result);
       writeStore();
       applyPlan(false);
+      scheduleRoutes();
     }
 
     function setupDayDrag() {
@@ -5146,7 +5228,7 @@
         head.addEventListener('dragstart', (e) => {
           from = index;
           e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', formatDateFull(getDaysBetween(selectedStartDate, selectedEndDate)[index]));
+          e.dataTransfer.setData('application/x-planovac-den', String(index));  // vlastní typ, ať ho textová pole nevloží
         });
         head.addEventListener('dragend', () => {
           from = null;
@@ -5276,7 +5358,7 @@
     function fuelInfo() {
       const legs = planLegs().filter(l => l.mode === 'auto');
       const t = VP.legTotals(legs, activePlan().routes).auto || { km: 0, missing: 0 };
-      return { km: Math.round(t.km), missing: t.missing, cost: VP.fuelCost(Math.round(t.km), activePlan().fuel) };
+      return { km: Math.round(t.km), missing: t.missing || planLegs().some(l => l.gap), cost: VP.fuelCost(Math.round(t.km), activePlan().fuel) };
     }
 
     function fuelItem() {

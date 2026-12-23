@@ -40,7 +40,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     let n = 0;
     for (const [k, x] of Object.entries(v)) {
       if (!KLIC_VZORCE.test(k) || typeof x !== 'string' || !x.trim()) continue;
-      out[k] = x.trim().slice(0, 200);
+      out[k] = x.trim().slice(0, 240);             // (o kus víc než pole: posunutý výraz má navíc „( ) + číslo“)
       if (++n >= MAX_VZORCU) break;
     }
     return n ? out : null;
@@ -143,8 +143,48 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return null;
   };
 
+  // Vzorce polohy (poloha.0, poloha.1, spodek) platí v souřadnicích, kde uzel leží. Obal kolem jediného dílu (zaoblení, skořepina…)
+  // díl srovná do svého středu – vzorec na dílu uvnitř by při každém přepočtu posunul celé těleso znovu. Proto patří obalu.
+  const KLIC_MISTA = /^(poloha\.[01]|spodek)$/;
+  /** Výraz posunutý o d mm: a → (a) + 5; další posun se do téhož čísla sečte a nulový zmizí. */
+  M.posunVyraz = function (vyraz, d) {
+    const m = /^\((.*)\) ([+-]) (\d+(?:\.\d+)?)$/.exec(vyraz);
+    let x = vyraz, c = d;
+    if (m) {
+      let h = 0, cely = true;                             // závorka musí obepínat celý původní výraz
+      for (const z of m[1]) { if (z === '(') h++; else if (z === ')' && --h < 0) { cely = false; break; } }
+      if (cely && h === 0) { x = m[1]; c += (m[2] === '-' ? -1 : 1) * +m[3]; }
+    }
+    c = Math.round(c * 1e4) / 1e4;
+    return Math.abs(c) < 1e-4 ? x : `(${x}) ${c < 0 ? '-' : '+'} ${Math.abs(c)}`;
+  };
+  /** Uzel „na“ převezme vzorce polohy uzlu „z“ (obal od dílu a naopak); leží-li jinde, výraz se o rozdíl posune. */
+  M.prevezmiVzorceMista = function (na, z) {
+    const vz = Object.assign({}, na.vzorce);
+    let zmena = false;
+    for (const [k, x] of Object.entries(z.vzorce || {})) if (KLIC_MISTA.test(k)) { vz[k] = M.posunVyraz(x, M.hodnotaPole(na, k) - M.hodnotaPole(z, k)); zmena = true; }
+    return zmena ? M.normalizujUzel(Object.assign({}, na, { vzorce: vz })) : na;
+  };
+  /** Uzel bez vzorců polohy (hodnoty zůstanou). */
+  M.bezVzorcuMista = function (u) {
+    if (!u.vzorce || !Object.keys(u.vzorce).some(k => KLIC_MISTA.test(k))) return u;
+    const n = Object.assign({}, u, { vzorce: Object.fromEntries(Object.entries(u.vzorce).filter(([k]) => !KLIC_MISTA.test(k))) });
+    if (!Object.keys(n.vzorce).length) delete n.vzorce;
+    return n;
+  };
+  /** Starší projekty: vzorce polohy, které zůstaly na jediném dílu uvnitř obalu, vynese na obal. */
+  function vynesVzorceMista(u) {
+    if (!u.deti || u.deti.length !== 1) return u;
+    const d0 = u.deti[0], d = vynesVzorceMista(d0), cisty = M.bezVzorcuMista(d);
+    if (d === d0 && cisty === d) return u;
+    const n = Object.assign({}, u, { deti: [cisty] });
+    if (cisty !== d && !u.pole && u.rotace.every(x => Math.abs(x) < 1e-9)) n.vzorce = Object.assign(Object.fromEntries(Object.entries(d.vzorce).filter(([k]) => KLIC_MISTA.test(k))), u.vzorce);
+    return M.normalizujUzel(n);
+  }
+
   /** Uzel se všemi vzorci přepočtenými v rozsahu proměnných; chyby se přidají do pole chyby. */
-  function prepocitejUzel(u, rozsah, chyby) {
+  function prepocitejUzel(puv, rozsah, chyby) {
+    const u = vynesVzorceMista(puv);
     let n = u;
     if (u.vzorce) {
       for (const [klic, vyraz] of Object.entries(u.vzorce)) {
@@ -176,7 +216,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           const po = M.dirySDilem(deti, s, deti[i]);
           deti = po.map((d, j) => vlastni.has(d.id) ? deti[j] : d);
         });
+        const pred = n;
         n = M.prestavSkupinu(n, deti);
+        // obal nesouměrného dílu: s velikostí se změnil i střed obálky proti dílu, vzorec polohy obalu jde s ním
+        if (n.deti.length === 1 && n.vzorce && (n.vzorce['poloha.0'] || n.vzorce['poloha.1'])) n = M.prevezmiVzorceMista(n, pred);
       }
     }
     return n;
@@ -191,6 +234,35 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     // vyryté popisky s hodnotou proměnné nebo rozměrem (jadro/kapsy.js)
     const p = M.aktualizujPopisky ? M.aktualizujPopisky(zmenenych ? Object.assign({}, dok, { uzly }) : dok) : { dok: zmenenych ? Object.assign({}, dok, { uzly }) : dok, zmenenych: 0 };
     return { dok: p.dok, chyby, zmenenych: zmenenych + p.zmenenych };
+  };
+
+  /** Ruční změna ruší vzorec: vzorce, jejichž pole má po změně stary → novy jinou hodnotu, než dává výraz (tažení, zarovnání,
+      kopie posunutá od originálu), se odeberou – jinak by díl při příštím přepočtu uskočil zpět. Vzorec s neznámým jménem a pole,
+      které drží na své mezi, zůstanou. Vrací {dok, zruseno (kolik vzorců ztratily dosavadní díly)}. */
+  M.srovnejVzorce = function (stary, novy) {
+    if (stary === novy || stary.promenne !== novy.promenne) return { dok: novy, zruseno: 0 };
+    let rozsah = null, puvodni = null, zruseno = 0, zmena = false;
+    const jine = (a, b) => Math.abs(a - b) > 2e-3;
+    const uzly = novy.uzly.map(u => {
+      if (!u.vzorce) return u;
+      if (!puvodni) { puvodni = new Map(stary.uzly.map(x => [x.id, x])); rozsah = M.hodnotyPromennych(novy); }
+      const s = puvodni.get(u.id);
+      if (s === u) return u;
+      const zbyle = Object.entries(u.vzorce).filter(([klic, vyraz]) => {
+        const ted = M.hodnotaPole(u, klic), v = M.prectiCislo(vyraz, rozsah);
+        if (!isFinite(ted) || !isFinite(v) || !jine(ted, v) || (s && !jine(M.hodnotaPole(s, klic), ted))) return true;
+        const z = M.zmenaPole(u, klic, v);
+        return !z || !jine(M.hodnotaPole(M.normalizujUzel(Object.assign({}, u, z)), klic), ted);
+      });
+      const pryc = Object.keys(u.vzorce).length - zbyle.length;
+      if (!pryc) return u;
+      if (s) zruseno += pryc;
+      zmena = true;
+      const n = Object.assign({}, u, { vzorce: Object.fromEntries(zbyle) });
+      if (!zbyle.length) delete n.vzorce;
+      return n;
+    });
+    return { dok: zmena ? Object.assign({}, novy, { uzly }) : novy, zruseno };
   };
 
   /** Dokument s novými proměnnými projektu a přepočtenými vzorci. */

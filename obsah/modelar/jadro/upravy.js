@@ -717,7 +717,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Odlehčené těleso bez vrchní přesné úpravy; obal, který vznikl jen kvůli ní, zmizí. */
   M.odlehceneBezUpravy = function (u) {
     const n = M.uzelVrstvy(u), nazev = bezPripony(u.nazev, NAZVY_OCCT[n.occt.operace]);
-    if (n.occt.operace === 'odsazeni') return sOdlehcenim(u, M.odsadUzel(n, 0), nazev);
+    if (n.occt.operace === 'odsazeni') { const x = sOdlehcenim(u, M.odsadUzel(n, 0), nazev); return M.prevezmiVzorceMista ? M.prevezmiVzorceMista(x, u) : x; }
     let v = M.bezUpravy(n);
     if (v.deti.length === 1 && !v.vypnuto && M.meritkoUzlu(v).every(x => Math.abs(x - 1) < 1e-9)) { const d = v.deti[0]; v = M.normalizujUzel(Object.assign({}, d, { poloha: d.poloha.map((x, i) => zaokr(x + v.poloha[i])) })); }
     return sOdlehcenim(u, v, nazev);
@@ -741,10 +741,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const dite = Object.assign(M.noveIdHluboko(u), { poloha: u.poloha.map((x, k) => zaokr(x - c[k])), skryto: false, zamceno: false });
     // přípona podstatným jménem (bez shody v rodě: „Válec 1 (skořepina)“), další úprava se přidá do téže závorky
     const nazev = occt ? sPriponou(u.nazev, NAZVY_OCCT[occt.operace]) : u.nazev;
-    return M.normalizujUzel({
-      druh: 'skupina', id: u.id, nazev, deti: [dite], zaklad, rozmer: zaklad,
+    const g = M.normalizujUzel({
+      druh: 'skupina', id: u.id, nazev, deti: [M.bezVzorcuMista ? M.bezVzorcuMista(dite) : dite], zaklad, rozmer: zaklad,
       poloha: c, rotace: [0, 0, 0], role: u.role, barva: u.barva, occt,
     });
+    return M.prevezmiVzorceMista ? M.prevezmiVzorceMista(g, u) : g;
   };
   const NAZVY_SIT = { ukos: 'úkos', vypln: 'odlehčení' };
   /** Uzel s úkosem stěn nebo odlehčením vnitřku (jadro/naSiti.js). Přímo na skupinu jde jen, když je bez úprav,
@@ -784,10 +785,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       velikost, položení na desku sedí). Vrací nový uzel (stejné id). */
   M.odsadUzel = function (u, h) {
     if (Math.abs(h) > 1e-9) u = M.odlehceniNavrch(u);
+    // spodek dílu se odsazením posune: vzorec polohy se posune s ním, ať těleso při dalším přepočtu neuskočí
+    const srovnejVzorce = n => M.prevezmiVzorceMista ? M.prevezmiVzorceMista(n, u) : n;
     if (M.jeOdlehcene(u)) {
       const n = M.uzelVrstvy(u), ma = !!n && n.occt.operace === 'odsazeni';
       if (Math.abs(h) < 1e-9) return ma ? M.odlehceneBezUpravy(u) : u;
-      return sOdlehcenim(u, M.odsadUzel(podOdlehcenim(u), h), ma ? u.nazev : sPriponou(u.nazev, NAZVY_OCCT.odsazeni));
+      return srovnejVzorce(sOdlehcenim(u, M.odsadUzel(podOdlehcenim(u), h), ma ? u.nazev : sPriponou(u.nazev, NAZVY_OCCT.odsazeni)));
     }
     const sk = u.druh === 'skupina' ? M.meritkoUzlu(u) : [1, 1, 1];
     let zaklad, rozmer, g;
@@ -802,12 +805,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           const W = M.maticeUzlu(Object.assign({}, u, { zaklad, rozmer: zaklad.map((z, i) => z * sk[i]) })).multiply(M.maticeUzlu(d));
           const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
           W.decompose(p, q, s);
-          return M.normalizujUzel(Object.assign({}, d, { id: u.id, nazev: u.nazev.replace(/ \(odsazení\)$/, '').replace(/, odsazení\)$/, ')'),
+          return srovnejVzorce(M.normalizujUzel(Object.assign({}, d, { id: u.id, nazev: u.nazev.replace(/ \(odsazení\)$/, '').replace(/, odsazení\)$/, ')'),
             poloha: p.toArray().map(x => zaokr(x)), rotace: M.rotaceZQuat(q),
             rozmer: (M.maZaklad(d) ? d.zaklad : d.rozmer).map((r, i) => zaokr(r * Math.abs(s.getComponent(i)))),
-            zrcadlo: [s.x < 0, s.y < 0, s.z < 0], skryto: u.skryto, zamceno: u.zamceno }));
+            zrcadlo: [s.x < 0, s.y < 0, s.z < 0], skryto: u.skryto, zamceno: u.zamceno })));
         }
-        return M.normalizujUzel(Object.assign({}, u, { occt: null, zaklad, rozmer: zaklad.map((z, i) => z * sk[i]) }));
+        return srovnejVzorce(M.normalizujUzel(Object.assign({}, u, { occt: null, zaklad, rozmer: zaklad.map((z, i) => z * sk[i]) })));
       }
       g = u;
     } else {
@@ -818,7 +821,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const occt = { operace: 'odsazeni', hodnota: h, hrany: [], plochy: [] };
     const sg = g.druh === 'skupina' ? M.meritkoUzlu(g) : sk;
     const z2 = zaklad.map((z, i) => Math.max(0.01, zaokr(z + 2 * h / sg[i])));
-    return M.normalizujUzel(Object.assign({}, g, { occt, zaklad: z2, rozmer: z2.map((z, i) => zaokr(z * sg[i])) }));
+    return srovnejVzorce(M.normalizujUzel(Object.assign({}, g, { occt, zaklad: z2, rozmer: z2.map((z, i) => zaokr(z * sg[i])) })));
   };
   /** Rámec pro výběr hran/ploch skupiny s úpravou: tatáž skupina bez úpravy. */
   M.bezUpravy = g => M.normalizujUzel(Object.assign({}, g, { occt: null }));

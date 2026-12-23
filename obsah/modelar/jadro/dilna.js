@@ -304,14 +304,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const posun = [-(ob.min[0] + ob.max[0]) / 2, -(ob.min[1] + ob.max[1]) / 2, -ob.min[2]];
     const zaokr = x => Math.round(x * 1e6) / 1e6;
     const jmeno = String(nazev || (uzly.length === 1 ? uzly[0].nazev : 'Můj tvar')).slice(0, 60);
-    let kopie = uzly.map(u => M.normalizujUzel(Object.assign({}, u, { poloha: u.poloha.map((x, i) => zaokr(x + posun[i])), zamceno: false, skryto: false })));
+    // vzorec polohy platí v původním projektu; díl z knihovny leží tam, kam ho uživatel vloží
+    const bezMista = M.bezVzorcuMista || (u => u);
+    let kopie = uzly.map(u => M.normalizujUzel(Object.assign({}, bezMista(u), { poloha: u.poloha.map((x, i) => zaokr(x + posun[i])), zamceno: false, skryto: false })));
     const parametry = dok && M.promenneUzlu ? M.promenneSeZavislostmi(dok, M.promenneUzlu(kopie)) : [];
     if (parametry.length) {
       // hodnoty parametrů v době uložení (číslo), závislé proměnné jako výraz
       const h = M.hodnotyPromennych(dok);
       const prom = parametry.map(p => Object.assign({}, p, { vyraz: M.promenneVeVyrazu(p.vyraz).length ? p.vyraz : String(Math.round(h.get(p.jmeno.toLowerCase()) * 1e6) / 1e6) }));
       let uzel;
-      if (kopie.length === 1) uzel = kopie[0].druh === 'skupina' ? kopie[0] : M.obalUpravou(kopie[0], null);
+      if (kopie.length === 1) uzel = kopie[0].druh === 'skupina' && !kopie[0].vzorce ? kopie[0] : M.obalUpravou(kopie[0], null, true);      // (vzorce rozměrů skupiny musí být uvnitř dílu, jinak by na jeho parametry neviděly)
       else { const r = M.seskupUzly({ verze: 1, uzly: kopie }, kopie.map(u => u.id), { nazev: jmeno }); uzel = r.dok.uzly.find(u => u.id === r.id); }
       // skupina, která už parametry má (díl z knihovny uložený znovu): její zůstanou, přibudou chybějící
       const mame = new Set((uzel.promenne || []).map(p => p.jmeno.toLowerCase()));

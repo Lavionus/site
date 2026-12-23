@@ -16,12 +16,22 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   M.historie = M.vytvorHistorii(500);
   M.historie.zapis({ dok: M.app.dok, vyber: [], popis: '' });
 
+  /** Před zápisem do historie: ručně změněné hodnoty ruší svůj vzorec (jadro/promenne.js), kopie dostanou jen platné vzorce. */
+  function bezNeplatnychVzorcu(dok) {
+    const z = M.historie.zaznamy[M.historie.index];
+    if (!z || !M.srovnejVzorce) return dok;
+    const r = M.srovnejVzorce(z.dok, dok);
+    if (r.zruseno && typeof Dialog !== 'undefined') Dialog.info('Hodnota změněná ručně už nesleduje proměnné – její vzorec se zrušil (Zpět ho vrátí).');
+    return r.dok;
+  }
+
   /** Nastaví nový dokument (neměnný objekt). volby.docasne = bez zápisu do historie
       (tažení), volby.sloucit = klíč pro slučování opakovaných akcí (šipky). */
   M.zmenDokument = function (dok, popis = '', volby = {}) {
     if (dok === M.app.dok) return false;
     // přichycené poznámky: s tělesem jedou, při obalení / seskupení / smazání zůstanou na místě
     if (M.srovnejPoznamky && M.app.dok) dok = M.srovnejPoznamky(M.app.dok, dok);
+    if (!volby.nahraditPosledni && !volby.docasne && !M.app.uprava && !volby.bezHistorie) dok = bezNeplatnychVzorcu(dok);
     M.app.dok = dok;
     const ids = new Set(dok.uzly.map(u => u.id));
     const vyber = M.app.vyber.filter(id => ids.has(id));
@@ -51,6 +61,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     if (!u) return;
     M.app.uprava = null;
     if (M.app.dok !== u.zaklad) {
+      M.app.dok = bezNeplatnychVzorcu(M.app.dok);
       M.historie.zapis({ dok: M.app.dok, vyber: M.app.vyber.slice(), popis });
       M.vysli('historie', M.historie);
       M.vysli('dokument', { dok: M.app.dok, popis, docasne: false });

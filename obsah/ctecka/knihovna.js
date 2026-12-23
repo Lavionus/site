@@ -137,9 +137,12 @@
   <button class="tl" data-prikaz="zaloha">💾 Zálohovat celou knihovnu (ZIP)</button>
   <button class="tl" data-prikaz="obnova">📂 Obnovit knihovnu ze zálohy…</button>
   <hr>
+  <button class="tl" data-prikaz="vypisky">🗃 Výpisky ze všech knih</button>
   <button class="tl" data-prikaz="aktualizovat">🔄 Zkontrolovat knihy z webu</button>
   <button class="tl" data-prikaz="napoveda">❓ Nápověda</button>
 </div>
+<div class="nabidka" id="nabKarta" hidden></div>
+<input type="file" id="souborZnovu" multiple accept=".epub,.mobi,.prc,.azw,.azw3,.md,.markdown,.txt,.text,image/*" hidden>
 <input type="file" id="soubor" multiple accept=".epub,.mobi,.prc,.azw,.azw3,.md,.markdown,.txt,.text,image/*" hidden>
 <input type="file" id="slozka" webkitdirectory multiple hidden>
 <input type="file" id="souborZaloha" accept=".zip,application/zip" hidden>
@@ -189,6 +192,7 @@
     let knihy = await D.vsechnyMeta();
     const obalkyUrl = new Map();
     const barva = t => { let h = 0; for (const z of t) h = (h * 31 + z.charCodeAt(0)) % 360; return `linear-gradient(160deg,hsl(${h} 45% 38%),hsl(${(h + 40) % 360} 50% 22%))`; };
+    const zahodObalku = id => { if (obalkyUrl.has(id)) URL.revokeObjectURL(obalkyUrl.get(id)); obalkyUrl.delete(id); };
     function obalHtml(m) {
       if (m.obalkaBlob) {
         if (!obalkyUrl.has(m.id)) obalkyUrl.set(m.id, URL.createObjectURL(m.obalkaBlob));
@@ -214,7 +218,7 @@
       return dni === 1 ? 'dočtete asi dnes' : `dočtete asi do ${kdy.getDate()}. ${kdy.getMonth() + 1}.`;
     };
     let tempo = 0;
-    const procentaZbyva = (m, p) => p >= 0.999 ? '100 %' : `${Math.floor(p * 100)} % · zbývá ${J.formatCas(m.slov * (1 - p) / 220)}`;
+    const procentaZbyva = (m, p) => p >= 0.999 ? '100 %' : `${Math.floor(p * 100)} % · zbývá ${J.formatCas(m.slov * (1 - p) / D.rychlost(m))}`;
     const hvezdy = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '';
     const dil = m => m.dil != null && m.dil !== '' ? `${String(m.dil).replace('.', ',')}. díl` : '';
     const otevriKnihu = m => { location.href = 'ctecka_knih.html?id=' + encodeURIComponent(m.id); };
@@ -224,15 +228,12 @@
       const sirka = d ? 100 : p * 100;
       return `<div class="karta${d ? ' docteno' : ''}" data-id="${esc(m.id)}">
         <button class="obal" data-akce="cti" title="Číst: ${esc(m.nazev)}">${obalHtml(m)}${znackaFormatu(m)}${d ? '<span class="znacka-docteno">✔ Dočteno</span>' : ''}</button>
-        <div class="nazev" title="${esc(m.nazev)}">${esc(m.nazev)}</div>
+        <div class="nazev-radek"><button class="nazev" data-akce="cti" tabindex="-1" title="${esc(m.nazev)}">${esc(m.nazev)}</button>
+          <button class="tl vic" data-akce="nabidka" title="Další akce s knihou" aria-label="Další akce s knihou" aria-haspopup="true">⋯</button></div>
         <div class="autor">${esc(m.autor || '—')}</div>
         ${m.serie ? `<div class="serie" title="${esc(m.serie)}">${esc(m.serie)}${dil(m) ? ' · ' + dil(m) : ''}</div>` : ''}
         <div class="pokrok" title="${d ? 'Dočteno' : `Přečteno ${Math.floor(p * 100)} %`}"><i style="width:${sirka.toFixed(1)}%"></i></div>
-        <div class="info">${d ? '✔ Dočteno' + (m.hodnoceni ? ' <span class="hv">' + hvezdy(m.hodnoceni) + '</span>' : '') : procentaZbyva(m, p)} · ${m.kapitoly.length} kap.</div>
-        <div class="akce"><button class="tl" data-akce="cti">📖 ${d ? 'Číst znovu' : p > 0 ? 'Pokračovat' : 'Číst'}</button>
-          <button class="tl" data-akce="docteno" aria-pressed="${d}" title="${d ? 'Označit jako nedočtenou' : 'Označit jako dočtenou'}" aria-label="${d ? 'Označit jako nedočtenou' : 'Označit jako dočtenou'}">✔</button>
-          <button class="tl" data-akce="upravit" title="Upravit knihu: název, série, obálka, hodnocení, kapitoly" aria-label="Upravit">✏️</button>
-          <button class="tl" data-akce="smazat" title="Odebrat z knihovny" aria-label="Odebrat">🗑</button></div>
+        <div class="info" title="Kapitol: ${m.kapitoly.length}">${d ? '✔ Dočteno' + (m.hodnoceni ? ' <span class="hv">' + hvezdy(m.hodnoceni) + '</span>' : '') : procentaZbyva(m, p)}</div>
       </div>`;
     }
     function vykresli() {
@@ -332,18 +333,55 @@
     const textChyby = e => plne(e) ? 'Úložiště prohlížeče je plné. Odeberte některé knihy (nebo jejich zálohu uložte jinam) a zkuste to znovu.' : (e && e.message) || String(e);
     const dokoncePridani = n => { if (n && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); };   // ať prohlížeč knihy sám nesmaže
 
+    /* ---------- nový převod téže knihy (pozice, záložky a poznámky se přenesou) ---------- */
+    async function nahradKnihu(m, k) {
+      const { meta, ztraceno } = await D.prevedZnovu(m, k);
+      for (const klic of Object.keys(m)) if (!(klic in meta)) delete m[klic];
+      Object.assign(m, meta);
+      zahodObalku(m.id);
+      return ztraceno;
+    }
+    const hlaskaPrevodu = ztraceno => ztraceno
+      ? Dialog.potvrd(`Kniha je převedená znovu. Poznámek a záložek, jejichž text se v nové verzi nenašel: ${ztraceno}. Zůstaly v seznamu, ale v textu vyznačené nejsou.`, { ok: 'Rozumím', zrus: 'Zavřít' })
+      : Dialog.info('🔁 Kniha převedena znovu, pozice i poznámky zůstaly');
+    let znovuKniha = null;
+    async function nahrajZnovu(m, soubory) {
+      soubory = [...soubory];
+      const f = soubory.find(x => P.PRIPONY.test(x.name));
+      if (!f) { Dialog.chyba('Podporované formáty: EPUB, MOBI (PRC, AZW), Markdown, TXT.'); return; }
+      prubeh(f.name, 0, 1);
+      try {
+        const k = await P.nactiSoubor(f, P.obrazkyZeSouboru(soubory));
+        konecPrubehu();
+        const jina = f.name !== m.soubor && J.normalizuj(k.nazev || '') !== J.normalizuj(m.nazev);
+        if (jina && !(await Dialog.potvrd(`Soubor vypadá jako jiná kniha („${k.nazev}“). Přesto jím nahradit text knihy „${m.nazev}“?`, { ok: 'Nahradit', zrus: 'Zrušit' }))) return;
+        if (m.rucne && m.rucne.kapitoly && !(await Dialog.potvrd('Kapitoly této knihy jste upravovali ručně. Nový převod tyto úpravy nahradí. Pokračovat?', { ok: 'Pokračovat', zrus: 'Zrušit' }))) return;
+        const ztraceno = await nahradKnihu(m, k);
+        vykresli(); hlaskaPrevodu(ztraceno);
+      } catch (e) { konecPrubehu(); Dialog.chyba(textChyby(e)); }
+    }
+
     /* ---------- přidání knih ze zařízení (i celé složky) ---------- */
     async function pridej(soubory) {
       soubory = [...soubory];
       const knizni = soubory.filter(f => P.PRIPONY.test(f.name));
       if (!knizni.length) { Dialog.chyba('Podporované formáty: EPUB, MOBI (PRC, AZW), Markdown, TXT.'); return; }
       const obr = P.obrazkyZeSouboru(soubory), hromadne = knizni.length > 1;
-      let pridano = 0, preskoceno = 0;
-      const chyby = [];
+      let pridano = 0, preskoceno = 0, znovu = 0, ztraceno = 0;
+      const chyby = [], stejnaKniha = f => knihy.find(m => !m.web && m.soubor === f.name && m.velikost === f.size);
+      // knihy uložené starším převodem (bez poznámek pod čarou, veršů, tabulek…) převést znovu místo přeskočení
+      const stare = knizni.filter(f => { const m = stejnaKniha(f); return m && D.staryPrevod(m); }).length;
+      const obnovit = !!stare && await Dialog.potvrd(`Knih, které už v knihovně máte ve starším převodu: ${stare}. Převést je znovu? Přibudou poznámky pod čarou, verše, seznamy, tabulky a odkazy. Pozice čtení, záložky a poznámky zůstanou; ruční úpravy kapitol se nahradí.`, { ok: 'Převést znovu', zrus: 'Ne' });
       for (const [i, f] of knizni.entries()) {
         if (zrusit) break;
         prubeh(f.name, i, knizni.length);
-        const stejna = knihy.find(m => m.soubor === f.name && m.velikost === f.size);
+        const stejna = stejnaKniha(f);
+        if (stejna && D.staryPrevod(stejna)) {
+          if (!obnovit) { preskoceno++; continue; }
+          try { ztraceno += await nahradKnihu(stejna, await P.nactiSoubor(f, obr)); znovu++; }
+          catch (e) { chyby.push(`${f.name}: ${textChyby(e)}`); if (plne(e)) break; }
+          continue;
+        }
         // jedna kniha: zeptat se; celá složka: duplicity tiše přeskočit
         if (stejna && (hromadne || !(await Dialog.potvrd(`Kniha „${stejna.nazev}“ už v knihovně je. Přidat ji znovu?`, { ok: 'Přidat znovu', zrus: 'Přeskočit' })))) { preskoceno++; continue; }
         try { knihy.push(await D.ulozKnihu(await P.nactiSoubor(f, obr))); pridano++; }
@@ -354,9 +392,9 @@
       konecPrubehu();
       dokoncePridani(pridano);
       vykresli();
-      if (!hromadne && !chyby.length) { if (pridano) Dialog.info('📚 Kniha přidána do knihovny'); return; }
+      if (!hromadne && !chyby.length) { if (pridano) Dialog.info('📚 Kniha přidána do knihovny'); else if (znovu) hlaskaPrevodu(ztraceno); return; }
       if (!hromadne) { Dialog.chyba(chyby[0]); return; }
-      Dialog.potvrd(`${zruseno ? 'Načítání zrušeno.\n\n' : ''}Přidáno knih: ${pridano}` + (preskoceno ? `\nUž v knihovně (přeskočeno): ${preskoceno}` : '') +
+      Dialog.potvrd(`${zruseno ? 'Načítání zrušeno.\n\n' : ''}Přidáno knih: ${pridano}` + (znovu ? `\nPřevedeno znovu: ${znovu}` : '') + (ztraceno ? `\nPoznámek a záložek, jejichž text se nenašel: ${ztraceno}` : '') + (preskoceno ? `\nUž v knihovně (přeskočeno): ${preskoceno}` : '') +
         (chyby.length ? `\nNepodařilo se: ${chyby.length}\n\n` + chyby.slice(0, 12).join('\n') + (chyby.length > 12 ? '\n…' : '') : ''), { ok: 'OK', zrus: 'Zavřít' });
     }
     // přetažená složka: projít položky rekurzivně (dataTransfer.files složku neobsahuje)
@@ -391,7 +429,7 @@
           const m = knihy.find(x => x.web && x.web.id === pol.id);
           return `<div class="web-kniha" data-web="${esc(pol.id)}">
             <div><b>${esc(pol.nazev)}</b>${pol.autor ? ' · ' + esc(pol.autor) : ''}${pol.serie ? ` <span class="napoveda">(${esc(pol.serie)}${pol.dil ? ' ' + pol.dil : ''})</span>` : ''}
-              <div class="napoveda">${pol.popis ? esc(pol.popis) + ' · ' : ''}${pol.slov ? `${pol.slov.toLocaleString('cs')} slov · ~${J.formatCas(pol.slov / 220)}` : ''}${pol.zmeneno ? ' · změněno ' + new Date(pol.zmeneno).toLocaleDateString('cs') : ''}</div></div>
+              <div class="napoveda">${pol.popis ? esc(pol.popis) + ' · ' : ''}${pol.slov ? `${pol.slov.toLocaleString('cs')} slov · ~${J.formatCas(pol.slov / D.rychlost())}` : ''}${pol.zmeneno ? ' · změněno ' + new Date(pol.zmeneno).toLocaleDateString('cs') : ''}</div></div>
             ${m ? `<button class="tl" data-web-cti="${esc(m.id)}">✔ V knihovně – číst</button>` : '<button class="tl hlavni" data-web-pridej>➕ Přidat</button>'}
           </div>`;
         }).join('')}</div>`;
@@ -412,6 +450,7 @@
     async function aktualizujWeb(potichu) {
       if (!knihy.some(m => m.web)) { if (!potichu) Dialog.info('V knihovně nejsou žádné knihy z webu.'); return; }
       const hotovo = await D.aktualizujZWebu(knihy);
+      knihy.forEach(m => m.web && zahodObalku(m.id));
       vykresli();   // i značky „není na webu“ / přejmenované napojení
       if (hotovo.length) Dialog.info('🌐 Aktualizováno z webu: ' + hotovo.join(', '));
       else if (!potichu) Dialog.info('Knihy z webu jsou aktuální.');
@@ -548,16 +587,17 @@
         u.kapitoly.forEach(c => {
           const puv = m.kapitoly.find(x => x.soubor === c.soubor);
           // jen nadpis na začátku kapitoly (ne první „#“ kdekoli uvnitř – po spojení jich je víc)
-          if (puv && c.nazev.trim() && c.nazev !== puv.nazev) c.md = c.md.replace(/^(\s*)#[ \t]+[^\n]*/, '$1# ' + c.nazev.trim());
+          if (puv && c.nazev.trim() && c.nazev !== puv.nazev) c.md = c.md.replace(/^(\s*#[ \t]+(?:\{:# [^}]*\})*)[^\n]*/, (_, z) => z + c.nazev.trim());
           c.nazev = c.nazev.trim() || (puv && puv.nazev) || 'Kapitola';
           md[c.soubor] = c.md;
         });
         m.kapitoly = u.kapitoly.map(c => ({ soubor: c.soubor, nazev: c.nazev, slov: D.slovMd(c.md) }));
         m.slov = m.kapitoly.reduce((s, c) => s + c.slov, 0);
+        rucne.kapitoly = true;
         await D.ulozObsah({ ...u.obsah, md });
       }
       await D.ulozMeta(m);
-      obalkyUrl.delete(m.id);
+      zahodObalku(m.id);
       $('mUprava').hidden = true;
       vykresli();
     };
@@ -615,8 +655,10 @@
     const napoveda = () => Dialog.potvrd(
       'Čtečka knih\n\n• Formáty: EPUB, MOBI (i PRC/AZW bez DRM), Markdown (.md) a prostý text (.txt). K Markdownu můžete vybrat zároveň i jeho obrázky – použijí se jako ilustrace. Najednou jde přidat celá složka (i přetažením do okna).\n' +
       '• Moje knihy z webu: rukopisy nahrané na web. Přidaná kniha je napojená a sama se aktualizuje, když se na webu změní – na kartě pak svítí 🆕 nová verze (s počtem přidaných slov), dokud ji neotevřete. Přejmenovaný soubor na webu se napojí podle názvu knihy; kniha smazaná z webu zůstane v knihovně se značkou „není na webu“.\n' +
+      '• Kliknutí na obálku knihu otevře, další akce (dočteno, úpravy, nové nahrání, odebrání) jsou pod ⋯ na kartě.\n' +
+      '• Převod zachová poznámky pod čarou, verše, seznamy, citáty, tabulky, podnadpisy a odkazy. Knihám přidaným dříve je doplníte přes ⋯ → Nahrát soubor znovu, nebo přidáním celé složky znovu; pozice čtení, záložky a poznámky zůstanou.\n' +
       '• Kapitoly se poznají z obsahu e-knihy, v Markdownu podle nadpisů #, v TXT podle řádků „Kapitola…“, „Část…“. Špatné rozdělení opravíte v ✏️ Upravit – pozice čtení, záložky a poznámky se při spojení kapitol přesunou s textem.\n' +
-      '• Řadit a filtr → Vzhled: mřížka obálek, nebo seznam (přehlednější na telefonu). U rozečtených knih je odhad, kdy je dočtete – podle toho, kolik jste průměrně četli za posledních 14 dní.\n' +
+      '• Řadit a filtr → Vzhled: mřížka obálek, nebo seznam (přehlednější na telefonu). Zbývající čas se počítá podle vaší rychlosti čtení (při čtení Nástroje → Statistiky čtení). U rozečtených knih je odhad, kdy je dočtete – podle toho, kolik jste průměrně četli za posledních 14 dní.\n' +
       '• Při čtení: obsah (T), hledání (Ctrl+F), záložky (B), zvýraznění a poznámky, předčítání (R), motivy, písmo a stránkování v nabídce Zobrazení. Pokrok se ukládá sám.\n' +
       '• Deník: dočtené knihy s datem, hodnocením a poznámkou, statistiky a roční cíl.\n' +
       '• Knihy i poznámky jsou jen v tomto prohlížeči. Celou knihovnu přenesete jinam přes 🧰 Nástroje → Zálohovat / Obnovit. Na tabletu jde záloha rovnou sdílet (Uložit do Souborů, iCloud, AirDrop) a na druhém zařízení ji obnovíte výběrem souboru ZIP. Safari maže data webů, které se dlouho neotevřely – proto knihovna po 30 dnech bez zálohy sama připomene.\n' +
@@ -633,10 +675,41 @@
       zaloha: zalohuj,
       obnova: () => $('souborZaloha').click(),
       aktualizovat: () => aktualizujWeb(false),
+      vypisky: () => { if (window.parent !== window) window.parent.postMessage({ otevri: 'obsah/vypisky.html' }, location.origin); else location.href = 'vypisky.html'; },
       zalohaPozdeji: () => { nast.zalohaOdlozit = Date.now() + 7 * DEN; ulozNast(); vykresli(); },
       napoveda,
     };
-    const zavriNabidky = () => document.querySelectorAll('.nabidka').forEach(n => { n.hidden = true; });
+    const zavriNabidky = () => { document.querySelectorAll('.nabidka').forEach(n => { n.hidden = true; }); kartaTl = null; };
+    // nabídka „⋯“ na kartě knihy
+    let kartaTl = null;
+    function nabidkaKarty(tl, m) {
+      const byla = kartaTl === tl;
+      zavriNabidky();
+      if (byla) return;
+      kartaTl = tl;
+      const p = D.pokrok(m), d = D.docteno(m, p), n = $('nabKarta');
+      n.dataset.id = m.id;
+      n.innerHTML = `<div class="titulek" data-i18n="ne">${esc(m.nazev)}</div>
+        <button class="tl" data-karta="cti">📖 ${d ? 'Číst znovu' : p > 0 ? 'Pokračovat' : 'Číst'}</button>
+        <button class="tl" data-karta="docteno">✔ ${d ? 'Označit jako nedočtenou' : 'Označit jako dočtenou'}</button>
+        <button class="tl" data-karta="upravit">✏️ Upravit knihu…</button>
+        ${m.web ? '' : `<button class="tl" data-karta="znovu" title="Převede knihu novější verzí převodu; pozice, záložky a poznámky zůstanou">🔁 Nahrát soubor znovu…</button>`}
+        ${!m.web && D.staryPrevod(m) ? '<p class="napoveda">Kniha je uložená starším převodem. Po novém nahrání souboru v ní budou poznámky pod čarou, verše, seznamy, tabulky a odkazy.</p>' : ''}
+        <hr><button class="tl" data-karta="smazat" style="color:var(--danger)">🗑 Odebrat z knihovny…</button>`;
+      n.hidden = false;
+      const r = tl.getBoundingClientRect(), v = n.offsetHeight;
+      n.style.top = Math.max(6, r.bottom + 4 + v <= innerHeight - 6 ? r.bottom + 4 : r.top - v - 4) + 'px';
+      n.style.left = Math.max(6, Math.min(r.right - n.offsetWidth, innerWidth - n.offsetWidth - 6)) + 'px';
+      n.querySelector('button').focus({ preventScroll: true });
+    }
+    $('nabKarta').addEventListener('click', e => {
+      const b = e.target.closest('[data-karta]'), m = b && knihy.find(x => x.id === $('nabKarta').dataset.id);
+      if (!m) return;
+      zavriNabidky();
+      ({ cti: otevriKnihu, docteno: prepniDocteno, upravit: upravKnihu, smazat: smaz, znovu: () => { znovuKniha = m; $('souborZnovu').click(); } })[b.dataset.karta](m);
+    });
+    $('souborZnovu').onchange = e => { const m = znovuKniha, f = [...e.target.files]; e.target.value = ''; znovuKniha = null; if (m && f.length) nahrajZnovu(m, f); };
+    $('knihovna').addEventListener('scroll', () => { if (kartaTl) zavriNabidky(); }, { passive: true });
     document.querySelectorAll('[data-nab]').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation();
       const n = $(b.dataset.nab), bylo = !n.hidden;
@@ -657,21 +730,20 @@
         else nast.filtr = r.dataset.filtr;
         ulozNast(); zavriNabidky(); vykresli(); return;
       }
-      if (!e.target.closest('.nabidka')) zavriNabidky();
+      if (!e.target.closest('.nabidka, [data-akce=nabidka]')) zavriNabidky();
     });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       const m = document.querySelector('.modal:not([hidden])');
-      if (m) m.hidden = true; else zavriNabidky();
+      if (m) m.hidden = true;
+      else { const tl = kartaTl; zavriNabidky(); if (tl && tl.isConnected) tl.focus(); }
     });
     $('knihovna').addEventListener('click', e => {
       const b = e.target.closest('[data-akce]'), el = e.target.closest('[data-id]');
       if (!b || !el) return;
       const m = knihy.find(x => x.id === el.dataset.id);
       if (b.dataset.akce === 'cti') otevriKnihu(m);
-      if (b.dataset.akce === 'smazat') smaz(m);
-      if (b.dataset.akce === 'upravit') upravKnihu(m);
-      if (b.dataset.akce === 'docteno') prepniDocteno(m);
+      if (b.dataset.akce === 'nabidka') nabidkaKarty(b, m);
     });
     $('tlDenik').onclick = otevriDenik;
     $('soubor').onchange = e => { if (e.target.files.length) pridej(e.target.files); e.target.value = ''; };
@@ -699,6 +771,6 @@
     }
     vykresli();
     aktualizujWeb(true);   // napojené knihy z webu na pozadí
-    window.KNIHOVNA = { pridej, knihy: () => knihy, vykresli, aktualizujWeb, otevriWeb, upravKnihu, otevriDenik, zalohuj, obnov };
+    window.KNIHOVNA = { pridej, nahrajZnovu, knihy: () => knihy, vykresli, aktualizujWeb, otevriWeb, upravKnihu, otevriDenik, zalohuj, obnov };
   }
 })();

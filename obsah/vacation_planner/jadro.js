@@ -372,8 +372,10 @@
 
   // ---- Penize ----
   const CURRENCIES = [
-    ['Kč', /kč|kc(?![a-z])|czk|korun[ay]?/gi], ['€', /€|eur[oa]?(?![a-z])/gi], ['zł', /zł|pln|zlot[yýé]ch?/gi], ['Ft', /huf|(?<![a-z])ft(?![a-z])/gi],
-    ['£', /£|gbp/gi], ['CHF', /chf/gi], ['$', /\$|usd/gi], ['kr', /sek|nok|dkk|(?<![a-z])kr(?![a-z])/gi]];
+    ['Kč', /(?<!\p{L})(?:kč|kc|czk|korun[ay]?)(?!\p{L})/giu], ['€', /€|(?<!\p{L})eur[oa]?(?!\p{L})/giu],
+    ['zł', /(?<!\p{L})(?:zł|pln|zlot[yýé]ch?)(?!\p{L})/giu], ['Ft', /(?<!\p{L})(?:huf|ft)(?!\p{L})/giu],
+    ['£', /£|(?<!\p{L})gbp(?!\p{L})/giu], ['CHF', /(?<!\p{L})chf(?!\p{L})/giu], ['$', /\$|(?<!\p{L})usd(?!\p{L})/giu],
+    ['kr', /(?<!\p{L})(?:sek|nok|dkk|kr)(?!\p{L})/giu]];
   const NUMBER = /(?:[1-9]\d{0,2}(?:[ .,]\d{3})+(?!\d)(?:[.,]\d{1,2}(?!\d))?|\d+(?:[.,]\d+)?)/g;
 
   // "1 800,50" / "1.800,50" / "12.5" -> číslo; oddělovač, za kterým jsou přesně 3 číslice, dělí tisíce
@@ -400,13 +402,13 @@
     // "4 noci po 900", "3 osoby x 200" = násobek; "4 noci 7200" = jen poznámka
     let unitOf = '';
     const UNIT = '(?:(noc[ií]?|nights?)|(osob[ay]?|os\\.?|lidi|lidí|persons?)|(dn[íiyů]|den|days?)|ks|kusy|kusů|pokoje|lístky)';
-    t = t.replace(new RegExp(`(\\d+) ?${UNIT}(?![\\p{L}])( ?(?:[x×*]|po|à|a)(?![\\p{L}]))?`, 'gu'), (m, n, noc, os, den, mul) => {
+    t = t.replace(new RegExp(`(\\d+) ?${UNIT}(?![\\p{L}])( ?(?:[x×*]|krát|po|à|a)(?= ?¤? ?\\d))?`, 'gu'), (m, n, noc, os, den, mul) => {
       if (!mul) return ' ';
       unitOf = noc ? 'nights' : os ? 'persons' : den ? 'days' : unitOf;
       return n + ' × ';
     });
-    t = t.replace(/(\d) ?[x*×] ?/g, '$1 × ');
-    let unsure = found.length > 1, computed = false;
+    t = t.replace(/(\d) ?(?:[x*×]|krát) ?(?=¤? ?\d)/g, '$1 × ');
+    let unsure = found.length > 1 || t.includes('%'), computed = false;
     let sum = 0, any = false;
     t.split('+').forEach(part => {
       let value = NaN;
@@ -646,8 +648,12 @@
       const iso = addDays(plan.startDate, d);
       event(`den-${day(iso)}`, iso, addDays(iso, 1), move ? `${(MODES[D[`day-mode-${d}`]] || MODES.auto).icon} Přesun: ${move}` : `📝 ${notes.split('\n')[0].slice(0, 60)}`, move, notes);
     }
+    const used = {};
     budget(plan).dues.forEach(x => {
-      event(`platba-${x.kind}-${x.kind === 'acc' ? day(addDays(plan.startDate, x.i)) : x.i}`, x.due, addDays(x.due, 1),
+      // Podle názvu a data, ne podle pořadí v seznamu
+      const key = `platba-${day(x.due)}-${normName(x.name).replace(/[^a-z0-9]+/g, '-')}`;
+      used[key] = (used[key] || 0) + 1;
+      event(key + (used[key] > 1 ? `-${used[key]}` : ''), x.due, addDays(x.due, 1),
         `💰 Zaplatit: ${x.name || 'dovolená'}`, '', `${x.value} ${x.cur}`);
     });
     lines.push('END:VCALENDAR');

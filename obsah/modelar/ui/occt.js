@@ -175,7 +175,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const skryte = document.createDocumentFragment(), viditelne = document.createDocumentFragment();
         (ed.hrany || []).forEach((h, i) => {
           const vybrana = ed.vybraneH.has(i);
-          let usek = [], skr = null, xy = [];
+          let usek = [], skr = null, xy = [], zPred = null;
           const zavri = () => {
             if (usek.length >= 2) {
               if (skr) skryte.appendChild(cara(usek, 'hrana skryta' + (vybrana ? ' vybrana' : ''), i));
@@ -188,10 +188,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           const hb = bodyHrany(h);
           for (let j = 0, q = 0; j < hb.length; j += 3, q++) {
             const p = naObr(hb[j], hb[j + 1], hb[j + 2]);
-            if (!p) { zavri(); usek = []; xy = []; skr = null; continue; }
+            if (!p) { zavri(); usek = []; xy = []; skr = null; zPred = null; continue; }
             const bod = p[0].toFixed(1) + ',' + p[1].toFixed(1);
             const hl = v.distanceTo(oko);            // v = světový bod z naObr
-            const z = zakryty(i, q);
+            // úsek mezi vzorky je vidět, jen když jsou vidět oba jeho konce (jinak měla zadní hrana u vrcholu klikací pahýl)
+            const zde = zakryty(i, q), z = zPred === null ? null : zPred || zde;
+            zPred = zde;
             if (skr !== null && z !== skr) {
               const posl = usek[usek.length - 1], poslXY = xy[xy.length - 1];
               zavri(); usek = posl ? [posl] : []; xy = poslXY ? [poslXY] : [];

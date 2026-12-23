@@ -26,4 +26,5 @@ I18N.pridej('en', {
   'střední': 'medium',
   'mírně světlé': 'slightly light',
   'světlé': 'light',
+  'Poznámka {cislo2}': 'Note {cislo2}',
 });

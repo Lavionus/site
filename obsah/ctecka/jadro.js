@@ -6,24 +6,121 @@
 
   // Kapitoly používají jen: „# nadpis“, odstavce, *kurzívu*, samotnou „*“ jako předěl scén
   // a ilustraci jako samostatný odstavec ![popis](obrazky/soubor.webp) – cesta je vůči složce knihy.
+  // Knihy převedené ze souborů (ctecka/prevod.js) nesou navíc značky „{:…}“ – v textech na webu se nevyskytují:
+  //   na začátku odstavce {:li U ZNAK} položka seznamu, {:q} citát, {:h N} podnadpis, {:n} poznámka pod čarou, {:pre} kód,
+  //   {:tr N} / {:th N} řádek tabulky o N sloupcích, buňky {:td ROZPĚTÍ}…{:/td} oddělené tabulátorem;
+  //   v textu {:p ČÍSLO|cíl} odkaz na poznámku, {:a ADRESA nebo #cíl}…{:/a}, {:sup}/{:sub}, {:# cíl} místo, kam odkaz vede;
+  //   zpětné lomítko na konci řádku = zalomení (verše). Číslo poznámky v .text není: nepředčítá se a nepočítá do pozic.
   function rozeber(md) {
     return md.replace(/\r/g, '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).map(s => {
       if (/^\*+$/.test(s) || /^(\* ?){3,}$/.test(s)) return { typ: 'hr', md: '', text: '' };
       const obr = s.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
       if (obr) return { typ: 'img', md: '', text: '', popis: obr[1], src: obr[2] };
       const h = s.match(/^#\s+(.*)$/s);
-      const md1 = (h ? h[1] : s).replace(/\s*\n\s*/g, ' ');
-      return { typ: h ? 'h' : 'p', md: md1, text: prosty(md1) };
+      let md1 = (h ? h[1] : s).replace(/\\\n/g, '\u0001').replace(/\s*\n\s*/g, ' ').replace(/\u0001/g, '\n');
+      if (!md1.includes('{:')) return { typ: h ? 'h' : 'p', md: md1, text: prosty(md1) };
+      const b = { typ: h ? 'h' : 'p' }, kotvy = [...md1.matchAll(/\{:# ([^}]*)\}/g)].map(m => m[1]);
+      let z;
+      while ((z = md1.match(/^(?:\{:# [^}]*\})*\{:(li|q|h|n|pre|tr|th)(?: ([^}]*))?\}/))) {
+        const [, co, par = ''] = z;
+        md1 = md1.slice(z[0].length);
+        if (co === 'li') { const [, u, znak] = par.match(/^(\d*) ?(.*)$/); b.li = { uroven: +u || 1, znak: znak || '•' }; }
+        else if (co === 'h') b.podnadpis = Math.min(6, Math.max(2, +par || 2));
+        else if (co === 'tr' || co === 'th') { b.sloupcu = +par || 1; if (co === 'th') b.hlavicka = true; }
+        else b[{ q: 'citat', n: 'poznamka', pre: 'kod' }[co]] = true;
+      }
+      b.md = md1; b.text = prosty(md1);
+      if (kotvy.length) b.kotvy = kotvy;
+      return b;
     });
   }
 
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const inline = md => esc(md).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
-  const prosty = md => md.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
+  // adresa odkazu z knihy: jen web a e-mail (soubor může být odkudkoli, „javascript:“ nesmí projít)
+  const bezpecnaAdresa = u => /^(https?:\/\/|mailto:)/i.test(u);
+  // odkazy v textu na obrazovce; export (EPUB, MOBI) si dodá vlastní
+  const ODKAZY = {
+    pozn: (cislo, cil) => `<a class="pozn" role="button" tabindex="0" data-cil="${cil}" data-cislo="${cislo}" aria-label="Poznámka ${cislo}"></a>`,
+    odkaz: cil => cil[0] === '#' ? `<a class="odk" href="#" data-cil="${cil.slice(1)}">` : bezpecnaAdresa(cil) ? `<a class="odk" href="${cil}" target="_blank" rel="noopener noreferrer">` : '<a>',
+    kotva: () => '',
+  };
+  const zvyrazni = (md, b, i) => md.replace(/\*\*(.+?)\*\*/gs, b).replace(/\*(.+?)\*/gs, i);
+  // Text výsledku (textContent) musí být přesně prosty(md) – podle něj se kotví záložky a zvýraznění.
+  function inline(md, o = ODKAZY) {
+    const h = zvyrazni(esc(md), '<strong>$1</strong>', '<em>$1</em>');
+    return !h.includes('{:') ? h : h.replace(/\{:(\/?[a-z#]+)(?: ([^}]*))?\}/g, (_, co, par = '') => {
+      if (co === 'p') { const i = par.lastIndexOf('|'); return o.pozn(par.slice(0, i), par.slice(i + 1)); }
+      if (co === 'a') return o.odkaz(par);
+      if (co === '#') return o.kotva(par);
+      if (co === 'td') return `<span class="td"${+par > 1 ? ` style="grid-column:span ${+par}"` : ''}>`;
+      return { '/a': '</a>', sup: '<sup>', '/sup': '</sup>', sub: '<sub>', '/sub': '</sub>', '/td': '</span>' }[co] || '';
+    });
+  }
+  const prosty = md => zvyrazni(md, '$1', '$1').replace(/\{:[^}]*\}/g, '');
+  // atributy <p> podle druhu odstavce (vzhled v ctecka.css)
+  function atributy(b) {
+    const t = [b.li && 'li', b.citat && 'citat', b.poznamka && 'poznamka', b.kod && 'kod', b.sloupcu && 'tr', b.hlavicka && 'th', b.podnadpis && 'podnadpis'].filter(Boolean);
+    if (!t.length) return '';
+    return ` class="${t.join(' ')}"` + (b.li ? ` data-znak="${esc(b.li.znak)}" style="--uroven:${b.li.uroven}"` : b.sloupcu ? ` style="--sloupcu:${b.sloupcu}"` : '') +
+      (b.podnadpis ? ` role="heading" aria-level="${b.podnadpis}"` : '');
+  }
+
+  /* odstavce do e-knihy (EPUB, MOBI): seznamy se znakem v textu, řádky tabulky v <table> */
+  function htmlExport(bloky, htmlObr, o, predel, tag = {}) {
+    let h = '', tab = false;
+    for (const b of bloky) {
+      if (!!b.sloupcu !== tab) { h += tab ? '</table>' : '<table>'; tab = !tab; }
+      const t = () => (b.kotvy || []).map(k => b.md.includes(`{:# ${k}}`) ? '' : o.kotva(k)).join('') + inline(b.md, o).replace(/\n/g, '<br/>');
+      if (b.typ === 'hr') h += predel;
+      else if (b.typ === 'img') h += htmlObr(b);
+      else if (b.typ === 'h') h += `<h1>${t()}</h1>`;
+      else if (b.sloupcu) h += '<tr>' + t().replace(/<span class="td"(?: style="grid-column:span (\d+)")?>/g, (_, n) => `<td${n ? ` colspan="${n}"` : ''}>`).replace(/<\/span>/g, '</td>').replace(/\t/g, '') + '</tr>';
+      else if (b.podnadpis) h += `<h${b.podnadpis}>${t()}</h${b.podnadpis}>`;
+      else if (b.li) h += `<p class="li" style="margin-left:${b.li.uroven * 1.3}em">${esc(b.li.znak)} ${t()}</p>`;
+      else if (b.citat) h += `<blockquote><p>${t()}</p></blockquote>`;
+      else h += `<p${b.poznamka ? ' class="poznamka"' : ''}>${t()}</p>`;
+      h += '\n';
+    }
+    return h + (tab ? '</table>' : '');
+  }
+
+  /* odstavce převedené knihy → běžný Markdown (export); nadpis kapitoly = „##“ */
+  // vse = odstavce celé knihy (poznámka může ležet v jiné kapitole než odkaz na ni)
+  function naMarkdown(bloky, vse = bloky) {
+    const odkazane = new Set(vse.flatMap(b => [...b.md.matchAll(/\{:p [^}|]*\|([^}]*)\}/g)].map(m => m[1])));
+    const definice = new Set(vse.filter(b => b.poznamka).flatMap(b => (b.kotvy || []).filter(k => odkazane.has(k))));
+    const text = b => b.md.replace(/\{:p ([^}|]*)\|([^}]*)\}/g, (_, c, k) => definice.has(k) ? `[^${k}]` : `<sup>${c}</sup>`)
+      .replace(/\{:a ([^}]*)\}(.*?)\{:\/a\}/gs, (_, u, t) => bezpecnaAdresa(u) ? `[${t}](${u})` : t)
+      .replace(/\{:(\/?su[pb])\}/g, '<$1>').replace(/\{:\/td\}\t\{:td[^}]*\}/g, ' | ').replace(/\{:[^}]*\}/g, '');
+    const vysl = [];
+    let tab = false;
+    bloky.forEach((b, i) => {
+      if (b.sloupcu) {
+        const radek = '| ' + text(b).replace(/\n/g, '<br>') + ' |';
+        if (tab) vysl[vysl.length - 1] += '\n' + radek;
+        else vysl.push(radek + '\n' + '|---'.repeat(b.sloupcu) + '|');
+        tab = true;
+        return;
+      }
+      tab = false;
+      if (b.typ === 'hr') return vysl.push('---');
+      if (b.typ === 'img') return vysl.push(`![${b.popis}](${b.src})`);
+      if (b.kod) return vysl.push('```\n' + b.text + '\n```');
+      const t = text(b), radky = (pred, dalsi) => pred + t.replace(/\n/g, '\\\n' + dalsi);
+      if (b.typ === 'h') return vysl.push('## ' + t);
+      if (b.podnadpis) return vysl.push('#'.repeat(Math.min(6, b.podnadpis + 1)) + ' ' + t);
+      const k = b.poznamka && (b.kotvy || []).find(x => definice.has(x));
+      if (k) return vysl.push(`[^${k}]: ` + t.replace(/^\d+\. /, '').replace(/\n/g, '\\\n    '));
+      if (b.poznamka && definice.size) return vysl.push(radky('    ', '    '));
+      if (b.li) { const o = '  '.repeat(b.li.uroven - 1), z = /^\d+[.)]$/.test(b.li.znak) ? b.li.znak : '-'; return vysl.push(radky(`${o}${z} `, o + '  ')); }
+      vysl.push(b.citat ? radky('> ', '> ') : radky('', ''));
+    });
+    return vysl.join('\n\n');
+  }
   const slov = s => (s.match(/\S+/g) || []).length;
 
   // bez diakritiky a velkých písmen, se zachovanou délkou (pozice shody platí i v originálu)
-  const normalizuj = s => Array.from(s, z => (z.normalize('NFD')[0] || z).toLowerCase()).join('');
+  const normalizuj = s => Array.from(s, z => z === '\n' || z === '\t' ? ' ' : (z.normalize('NFD')[0] || z).toLowerCase()).join('');
 
   /* kapitoly: [{kniha, kap, nazev, bloky}] → [{kniha, kap, blok, pred, shoda, po}] */
   function hledej(kapitoly, dotaz, max = 300) {
@@ -100,9 +197,15 @@
     const xhtml = (nazev, telo) => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="cs" xml:lang="cs">
 <head><meta charset="UTF-8"/><title>${esc(nazev)}</title><link rel="stylesheet" href="styl.css"/></head><body>${telo}</body></html>`;
-    const telo = bloky => bloky.map(b => b.typ === 'hr' ? '<p class="predel">⁂</p>'
-      : b.typ === 'img' ? (obrazky[b.src] ? `<figure><img src="img/${jmenoObr(b.src)}" alt="${esc(b.popis)}"/>${b.popis ? `<figcaption>${esc(b.popis)}</figcaption>` : ''}</figure>` : '')
-      : b.typ === 'h' ? `<h1>${inline(b.md)}</h1>` : `<p>${inline(b.md)}</p>`).join('\n');
+    // kde leží cíl odkazu (poznámka, místo v textu) → adresa v e-knize
+    const kde = new Map();
+    kapitoly.forEach((k, i) => k.bloky.forEach(b => (b.kotvy || []).forEach(c => kde.set(c, `k${String(i + 1).padStart(2, '0')}.xhtml#${c}`))));
+    const odkazy = {
+      pozn: (cislo, cil) => kde.has(cil) ? `<a href="${kde.get(cil)}" epub:type="noteref"><sup>${cislo}</sup></a>` : `<sup>${cislo}</sup>`,
+      odkaz: cil => cil[0] !== '#' ? (bezpecnaAdresa(cil) ? `<a href="${cil}">` : '<a>') : kde.has(cil.slice(1)) ? `<a href="${kde.get(cil.slice(1))}">` : '<a>',
+      kotva: k => `<a id="${k}"></a>`,
+    };
+    const telo = bloky => htmlExport(bloky, b => obrazky[b.src] ? `<figure><img src="img/${jmenoObr(b.src)}" alt="${esc(b.popis)}"/>${b.popis ? `<figcaption>${esc(b.popis)}</figcaption>` : ''}</figure>` : '', odkazy, '<p class="predel">⁂</p>');
     const kap = kapitoly.map((k, i) => ({ id: 'k' + String(i + 1).padStart(2, '0'), nazev: k.nazev, html: xhtml(k.nazev, telo(k.bloky)) }));
     const obr = Object.keys(obrazky).map(src => ({ src, jmeno: jmenoObr(src), data: obrazky[src], obalka: src === kniha.obalka }));
     const id = 'urn:' + slugSerie(serie) + ':' + kniha.id;
@@ -122,7 +225,7 @@ ${obr.map((o, i) => `<item id="${o.obalka ? 'obalka' : 'o' + i}" href="img/${o.j
     const nav = xhtml('Obsah', `<nav epub:type="toc"><h1>Obsah</h1><ol>${kap.map(k => `<li><a href="${k.id}.xhtml">${esc(k.nazev)}</a></li>`).join('')}</ol></nav>`);
     const titulStr = xhtml(titul, (obalka ? `<div class="obalka"><img src="img/${obalka.jmeno}" alt="Obálka"/></div>` : '') +
       `<div class="titul"><p class="saga">${esc(serie)}</p><h1>${esc(kniha.nazev)}</h1><p>${esc(kniha.podtitul)}</p></div>`);
-    const styl = 'body{font-family:serif;line-height:1.5}h1{text-align:center;margin:1em 0 1.5em}p{margin:0;text-indent:1.3em;text-align:justify}h1+p,.predel+p,figure+p{text-indent:0}.predel{text-align:center;text-indent:0;margin:1em 0}figure{margin:1em 0;text-align:center;page-break-inside:avoid}figure img{max-width:100%;max-height:90vh}figcaption{font-size:.85em;font-style:italic}.obalka{text-align:center;page-break-after:always}.obalka img{max-width:100%;max-height:100vh}.titul{text-align:center;margin-top:30%}.titul p{text-indent:0;text-align:center}';
+    const styl = 'body{font-family:serif;line-height:1.5}h1{text-align:center;margin:1em 0 1.5em}p{margin:0;text-indent:1.3em;text-align:justify}h1+p,.predel+p,figure+p{text-indent:0}.predel{text-align:center;text-indent:0;margin:1em 0}h2,h3,h4,h5,h6{margin:1.2em 0 .5em}h2+p,h3+p,.li,.poznamka{text-indent:0}.poznamka{font-size:.88em}blockquote{margin:.8em 1.5em}table{border-collapse:collapse;margin:1em 0}td{border:1px solid #999;padding:.2em .5em;vertical-align:top}figure{margin:1em 0;text-align:center;page-break-inside:avoid}figure img{max-width:100%;max-height:90vh}figcaption{font-size:.85em;font-style:italic}.obalka{text-align:center;page-break-after:always}.obalka img{max-width:100%;max-height:100vh}.titul{text-align:center;margin-top:30%}.titul p{text-indent:0;text-align:center}';
     return zip([
       { name: 'mimetype', data: 'application/epub+zip' },
       { name: 'META-INF/container.xml', data: '<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' },
@@ -145,7 +248,8 @@ ${obr.map((o, i) => `<item id="${o.obalka ? 'obalka' : 'o' + i}" href="img/${o.j
     if (kniha.obalka && obrazky[kniha.obalka]) poradi.push(kniha.obalka);
     kapitoly.forEach(k => k.bloky.forEach(b => { if (b.typ === 'img' && obrazky[b.src] && !poradi.includes(b.src)) poradi.push(b.src); }));
     const recindex = src => String(poradi.indexOf(src) + 1).padStart(5, '0');
-    const it = md => esc(md).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+    const odkazy = { pozn: cislo => `<sup>${cislo}</sup>`, odkaz: cil => bezpecnaAdresa(cil) ? `<a href="${cil}">` : '<a>', kotva: () => '' };
+    const it = h => h.replace(/<(\/?)strong>/g, '<$1b>').replace(/<(\/?)em>/g, '<$1i>');
     const POZ = '0000000000';   // místo pro filepos – 10 číslic, doplní se po změření
     const kusy = [];            // [html, kotva?]
     kusy.push([`<html><head><guide><reference type="toc" title="Obsah" filepos=${POZ} /></guide></head><body>`, 'guide']);
@@ -156,9 +260,7 @@ ${obr.map((o, i) => `<item id="${o.obalka ? 'obalka' : 'o' + i}" href="img/${o.j
     kusy.push(['<mbp:pagebreak/>']);
     kapitoly.forEach((k, i) => {
       kusy.push(['', 'kap' + i]);
-      kusy.push([k.bloky.map(b => b.typ === 'hr' ? '<p align="center">* * *</p>'
-        : b.typ === 'img' ? (obrazky[b.src] ? `<p align="center"><img recindex="${recindex(b.src)}" /></p>${b.popis ? `<p align="center"><i>${esc(b.popis)}</i></p>` : ''}` : '')
-        : b.typ === 'h' ? `<h1>${it(b.md)}</h1>` : `<p>${it(b.md)}</p>`).join('') + '<mbp:pagebreak/>']);
+      kusy.push([it(htmlExport(k.bloky, b => obrazky[b.src] ? `<p align="center"><img recindex="${recindex(b.src)}" /></p>${b.popis ? `<p align="center"><i>${esc(b.popis)}</i></p>` : ''}` : '', odkazy, '<p align="center">* * *</p>')) + '<mbp:pagebreak/>']);
     });
     kusy.push(['</body></html>']);
     // změřit bajtové pozice kotev a doplnit filepos
@@ -252,7 +354,7 @@ ${obr.map((o, i) => `<item id="${o.obalka ? 'obalka' : 'o' + i}" href="img/${o.j
   // věty pro předčítání (dlouhé promluvy prohlížeče se někde utnou, proto po kouscích)
   // vetyPozice = totéž i s polohou v textu {od, do} (zvýraznění právě čtené věty)
   function vetyPozice(text, max = 220) {
-    const out = [], re = /[^.!?…]+[.!?…]+[“"»]?\s*|[^.!?…]+$/g;
+    const out = [], re = /[^.!?…\n]+(?:[.!?…]+[“"»]?\s*|\n\s*|$)/g;   // konec verše dělí jako konec věty (báseň bez teček)
     let m;
     while ((m = re.exec(text))) {
       const posl = out[out.length - 1], konec = m.index + m[0].length;
@@ -289,7 +391,7 @@ ${obr.map((o, i) => `<item id="${o.obalka ? 'obalka' : 'o' + i}" href="img/${o.j
         md += `\n### ${c.nazev}\n\n`;
         zz.forEach(x => { md += `- 🔖 ${x.veta ? x.veta.slice(0, x.vOd) + `**${x.slovo}**` + x.veta.slice(x.vOd + x.slovo.length) : x.slovo || ''}\n`; });
         if (zz.length) md += '\n';
-        vv.forEach(x => { md += `> ${x.text}\n\n` + (x.poznamka ? `${x.poznamka}\n\n` : ''); });
+        vv.forEach(x => { md += `> ${x.text.replace(/\n/g, '\\\n> ')}\n\n` + (x.poznamka ? `${x.poznamka}\n\n` : ''); });
       });
     });
     // „-->“ by komentář ukončil – v JSON stačí zapsat > jako >
@@ -377,7 +479,7 @@ ${obr.map((o, i) => `<item id="${o.obalka ? 'obalka' : 'o' + i}" href="img/${o.j
     };
   }
 
-  const API = { RODINY_MOTIVU, STUPNE_MOTIVU, barvyMotivu, kontrast, slovoKolem, vetaKolem, rozeber, inline, prosty, slov, normalizuj, hledej, formatCas, zip, epub, mobi, vety, vetyPozice, esc, balikPoznamek, poznamkyMd, prectiPoznamky };
+  const API = { RODINY_MOTIVU, STUPNE_MOTIVU, barvyMotivu, kontrast, slovoKolem, vetaKolem, rozeber, inline, prosty, atributy, naMarkdown, slov, normalizuj, hledej, formatCas, zip, epub, mobi, vety, vetyPozice, esc, balikPoznamek, poznamkyMd, prectiPoznamky };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else koren.KRONIKY_JADRO = API;
 })(this);

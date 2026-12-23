@@ -830,8 +830,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       zaklad, rozmer: zaklad.map((z, i) => z * k[i]), poloha: g.poloha.map((p, i) => Math.round((p + d.getComponent(i)) * 1e6) / 1e6),
     }));
   };
-  /** Úprava uzlu id kdekoli ve stromu (zmena = objekt nebo funkce uzel → změny); skupiny na cestě se přestaví. */
-  M.upravVnorene = function (dok, id, zmena) {
+  /** Úprava uzlu id kdekoli ve stromu (zmena = objekt nebo funkce uzel → změny); skupiny na cestě se přestaví.
+      diryStoji = díry vedle uzlu zůstanou, kde jsou (vypnutí a zapnutí kroku stavby není změna rozměru dílu). */
+  M.upravVnorene = function (dok, id, zmena, { diryStoji = false } = {}) {
     let zmeneno = false;
     const projdi = (uzly, veSkupine) => {
       const i = uzly.findIndex(u => u.id === id);
@@ -842,7 +843,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (JSON.stringify(n) === JSON.stringify(u)) return uzly;
         zmeneno = true;
         const out = uzly.slice(); out[i] = n;
-        return veSkupine ? M.dirySDilem(out, u, n) : out;
+        return veSkupine && !diryStoji ? M.dirySDilem(out, u, n) : out;
       }
       return uzly.map(u => {
         if (!u.deti) return u;

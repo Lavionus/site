@@ -106,4 +106,12 @@ I18N.pridej('en', {
   'Předčítání pozastaveno časovačem': 'Reading aloud paused by the sleep timer',
   'Motiv: {barva}, {stupen}': 'Theme: {barva}, {stupen}',
   '{nazev} (stáhnout ~{mb} MB)': '{nazev} (download ~{mb} MB)',
+  'Text poznámky v knize není.': 'The text of this note is not in the book.',
+  'Toto místo v knize není.': 'This place is not in the book.',
+  'Poznámky a zvýraznění ze všech knih na jednom místě': 'Notes and highlights from all books in one place',
+  'Všechny výpisky': 'All notes',
+  'Změřeno při čtení: asi {wpm} slov za minutu (z {sekund} min čtení).': 'Measured while reading: about {wpm} words per minute (from {sekund} min of reading).',
+  'Skutečná rychlost se měří sama při čtení (změřeno {sekund} z {MIN_MERENI} min).': 'Your actual speed is measured automatically while you read (measured {sekund} of {MIN_MERENI} min).',
+  'Bestiář, postavy, mapa a časová osa – jen to, co už máte přečtené': 'Bestiary, characters, map and timeline – only what you have already read',
+  'Atlas a bestiář světa': 'Atlas and bestiary of the world',
 });
