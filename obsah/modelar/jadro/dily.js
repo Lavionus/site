@@ -1197,7 +1197,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const o = M.DILY[druh].obalka(p), out = [];
     if (o.kruh) {
       const R = (o.max[0] - o.min[0]) / 2, cx = (o.max[0] + o.min[0]) / 2, cy = (o.max[1] + o.min[1]) / 2;
-      for (let i = 0; i < 32; i++) for (const z of [o.min[2], o.max[2]]) out.push(cx + R * Math.cos(2 * PI * i / 32), cy + R * Math.sin(2 * PI * i / 32), z);
+      // 256 bodů: u 32 zapadlo natočené kolo mezi body (Ø 120 až 0,3 mm pod desku), takhle nejvýš R × 0,00008
+      for (let i = 0; i < 256; i++) for (const z of [o.min[2], o.max[2]]) out.push(cx + R * Math.cos(2 * PI * i / 256), cy + R * Math.sin(2 * PI * i / 256), z);
     } else for (let i = 0; i < 8; i++) out.push(i & 1 ? o.max[0] : o.min[0], i & 2 ? o.max[1] : o.min[1], i & 4 ? o.max[2] : o.min[2]);
     return new Float32Array(out);
   };

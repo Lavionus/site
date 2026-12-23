@@ -796,8 +796,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };
   };
 
-  M.prestavSkupinu = function (g, deti, km = [1, 1, 1]) {
-    if (M.dilySPlochou) deti = M.dilySPlochou(g.deti, deti);      // popisky a kapsy jdou s plochou, na které sedí
+  /** stoji = díly se nepohnuly, jen se uvnitř nich vypnul nebo zapnul krok: popisky a body úprav nechat na místě. */
+  M.prestavSkupinu = function (g, deti, km = [1, 1, 1], stoji = false) {
+    if (M.dilySPlochou && !stoji) deti = M.dilySPlochou(g.deti, deti);      // popisky a kapsy jdou s plochou, na které sedí
     const plne = deti.filter(d => d.role !== 'dira'), ob = M.obalkaVice(plne.length ? plne : deti);
     const c = [0, 1, 2].map(i => Math.round((ob.min[i] + ob.max[i]) / 2 * 1e6) / 1e6);
     const zaklad = [0, 1, 2].map(i => Math.max(0.01, Math.round((ob.max[i] - ob.min[i]) * 1e6) / 1e6));
@@ -807,7 +808,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     // a když se díly změnily (delší kvádr, posunutá díra), jít s jejich stěnami
     let upravy = {};
     if (g.occt || g.sitUprava || g.vypnuto) {
-      const kam = M.posunBoduPodleDilu(g.deti, deti, km), bod = b => (kam ? kam(b) : b).map((x, i) => Math.round((x - c[i]) * 1e6) / 1e6);
+      const kam = stoji ? null : M.posunBoduPodleDilu(g.deti, deti, km), bod = b => (kam ? kam(b) : b).map((x, i) => Math.round((x - c[i]) * 1e6) / 1e6);
       const jiny = deti.length !== g.deti.length || deti.some((x, i) => x.id !== g.deti[i].id || M.klicGeometrie(x) !== M.klicGeometrie(g.deti[i]) || x.poloha.some((v, k) => v !== g.deti[i].poloha[k])
         || x.rotace.some((v, k) => v !== g.deti[i].rotace[k]) || x.rozmer.some((v, k) => v !== g.deti[i].rozmer[k]));
       const vzd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -831,7 +832,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }));
   };
   /** Úprava uzlu id kdekoli ve stromu (zmena = objekt nebo funkce uzel → změny); skupiny na cestě se přestaví.
-      diryStoji = díry vedle uzlu zůstanou, kde jsou (vypnutí a zapnutí kroku stavby není změna rozměru dílu). */
+      diryStoji = díry vedle uzlu i hrany a plochy úprav nad ním zůstanou, kde jsou (vypnutí a zapnutí kroku stavby není změna rozměru dílu). */
   M.upravVnorene = function (dok, id, zmena, { diryStoji = false } = {}) {
     let zmeneno = false;
     const projdi = (uzly, veSkupine) => {
@@ -848,7 +849,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       return uzly.map(u => {
         if (!u.deti) return u;
         const deti = projdi(u.deti, true);
-        return deti === u.deti || deti.every((d, k) => d === u.deti[k]) ? u : M.prestavSkupinu(u, deti);
+        return deti === u.deti || deti.every((d, k) => d === u.deti[k]) ? u : M.prestavSkupinu(u, deti, undefined, diryStoji);
       });
     };
     const uzly = projdi(dok.uzly, false);

@@ -1,5 +1,5 @@
 /* Vygenerováno: node tools/verze.mjs – neupravovat ručně. Stránka: [verze, datum poslední změny] */
-var VERZE_WEBU = 'v1218';
+var VERZE_WEBU = 'v1220';
 var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/AI_prednaska2.html":[5,"2026-12-21"],
 "obsah/AI_prednaska3.html":[5,"2026-12-21"],
@@ -312,7 +312,7 @@ var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/minesweeper.html":[7,"2026-10-13"],
 "obsah/mnohosteny.html":[1,"2026-12-22"],
 "obsah/mock_data.html":[5,"2026-10-30"],
-"obsah/modelar.html":[25,"2026-12-23"],
+"obsah/modelar.html":[26,"2026-12-23"],
 "obsah/mood_tracker.html":[5,"2026-10-13"],
 "obsah/mp3cutter.html":[7,"2026-10-29"],
 "obsah/mzdove_naklady.html":[3,"2026-12-18"],

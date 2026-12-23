@@ -335,7 +335,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const telo = kusy.length > 1 ? s(Manifold.union(kusy)) : m, me = telo.getMesh(), bb = telo.boundingBox();
       const V = [0, 1, 2].reduce((a, i) => a * (bb.max[i] - bb.min[i]), 1), krok = Math.max(Math.min(0.5 * u.plast, Math.max(...roz) / 60), Math.cbrt(V / 1.2e6));
       const f = vzdalenostniPole(me.vertProperties, me.numProp, me.triVerts, bb.min, bb.max, krok, u.plast + 2.5 * krok);
-      vnitrek = plochaPole(w, s, q => f(q[0], q[1], q[2]) - u.plast, bb.min, bb.max, krok);
+      // krok bývá polovina pláště a mřížka začíná na povrchu tělesa: stěna dutiny by ležela přesně na uzlech, o znaménku by rozhodlo
+      // zaokrouhlení a z tenké dutiny by zbyly stovky fólií (čištění se na nich zaseklo) – plášť je proto o setinky silnější
+      const hladina = u.plast + 0.025 * krok;
+      vnitrek = plochaPole(w, s, q => f(q[0], q[1], q[2]) - hladina, bb.min, bb.max, krok);
       if (vnitrek.isEmpty() || vnitrek.volume() < 1e-6) throw new Error('plášť je na tohle těleso moc tlustý – uvnitř nic nezbude');
     }
     const c = [0, 1, 2].map(i => (b.min[i] + b.max[i]) / 2), z0 = b.min[2] - 4 * u.plast - 3, z1 = b.max[2] + 4 * u.plast + 3;
@@ -399,8 +402,12 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   }
   /** Odřízne fólie nulové tloušťky, které po odečtení klínů zbyly zaokrouhlením. Vrací m, nebo nový Manifold. */
   function bezFolii(w, m, s) {
-    let F = najdiFolie(m);
+    let F = najdiFolie(m), minule = Infinity;
     for (let krok = 0; krok < 6 && F.plochy.size; krok++) {
+      // když střípků přibývá, další kolo už nepomůže a sjednocení stovek splývajících hranolků by trvalo minuty
+      const stripku = [...F.plochy].reduce((a, x) => a + x.troj.length, 0);
+      if (stripku > 200 && stripku > 1.5 * minule) break;
+      minule = stripku;
       const { p, k, t } = F.sv;
       let lepsi = null;
       // napřed přesně v obrysu fólie; zůstane-li po obvodu její lem, tak o kousek přes okraj. Platí jen to, co fólií ubralo.
@@ -532,7 +539,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       const [x, y] = [strana(nej.z.f), strana(nej.z.g)], theta = Math.acos(M.omez(x.v.dot(y.v), -1, 1)), vypukla = x.n.dot(y.v) < 0, r = h.hodnota;
       if (theta < 0.05 || theta > PI - 15 * PI / 180) throw selhalo;
       const d = op === 'srazeni' ? r : r / Math.tan(theta / 2);
-      if (vypukla) for (const c of [0.02, 0.25, 0.5, 0.75, 0.98]) for (const { n, v } of [x, y])
+      // (u vyduté hrany musí výplň taky končit na stěně: v ostrém zářezu u zakřivené stěny by jinak trčela ven z tělesa)
+      for (const c of [0.02, 0.25, 0.5, 0.75, 0.98]) for (const { n, v } of [x, y])
         if (!jeV(A.clone().lerp(B, c).addScaledVector(v, d * 0.999).addScaledVector(n, -Math.max(1e-3, d * 0.01))))
           throw new Error(`${op === 'srazeni' ? 'sražení' : 'poloměr'} ${M.mm(r, 2)} mm je větší, než je plocha u vybrané hrany široká (třeba stěna skořepiny) – zkus menší ${op === 'srazeni' ? 'vzdálenost' : 'poloměr'}`);
       return { A, B, L, smer, x, y, theta, vypukla, r, d };

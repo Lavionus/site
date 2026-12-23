@@ -420,6 +420,14 @@
       return jakoPodnadpis(b, u - (uroven || 1) + 1);
     });
   }
+  // Kniha bez jediného názvu kapitoly, kde nadpisy tvoří jen znaky („# # #“, „* * *“): ty kapitoly dělí, dostanou číslo.
+  const jeSymbol = b => urovenNadpisu(b) && !/[\p{L}\p{N}]/u.test(prosty(b));
+  function symbolyNaKapitoly(bloky) {
+    const symbolu = bloky.filter(jeSymbol).length;
+    if (symbolu < 2 || bloky.some(b => urovenNadpisu(b) && !jeSymbol(b))) return bloky;
+    let n = bloky.findIndex(b => b !== '*' && !/^!\[/.test(b)) === bloky.findIndex(jeSymbol) ? 0 : 1;   // text před prvním znakem je kapitola 1
+    return bloky.map(b => jeSymbol(b) ? `{:h 1}${(b.match(KOTVY) || []).join('')}Kapitola ${++n}` : b);
+  }
   function parsujXhtml(text) {
     const P = new DOMParser();
     let d = P.parseFromString(text, 'application/xhtml+xml');
@@ -590,6 +598,11 @@
     // Kapitoly podle obsahu e-knihy; když obsah chybí nebo je zjevně neúplný, podle úrovně nadpisů.
     const odsazeni = bezOdsazeni(casti.flatMap(c => c.bloky)).every(b => !b.includes('{:q}'));
     if (odsazeni) casti.forEach(c => { c.bloky = c.bloky.map(b => b.replace('{:q}', '')); });
+    if (nazvy.size < 2) {
+      const cisla = symbolyNaKapitoly(casti.flatMap(c => c.bloky));
+      let od = 0;
+      casti.forEach(c => { c.bloky = cisla.slice(od, od += c.bloky.length); });
+    }
     const vse = casti.flatMap(c => c.bloky), uroven = urovenKapitol(vse);
     const hlavnich = vse.filter(b => urovenNadpisu(b) && urovenNadpisu(b) <= uroven).length;
     const mistaVTextu = new Set(vse.flatMap(b => [...b.matchAll(/\{:# ([^}]*)\}/g)].map(m => m[1])));
@@ -781,7 +794,8 @@
     }
     // stránkové zlomy MOBI často padnou doprostřed kapitoly – kapitoly se dělí jen podle nadpisů
     const obalka = m.obalka ? jmeno(m.obalka) : null;
-    const text = sNadpisy(nadpisyKapitol(bezOdsazeni(bloky).filter(b => !obalka || b !== `![](${obalka})`), urovenKapitol(bloky)), false);
+    const deleni = symbolyNaKapitoly(bezOdsazeni(bloky).filter(b => !obalka || b !== `![](${obalka})`));
+    const text = sNadpisy(nadpisyKapitol(deleni, urovenKapitol(deleni)), false);
     return { nazev, autor, kapitoly: naKapitoly(text.join('\n\n')), obrazky, obalka };
   }
 
@@ -845,7 +859,7 @@
     return vysl;
   }
 
-  const API = { VERZE, serieZNazvu, nactiSoubor, obrazkyZeSouboru, typObrazku, naKapitoly, jeNadpis, zMarkdownu, zTextu, zEpubu, zMobi, mobiText, jeCp1250, jeMojibake, opravMojibake, opravC1, palmdoc, delkaPrivesku, ctiZip, ctiZipBlob, htmlNaMd, nactiSoubory, dekoduj, PRIPONY, slov, prosty };
+  const API = { VERZE, serieZNazvu, nactiSoubor, obrazkyZeSouboru, typObrazku, naKapitoly, jeNadpis, zMarkdownu, zTextu, zEpubu, zMobi, mobiText, jeCp1250, jeMojibake, opravMojibake, opravC1, palmdoc, delkaPrivesku, ctiZip, ctiZipBlob, htmlNaMd, nactiSoubory, dekoduj, PRIPONY, slov, prosty, symbolyNaKapitoly };
   if (typeof module === 'object' && module.exports) module.exports = API;
   else koren.CTECKA_PREVOD = API;
 })(this);
