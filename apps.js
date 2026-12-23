@@ -1098,6 +1098,13 @@ const KATALOG_SEKCE = [
     "skupina": "zdravi",
     "polozky": [
       {
+        "soubor": "obsah/zdravi_radce.html",
+        "nazev": "🩺 Zdravotní rádce",
+        "popis": "Tlak, cholesterol, cukrovka: co znamenají hodnoty a co pomáhá",
+        "stav": "vyvoj",
+        "tagy": ["krevní tlak", "hypertenze", "cholesterol", "LDL", "cukrovka", "diabetes", "prediabetes", "civilizační choroby", "obezita", "nadváha", "ztučnění jater", "ledviny", "dna", "kyselina močová", "spánková apnoe", "infarkt", "mrtvice", "prevence", "preventivní prohlídka", "životní styl", "zdravá strava", "průvodce"]
+      },
+      {
         "soubor": "obsah/oko.html",
         "nazev": "👁️ Oko – interaktivní model",
         "popis": "3D model oka s řezem, výklad částí, nemoci a simulátor vidění",
@@ -1131,6 +1138,13 @@ const KATALOG_SEKCE = [
           "stres",
           "meditace"
         ]
+      },
+      {
+        "soubor": "obsah/mudry.html",
+        "nazev": "🙏 Mudry – gesta rukou",
+        "popis": "36 gest s obrázky a postupem, určení podle prstů, časovač a kvíz",
+        "stav": "vyvoj",
+        "tagy": ["mudra", "mudry", "gesta", "ruce", "prsty", "jóga", "meditace", "relaxace", "buddhismus", "namasté", "gyan mudra", "pránajáma", "indický tanec", "hasta", "pět živlů", "časovač", "kvíz"]
       },
       {
         "soubor": "obsah/relaxsounds.html",

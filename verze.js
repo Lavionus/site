@@ -1,5 +1,5 @@
 /* Vygenerováno: node tools/verze.mjs – neupravovat ručně. Stránka: [verze, datum poslední změny] */
-var VERZE_WEBU = 'v1220';
+var VERZE_WEBU = 'v1222';
 var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/AI_prednaska2.html":[5,"2026-12-21"],
 "obsah/AI_prednaska3.html":[5,"2026-12-21"],
@@ -315,6 +315,7 @@ var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/modelar.html":[26,"2026-12-23"],
 "obsah/mood_tracker.html":[5,"2026-10-13"],
 "obsah/mp3cutter.html":[7,"2026-10-29"],
+"obsah/mudry.html":[1,"2026-12-23"],
 "obsah/mzdove_naklady.html":[3,"2026-12-18"],
 "obsah/nacrt3d.html":[5,"2026-12-22"],
 "obsah/name_gen.html":[7,"2026-10-30"],
@@ -679,6 +680,7 @@ var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/zasoby.html":[3,"2026-12-22"],
 "obsah/zaznam_urazu.html":[1,"2026-10-26"],
 "obsah/zbrojak.html":[2,"2026-12-18"],
+"obsah/zdravi_radce.html":[1,"2026-12-23"],
 "obsah/zelvy.html":[2,"2026-10-13"],
 "obsah/zeme_v_kostce.html":[4,"2026-12-22"],
 "obsah/zeton_vozik.html":[1,"2026-12-14"],
