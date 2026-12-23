@@ -4509,9 +4509,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/pripjat.html",
         "nazev": "🔦 Pripjať – opuštěná škola",
-        "popis": "3D procházka opuštěnou školou s bazénem a příběhová hra s hádankami",
+        "popis": "3D Pripjať podle skutečné mapy: škola, celé město a příběhová hra",
         "stav": "vyvoj",
-        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka", "dozimetr", "plynové masky", "hra", "hádanky", "příběh", "adventura", "Poslední zvonění", "Opus", "Astra"]
+        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka", "dozimetr", "plynové masky", "hra", "hádanky", "příběh", "adventura", "Poslední zvonění", "Šest snímků", "město", "ruské kolo", "mapa", "1986", "Opus", "Astra"]
       },
       {
         "soubor": "obsah/ostruvek.html",
@@ -5778,7 +5778,7 @@ const KATALOG_SEKCE = [
         "popis": "Akční a humorné povídky z Ostravy roku 2075, ke čtení i poslechu",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "budoucnost", "Svět, který tě zná"]
+        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "Osmdesát devět lidí", "budoucnost", "Svět, který tě zná"]
       }
     ]
   },

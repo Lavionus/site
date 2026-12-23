@@ -47,6 +47,49 @@ export const VZPOMINKY={
 
 export const ZAVER=['Zvon se ozval poprvé po čtyřiceti letech. Nejdřív chraplavě, potom čistě, a hlas se nesl chodbou až k vodě.','Olena si záznam pustila doma v kuchyni. Dlouho mlčela a pak řekla: „Tak vidíš, Mykolo. Už můžeme všichni domů.“'];
 
+// ================= 2. kapitola: Šest snímků =================
+// Město je skutečné (OpenStreetMap), Mykola, Olena i film jsou smyšlení. Údaje ve vzpomínkách jsou skutečné.
+export const UKOLY2=[
+  {fakt:'ven',   text:'Vyjdi ze školy do města',rady:['Dveře ven jsou na konci chodby.','Stojíš v chodbě. Klavír je po cestě ke dveřím.','Jdi chodbou rovně kolem klavíru a projdi otevřenými dveřmi.']},
+  {fakt:'snimky',text:'Vyfoť šest míst z Mykolova filmu',rady:['Vpravo nahoře máš vybraný snímek. Porovnej ho s tím, co vidíš.','Klávesou Q si snímek přiložíš před oči. Klávesou R vybereš další.','V deníku u každého snímku je vlastní nápověda. Třetí ho označí v mapě.']},
+  {fakt:'vchod', text:'Otevři zámek na domě se znakem',rady:['Domy se státním znakem na střeše jsou dva. U toho v parku už jsi fotil.','Dům stojí u hlavní třídy, kousek na jihozápad od obchodního domu. Zámek je na vchodu.','Seřaď Mykolova čísla podle hodin: 4 9 1 7 3 6.']},
+  {fakt:'konec', text:'Vyfoť ze střechy sedmý snímek',rady:['Mykola chtěl vidět na elektrárnu.','Elektrárna leží na jihovýchod od města.','Hledej na obzoru velký světlý oblouk a namiř na něj.']},
+];
+// Šest míst: stanoviště [x, z, natočení, sklon], čas a číslo z Mykolova notýsku. Pořadí je schválně jiné než podle hodin.
+export const SNIMKY={
+  energetik:{nazev:'Palác kultury',cas:'16:05',cislo:3,k:[356,330,.18,.16],misto:'energetik',text:'Do Energetiku jsme chodili na tancovačky a já tam měla kroužek zpěvu. Mykola čekával venku na schodech a předstíral, že mě nezná.',rady:['Nápis na střeše je na paláci kultury Energetik. Stojí na hlavním náměstí.','Mykola stál na náměstí před palácem, zády k obchodnímu domu.','Místo je označené v mapě.']},
+  bazen:{nazev:'Bazén Lazurnyj',cas:'13:10',cislo:4,k:[-22,-14,1.15,.12],misto:'lazurnyj',text:'Lazurnyj je hned vedle školy. Po havárii se v něm ještě přes deset let koupali lidé, kteří pracovali v zóně.',rady:['Tahle budova je blíž, než by se zdálo.','Bazén Lazurnyj stojí hned vedle školy.','Místo je označené v mapě.']},
+  pristav:{nazev:'Přístav',cas:'17:15',cislo:6,k:[905,420,3.6,.04],misto:'pristav',text:'Odtud jezdila Raketa, rychlá loď na křídlech, až do Kyjeva. Mykola uměl její jízdní řád nazpaměť.',rady:['Na snímku je voda. Ta je na východním okraji města.','Hledej kavárnu u zátoky, na konci ulice od kina.','Místo je označené v mapě.']},
+  kolo:{nazev:'Ruské kolo',cas:'14:40',cislo:1,k:[432,132,.32,.16],misto:'kolo',text:'Mělo se otevřít na 1. máje. Mykola si spočítal, kolik lístků si koupí za úspory. Vyšlo mu jedenáct.',rady:['Žluté kabiny jsou vidět zdaleka.','Lunapark je hned za palácem kultury.','Místo je označené v mapě.']},
+  znak:{nazev:'Dům se znakem',cas:'13:50',cislo:9,k:[184,227,1.05,.34],misto:'erb2',text:'Takové domy jsou dva. V tom druhém bydlel jeho kamarád Saša a kluci měli klíč od střechy. Teda spíš zámek na čísla.',rady:['Státní znak měly na střeše dva šestnáctipatrové domy.','Tenhle je ten blíž ke škole. Stojí u parku na západ od paláce kultury.','Místo je označené v mapě.']},
+  hotel:{nazev:'Hotel Polissja',cas:'15:20',cislo:7,k:[418,322,-1.35,.2],misto:'polissja',text:'V hotelu bydleli hosté elektrárny. Mykola tvrdil, že tam jednou viděl kosmonauta. Nikdo mu nevěřil.',rady:['Nápis na střeše začíná slovem HOTEL.','Hotel Polissja stojí na hlavním náměstí, vedle paláce kultury.','Místo je označené v mapě.']},
+};
+export const FOTO={vzdalenost:2.6,uhel:.11,sklon:.13,zorne:50};       // jak přesně se musí stát a dívat
+export const KOD2=Object.values(SNIMKY).sort((a,b)=>a.cas<b.cas?-1:1).map(q=>q.cislo);
+export const VECI2={dopis2:{nazev:'Druhý dopis od Oleny',ikona:7,dokument:'dopis2'},radek:{nazev:'Poslední řádek z notýsku',ikona:6,dokument:'radek'}};
+Object.assign(DOKUMENTY,{
+  dopis2:{nadpis:'Druhý dopis od Oleny',styl:'dopis',strany:[
+    ['Dobrý den,','po čtyřiceti letech jsem slyšela náš zvon. Ani nevím, jak vám poděkovat.','V Mykolových věcech jsem mezitím našla ještě kazetu s filmem. Nechala jsem ji vyvolat a vyšlo z ní šest snímků. Vyfotil je v sobotu 26. dubna 1986 odpoledne, hned po škole. Že v noci vybuchl reaktor, nám tehdy nikdo neřekl.'],
+    ['Prosím, projděte město a vyfoťte ta místa znovu. Přesně odtamtud, kde stál on.','Mám i jeho notýsek. Ke každému snímku si zapsal hodinu a jedno číslo, nevím proč. Pošlu vám ten řádek pokaždé, když od vás přijde fotka.','Do vysokých budov nechoďte zbytečně a mechu se vyhněte, ten svítí nejvíc. Olena']]},
+  radek:{nadpis:'Poslední řádek z notýsku',styl:'sesit',strany:[
+    ['Druhý dům se znakem, ten u hlavní třídy. Zámek otevřou moje čísla, když jdou za sebou jako hodiny.','Sedmý snímek chci udělat až ze střechy. Prý je odtamtud vidět elektrárna.']]},
+});
+export const VZPOMINKY2={
+  bazen:{nazev:'Hodiny na Lazurném',ikona:8,text:['Krytý bazén postavili v sedmdesátých letech. Po evakuaci ho nezavřeli.','Chodili sem pracovníci zóny a provoz skončil až koncem devadesátých let.'],zvuk:'voda'},
+  budka:{nazev:'Telefonní budka',ikona:10,text:['V sobotu 26. dubna se odsud lidé nedovolali. Meziměstské linky úřady odpojily.','O havárii se město dozvídalo z drbů. Rozhlas promluvil až v neděli.'],zvuk:'rozhlas'},
+  autodrom:{nazev:'Autíčka',ikona:null,text:['Autodrom patřil k lunaparku, který se měl slavnostně otevřít 1. května 1986.','V mechu na podlaze se drží spad. Dozimetr tu praská víc než na ulici.'],zvuk:'skrinka'},
+  kino:{nazev:'Prázdný podstavec',ikona:null,text:['Před kinem Prométheus stála bronzová socha titána, který lidem přinesl oheň.','Po havárii ji převezli k elektrárně. Stojí tam dodnes.'],zvuk:'vitr'},
+  sodovka:{nazev:'Automaty na sodovku',ikona:null,text:['Čistá sodovka stála kopejku, se sirupem tři. Sklenice byla jen jedna, řetízkem přivázaná, a pili z ní všichni.','Automaty zůstaly stát u kavárny nad zátokou.'],zvuk:'voda'},
+  kufr:{nazev:'Kufr u zastávky',ikona:null,text:['V neděli 27. dubna ve 14 hodin začala evakuace. Pro lidi přijelo asi 1 200 autobusů.','Během několika hodin odjelo zhruba 49 tisíc obyvatel. Řekli jim, že jen na tři dny.'],zvuk:'rozhlas'},
+  stadion:{nazev:'Tribuna Avangardu',ikona:null,text:['Nový stadion čekal na první zápas. Místní klub se jmenoval Stroitel, tedy Stavitel.','Dnes na hřišti roste les a tribuna kouká do stromů.'],zvuk:'vitr'},
+  nemocnice:{nazev:'Vchod do nemocnice',ikona:null,text:['Sem v noci na 26. dubna přivezli první hasiče a pracovníky elektrárny.','Jejich oblečení zůstalo ve sklepě. Patří k nejvíc ozářeným věcem ve městě, dovnitř se nechodí.'],zvuk:'tikot'},
+  skolka:{nazev:'Medvídek ze školky',ikona:null,text:['Pripjať byla mladé město. Průměrný věk obyvatel byl asi šestadvacet let.','Školek tu stálo kolem patnácti. Tahle se jmenovala Zlatý klíček.'],zvuk:'skrinka'},
+  drapak:{nazev:'Drapák',ikona:null,text:['Tímhle drapákem se uklízely ozářené trosky u reaktoru. Pak ho odložili v lese za městem.','Je to nejspíš nejnebezpečnější věc, ke které se tu dá dojít. Nesahej na něj a běž dál.'],zvuk:'tikot'},
+};
+export const ZAVER2=['Sedmé políčko zůstalo na filmu prázdné. V sobotu večer musel Mykola domů a v neděli odpoledne přijely autobusy.','Olena si všech sedm snímků vytiskla a pověsila je v kuchyni vedle sebe. Pod poslední napsala: „Splněno. O čtyřicet let později.“'];
+// Kde co ve městě je: [x, výška nad zemí, z]
+export const MISTA2={vchod:null,bazen:[-24,1.7,-22],budka:[-107.9,1.4,-112],autodrom:[338,.8,135],kino:[766.8,.9,380.1],sodovka:null,kufr:[196,.35,328],stadion:[516,1.5,-172],nemocnice:[894.5,.8,620.5],skolka:[33,.6,308],drapak:[-522.8,1,405]};
+
 // Kde co v budově je: [x, y, z]
 export const MISTA_VECI={
   sesit:[18.3,.758,4.42], klavir:[9.28,.80,-11.0], mriz:[12.12,1.15,-6.0], bedna:[18.75,.28,-11.4], ventil:[-5.9,.98,-11.0], klicek:[-1.2,-2.84,-7.6], krabicka:[-.36,3.0,-8.95], zvon:[8.62,2.12,-2.4],

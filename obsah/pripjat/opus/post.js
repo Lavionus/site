@@ -39,7 +39,7 @@ export function vytvorPost(r, K){
         const mat3 S=mat3(1.6604910,-.1245505,-.0181508,-.5876411,1.1328999,-.1005789,-.0728499,-.0083494,1.1187297);c=I*c;c=pow(max(c,0.),vec3(2.2));return S*c;}
       void main(){vec3 c=texture2D(t,u).rgb;vec4 vv=texture2D(v,u);
         float z=texture2D(h,u).r;vec4 p=inv*vec4(u*2.-1.,z*2.-1.,1.);p.xyz/=p.w;float D=length(p.xyz-oko);
-        if(z<1.){bool ven=p.x<-8.45||p.x>20.4||abs(p.z)>12.45||p.y>8.4;if(ven)c=mix(c,mlha,1.-exp(-max(0.,D-14.)*.0055));}
+        if(z<1.){bool ven=p.x<-8.45||p.x>20.4||abs(p.z)>12.45||p.y>8.4;if(ven)c=mix(c,mlha,.40*(1.-exp(-max(0.,D-10.)*.0045))+.50*(1.-exp(-D*.00024)));}
         c+=vv.rgb;c=mix(c,texture2D(b,u).rgb,zare);
         float e=exp(-clamp(texture2D(o,vec2(.5)).r,mn,mx))*.15*ev;c*=e;
         vec2 q=u-.5;c*=1.-.55*dot(q,q)*1.3;

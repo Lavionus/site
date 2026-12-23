@@ -1,5 +1,5 @@
 /* Vygenerováno: node tools/verze.mjs – neupravovat ručně. Stránka: [verze, datum poslední změny] */
-var VERZE_WEBU = 'v1237';
+var VERZE_WEBU = 'v1240';
 var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/AI_prednaska2.html":[5,"2026-12-21"],
 "obsah/AI_prednaska3.html":[5,"2026-12-21"],
@@ -440,7 +440,7 @@ var VERZE_STRANEK = {"obsah/AI_prednaska.html":[12,"2026-12-21"],
 "obsah/prezencni_listina.html":[1,"2026-10-26"],
 "obsah/prichytky_trubek.html":[2,"2026-11-19"],
 "obsah/print_editor.html":[5,"2026-10-13"],
-"obsah/pripjat.html":[2,"2026-12-22"],
+"obsah/pripjat.html":[3,"2026-12-23"],
 "obsah/pripravky_pila.html":[2,"2026-12-22"],
 "obsah/pristani.html":[2,"2026-12-18"],
 "obsah/prkenka.html":[2,"2026-12-22"],

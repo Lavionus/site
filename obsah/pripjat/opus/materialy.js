@@ -14,7 +14,7 @@ export const GLSL_STIN = `
 float gStin,gOdv=1.,gBat=1.;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 vec2 vogel(int i,int n,float f){float r=sqrt((float(i)+.5)/float(n)),t=float(i)*2.39996323+f;return vec2(cos(t),sin(t))*r;}
-float getShadow(sampler2D m,vec2 rozmer,float bias,float polomer,vec4 c){
+float stinBlizky(sampler2D m,vec2 rozmer,float bias,float polomer,vec4 c){
   gStin=1.;if(polomer>=1.&&gBat<=0.)return 1.;
   c.xyz/=c.w;c.z+=bias;
   if(c.x<=0.||c.x>=1.||c.y<=0.||c.y>=1.||c.z>1.)return 1.;
@@ -31,6 +31,29 @@ float getShadow(sampler2D m,vec2 rozmer,float bias,float polomer,vec4 c){
   float s=0.;
   for(int i=0;i<STIN_F;i++)s+=step(c.z,unpackRGBAToDepth(texture2D(m,c.xy+vogel(i,STIN_F,f)*r)));
   s/=float(STIN_F);return gStin=polomer<1.?s*smoothstep(0.,.3,s):s;
+}
+#ifdef MESTO
+// Venku: kolem chodce ostrá mapa, dál řídká mapa celé čtvrti (mesto/mesto.js)
+uniform sampler2D mapaDal;uniform mat4 maDal;uniform float uDal;
+float stinDal(){vec3 e=(maDal*vec4(vSvet,1.)).xyz;if(uDal<.5||e.x<=0.||e.x>=1.||e.y<=0.||e.y>=1.||e.z>1.)return 1.;
+  #ifdef LEVNY
+  return step(e.z-.0016,unpackRGBAToDepth(texture2D(mapaDal,e.xy)));
+  #else
+  float s=0.,f=ign(gl_FragCoord.xy)*6.2831853;for(int i=0;i<4;i++)s+=step(e.z-.0016,unpackRGBAToDepth(texture2D(mapaDal,e.xy+vogel(i,4,f)*.0011)));return s*.25;
+  #endif
+}
+#endif
+float getShadow(sampler2D m,vec2 rozmer,float bias,float polomer,vec4 c){
+  #ifdef MESTO
+  if(polomer<1.){vec2 e=abs(c.xy/c.w-.5);float w=smoothstep(.5,.46,max(e.x,e.y)),d=w<1.?stinDal():1.;if(w<=0.)return gStin=d;
+    #ifdef LEVNY
+    vec3 q=c.xyz/c.w;float n=step(q.z+bias*4.,unpackRGBAToDepth(texture2D(m,q.xy+vogel(1,3,ign(gl_FragCoord.xy)*6.28)*.0016)));
+    #else
+    float n=stinBlizky(m,rozmer,bias,polomer,c);
+    #endif
+    return gStin=mix(d,n,w);}
+  #endif
+  return stinBlizky(m,rozmer,bias,polomer,c);
 }
 `;
 {
@@ -137,7 +160,14 @@ prkna:`Pov povrch(vec2 p,float w){Pov o;float a=.118,g=p.x/a,id=floor(g),f=fract
   float okr=smoothstep(t+.08,t,pole)*m;o.c=mix(dr,na*(1.+okr*.5),m);
   float pr=smoothstep(.35,.8,S1(p*.33).g);o.c=mix(o.c,vec3(.27,.245,.20)*(.7+.5*n.b),pr*.42);
   o.c*=mix(.10,1.,sp);o.h=sp*.004-f*f*.006*(hh-.2)+m*.0012+okr*.001+(1.-m)*l.b*.0022;o.r=mix(.93,.42+.3*n.g,m*(1.-pr*.8));return o;}`,
-beton:`Pov povrch(vec2 p,float w){Pov o;vec4 n=S1(p/3.),m=S1(p*1.4);o.c=vec3(.40,.385,.345)*(.55+.55*n.g)*(.75+.5*m.b);o.c*=1.-.45*smoothstep(.5,.9,S2(vec2(p.x*.4,p.y*.12)).g);o.c*=1.-.5*S2(p/2.).r;o.h=m.b*.003;o.r=.95;return o;}`,
+beton:`Pov povrch(vec2 p,float w){Pov o;
+  if(vNorm.y>.5&&vSvet.y>3.6){vec4 a=S1(p*.09),b=S1(p*.7);float me=smoothstep(.45,.72,a.r*.6+b.g*.4);o.c=mix(mix(vec3(.13,.125,.12),vec3(.23,.22,.20),a.g*.6+b.b*.4),mix(vec3(.07,.085,.025),vec3(.16,.15,.06),b.b),me);o.h=me*b.b*.02;o.r=.95;return o;}  // střecha: lepenka a mech
+  if(abs(vSvet.z)>12.35||vSvet.x<-8.35||vSvet.x>20.3){ // venkovní obklad jako na okolních domech
+    float v=vSvet.y+.86;vec4 n1=S1(p*.11+.3),n2=S1(p*.63);vec3 c=vec3(.60,.585,.53);float jem=1.-smoothstep(.006,.022,w);vec2 q=abs(fract(p/vec2(.12,.06))-.5);c*=1.-.22*jem*max(smoothstep(.44,.49,q.x),smoothstep(.40,.48,q.y));c*=1.+.12*jem*(hash(floor(p/vec2(.12,.06)))-.5);
+    vec2 g=abs(fract((p-vec2(.4,.0))/vec2(3.,3.05))-.5)*vec2(3.,3.05);float sp=max(smoothstep(1.482-w,1.496,g.x),smoothstep(1.507-w,1.521,g.y));c*=1.-.55*sp;
+    float te=S2(vec2(p.x*.23,p.y*.045+.4)).g;c*=1.-.5*smoothstep(.5,.9,te);c=mix(c,c*vec3(.80,.74,.62),smoothstep(.45,.75,n1.g)*.6);float op=smoothstep(.60,.64,n1.r*.72+n2.r*.28);c=mix(c,vec3(.30,.285,.255)*(.6+.6*n2.b),op);
+    c=mix(c,vec3(.27,.265,.25)*(.75+.4*n2.b),smoothstep(.85,.80,v));c*=1.-.35*S2(p*.35).r;c=mix(c,c*vec3(.45,.55,.30),smoothstep(.5,.8,n1.g)*exp(-v*.8));o.c=c;o.h=-op*.004-sp*.006;o.r=.85;return o;}
+  vec4 n=S1(p/3.),m=S1(p*1.4);o.c=vec3(.40,.385,.345)*(.55+.55*n.g)*(.75+.5*m.b);o.c*=1.-.45*smoothstep(.5,.9,S2(vec2(p.x*.4,p.y*.12)).g);o.c*=1.-.5*S2(p/2.).r;o.h=m.b*.003;o.r=.95;return o;}`,
 chodba:`Pov povrch(vec2 p,float w){vec2 id=floor(p/.3);vec3 b=mod(id.x+id.y,2.)<.5?vec3(.33,.15,.075):vec3(.55,.43,.255);
   Pov o=dlazdice(p,w,.3,b,.55,.26);float zr=S1(p*1.8).b,pr=smoothstep(.28,.70,S1(p*.23+.7).g*.8+zr*.2);
   float okraj=exp(-(vSvet.x-8.3)*2.6)+exp(-(12.-vSvet.x)*2.6);pr=clamp(pr+okraj*.7,0.,1.);

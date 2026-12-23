@@ -232,6 +232,8 @@ Hrála tam živá kapela, pět pánů a jedna harmonika. Na parketu se točilo �
 
 Muž s kapucí vešel ve chvíli, kdy začala polka. Nehledal nás. To mi došlo až později: poslali ho prohledat okolí a on nakoukl do sálu, protože byl svědomitý. Přejel pohledem parket. Viděl šedesát důchodců a mezi nimi chlapa v pracovní bundě, který se tvářil jako při trhání zubu a poctivě počítal raz, dva, tři. Podíval se do papíru. Podíval se na mě.
 
+![Slíva netancuje.](obrazky/02_polka.webp)
+
 A odešel.
 
 Pochopte, on mě viděl. Jenže měl černé na bílém, že Slíva netancuje.
@@ -295,6 +297,8 @@ Ostravice je v září mělká a pro člověka, který umí plavat, legrační. 
 „To je klid!“
 
 Klid nastal asi dvakrát. Mezitím byl stupeň, malý, sotva metr. Ze břehu bych se mu smál. Raft se nad ním na okamžik zastavil, jako když si výtah není jistý patrem, a pak se propadl a měl jsem řeku v nose, v botách i v názorech.
+
+![Klid na Ostravici.](obrazky/02_raft.webp)
 
 „Dobrý?!“ křičel Radim.
 
