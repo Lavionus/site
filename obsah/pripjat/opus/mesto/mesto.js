@@ -4,9 +4,10 @@ import * as T from '../../../lib/three-0.160/three.module.min.js';
 import {mu,ZEM,teren,latka,Dily} from './latky.js';
 import {postavBudovy,uvnitr} from './budovy.js';
 import {postavZem,postavPloty} from './povrch.js';
-import {rozmisti,vyfot,postavPorost,borovice} from './porost.js';
+import {rozmisti,vyfot,postavPorost,nactiStromy,pripravStromy} from './porost.js';
 import {postavPamatky} from './pamatky.js';
 import {SNIMKY,MISTA2} from '../hra/pribeh.js';
+import {nastavModely} from '../domy/nabytek.js';
 import {MISTA_MESTA,stanoviste} from './mista.js';
 
 const CESTA=new URL('.',import.meta.url).href,{min,max,hypot,floor,abs}=Math;
@@ -18,9 +19,11 @@ async function pruhy(j){ // tři šedé pruhy pod sebou → jedna textura
   const o=await fetch(CESTA+j);if(!o.ok)throw new Error(j+' '+o.status);const b=await createImageBitmap(await o.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),n=b.width,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(n*n*4);
   for(let k=0;k<3;k++){x.drawImage(b,0,k*n,n,n,0,0,n,n);const d=x.getImageData(0,0,n,n).data;for(let i=0;i<n*n;i++)D[i*4+k]=d[i*4]}return {n,D}}
 const texM=({n,D})=>{const t=new T.DataTexture(D,n,n,T.RGBAFormat,T.UnsignedByteType);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};
-export const nactiMesto=()=>Promise.all([json('mesto.json.gz'),pruhy('maska.webp'),pruhy('porost.webp')]);
+export const nactiMesto=()=>Promise.all([json('mesto.json.gz'),pruhy('maska.webp'),pruhy('porost.webp'),nactiStromy(),nactiNabytek()]);
+// nábytek z Blenderu; když se nenačte, domy se zařídí jednoduššími skládanými tvary
+const nactiNabytek=async()=>{try{const o=await fetch(new URL('../domy/nabytek.bin.gz',import.meta.url));if(!o.ok)throw new Error('nabytek '+o.status);let b=await o.arrayBuffer();const u=new Uint8Array(b);if(u[0]===31&&u[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();nastavModely(b)}catch(e){console.warn(e)}};
 
-export function vytvorMesto(c,[data,maska,porost]){
+export function vytvorMesto(c,[data,maska,porost,stromy]){
   const {r,svet,Q,tx}=c,[sx,sz]=data.stred,R=data.r,ko=new T.Group();ko.name='mesto';
   // stezka z porostu do čtvrtého kanálu masky
   {const n=maska.n,m=porost.n;for(let j=0;j<n;j++)for(let i=0;i<n;i++)maska.D[(j*n+i)*4+3]=porost.D[((j*m/n|0)*m+(i*m/n|0))*4];
@@ -41,9 +44,10 @@ export function vytvorMesto(c,[data,maska,porost]){
   {const d=new Dily(),[a,b,z0,z1]=SCHODY,w=b-a,x=(a+b)/2;d.box(w,.9,1.2,0x9a968b,x,-.46,(z1-12.4)/2);for(let i=0;i<4;i++)d.box(w,.9,.3,0x9a968b,x,-.63-i*.172,z1-.15-i*.3);d.box(w+.5,.1,1.9,0x8f8b80,x,2.95,-13.3);const m=new T.Mesh(d.hotovo(),bud.materialKusy);m.castShadow=m.receiveShadow=true;m.name='schody';ko.add(m)}
 
   const seznam=rozmisti(data,{asf,des,dum,cst,les,vodaV,hash,mimo:(x,z)=>vyhled(x,z)||x>SKOLA[0]-2.2&&x<SKOLA[1]+2&&z>SKOLA[2]-2.2&&z<SKOLA[3]+2||pam.kruhy.some(([a,b,q])=>abs(a-x)<q+1.6&&abs(b-z)<q+1.6)});
-  c.stromy.push(borovice(c));
-  const foto=vyfot(r,c.stromy,tx,{vel:Q>1?[4096,2048]:[2048,1024]}),por=postavPorost({Q,foto,tx,plne:c.stromy.map(s=>s.plne),seznam});ko.add(por.sit,por.plneG,por.trava,por.kere);
-  for(const m of [zem,voda,ploty.sit,por.sit,por.trava,por.kere])m.renderOrder=3;pam.ko.traverse(m=>{m.renderOrder=3});for(const b of bud.bloky)for(const m of [b.dum,...b.drobne])m.renderOrder=3;
+  const druhy=pripravStromy(stromy,c);
+  const foto=vyfot(r,druhy,tx,{vel:Q?[4096,2048]:[2048,1024]}),por=postavPorost({Q,foto,tx,plne:druhy.map(s=>s.plne),seznam});ko.add(por.sit,por.plneG,por.trava,por.kere,por.padani);
+  // pořadí kreslení: domy → stromy → tráva → zem → obloha, ať se zakryté plochy nepočítají zbytečně
+  for(const [m,o] of [[ploty.sit,4],[por.sit,3.5],[por.kere,3.6],[por.trava,3.8],[zem,4.5],[voda,4.6]])m.renderOrder=o;por.plneG.traverse(m=>{m.renderOrder=3.4});pam.ko.traverse(m=>{m.renderOrder=3});for(const b of bud.bloky)for(const m of [b.dum,...b.drobne])m.renderOrder=3;
   svet.add(ko);
 
   // ---------- srážky ----------
@@ -72,7 +76,7 @@ export function vytvorMesto(c,[data,maska,porost]){
     mu.maDal.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(kD.projectionMatrix).multiply(kD.matrixWorldInverse);mu.uDal.value=1;return true}
 
   let venku=null;
-  const api={data,ko,znacne:data.znacne,strechy:bud.strechy,vyska,vytlac,vSkole,vDome,smiVen,povrch,vodaV,asf,des,dum,les,stinDal,seznam,porost:por,foto,uvnitr,
+  const api={data,ko,znacne:data.znacne,strechy:bud.strechy,materialKusy:bud.materialKusy,vyska,vytlac,vSkole,vDome,smiVen,povrch,vodaV,asf,des,dum,les,stinDal,seznam,porost:por,foto,uvnitr,
     get rok(){return mu.uRok.value},
     nastavRok(v){mu.uRok.value=v?1:0;pam.rok(!!v);por.hned();kdeD=null},
     // stíny od domů a stromů jen venku; uvnitř školy je světlo zapečené bez nich
@@ -81,6 +85,6 @@ export function vytvorMesto(c,[data,maska,porost]){
       mu.uOko.value.copy(oko);mu.uSlunce.value.copy(smer);mu.zen.value.copy(zen);mu.hor.value.copy(hor);mu.uSlJas.value.copy(sj);
       const zm=por.aktualizuj(oko.x,oko.z,mu.uRok.value>.5,vodaV);api.rezim(venkuJe);if(jas>0)stinDal(oko.x,oko.z,smer,jas);
       const vys=oko.y>12;for(const b of bud.bloky){const d=hypot(b.stred.x-oko.x,b.stred.z-oko.z)-b.R;for(const m of b.drobne)m.visible=d<(m.name==='balkony'?(vys?520:260):vys?300:140)}
-      por.trava.visible=por.kere.visible=oko.y<9;return zm},
+      por.trava.visible=por.kere.visible=oko.y<9;por.padani.visible=venkuJe&&oko.y<16&&mu.uRok.value<.5&&mu.uDum.value<0;return zm},
     zrus(){svet.remove(ko)}};
   return api}

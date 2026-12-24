@@ -1138,12 +1138,19 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/breathing.html",
         "nazev": "🫁 Dechové cvičení",
-        "popis": "Vedené dýchání s animací nádechu a výdechu na uklidnění",
+        "popis": "Klidné scény, které dýchají s tebou, šest technik a gong na konec",
         "stav": "beta",
         "tagy": [
           "relaxace",
           "stres",
-          "meditace"
+          "meditace",
+          "4-7-8",
+          "čtverec",
+          "koherentní dýchání",
+          "povzdech",
+          "usínání",
+          "leknín",
+          "polární záře"
         ]
       },
       {
@@ -4509,9 +4516,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/pripjat.html",
         "nazev": "🔦 Pripjať – opuštěná škola",
-        "popis": "3D Pripjať podle skutečné mapy: škola, celé město a příběhová hra",
+        "popis": "3D Pripjať podle skutečné mapy: průzkum, příběh i přežití se zombie",
         "stav": "vyvoj",
-        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka", "dozimetr", "plynové masky", "hra", "hádanky", "příběh", "adventura", "Poslední zvonění", "Šest snímků", "město", "ruské kolo", "mapa", "1986", "Opus", "Astra"]
+        "tagy": ["Černobyl", "Pripjať", "škola", "baterka", "bazén", "světlo", "stíny", "light tracking", "3D", "three.js", "procházka", "dozimetr", "plynové masky", "hra", "hádanky", "příběh", "adventura", "Poslední zvonění", "Šest snímků", "Zpáteční cesta", "batoh", "zbraně", "přežití", "survival", "zombie", "nemrtví", "město", "ruské kolo", "mapa", "1986", "Opus", "Astra"]
       },
       {
         "soubor": "obsah/ostruvek.html",
@@ -4953,15 +4960,56 @@ const KATALOG_SEKCE = [
     ]
   },
   {
+    "nazev": "🧘 Relaxační hry",
+    "skupina": "hry",
+    "polozky": [
+      {
+        "soubor": "obsah/zen.html",
+        "nazev": "🪨 Zenová zahrada",
+        "popis": "Hrabej písek mezi kameny, stav lucerny a sleduj světlo",
+        "stav": "vyvoj",
+        "tagy": ["relax", "relaxace", "zen", "karesansui", "japonská zahrada", "písek", "hrábě", "kameny", "sakura", "meditace", "uklidnění", "bez cíle"]
+      },
+      {
+        "soubor": "obsah/koi.html",
+        "nazev": "🎏 Rybníček s koi",
+        "popis": "Krm koi, nech je připlavat k ruce a sbírej variety",
+        "stav": "vyvoj",
+        "tagy": ["relax", "relaxace", "koi", "kapr", "ryby", "jezírko", "lekníny", "žába", "krmení", "voda", "déšť", "atlas", "bez cíle"]
+      },
+      {
+        "soubor": "obsah/mestecko.html",
+        "nazev": "🏘️ Městečko na vodě",
+        "popis": "Klepnutím stav domky nad mořem, okna a střechy se doplní",
+        "stav": "vyvoj",
+        "tagy": ["relax", "relaxace", "stavění", "město", "domky", "ostrov", "3D", "benátky", "kanály", "přístav", "kreativní", "bez cíle", "sníh"]
+      },
+      {
+        "soubor": "obsah/zvonkohra.html",
+        "nazev": "🎐 Zvonkohra z kapek",
+        "popis": "Kapky padají na destičky a z rozmístění vzniká hudba",
+        "stav": "vyvoj",
+        "tagy": ["relax", "relaxace", "hudba", "kapky", "zvonky", "marimba", "melodie", "rytmus", "skládání hudby", "fyzika", "kreativní", "bez cíle"]
+      },
+      {
+        "soubor": "obsah/mahjong.html",
+        "nazev": "🀄 Mahjong pasiáns",
+        "popis": "Vybírej stejné kameny, každý stůl má řešení a čas neběží",
+        "stav": "vyvoj",
+        "tagy": ["mahjong", "madžong", "relax", "relaxace", "pasiáns", "kameny", "páry", "solitér", "želva", "denní výzva", "logika"]
+      }
+    ]
+  },
+  {
     "nazev": "🏝️ Tropické ostrovy",
     "skupina": "hry",
     "polozky": [
       {
         "soubor": "obsah/karibik.html",
         "nazev": "🏴‍☠️ Tajemství Karibiku",
-        "popis": "Klidná výprava souostrovím: objevuj ostrovy a sbírej",
+        "popis": "Klidná plavba pod mraky: objevuj ostrovy, delfíny i poklad",
         "stav": "beta",
-        "tagy": ["piráti", "poklad", "karibik", "ostrovy", "plachetnice", "mapa", "mlha", "rybaření", "explorace", "hádanka", "denní výprava"]
+        "tagy": ["piráti", "poklad", "karibik", "ostrovy", "plachetnice", "mapa", "mlha", "rybaření", "explorace", "hádanka", "denní výprava", "klidný režim", "delfíni", "velryba", "stará mapa"]
       },
       {
         "soubor": "obsah/trosecnici.html",
@@ -4980,9 +5028,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/rybar.html",
         "nazev": "🎣 Tropický rybář",
-        "popis": "Lov ryb z mola i nad hlubinou, prodej a sbírej druhy",
+        "popis": "Klidné rybaření z mola, u útesu i nad hlubinou, s atlasem druhů",
         "stav": "beta",
-        "tagy": ["rybaření", "ryby", "rybář", "moře", "molo", "útes", "návnada", "atlas ryb", "relax", "tropy"]
+        "tagy": ["rybaření", "ryby", "rybář", "moře", "molo", "útes", "návnada", "atlas ryb", "relax", "tropy", "klidný režim", "chyť a pusť", "želva", "delfíni", "velryba", "podmořský svět", "korály"]
       },
       {
         "soubor": "obsah/obchodnik.html",
@@ -4994,16 +5042,16 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/laguna.html",
         "nazev": "🐠 Laguna",
-        "popis": "Potápěj se v laguně a fotografuj ryby do atlasu",
+        "popis": "Potápění s fotoaparátem: 50 druhů, atlas a album vlastních snímků",
         "stav": "beta",
-        "tagy": ["potápění", "šnorchlování", "ryby", "korály", "fotografie", "atlas", "podmořský svět", "relax", "moře", "mangrovy", "modrá díra", "pixel art"]
+        "tagy": ["potápění", "šnorchlování", "ryby", "korály", "fotografie", "atlas", "podmořský svět", "relax", "moře", "mangrovy", "modrá díra", "pixel art", "klidný režim", "album", "velryba"]
       },
       {
         "soubor": "obsah/zapad_slunce.html",
         "nazev": "🌅 Západ slunce",
-        "popis": "Relaxační západ slunce se zvuky moře a dýcháním",
+        "popis": "Západ slunce s ohníčkem, lampiony, zvuky moře a dýcháním",
         "stav": "beta",
-        "tagy": ["relax", "relaxace", "západ slunce", "východ slunce", "úsvit", "bouřka", "delfíni", "pláž", "molo", "útes", "plachetnice", "mangrovy", "laguna", "moře", "vlny", "palmy", "hvězdy", "dýchání", "zvuky přírody", "usínání", "karibik", "zelený záblesk", "bioluminiscence"]
+        "tagy": ["relax", "relaxace", "západ slunce", "východ slunce", "úsvit", "bouřka", "delfíni", "pláž", "molo", "útes", "plachetnice", "mangrovy", "laguna", "moře", "vlny", "palmy", "hvězdy", "dýchání", "zvuky přírody", "usínání", "karibik", "zelený záblesk", "bioluminiscence", "ohníček", "lampiony", "padající hvězda"]
       },
       {
         "soubor": "obsah/kostky.html",
@@ -5078,16 +5126,16 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/zelvy.html",
         "nazev": "🐢 Želví pláž",
-        "popis": "Doveď vylíhlá želvátka v noci bezpečně do moře",
+        "popis": "Doprovoď želví mláďata noční pláží do moře",
         "stav": "beta",
-        "tagy": ["želvy", "mořské želvy", "pláž", "noc", "příroda", "ochrana přírody", "světelné znečištění", "pixel art", "relax", "deník", "denní výzva"]
+        "tagy": ["želvy", "mořské želvy", "pláž", "noc", "příroda", "ochrana přírody", "světelné znečištění", "pixel art", "relax", "deník", "denní výzva", "klid", "hvězdy", "Mléčná dráha", "plankton", "pozorování"]
       },
       {
         "soubor": "obsah/plaz.html",
         "nazev": "🐚 Plážový sběratel",
-        "popis": "Sbírej mušle při odlivu a dopiš atlas pláže v pixel artu",
+        "popis": "Toulej se po pláži, sbírej mušle a skládej si z nich polici",
         "stav": "beta",
-        "tagy": ["pláž", "mušle", "sběratelství", "příliv", "odliv", "Měsíc", "pixel art", "relax", "atlas", "příroda", "denní výzva"]
+        "tagy": ["pláž", "mušle", "sběratelství", "příliv", "odliv", "Měsíc", "pixel art", "relax", "atlas", "příroda", "denní výzva", "klid", "police", "pohlednice"]
       },
       {
         "soubor": "obsah/zivly.html",
@@ -5778,7 +5826,7 @@ const KATALOG_SEKCE = [
         "popis": "Akční a humorné povídky z Ostravy roku 2075, ke čtení i poslechu",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "Osmdesát devět lidí", "budoucnost", "Svět, který tě zná"]
+        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "Osmdesát devět lidí", "Vrána k vráně", "Chodil včas", "Slíva už tu byl", "Jak se má maminka", "Valná hromada", "Loupež podle předpisů", "budoucnost", "Svět, který tě zná"]
       }
     ]
   },

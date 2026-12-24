@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🪨 Zenová zahrada</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="relax/relax.css">
+<script src="relax/relax.js"></script>
+<style>
+.rx-scena{background:#1c1009}
+#vrch{pointer-events:none}
+@media (max-width:1330px){#naradi .txt{display:none}}
+#gl{cursor:none}
+#gl.ruka{cursor:grab}#gl.ruka.drzi{cursor:grabbing}
+.zbozi{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.relax .zbozi button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;white-space:normal;font-size:.76rem;line-height:1.2;text-align:center}
+.zbozi canvas{position:static;width:64px;height:64px}
+#nPridat{width:min(380px,calc(100vw - 16px))}
+.ulozene{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.ulozene>div{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center}
+.ulozene img{width:72px;height:45px;object-fit:cover;border-radius:5px;display:block}
+.ulozene .tl{overflow:hidden;text-overflow:ellipsis;text-align:left}
+#uprava{position:absolute;display:flex;gap:4px;transform:translate(-50%,0);background:rgba(18,16,14,.78);border-radius:20px;padding:5px;z-index:12}
+#uprava[hidden]{display:none}
+#uprava button,#plovouci button{border:0;background:transparent;color:#fff;font:inherit;font-size:1.02rem;min-width:38px;height:38px;border-radius:19px;cursor:pointer}
+#uprava button:hover,#plovouci button:hover{background:rgba(255,255,255,.18)}
+#plovouci{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:4px;background:rgba(18,16,14,.6);border-radius:22px;padding:4px;z-index:12;transition:opacity .6s}
+body.rx-jen .rx-hlaska{bottom:76px}
+body.rx-jen #plovouci{display:flex}body.rx-necinny #plovouci{opacity:0}
+#plovouci button[aria-pressed=true]{background:rgba(255,255,255,.26)}
+#uprava button:focus-visible,#plovouci button:focus-visible{outline:2px solid #ffd9a0}
+#bezGl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:#f3e9da;line-height:1.5}
+#bezGl[hidden]{display:none}
+</style>
+</head>
+<body class="relax">
+<header class="lista zalomit" id="lista">
+  <h1>🪨 Zenová zahrada</h1>
+  <div class="skup"><span class="skup-nazev">Nářadí</span><div class="skup-tl" id="naradi">
+    <button class="tl" data-n="hrabe" title="Hrabat písek (1)">🎋 <span class="txt">Hrábě</span></button>
+    <button class="tl" data-n="prst" title="Kreslit prstem (2)">☝️ <span class="txt">Prst</span></button>
+    <button class="tl" data-n="kruhy" title="Kruhy kolem kamene nebo místa, kam klepneš (3)">🎯 <span class="txt">Kruhy</span></button>
+    <button class="tl" data-n="prkno" title="Uhladit písek (4)">➖ <span class="txt">Uhladit</span></button>
+    <button class="tl" data-n="ruka" title="Přesouvat kameny a rostliny (5)">✋ <span class="txt">Přesouvat</span></button>
+    <button class="tl" id="bHrabe" title="Počet zubů, rozteč a hloubka brázd" aria-label="Nastavení hrabí">⚙️ ▾</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Zahrada</span><div class="skup-tl">
+    <button class="tl" id="bPridat">🪴 <span class="txt">Přidat</span> ▾</button>
+    <button class="tl" id="bZahradnik" title="Celý písek se pomalu uhrabe sám">🧑‍🌾 <span class="txt">Zahradník</span> ▾</button>
+    <button class="tl" id="bZahrady">🗂️ <span class="txt">Zahrady</span> ▾</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Nálada</span><div class="skup-tl">
+    <button class="tl" id="bSvetlo">🌅 <span class="txt">Světlo a počasí</span> ▾</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Krok</span><div class="skup-tl">
+    <button class="tl" id="bZpet" title="Vzít zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+    <button class="tl" id="bVpred" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+  </div></div>
+  <div class="vpravo">
+    <button class="tl" id="bZvuk"></button>
+    <button class="tl" id="bPomoc" title="Nápověda" aria-label="Nápověda">❓</button>
+    <button class="tl" id="bCela">⛶</button>
+  </div>
+</header>
+<main class="rx-scena" id="scena">
+  <canvas id="gl" tabindex="0" aria-label="Zahrada s pískem – hrabej tažením"></canvas>
+  <canvas id="vrch" aria-hidden="true"></canvas>
+  <div id="uprava" hidden role="toolbar" aria-label="Vybraný předmět">
+    <button data-u="vlevo" title="Otočit doleva" aria-label="Otočit doleva">⟲</button><button data-u="vpravo" title="Otočit doprava (kolečko myši)" aria-label="Otočit doprava">⟳</button>
+    <button data-u="mensi" title="Menší" aria-label="Menší">−</button><button data-u="vetsi" title="Větší" aria-label="Větší">+</button>
+    <button data-u="jiny" title="Jiný tvar" aria-label="Jiný tvar">🎲</button><button data-u="smaz" title="Odnést ze zahrady (Delete)" aria-label="Odnést">🗑️</button>
+  </div>
+  <div id="plovouci" role="toolbar" aria-label="Nářadí"><button data-n="hrabe" title="Hrábě">🎋</button><button data-n="prst" title="Prst">☝️</button><button data-n="kruhy" title="Kruhy">🎯</button><button data-n="prkno" title="Uhladit">➖</button><button data-n="ruka" title="Přesouvat">✋</button><button id="pZpet" title="Zpět">↶</button></div>
+  <div id="bezGl" hidden>Zahradu kreslí WebGL 2 a ten tenhle prohlížeč nemá zapnutý.<br>Zkus jiný prohlížeč nebo povol hardwarovou akceleraci v nastavení.</div>
+</main>
+
+<div id="nHrabe">
+  <h3>Hrábě</h3>
+  <div class="rx-tah"><span id="tZuby">Zubů: 7</span><input type="range" id="zuby" min="2" max="15" step="1" aria-label="Počet zubů"></div>
+  <div class="rx-tah"><span id="tRoztec">Rozteč brázd</span><input type="range" id="roztec" min="9" max="30" step="1" aria-label="Rozteč brázd"></div>
+  <div class="rx-tah"><span>Hloubka brázd</span><input type="range" id="hloubka" min="0.1" max="0.3" step="0.01" aria-label="Hloubka brázd"></div>
+  <label class="rx-volba"><input type="checkbox" id="rovne"><span>Rovné tahy (nebo drž Shift)</span></label>
+</div>
+<div id="nPridat"><h3>Co přibude do zahrady</h3><div class="zbozi" id="zbozi"></div></div>
+<div id="nZahradnik"><h3>Nechat uhrabat</h3><div class="svisle" id="vzory"></div><p>Klepnutím do písku práci hned dokončíš.</p></div>
+<div id="nZahrady">
+  <h3>Začít znovu</h3><div class="svisle" id="predlohy"></div>
+  <h3>Tvar zahrady</h3><div class="rada" id="tvary"></div>
+  <h3>Moje zahrady</h3><div class="rada"><button class="tl" id="bUloz">💾 Uložit tuhle</button><button class="tl" id="bObrazek">🖼️ Stáhnout obrázek</button></div>
+  <div class="ulozene" id="ulozene"></div>
+  <p>Rozdělaná zahrada se pamatuje sama.</p>
+</div>
+<div id="nSvetlo">
+  <h3>Doba</h3><div class="rada" id="doby"></div>
+  <div class="rx-tah"><span>Odkud svítí</span><input type="range" id="uhel" min="-180" max="180" step="1" aria-label="Směr světla"></div>
+  <h3>Ve vzduchu</h3><div class="rada" id="pocasi"></div>
+  <h3>Písek</h3><div class="rada" id="pisky"></div>
+</div>
+<div id="nPomoc">
+  <h3>Jak na to</h3>
+  <ul><li>Tažením <b>hrabeš</b>. Kde jsou kameny, hrábě je obejdou.</li><li>🎯 <b>Kruhy</b>: klepni na kámen a písek kolem se zvlní.</li><li>✋ <b>Přesouvat</b>: táhni předmět, kolečkem ho otočíš.</li><li>Nízké slunce (🌅 nebo 🌇) nejlíp ukáže brázdy, v 🌙 noci se rozsvítí lucerny.</li></ul>
+  <p>Kolečko nebo dva prsty přibližují, dva prsty (pravé tlačítko) posouvají.</p>
+  <p><kbd>1</kbd>–<kbd>5</kbd> nářadí · <kbd>[</kbd> <kbd>]</kbd> počet zubů · <kbd>Shift</kbd> rovně · <kbd>Ctrl</kbd>+<kbd>Z</kbd> zpět · <kbd>0</kbd> celá zahrada · <kbd>F</kbd> jen scéna · <kbd>M</kbd> zvuk</p>
+  <h3>Námět na dnešek</h3><p id="namet"></p>
+</div>
+<script src="zen/pisek.js"></script>
+<script src="zen/predmety.js"></script>
+<script src="zen/obraz.js"></script>
+<script src="zen/ui.js"></script>
+</body>
+</html>

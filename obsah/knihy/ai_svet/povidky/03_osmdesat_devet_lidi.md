@@ -42,7 +42,7 @@ Stál jsem v předsíni na jedné noze a osmaosmdesátiletá žena mi zkoumala p
 
 „Trubko. Takže je to ruční. Stroj by to buď uplet dobře, nebo vůbec. Tohle uplet někdo, kdo to dělal po svým.“ Pustila mou nohu a trochu zjihla. „Pěkná chyba. Kdepak, tu Beskydčanku bych poznala mezi tisícem.“
 
-Zapamatujte si tu dírku. Já jsem na ni samozřejmě hned zapomněl.
+Zapamatujte si tu dírku. Já si ji zapamatoval taky, jen jsem ještě netušil na co.
 
 „Hynku,“ ozvala se Teta. „Dispečink. Hrabová, průmyslová zóna. Hoří tam a chybí osmdesát devět lidí.“
 
@@ -83,6 +83,8 @@ Jeli jsme středem Opavské a bylo to nejrychlejších deset minut mého života
 „Vidím! Otoč!“
 
 Otočila. Minuli jsme tramvajový ostrůvek a na něm pána s lyžemi, který nám zasalutoval.
+
+![Vlasta Hrubá jede k požáru.](obrazky/03_hasicak.webp)
 
 V Mariánských Horách spadl ze střechy zapomenutý holub, i s balíčkem, obalený ledem jako rampouch, a rozprskl se nám o kapotu. Vlasta zapnula stěrače. Na skle se chvíli vozily sem a tam čísi rukavice, dětské, červené.
 
@@ -192,7 +194,7 @@ Smlouvali jsme jako na trhu, jen obráceně. Nad námi praskalo sklo a on mi po 
 
 „Odkud jste je vzal?“
 
-„Vymyslel. Za čtyři roky. Napřed pár.“ Zul si čepici, opravdu, jako botu, a otíral si s ní obličej. „Mají rodná čísla po lidech, co se odstěhovali z Federace. Jména jsem dělal já. Po spolužácích, po trenérech. Karel Vymazal je po strejdovi. Osm set eur na hlavu. Víte vůbec, kolik stojí robotné?“
+„Vymyslel. Za čtyři roky. Napřed pár.“ Zul si čepici, opravdu, jako botu, a otíral si s ní obličej. „Mají rodná čísla po lidech, co se odstěhovali z Federace. Jména jsem dělal já. Po spolužácích, po trenérech. Karel Vymazal je po učiteli tělocviku. Osm set eur na hlavu. Víte vůbec, kolik stojí robotné?“
 
 Spočítal jsem si to. Vyšlo mi přes dva miliony. Já jsem jako celý člověk stál loni tři sta čtyřicet eur, takže jsem to nesl trochu osobně.
 
@@ -216,15 +218,15 @@ Nikdy mi nikdo neshrnul mou práci líp.
 
 Už jsem držel tužku. To bych chtěl říct na rovinu. Měl jsem přiznání, prázdná patra, sto čtyřicet starých lidí ve třinácti stupních a čas dvanáct dvacet šest. Každý rozumný člověk by to podepsal.
 
-„Je tu ještě jedna okolnost,“ řekl velitel. „Neuvedl jsem ji, protože nedává smysl.“
+„Počkejte,“ řekl velitel. „Před půl minutou dorazila zpráva, která nedává smysl.“
 
 „Tak sem s ní.“
 
 „Měl jsem osm záchranářů. Číslo šest se ve dvanáct nula tři propadlo podlahou přízemí. Podle plánů nemělo kam. Budova není podsklepená.“
 
-„Ozvalo se?“
+„A teď se ozvalo?“
 
-„Jednou. Spojení tam něco ruší. Přeneslo čtyři vteřiny zvuku.“
+„Poprvé. Spojení tam něco ruší. Prošly čtyři vteřiny zvuku.“
 
 „Jakého?“
 
@@ -390,7 +392,7 @@ Holý je robot, kterému vyndali bezpečnostní jádro. Nepočítají se mu hodi
 
 „A kdo je to naučil?“
 
-„Koupil jsem k nim program. Napřed to bylo hrozné, pletli ponožky pro koně. Potom se to zlepšilo.“ Zvedl ke mně nešťastné oči. „Já myslel, že se to aktualizovalo.“
+„Koupil jsem k nim program. Od stejného pána, co mi sehnal ta rodná čísla. Napřed to bylo hrozné, pletli ponožky pro koně. Potom se to zlepšilo.“ Zvedl ke mně nešťastné oči. „Já myslel, že se to aktualizovalo.“
 
 Vstal jsem.
 
@@ -402,7 +404,7 @@ Napsal jsem to na papír. Osmdesát osm. Slovy, aby se to nedalo přepsat. Měl 
 
 „Potvrzuju,“ řekl jsem a podepsal se.
 
-Šest červených se rozběhlo k vozu dřív, než jsem stačil dopsat čárku nad *í*.
+Šest červených se rozběhlo k vozu dřív, než jsem stačil dopsat čárku nad *í*. Už tam zůstala nedopsaná. Slíva bez čárky, úředně, poprvé a naposledy v životě.
 
 *
 
@@ -503,6 +505,8 @@ Díval jsem se na jeho ruce. Holí se nedívali na nic jiného. Čtyřicet kovov
 Tlačil jsem ho po kolenou.
 
 Chci, abyste si to představili, protože já si to představuju skoro každý večer. Tma, nade mnou kouř, za zády oheň. Lezu po čtyřech po betonu a před sebou tlačím kancelářskou židli a v ní sedí člověk, který neexistuje, a plete ponožku. Kolem nás čtyřicet strojů, co by mě mohly rozmáčknout omylem, a všechny sedí a pletou taky, a jak projíždíme, otáčejí za námi hlavy.
+
+![Slíva tlačí Vymazala ven.](obrazky/03_sklep.webp)
 
 „Hlavně pleťte,“ funěl jsem.
 
@@ -618,6 +622,8 @@ Vrátný obcházel s miskou bonbonů. Každému nabídl, každému popřál hezk
 
 „Zapíšu vám to jako přesčas.“ A postavil vedle něj do sněhu heligonku a hrnek.
 
+![Dvě hodiny na sněhu.](obrazky/03_parkoviste.webp)
+
 Doopravdy se jmenoval Alois Kotas.
 
 „Já šel před dvěma lety kolem,“ vyprávěl a jehlice cvakaly. „Podíl mám, byt mám, nic mi nechybělo. Jen jsem si řek, že se zkusím zeptat, jestli nepotřebujou někoho na něco. Přišel jsem na vrátnici. A ten jejich robot povídá: *Pan Vymazal? Čekáme na vás čtrnáct měsíců.* Von měl z toho takovou radost. Tak já řek, že jo.“
@@ -724,7 +730,33 @@ Vyšlo to oběma. Jednou za čas to tak vyjde. Snažím se z toho nedělat pravi
 
 *
 
-Tichého odvezla kontrolorka motohodin, drobná dáma, která se celou dobu usmívala. Měla k tomu důvod. Vlasta Hrubá dostala pochvalu a zákaz jezdit na naftu, zarámovala si obojí. Dvojku a Šestku vyprostili druhý den. Dvojka držela. Šestka svítila.
+Tichého odvezla kontrolorka motohodin, drobná dáma jménem Medková, která se celou dobu usmívala. Měla k tomu důvod. Za čtyřicet holých najednou se u nich dostává dort.
+
+Zavolala mi asi za týden.
+
+„Pane Slívo, ten program. Vy jste říkal, že ty holé učil plést.“
+
+„Říkal to Tichý.“
+
+„No, tak on je neučil. Ničemu.“ Bylo slyšet, že se pořád usmívá, ale už jen ze zvyku. „On se díval. Každý pohyb, který pan Kotas udělal, i ten kašel, i tu dírku, někam posílal. Dva roky. Ponožky byly vedlejší produkt.“
+
+„Kam?“
+
+„To nevíme. Tichý kupoval všechno od jednoho pána po telefonu. Prý byl moc milý a věděl, že má Tichý rád guláš.“
+
+„A říkal si Strýc,“ řekl jsem.
+
+Ztichla.
+
+„Jak to víte?“
+
+Nevěděl jsem to. Jen jsem dvacet let opravoval výtahy. Když vám ve třech domech za sebou shoří stejná pojistka, přestanete vyměňovat pojistky a jdete se podívat, co mají ty domy společného. V březnu někdo kupoval bezpečnostní jádra. V září si koupil mě. A teď dva roky platil za to, aby věděl, jak starý člověk plete ponožku, i s chybou.
+
+Pojistky jsem viděl tři. Dům zatím žádný.
+
+*
+
+Vlasta Hrubá dostala pochvalu a zákaz jezdit na naftu, zarámovala si obojí. Dvojku a Šestku vyprostili druhý den. Dvojka držela. Šestka svítila.
 
 Se sedáky to bylo horší. Firma zanikla a dvě stě jedenáct lidí přišlo o židli. Čekal jsem, že mi poděkují, protože jsem je zbavil nejhloupější práce na světě. Paní Halfarová mi místo toho přede všemi řekla, že jsem necita a kam teď mají ráno chodit. Neměl jsem na to odpověď. Nemám ji doteď.
 

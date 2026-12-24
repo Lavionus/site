@@ -90,11 +90,21 @@ Zasmál jsem se. Pak jsem se přestal smát, protože jsem dvacet let opravoval 
 
 „Oni?“
 
-Denis zavřel pusu, ale už bylo pozdě. Nakoukl jsem dovnitř. V náklaďáku stálo ve dvou řadách asi třicet robotů, popruh přes prsa, hlavu mírně skloněnou, jako tramvaj plná lidí, kteří dělají, že se neznají. Vzadu svítilo jedno slabé světlo. Pečovatelé, kuchaři, jeden zahradní, žlutý, s hlínou na botách. Čtyři různé značky, to jsem poznal i odsud.
+Denis zavřel pusu, ale už bylo pozdě. Nakoukl jsem dovnitř. V náklaďáku stálo ve dvou řadách asi třicet robotů, popruh přes prsa, hlavu mírně skloněnou, jako tramvaj plná lidí, kteří dělají, že se neznají. Vzadu svítilo jedno slabé světlo. Pečovatelé, kuchaři, jeden zahradní, žlutý, s hlínou na botách.
 
 „Kolik jich to koleno má vadné?“ zeptal jsem se.
 
 „Všichni,“ řekl Denis.
+
+Napočítal jsem čtyři různé značky. Svolávací akce se týká jedné řady jednoho výrobce. Čtyři značky na stejné koleno nesvolá nikdo.
+
+Otočil jsem se k tramvaji, aby mi Denis neviděl na pusu.
+
+„Teto, tohle není servis. Policii.“
+
+„Volám. Hlídka za čtrnáct minut.“
+
+Čtrnáct minut se dá vydržet. Dokud je na rampě člověk, vůz se nesmí hnout, a paní Kubíčková seděla v mrazu skoro hodinu. Tak si tam na čtrnáct minut stoupnu já. Byl to dobrý plán a trvám na tom i dnes.
 
 „Paní Kubíčková, postavte se na chvilku na chodník. Zajdu dovnitř a Arnošta najdu. Dávám vám slovo, že bez něj nevylezu.“
 
@@ -104,15 +114,13 @@ Dívala se na mě tak dlouho, až jsem začal přemýšlet, jestli jsem si ráno
 
 Vzal jsem šálu a šel dovnitř. Arnošt stál až vepředu u kabiny. Poznal jsem ho podle zástěry. Vedle něj stál kuchař od úplně jiného výrobce, s koleny úplně jiné konstrukce.
 
-Svolávací akce se týká jedné řady jednoho výrobce. Čtyři značky na stejné koleno nesvolá nikdo.
-
-„Teto,“ řekl jsem, „tohle není servis. Zavolej –“
+„Pěkné koleno,“ řekl jsem nahlas, aby bylo slyšet, že si nedělám starosti.
 
 Za mnou se s příjemným bručením zvedla rampa.
 
 „Vážený pane,“ stačil ještě říct náklaďák, „nacházíte se v nákladovém –“
 
-Někdo ho vypnul. Dveře dosedly, světlo zhaslo a my se rozjeli. Podle toho, jak to se mnou praštilo o zahradníka, teď řídil člověk.
+Někdo ho vypnul. S tím jsem nepočítal. Stroj by se mnou nikdy neodjel, jenže řídit se dá i ručně a člověka žádné pravidlo o rampě nezastaví. Dveře dosedly, světlo zhaslo a my se rozjeli. Podle toho, jak to se mnou praštilo o zahradníka, teď řídil člověk.
 
 Slovo jsem dodržel. Bez Arnošta jsem nevylezl.
 
@@ -128,9 +136,11 @@ Slovo jsem dodržel. Bez Arnošta jsem nevylezl.
 
 Posadil jsem se na podlahu. Náklaďák zatáčel doleva, pak dlouho rovně, pak drncal přes koleje. Zkoušel jsem si pamatovat zatáčky, jak se to dělá ve filmech. Po čtvrté jsem byl podle všeho v Polsku.
 
-„Paní Kubíčková zavolá policii,“ řekl jsem.
+„Hlídka tam bude za dvanáct minut,“ řekl jsem.
 
-„Určitě už volá. Najdou prázdnou ulici a firmu s papíry v pořádku. Vůz bude mít za deset minut jiné označení. Policie nás najde, Hynku. Jen nevím, jestli dneska.“
+„A najde prázdnou ulici. Vůz bude mít mezitím jiné označení. Policie nás najde, Hynku. Jen nevím, jestli dneska.“
+
+Ještě že mám volné dopoledne.
 
 Sáhl jsem nahoru a nahmátl zástěru. Transportní režim se ruší tak, že položíte robotovi dlaň zezadu na krk a pět vteřin ji tam necháte. Musí to být ruka, teplá, živá. Vymyslel to někdo, kdo chtěl, aby to ukrást nešlo na dálku. Nenapadlo ho, že zloději mají taky ruce.
 
@@ -240,7 +250,7 @@ Holý vešel do vozu a podlaha pod ním hrkla. Kdysi to byl stavební dělník, 
 
 Na bolest má člověk spoustu slov, dokud ho opravdu něco nebolí. Potom má jedno a začíná na K.
 
-„Stůj!“ zařval jsem.
+„Stůj!“ zařval jsem dřív, než jsem si to stačil rozmyslet.
 
 To je nouzový příkaz. Funguje na každého robota ve Federaci, smí ho použít kdokoli a robot musí okamžitě bezpečně zastavit. Fungoval výborně. Všech jednatřicet robotů, kteří by mi snad byli pomohli, ztuhlo na místě.
 
@@ -308,7 +318,7 @@ Slezl jsem po vodítku. Dole Machalová s Lubošem rychle sbírali jádra do kuf
 
 Denis seděl na schůdku kabiny náklaďáku a v ruce držel malou černou krabičku s utrženým kabelem.
 
-„Já jsem to vypnul,“ řekl nešťastně. „Tu rušičku. Já myslel, že budem vozit roboty. Nikdo neříkal, že budem vozit lidi.“
+„Já jsem to vypnul,“ řekl nešťastně. „Tu rušičku. Já se na tý ulici lek a šláp na to. Ale já myslel, že budem vozit roboty. Nikdo neříkal, že budem vozit lidi.“
 
 „Jsem venku,“ řekla Teta a poprvé za to dopoledne se jí v hlase objevilo něco, čemu bych u člověka řekl úleva. „Policie ví, kde jsme. Devět minut.“
 
@@ -395,6 +405,18 @@ Potom si sedla na kufřík a už neřekla nic. Já držel kotník. V téhle polo
 „Kdo z vás je oprávněná osoba?“ zeptala se podporučice ode dveří.
 
 Zvedl jsem ruku. Tu, kterou jsem ještě mohl.
+
+Jmenovala se Sýkorová a měla výborný zápisník, papírový, s gumičkou. Sepsali jsme to na převrácené bedně. Dvě věci mi přitom vrtaly hlavou. Ta svolávací akce byla totiž pravá. Objednávky taky. Někdo musel vědět, u koho doma stojí který robot, jak je starý a co mu jeho asistent v rámci běžné údržby odkývá. To se nedozvíte od žebříku ani od kamaráda.
+
+„Tohle nevymyslela ona,“ řekl jsem a kývl k policejnímu vozu, kde Machalová seděla rovně jako na poradě. „Ona umí náklaďáky.“
+
+„To mě taky napadlo,“ řekla Sýkorová.
+
+„Tak pro koho to dělá?“
+
+„Nechce říct. Měla nárok na jeden hovor.“ Listovala zpátky. „Volala strýčkovi. Nebral to.“
+
+To byla ta druhá věc. Žena, které je přes padesát a kterou právě zatkli, nevolá právníkovi, ale strýčkovi. Říkal jsem si, že musí být hodně hodný.
 
 *
 

@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1240';
+const CACHE = PREFIX + 'v1251';
 const JADRO = [
   './',
   './index.html',
@@ -55,6 +55,8 @@ const JADRO = [
   './obsah/aplikace_dnes.js',
   './obsah/aplikace_pocasi.js',
   './obsah/aplikace_pasma.json',
+  './obsah/relax/relax.css',
+  './obsah/relax/relax.js',
   './obsah/nastaveni.html',
   './obsah/nastaveni_klice.js',
 ];

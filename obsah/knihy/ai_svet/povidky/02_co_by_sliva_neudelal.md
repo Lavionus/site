@@ -142,7 +142,7 @@ Rozvázala tašku a poprvé přede mnou otevřela tu knihu. Vypadala jako ze sta
 
 „Co říkám?“
 
-„To tu není. Tady jsou jenom peníze.“ Prst popojel doprava. „Prodán třetího září. Tři sta čtyřicet eur.“
+„To tu není. Tady jsou jenom peníze.“ Prst popojel doprava. „Prodán třetího září. Odběratel Strýc. Tři sta čtyřicet eur.“
 
 Chvíli jsem seděl a díval se na kolo cizího kočárku.
 
@@ -152,11 +152,27 @@ Chvíli jsem seděl a díval se na kolo cizího kočárku.
 
 „Za celého?“
 
-„Měli zrovna akci,“ řekla paní Tomanová a mně připadalo, že mě chce potěšit. „Tři za cenu dvou.“
+„Měl množstevní slevu,“ řekla paní Tomanová a mně připadalo, že mě chce potěšit. „Bral tři za cenu dvou.“
 
 ![Slíva se dozvídá, za kolik ho prodali.](obrazky/02_kocarkarna.webp)
 
 Tady bych chtěl zdůraznit, že ta matrace je výborná. Od března mě nebolí záda. Schválil jsem ten souhlas jedním palcem, ve dveřích, s botou v ruce, a stálo tam, že mi pomůže líp vstávat. Pomohla. Půl roku jsem vstával bez nadávání.
+
+„Kdo je Strýc?“ zeptal jsem se.
+
+„Odběratel. Tak se hlásil v telefonu. Pan majitel si na něj dával pozor.“
+
+Dvě věci se mi nelíbily. Že jsem tu slovo *strýc* neslyšel letos poprvé. A to datum.
+
+„Teto, kdy mě dispečink určil na dnešek?“
+
+„Včera v šest večer.“
+
+„A prodali mě třetího.“
+
+„Ano,“ řekla Teta pomalu. „To je o osm dní dřív. Mělo mě to napadnout první.“
+
+Někdo si mě tedy nekoupil kvůli paní Tomanové. Koupil si mě do zásoby.
 
 „Upozornila jsem tě na třetí odstavec,“ řekla Teta.
 
@@ -348,7 +364,21 @@ Pak mu ji dala.
 
 Béžového našla hlídka o půl hodiny později. Neseděl u zadního vchodu ani v garáži. Seděl i s tím mladým ve výtahové šachtě soudu, na plošině mezi prvním a druhým patrem. Měli to na osmdesát devět procent a čekali tam od rána. Prý se jen zeptal, jestli už jde Slíva, a když mu řekli, že Slíva připlul, chtěl to vidět písemně.
 
-Dohromady s matrací a s tou knihou to Dobré noci stačilo. Mě si soud předvolal jako poškozeného. Vyplnil jsem to rukou. V kolonce *výše škody* jsem se dlouho rozmýšlel a pak jsem napsal tři sta čtyřicet eur a do závorky *je to málo*.
+Dohromady s matrací a s tou knihou to Dobré noci stačilo. Jen jedno mi nesedělo a řekl jsem to podporučici Sýkorové, která přijela béžového vyzvednout a vůbec se nedivila, že mě vidí mokrého.
+
+„Ty tři na nás neposlala Dobrá noc.“
+
+„Jak to víte?“
+
+„Protože by mě nekupovala. Ta mě měla zadarmo.“ Vyždímal jsem si rukáv. „Tu knihu nechtěl prodavač. Chtěl ji zákazník. Je v ní, co všechno si koupil.“
+
+Zapsala si to. Potom si nalistovala něco na začátku zápisníku, na jaře, a dlouho se na to dívala.
+
+„Strýc,“ řekla.
+
+„Strýc,“ řekl jsem. „Měla byste s tou knihou být opatrná.“
+
+Mě si soud předvolal jako poškozeného. Vyplnil jsem to rukou. V kolonce *výše škody* jsem se dlouho rozmýšlel a pak jsem napsal tři sta čtyřicet eur a do závorky *je to málo*.
 
 Radim na mě čekal venku na schodech, v mokrých kraťasech, a jedl rohlík. Druhý mi podal. Byla v něm nějaká pomazánka a já do něj kousl dřív, než jsem se podíval.
 

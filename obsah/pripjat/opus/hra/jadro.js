@@ -1,5 +1,7 @@
 // Poslední zvonění – pravidla hry bez DOM a bez 3D, aby šla testovat v node (_test/pripjat_hra_test.js).
-import {UKOLY,VZPOMINKY,PISNICKA,KOD,VECI,UKOLY2,VZPOMINKY2,SNIMKY,KOD2,VECI2,FOTO} from './pribeh.js';
+import {UKOLY,VZPOMINKY,PISNICKA,KOD,VECI,UKOLY2,VZPOMINKY2,SNIMKY,KOD2,VECI2,FOTO,UKOLY3,VECI3,UKOLY4,VECI4} from './pribeh.js';
+import {novyBoj,oprav} from '../boj/pravidla.js';
+import {novePreziti,opravPreziti,tikPreziti,START} from './preziti.js';
 
 export const VERZE=1;
 export const NAST={
@@ -9,26 +11,29 @@ export const NAST={
   prah:.6, davkaKoef:.18,        // nad prahem [µSv/h] přibývá % denního limitu za sekundu
   zaraznaDavka:55,               // na tolik se srovná dávka po návratu z omdlení
   start2:10, konec2:17.6,        // 2. kapitola: město za světla
+  start3:13, konec3:19.2,        // 3. kapitola: končí za soumraku
 };
 export const OBTIZNOSTI=['klid','vyprava'];   // klid = bez dávky a bez vybíjení
 
-// Obsah podle kapitoly: 1 = škola, 2 = město
-export const ukoly=s=>s.kap===2?UKOLY2:UKOLY;
-export const vzpominky=s=>s.kap===2?VZPOMINKY2:VZPOMINKY;
-export const veci=s=>s.kap===2?VECI2:VECI;
+// Obsah podle kapitoly: 1 = škola, 2 = město, 3 = výprava domy, 4 = Přežití (hra/preziti.js)
+const KAP=k=>[1,2,3,4].includes(k)?k:1;
+export const ukoly=s=>s.kap===4?UKOLY4:s.kap===3?UKOLY3:s.kap===2?UKOLY2:UKOLY;
+export const vzpominky=s=>s.kap>=3?{}:s.kap===2?VZPOMINKY2:VZPOMINKY;
+export const veci=s=>s.kap===4?VECI4:s.kap===3?VECI3:s.kap===2?VECI2:VECI;
 
-export const novaHra=(obt='vyprava',kap=1)=>({v:VERZE,kap:kap===2?2:1,obt:OBTIZNOSTI.includes(obt)?obt:'vyprava',fakta:{},vzpominky:[],sebrane:[],foto:[],mista:[],nahradni:kap===2?2:0,baterie:100,davka:0,hodina:kap===2?NAST.start2:NAST.start,cas:0,zazvoneno:0,tony:[],rady:{},mapa:{},navraty:0,kde:null});
+const vybava4=()=>({...novyBoj(1+Math.floor(Math.random()*2147483000)),preziti:true,batoh:true,zbrane:['nuz'],ruka:'nuz',veci:{obvaz:1,voda:1,konzerva:1,latka:1}});
+export const novaHra=(obt='vyprava',kap=1)=>({v:VERZE,kap:KAP(kap),...(kap===3?{boj:novyBoj(1+Math.floor(Math.random()*2147483000))}:kap===4?{boj:vybava4(),pz:novePreziti()}:{}),obt:OBTIZNOSTI.includes(obt)?obt:'vyprava',fakta:{},vzpominky:[],sebrane:[],foto:[],mista:[],nahradni:kap===4?2:kap===3?1:kap===2?2:0,baterie:100,davka:0,hodina:kap===4?START:kap===3?NAST.start3:kap===2?NAST.start2:NAST.start,cas:0,zazvoneno:0,tony:[],rady:{},mapa:{},navraty:0,kde:null});
 
 export function nacti(text){                  // uložená hra; cokoli poškozeného se zahodí
   try{const s=typeof text==='string'?JSON.parse(text):text;if(!s||s.v!==VERZE||typeof s.fakta!=='object')return null;
-    const n={...novaHra(s.obt,s.kap),...s};n.kap=s.kap===2?2:1;for(const k of ['baterie','davka','hodina','cas','nahradni','zazvoneno','navraty'])if(!Number.isFinite(n[k]))return null;
+    const n={...novaHra(s.obt,s.kap),...s};n.kap=KAP(s.kap);if(n.kap>=3)n.boj=oprav(s.boj);else delete n.boj;if(n.kap===4){n.pz=opravPreziti(s.pz);n.boj.preziti=n.boj.batoh=true}else delete n.pz;for(const k of ['baterie','davka','hodina','cas','nahradni','zazvoneno','navraty'])if(!Number.isFinite(n[k]))return null;
     if(!Array.isArray(n.vzpominky)||!Array.isArray(n.sebrane))return null;n.vzpominky=n.vzpominky.filter(k=>k in vzpominky(n));n.foto=(Array.isArray(n.foto)?n.foto:[]).filter((q,i,l)=>q&&q.id in SNIMKY&&Number.isFinite(q.h)&&l.findIndex(w=>w?.id===q.id)===i);n.mista=(Array.isArray(n.mista)?n.mista:[]).filter(q=>typeof q==='string');if(!n.rady||typeof n.rady!=='object')n.rady={};if(!n.mapa||typeof n.mapa!=='object')n.mapa={};n.tony=[];return n}catch{return null}}
 
 export const ukol=s=>ukoly(s).find(u=>!s.fakta[u.fakt])||null;
 export const postup=s=>ukoly(s).filter(u=>s.fakta[u.fakt]).length;
 export const ma=(s,v)=>!!s.fakta[v];
 // Co je v kapse: věc zmizí, jakmile splnila účel
-export function kapsa(s){if(s.kap===2)return s.fakta.snimky?['dopis2','radek']:['dopis2'];const f=s.fakta,k=['dopis'];if(f.sesit)k.push('sesit');if(f.klic&&!f.mriz)k.push('klic');if(f.kolo&&!f.ventil)k.push('kolo');if(f.klicek&&!f.srdce)k.push('klicek');if(f.srdce){k.push('vzkaz');if(!f.nasazeno)k.push('srdce')}return k.filter(v=>v in VECI)}
+export function kapsa(s){if(s.kap===4)return ['vzkaz4','navod4'];if(s.kap===3)return s.fakta.batoh?['vzkaz3','navod']:['vzkaz3'];if(s.kap===2)return s.fakta.snimky?['dopis2','radek']:['dopis2'];const f=s.fakta,k=['dopis'];if(f.sesit)k.push('sesit');if(f.klic&&!f.mriz)k.push('klic');if(f.kolo&&!f.ventil)k.push('kolo');if(f.klicek&&!f.srdce)k.push('klicek');if(f.srdce){k.push('vzkaz');if(!f.nasazeno)k.push('srdce')}return k.filter(v=>v in VECI)}
 
 export function ton(s,n){s.tony.push(n);if(s.tony.length>PISNICKA.length)s.tony.shift();if(s.fakta.klic)return false;
   if(s.tony.length===PISNICKA.length&&s.tony.every((t,i)=>t===PISNICKA[i])){s.fakta.klic=true;return true}return false}
@@ -73,8 +78,8 @@ export function rada(s){const u=ukol(s);if(!u)return null;const n=Math.min(u.rad
 export const rady=s=>{const u=ukol(s);return u?u.rady.slice(0,s.rady[u.fakt]||0):[]};
 
 // Jeden krok času. Vrací seznam událostí pro zvuk a hlášky.
-export function tik(s,dt,{sviti=false,uroven=.24}={}){
-  const ud=[];if(s.fakta.konec)return ud;s.cas+=dt;s.hodina=Math.min(s.kap===2?NAST.konec2:NAST.konec,s.hodina+dt*NAST.zrychleni);
+export function tik(s,dt,{sviti=false,uroven=.24,beh=false}={}){
+  const ud=[];if(s.kap===4){s.cas+=dt;ud.push(...tikPreziti(s,dt,{beh}))}else{if(s.fakta.konec)return ud;s.cas+=dt;s.hodina=Math.min(s.kap===3?NAST.konec3:s.kap===2?NAST.konec2:NAST.konec,s.hodina+dt*NAST.zrychleni)}
   if(s.obt==='klid')return ud;
   if(sviti){const b=s.baterie;s.baterie=Math.max(0,b-dt*100/NAST.vydrz);if(b>20&&s.baterie<=20&&!s.nahradni)ud.push('slabaBaterie');
     if(s.baterie<=0){if(s.nahradni){s.nahradni--;s.baterie=100;ud.push('vymenaBaterie')}else if(b>0)ud.push('prazdnaBaterie')}}

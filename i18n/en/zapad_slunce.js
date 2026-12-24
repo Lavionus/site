@@ -85,4 +85,12 @@ I18N.pridej('en', {
   'Délka rána': 'Morning length',
   'Začít znovu od noci': 'Restart from night',
   'Zvuk se vypne za {m} min.': 'Sound stops in {m} min.',
+  'Zvuky se mění s místem i denní dobou: racci utichnou se soumrakem, po západu se ozvou žabky coquí a cvrčci, za svítání zpívají ptáci. Na molu a na lodi vrže dřevo a lana. Klepnutím na vodu uděláš kruhy, na ohniště ho zapálíš nebo uhasíš a na noční oblohu spadne hvězda.': 'The sounds change with the place and the time of day: gulls fall silent at dusk, coquí frogs and crickets start up after sunset, and birds sing at dawn. On the pier and the boat, wood and ropes creak. Tap the water to make ripples, tap the campfire to light it or put it out, and tap the night sky for a falling star.',
+  'Klávesy: 1–5 místo · R ráno/večer · P počasí · L lampion · mezerník čas · M zvuk · B dýchání · H skrýt · F celá obrazovka': 'Keys: 1–5 place · R morning/evening · P weather · L lantern · space time · M sound · B breathing · H hide · F full screen',
+  'Vypustit lampion přání (L)': 'Release a wish lantern (L)',
+  'Lampion': 'Lantern',
+  'Ohníček': 'Campfire',
+  'na pláži': 'on the beach',
+  'Něco si přej…': 'Make a wish…',
+  'Po setmění budou lampiony svítit víc': 'The lanterns will glow brighter after dark',
 });

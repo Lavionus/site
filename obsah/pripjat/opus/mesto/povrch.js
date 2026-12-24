@@ -8,28 +8,34 @@ vec4 M=vRam?texture2D(maska,mk):vec4(1.),O=vRam?texture2D(porost,mk):vec4(1.,.7,
 float a=(M.r-.502)*15.94,s=(M.g-.502)*15.94,dd=M.b*15.94,c=(M.a-.502)*15.94,les=O.g,vo=(O.b-.502)*63.75;
 vec4 n1=S1(p*.031),n2=S1(p*.17+.3),n3=S1(p*.83);float zub=(n2.r-.5)*1.5+(n3.r-.5)*.5;           // zarostlé, rozlámané kraje
 float k1=st*(.55+zub),A=smoothstep(.05+w,-.05-w,a+k1),S=smoothstep(.04+w,-.04-w,s+k1*.8)*(1.-A),C=smoothstep(.35,-.35,c+zub)*(1.-A)*(1.-S)*mix(1.,.4,uRok);
-// lesní půda: hlína, mech, spadané listí, tráva
-float blizko=1.-smoothstep(.02,.20,w);vec3 z1=texture2D(mapaZem,p*.25).rgb,z2=texture2D(mapaZem,p.yx*.071+.37).rgb;vec3 z=mix(z2,z1*.55+z2*.45,blizko)*vec3(.80,.76,.60);
-float tr=smoothstep(.42,.62,n1.g*.55+n2.g*.35+(1.-les)*.22);vec3 tv=mix(vec3(.105,.125,.040),vec3(.235,.205,.085),n2.b*.7+n1.r*.3)*(.55+.75*n3.b);z=mix(z,tv,tr*.72);
-z=mix(z,mix(vec3(.24,.23,.10),vec3(.28,.17,.055),n3.g)*(.6+.7*n3.b),les*(1.-tr)*.38);
-vec3 zR=mix(vec3(.085,.135,.040),vec3(.15,.19,.06),n2.b)*(.8+.4*n3.b);z=mix(z,zR,uRok*.85);
-vec3 b=z;gAO=1.-.42*les*st*(1.-A*.35);float vys=n3.b*.03;
-if(C>.003){vec3 h=vec3(.27,.225,.155)*(.55+.6*n3.b)*(.8+.4*n2.g);b=mix(b,h,C*.85);}
+// lesní půda: hrabanka, mech, tráva – fotografie zblízka i zdálky v jiném měřítku
+float blizko=1.-smoothstep(.02,.20,w);vec4 H1=FO(F_HRABANKA,p/2.3),T1=FO(F_TRAVA,p/2.7+.4);vec3 H2=FO(F_HRABANKA,p.yx/11.+.3).rgb,T2=FO(F_TRAVA,p.yx/13.+.7).rgb;vec4 Me=FO(F_MECH,p/.9);
+vec3 z=mix(H2,H1.rgb,.35+.5*blizko)*mix(vec3(.72,.66,.56),vec3(1.15,1.02,.80),n1.b);
+float tr=smoothstep(-.10,.10,(n1.g*.55+n2.g*.35+(1.-les)*.22)-.52+(T1.a-H1.a)*.12);vec3 tv=mix(T2,T1.rgb,.35+.5*blizko)*mix(vec3(.86,1.02,.70),vec3(1.45,1.22,.85),n2.b*.7+n1.r*.3);z=mix(z,tv,tr*.9);
+float mo=smoothstep(.0,.14,n1.r*.6+n2.b*.45-.60+(Me.a-.5)*.2)*(.35+.65*les);z=mix(z,Me.rgb*vec3(1.3,1.15,.95),mo*.85);
+vec3 zR=mix(vec3(.085,.135,.040),vec3(.15,.19,.06),n2.b)*(.8+.4*n3.b)*mix(1.,T1.a*2.,.5);z=mix(z,zR,uRok*.85);
+vec3 b=z;gAO=1.-.42*les*st*(1.-A*.35);float vys=mix(mix(H1.a*.030,T1.a*.034,tr),.012+Me.a*.03,mo)*st+n3.b*.02;
+if(C>.003){vec3 h=mix(vec3(.27,.225,.155),H1.rgb*1.9,.45*st)*(.55+.6*n3.b)*(.8+.4*n2.g);b=mix(b,h,C*.85);}
 if(S>.003){ // betonové dlaždice
   vec2 q=p/.5;vec2 id=floor(q),f=abs(fract(q)-.5);float sp=max(smoothstep(.455-w,.49,f.x),smoothstep(.455-w,.49,f.y))*(1.-smoothstep(.05,.2,w)),h=hash(id);
-  vec3 dl=vec3(.44,.425,.385)*(.72+.35*n2.g+.18*(h-.5)*(1.-smoothstep(.1,.5,w)))*(1.-.35*S2(p*.4).r*st);dl=mix(dl,mix(vec3(.055,.065,.02),vec3(.15,.16,.045),n3.b),st*max(sp*.85,smoothstep(.52,.70,n1.r*.5+n2.r*.5)*.8));dl*=1.-.4*sp*uRok;
-  b=mix(b,dl,S);vys=mix(vys,-.012*sp+.01*(h-.5),S);}
+  vec4 Be=FO(F_BETON,p/2.1);vec3 dl=mix(vec3(.44,.425,.385)*(.72+.35*n2.g),Be.rgb*1.12*vec3(1.02,1.,.94),.75*st)*(1.+.20*(h-.5)*(1.-smoothstep(.1,.5,w)));dl=mix(dl,mix(Me.rgb,T1.rgb*1.2,n3.b),st*max(sp*.92,smoothstep(.0,.12,n1.r*.5+n2.r*.5-.58+(Me.a-.5)*.25)*.95));dl*=1.-.4*sp*uRok;
+  b=mix(b,dl,S);dl=mix(dl,H1.rgb*1.5,st*les*smoothstep(.62,.74,H1.a*.8+n2.g*.35)*.9);vys=mix(vys,-.010*sp*(1.-smoothstep(.006,.03,w))+.006*(h-.5)+Be.a*.003,S);}
 if(A>.003){ // asfalt: záplaty, praskliny s mechem, listí
-  vec3 as=mix(vec3(.105,.103,.100),vec3(.185,.18,.17),n2.g*.55+n1.g*.45)*(.82+.35*n3.b);float pr=smoothstep(.10,.55,S2(p*.13).r)+.7*smoothstep(.2,.7,S2(p*.41+.3).r)*blizko;
-  as=mix(as,mix(vec3(.05,.06,.018),vec3(.14,.15,.04),n3.b),clamp(pr*st,0.,1.)*.85);float me=smoothstep(.52,.72,n1.r*.45+n2.r*.55+.22*exp(-max(0.,-a)*1.2))*st;as=mix(as,mix(vec3(.06,.07,.022),vec3(.17,.155,.055),n3.g),me*.8);
-  as=mix(as,vec3(.27,.18,.07)*(.6+.7*n3.b),st*smoothstep(.60,.72,n3.r*.5+n2.g*.5)*.5*les);b=mix(b,as*mix(1.,.85,uRok),A);gAO=mix(gAO,1.-.25*les*st,A);}
+  vec4 Af=FO(F_ASFALT,p/2.6);float zap=smoothstep(.48,.52,S1(p*.061+.27).b);vec3 as=mix(vec3(.13,.128,.124)*(.82+.35*n3.b),Af.rgb*mix(vec3(.95),vec3(1.45,1.42,1.36),n1.g*.7+n2.g*.3)*mix(1.,.82,zap),mix(.5,1.,st));
+  float pr=(smoothstep(.10,.55,S2(p*.13).r)+.7*smoothstep(.2,.7,S2(p*.41+.3).r)*blizko)*st;as=mix(as,mix(Me.rgb,T1.rgb,n3.b)*1.1,clamp(pr,0.,1.)*.9);
+  float me=smoothstep(.0,.14,n1.r*.45+n2.r*.55+.22*exp(-max(0.,-a)*1.2)-.62+(Me.a-.5)*.25)*st;as=mix(as,mix(Me.rgb*1.1,T1.rgb*1.25,n3.g),me*.92);
+  float li=st*smoothstep(.60,.72,H1.a*.75+n2.g*.4-.10*(1.-les));as=mix(as,H1.rgb*vec3(2.1,1.75,1.1),li*.92);vys=mix(vys,Af.a*.006-pr*.01+me*Me.a*.02+li*.006,A);
+  b=mix(b,as*mix(1.,.85,uRok),A);gAO=mix(gAO,1.-.25*les*st,A);}
 {float ob=smoothstep(.13+w,.10,abs(a+.02-.10))*(1.-smoothstep(.1,.5,w))*step(k1,.62);b=mix(b,vec3(.42,.41,.38)*(.6+.5*n3.b),ob*.8*mix(.8,1.,uRok));}  // obrubník
 float ka=smoothstep(.635,.665,S1(p*.043+.13).g+.03*n2.g)*st*max(A,S*.6);                     // kaluže
 gAO*=mix(.5,1.,smoothstep(0.,2.6,dd));
 if(vo<9.){float bl=smoothstep(3.,-2.,vo);b=mix(b,vec3(.105,.095,.060)*(.7+.5*n3.b),bl);A*=1.-bl;}
-gN=normalize(vec3(-dFdx(0.),1.,0.)+vec3(S1(p*1.1).r-.5,0.,S1(p*1.1+.5).r-.5)*blizko*mix(.75,.22,max(A,S))*(1.-ka)+(vNorm-vec3(0.,1.,0.)));
+gN=normalize(vNorm);
+#if KVALITA>0
+relief(vys*(1.-ka)*1.4,w*.35);
+#endif
 if(ka>.01){vec3 D=normalize(vSvet-cameraPosition),R=reflect(D,normalize(vec3(0.,1.,0.)+.012*vec3(sin(p.x*21.+uCas),0.,cos(p.y*19.+uCas))));float kr=smoothstep(.16,.5,R.y+.25*(S1(R.xz*.8+p*.004).g-.5)-.10*les);gEm+=mix(vec3(.05,.06,.03)*okoli,obloha(R),kr)*(.03+.8*pow(1.-max(0.,-D.y),4.))*ka;b*=1.-.55*ka;}
-{vec3 ko=mix(vec3(.105,.105,.035),vec3(.185,.135,.045),n1.g)*(.55+.7*n2.g);b=mix(b,ko,smoothstep(.35,1.6,w)*les*smoothstep(.0,3.,min(a,min(s,dd)))*(1.-smoothstep(0.,-4.,vo)*0.)*step(0.,vo)*st);if(!vRam)b=mix(b,ko,smoothstep(.1,.6,w)*st);}  // z výšky a z dálky koruny
+{vec3 ko=mix(vec3(.075,.095,.032),vec3(.185,.130,.045),smoothstep(.35,.65,n1.g*.6+n2.r*.4))*(.45+.9*n2.g);b=mix(b,ko,smoothstep(.35,1.6,w)*les*smoothstep(.0,3.,min(a,min(s,dd)))*(1.-smoothstep(0.,-4.,vo)*0.)*step(0.,vo)*st);if(!vRam)b=mix(b,ko,smoothstep(.1,.6,w)*st);}  // z výšky a z dálky koruny
 diffuseColor.rgb=b;`;
 
 export function postavZem(data,{Q,tx,vodaV,skola=[-8.4,20.35,-12.4,12.4]}){
@@ -41,7 +47,7 @@ export function postavZem(data,{Q,tx,vodaV,skola=[-8.4,20.35,-12.4,12.4]}){
   for(let j=0;j<Z.length-1;j++)for(let i=0;i<X.length-1;i++){const x0=X[i],x1=X[i+1],z0=Z[j],z1=Z[j+1];if(x0>=skola[0]-.01&&x1<=skola[1]+.01&&z0>=skola[2]-.01&&z1<=skola[3]+.01)continue;
     const mala=x1-x0<=K+1&&z1-z0<=K+1;let nej=99;if(mala)for(let a=0;a<=4;a++)for(let b=0;b<=4;b++)nej=Math.min(nej,vodaV(x0+(x1-x0)*a/4,z0+(z1-z0)*b/4));deska(x0,x1,z0,z1,mala&&nej<22?14:1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);
-  const m=new T.Mesh(g,latka('zem',{kvalita:Q,pars:'uniform sampler2D mapaZem;',uni:{mapaZem:{value:tx.zem}},telo:ZEM_T}));m.receiveShadow=true;m.name='zem';m.frustumCulled=false;
+  const m=new T.Mesh(g,latka('zem',{kvalita:Q,telo:ZEM_T}));m.receiveShadow=true;m.name='zem';m.frustumCulled=false;
   // voda zátoky a jezera
   const Pv=[],Iv=[];for(const l of data.voda){const v=[];for(let i=0;i<l.length;i+=2)v.push(new T.Vector2(l[i]/10,l[i+1]/10));if(Math.abs(T.ShapeUtils.area(v))<1500)continue;const i0=Pv.length/3;for(const q of v)Pv.push(q.x,VODA,q.y);for(const [a,b,c] of T.ShapeUtils.triangulateShape(v,[]))Iv.push(i0+a,i0+c,i0+b)}
   const gv=new T.BufferGeometry();gv.setAttribute('position',new T.Float32BufferAttribute(Pv,3));gv.setAttribute('normal',new T.Float32BufferAttribute(Pv.map((_,i)=>i%3===1?1:0),3));gv.setIndex(Iv);

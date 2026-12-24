@@ -1,14 +1,15 @@
 // Pripjať (Opus 5.6) – domy podle půdorysů a počtu podlaží z OpenStreetMap. Fasády počítá shader: okna mají hloubku,
 // za rozbitou tabulkou je vidět pokoj. Druh: 0 bytový dům, 1 škola a úřad, 2 obchod, 3 průmysl, 4 garáž a trafo, 5 přístřešek, 6 skleník, 7 nedostavěno, 8 velké sklo, 9 střecha, 10 holá zeď
 import * as T from '../../../lib/three-0.160/three.module.min.js';
-import {latka,mx,Dily,nahoda,omsely,ZEM} from './latky.js';
+import {latka,mu,mx,Dily,nahoda,omsely,ZEM} from './latky.js';
+import {naBody,uvnitr,semeno,VELKE} from './pudorys.js';
 
 const FASADA=`
-vec4 A=vA,B=vB;float d=B.x,sd=B.y,u=A.x,v=A.y,W=A.z,H=A.w,N0=mod(B.z,100.);
+vec4 A=vA,B=vB;{float bi=floor((B.w+.5)/10.);B.w-=bi*10.;if(!gl_FrontFacing&&abs(bi-uDum)<.5)discard;}float d=B.x,sd=B.y,u=A.x,v=A.y,W=A.z,H=A.w,N0=mod(B.z,100.);
 float w=max(fwidth(u),fwidth(v));vec3 N=gN,Tn=vec3(-N.z,0.,N.x),D=normalize(vSvet-cameraPosition);
 vec4 n1=S1(vec2(u,v)*.11+sd*3.),n2=S1(vec2(u,v)*.63+sd);float stary=1.-uRok;
 if(d>8.5&&d<9.5){ // střecha
-  vec2 p=vSvet.xz;vec4 a=S1(p*.09),b=S1(p*.7);vec3 c=mix(vec3(.13,.125,.12),vec3(.24,.23,.21),a.g*.6+b.b*.4);float me=smoothstep(.45,.75,a.r*.6+b.g*.4)*stary;c=mix(c,mix(vec3(.07,.085,.025),vec3(.16,.15,.06),b.b),me);
+  vec2 p=vSvet.xz;vec4 a=S1(p*.09),b=S1(p*.7);vec4 Af=FP(F_ASFALT,p/3.1,b.g),Me=FO(F_MECH,p/1.1);vec3 c=mix(vec3(.13,.125,.12),vec3(.24,.23,.21),a.g*.6+b.b*.4);c=mix(c,Af.rgb*(1.1+.9*a.g),.7);c*=1.-.35*smoothstep(.47,.49,abs(fract(p.x)-.5))*(1.-smoothstep(.05,.25,w));float me=smoothstep(.0,.16,a.r*.6+b.g*.4-.56+(Me.a-.5)*.25)*stary;c=mix(c,mix(Me.rgb*1.2,FO(F_TRAVA,p/2.6).rgb*1.2,b.b),me);
   c*=1.-.4*S2(p*.21).r;diffuseColor.rgb=c;float ka=smoothstep(.62,.66,S1(p*.05+.4).g)*stary;gN=normalize(mix(gN+vec3(b.r-.5,0.,b.g-.5)*.25*(1.-ka),vec3(0.,1.,0.),ka));if(ka>.01){vec3 R=reflect(D,vec3(0.,1.,0.));gEm+=obloha(R)*ka*(.05+.6*pow(1.-max(0.,-D.y),4.));diffuseColor.rgb*=1.-.6*ka;}
 }else{
   vec3 bila=vec3(.60,.59,.54),zed;float kk=hash(vec2(sd*91.,2.));
@@ -30,7 +31,13 @@ if(d>8.5&&d<9.5){ // střecha
   float jem=1.-smoothstep(.006,.022,w);if(jem>.01&&d<2.5){vec2 q=abs(fract(vec2(u,v)/vec2(.12,.06))-.5);c*=1.-.22*jem*max(smoothstep(.44,.49,q.x),smoothstep(.40,.48,q.y));c*=1.+.12*jem*(hash(floor(vec2(u,v)/vec2(.12,.06)))-.5);}
   c*=1.+.10*(hash(vec2(ci,ri)+sd*31.)-.5);c*=1.-mix(.25,.55,stary)*spar;
   float te=S2(vec2(u*.23+sd*5.,v*.045+sd)).g,te2=S2(vec2(u*.9+sd*2.,v*.12)).g;c*=1.-stary*(.50*smoothstep(.5,.9,te)+.22*smoothstep(.45,.85,te2));c=mix(c,c*vec3(.80,.74,.62),stary*smoothstep(.45,.75,n1.g)*.6);
-  float op=smoothstep(.615,.655,n1.r*.72+n2.r*.28)*stary;c=mix(c,vec3(.30,.285,.255)*(.6+.6*n2.b),op);c*=1.-.35*S2(vec2(u,v)*.35).r*stary;
+  vec2 fp=vec2(u,v)+vec2(fract(sd*7.7)*9.+N.x*2.3,fract(sd*3.3)*5.);vec4 Fa=FP(F_FASADA,fp/3.4,n2.g);c*=mix(vec3(1.),Fa.rgb*2.45,.92*stary);   // skutečná omšelá omítka: šmouhy, praskliny, zatékání
+  float dz=clamp((n1.r*.66+n2.r*.34-.53)*3.4,0.,.95)*stary,tr=FO(F_NATER,fp/2.6).a,op=stary*smoothstep(dz-.02,dz-.05-w*.4,tr);vec4 Bo=FO(F_BETON,fp/2.4);c=mix(c*(1.+.16*smoothstep(dz+.10,dz,tr)*step(.02,dz)),Bo.rgb*vec3(.80,.76,.68),op*smoothstep(.30,.02,w));
+  if(ma){float pd=smoothstep(o.z-1.1,o.z-.02,fy)*step(fy,o.z),rh=min(abs(fx-o.x),abs(fx-o.y));c*=1.-stary*pd*(.38*exp(-rh*7.)+.30*smoothstep(.5,.75,S1(vec2(u*1.9+sd,v*.10)).g)*step(o.x,fx)*step(fx,o.y));}   // stružky pod parapety
+  #if KVALITA>0
+  relief((1.-op)*.003+Bo.a*op*.002-spar*.010,w);
+  #endif
+
   c=mix(c,vec3(.27,.265,.25)*(.75+.4*n2.b),smoothstep(zak-.1+w,zak-.14,v)*step(d,3.5)*.85);
   if(d>1.5&&d<2.5&&v>zak+N0*fh-.45)c=mix(c,mix(vec3(.10,.22,.34),vec3(.34,.16,.10),step(.5,kk)),.7*(1.-op));
   if(d>.5&&d<1.5&&fy<.8&&ri>=0.)c=mix(c,kk<.3?vec3(.20,.33,.42):kk<.55?vec3(.50,.40,.20):c,.55*(1.-op));
@@ -64,47 +71,48 @@ if(d>8.5&&d<9.5){ // střecha
         float vy=mix(1.,smoothstep(-.02,.22,o.w-g.y),.5);k*=vy;}
       c=mix(c,k,m);gEm+=em*m;}
   }
-  if(bre>0.){float li=S1(vec2(u,v)*2.7+sd).b,li2=S1(vec2(u,v)*.5).g;vec3 b=mix(vec3(.055,.072,.024),vec3(.125,.060,.030),smoothstep(.52,.74,li2)*.8);b=mix(b,vec3(.19,.15,.055),smoothstep(.55,.8,n1.b)*.5)*(.35+1.1*li);c=mix(c,b,bre);gEm*=1.-bre;gN=normalize(gN+(Tn*(S1(vec2(u,v)*1.9).r-.5)+vec3(0.,1.,0.)*(li-.45))*bre*1.3);}
+  if(bre>0.){float li=S1(vec2(u,v)*2.7+sd).b,li2=S1(vec2(u,v)*.083+sd*5.).g*.75+S1(vec2(v,u)*.31+sd).r*.25;vec3 b=mix(vec3(.085,.115,.036),vec3(.24,.075,.035),smoothstep(.46,.66,li2)*.9);b=mix(b,vec3(.27,.20,.065),smoothstep(.5,.75,n1.b)*.6)*(.45+1.3*li);b*=mix(1.,FO(F_HRABANKA,vec2(u,v)/1.5).g*7.+.15,1.-smoothstep(.03,.15,w));c=mix(c,b,bre);gEm*=1.-bre;gN=normalize(gN+(Tn*(S1(vec2(u,v)*1.9).r-.5)+vec3(0.,1.,0.)*(li-.45))*bre*1.3);}
   if(!gl_FrontFacing){c=vec3(.33,.32,.29)*(.7+.5*n2.g);gEm=vec3(0.);}
   diffuseColor.rgb=c;}
 `;
+const {max}=Math;
 const klic=(x,z)=>Math.floor(x/128)+','+Math.floor(z/128);
-export const naBody=r=>{const o=[];let x=0,z=0;for(let i=0;i<r.length;i+=2){x+=r[i];z+=r[i+1];o.push([x/10,z/10])}return o};
-export function uvnitr(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[e,f]=P[j];if((b>z)!==(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}return c}
-const VYS=[2.8,3.4,3.6,4.4,3.2,3.4,3.2,3.4];
+export {naBody,uvnitr};
 
 export function postavBudovy(data,{Q,uni={}}){
   const bloky=new Map(),usecky=[],strechy=[],nah=nahoda(4711),hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
   const blok=(x,z)=>{const k=klic(x,z);let b=bloky.get(k);if(!b)bloky.set(k,b={P:[],N:[],A:[],B:[],I:[],balk:[],vch:[],kus:new Dily()});return b};
   const stena=(b,x0,z0,x1,z1,y0,y1,nx,nz,A,B)=>{const i=b.P.length/3,W=Math.hypot(x1-x0,z1-z0);b.P.push(x0,ZEM+y0,z0,x1,ZEM+y0,z1,x1,ZEM+y1,z1,x0,ZEM+y1,z0);for(let k=0;k<4;k++){b.N.push(nx*127,0,nz*127);b.B.push(...B)}b.A.push(0,y0,W,A,W,y0,W,A,W,y1,W,A,0,y1,W,A);b.I.push(i,i+2,i+1,i,i+3,i+2)};
   data.budovy.forEach(([druh,pat,h10,z10,barva,sem,kruhy,odk,jmeno],bi)=>{
-    const H=h10/10,Z=z10/10,sd=(sem%97)/97+.003*(bi%7),K=kruhy.map(naBody),[cx,cz]=K[0].reduce((a,p)=>[a[0]+p[0]/K[0].length,a[1]+p[1]/K[0].length],[0,0]),b=blok(cx,cz);
+    const H=h10/10,Z=z10/10,sd=semeno(sem,bi),K=kruhy.map(naBody),[cx,cz]=K[0].reduce((a,p)=>[a[0]+p[0]/K[0].length,a[1]+p[1]/K[0].length],[0,0]),b=blok(cx,cz);
     if(!jmeno&&Math.max(...K[0].map(p=>Math.hypot(p[0]-cx,p[1]-cz)))<2.6&&(data.body.budka||[]).some(([a,c])=>Math.hypot(a/10-cx,c/10-cz)<1.6))return;   // obrys telefonní budky, model staví pamatky.js
-    const velke=['lazurnyj','energetik','obchod','jubilejni'].includes(jmeno)&&druh!==5;
+    const velke=VELKE.includes(jmeno)&&druh!==5;
     if(druh===5){ // přístřešek: deska na sloupech
       const y=Z+H;K.forEach(P=>P.forEach(([x0,z0],i)=>{const [x1,z1]=P[(i+1)%P.length],L=Math.hypot(x1-x0,z1-z0)||1,nx=(z1-z0)/L,nz=-(x1-x0)/L;stena(b,x0,z0,x1,z1,y-.4,y,nx,nz,y,[10,sd,1,0]);
         const n=Math.max(1,Math.round(L/5));for(let k=0;k<n;k++){const t=(k+.5)/n,x=x0+(x1-x0)*t-nx*.5,z=z0+(z1-z0)*t-nz*.5;b.kus.box(.28,y-.4,.28,0x97938a,x,ZEM+(y-.4)/2,z,Math.atan2(nx,nz));usecky.push([x-.16,z,x+.16,z],[x,z-.16,x,z+.16])}}));
       strecha(b,K,y,sd);strecha(b,K,y-.4,sd,true);return}
     K.forEach((P,ki)=>P.forEach(([x0,z0],i)=>{const o=odk[ki][i],[x1,z1]=P[(i+1)%P.length],L=Math.hypot(x1-x0,z1-z0);if(L<.03)return;if(!Z)usecky.push([x0,z0,x1,z1]);if(o<0)return;const nx=(z1-z0)/L,nz=-(x1-x0)/L,y0=Z+Math.max(0,o/10-.3);
-      stena(b,x0,z0,x1,z1,o?y0:Z?Z:-.4,H,nx,nz,H,[velke&&L>9?8:druh,sd,pat,barva]);
+      stena(b,x0,z0,x1,z1,o?y0:Z?Z:-.4,H,nx,nz,H,[velke&&L>9?8:druh,sd,pat,barva+10*bi]);
       if(druh===0&&L>15&&!o&&!Z){ // balkony a vchody
         const n=Math.max(1,Math.floor(L/3.2+.5)),bw=L/n,str=hash(bi,i),tx=(x1-x0)/L,tz=(z1-z0)/L,ry=Math.atan2(nx,nz),vzor=str<.5?[1,2]:[0,3],bal=K[0].length<14?str>.28:str>.4;
         for(let c=0;c<n;c++){const u=(c+.5)*bw,x=x0+tx*u,z=z0+tz*u;
           if(bal&&vzor.includes(c%4))for(let r=1;r<pat;r++){if(hash(bi*7+c,r+i)<.035)continue;b.balk.push([x,ZEM+1+r*2.8+.02,z,ry,hash(bi,c%4+r*0)])}
-          if(!bal&&c%5===2)b.vch.push([x,ZEM,z,ry]);}}}));
-    strecha(b,K,Z+H-(druh===4||Z?.02:.45),sd);const N=[];
+}}}));
+    strecha(b,K,Z+H-(druh===4||Z?.02:.45),sd,false,bi);const N=[];
     if(druh===0&&pat>=9&&!Z){const xs=K[0].map(p=>p[0]),zs=K[0].map(p=>p[1]),dl=Math.max(...xs)-Math.min(...xs)>Math.max(...zs)-Math.min(...zs),L=dl?Math.max(...xs)-Math.min(...xs):Math.max(...zs)-Math.min(...zs),n=Math.max(1,Math.round(L/24));
       for(let k=0;k<n;k++){const t=(k+.5)/n,x=dl?Math.min(...xs)+L*t:cx,z=dl?cz:Math.min(...zs)+L*t;if(![[3,2],[-3,2],[3,-2],[-3,-2]].every(([a,c])=>uvnitr(K[0],x+(dl?a:c),z+(dl?c:a))))continue;const a=dl?2.8:1.9,c=dl?1.9:2.8,y=H-.45,yh=H+2.3;N.push([[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]);
-        for(const [p,q,r,s,nx,nz] of [[x-a,z-c,x+a,z-c,0,-1],[x+a,z-c,x+a,z+c,1,0],[x+a,z+c,x-a,z+c,0,1],[x-a,z+c,x-a,z-c,-1,0]])stena(b,p,q,r,s,y,yh,nx,nz,yh,[10,sd,1,0]);strecha(b,[[[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]],yh,sd);b.kus.tyc([x+a*.6,ZEM+yh,z],[x+a*.6,ZEM+yh+2.6+hash(bi,k)*2,z],.03,0x55524c,4)}}
+        for(const [p,q,r,s,nx,nz] of [[x-a,z-c,x+a,z-c,0,-1],[x+a,z-c,x+a,z+c,1,0],[x+a,z+c,x-a,z+c,0,1],[x-a,z+c,x-a,z-c,-1,0]])stena(b,p,q,r,s,y,yh,nx,nz,yh,[10,sd,1,10*bi]);strecha(b,[[[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]],yh,sd,false,bi);b.kus.tyc([x+a*.6,ZEM+yh,z],[x+a*.6,ZEM+yh+2.6+hash(bi,k)*2,z],.03,0x55524c,4)}}
     if(!Z&&druh!==4)strechy.push({P:K[0],D:K.slice(1),N,y:ZEM+H-.45,jmeno,druh,pat,cx,cz});
   });
-  function strecha(b,K,y,sd,dolu=false){
+  function strecha(b,K,y,sd,dolu=false,bi=-1){
     const V=K.map(P=>P.map(p=>new T.Vector2(...p))),pl=V.flat(),I=T.ShapeUtils.triangulateShape(V[0],V.slice(1)),i0=b.P.length/3;
-    for(const p of pl){b.P.push(p.x,ZEM+y,p.y);b.N.push(0,dolu?-127:127,0);b.A.push(p.x,y,1,1);b.B.push(dolu?10:9,sd,1,0)}
+    for(const p of pl){b.P.push(p.x,ZEM+y,p.y);b.N.push(0,dolu?-127:127,0);b.A.push(p.x,y,1,1);b.B.push(dolu?10:9,sd,1,max(0,bi)*10)}
     for(const [a,c,d] of I){const A=pl[a],C=pl[c],D=pl[d],k=(C.x-A.x)*(D.y-A.y)-(C.y-A.y)*(D.x-A.x);b.I.push(...((k<0)!==dolu?[i0+a,i0+c,i0+d]:[i0+a,i0+d,i0+c]))}}
 
-  const m=latka('fasada',{kvalita:Q,dvoj:true,uni,vPars:'attribute vec4 aA,aB;varying vec4 vA,vB;',vTelo:'vA=aA;vB=aB;',pars:'varying vec4 vA,vB;',telo:FASADA});
-  const mk=latka('beton',{kvalita:Q,vertexColors:true,telo:omsely}),mb=latka('balkon',{kvalita:Q,vertexColors:true,telo:`vec3 b0=vColor.rgb;vec4 n=S1(vec2(vSvet.x+vSvet.z,vSvet.y)*.31),m=S1(vec2(vSvet.x+vSvet.z,vSvet.y)*1.7);float st=1.-uRok;
+  const m=latka('fasada',{kvalita:Q,dvoj:true,uni,vPars:'attribute vec4 aA,aB;varying vec4 vA,vB;',vTelo:'vA=aA;vB=aB;',pars:'varying vec4 vA,vB;uniform float uDum;',telo:FASADA});
+  // stínová mapa slunce i baterky vynechá dům, ve kterém hráč je: světlo do něj pouštějí okna vnitřku
+  const hl=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});hl.onBeforeCompile=s=>{s.uniforms.uDum=mu.uDum;s.vertexShader='attribute vec4 aB;varying float vBi;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBi=aB.w;');s.fragmentShader='varying float vBi;uniform float uDum;\n'+s.fragmentShader.replace('#include <map_fragment>','if(abs(floor((vBi+.5)/10.)-uDum)<.5)discard;\n#include <map_fragment>')};
+  const mk=latka('beton',{kvalita:Q,vertexColors:true,telo:omsely}),mb=latka('balkon',{kvalita:Q,vertexColors:true,telo:`vec3 b0=vColor.rgb;vec4 n=S1(vec2(vSvet.x+vSvet.z,vSvet.y)*.31),m=S1(vec2(vSvet.x+vSvet.z,vSvet.y)*1.7);float st=1.-uRok;b0*=mix(vec3(1.),FO(F_FASADA,naPlochu()/2.1).rgb*2.4,st);
     b0*=1.-st*.45*smoothstep(.45,.85,S2(vec2((vSvet.x+vSvet.z)*.7,vSvet.y*.2)).g);diffuseColor.rgb=mix(b0,vec3(.30,.28,.25)*(.6+.5*m.b),st*smoothstep(.56,.62,n.r*.6+m.r*.4));gAO=.9;`});
   // balkon: deska, plné zábradlí, boky
   const gb=(()=>{const d=new Dily();d.box(2.9,.13,1.1,0x9a968c,0,.06,.55).box(2.9,.86,.06,0xffffff,0,.66,1.07).box(.07,.95,1.05,0xb8b4a8,-1.43,.6,.52).box(.07,.95,1.05,0xb8b4a8,1.43,.6,.52);return d.hotovo()})();
@@ -113,7 +121,7 @@ export function postavBudovy(data,{Q,uni={}}){
   const vysl=[],pom=new T.Object3D(),col=new T.Color();
   for(const [k,b] of bloky){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.P,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b.N),3,true));g.setAttribute('aA',new T.Float32BufferAttribute(b.A,4));g.setAttribute('aB',new T.Float32BufferAttribute(b.B,4));g.setIndex(b.I);g.computeBoundingSphere();
-    const o={klic:k,dum:new T.Mesh(g,m),drobne:[]};o.dum.name='dum';
+    const o={klic:k,dum:new T.Mesh(g,m),drobne:[]};o.dum.name='dum';o.dum.customDepthMaterial=hl;
     if(b.kus.n){const q=new T.Mesh(b.kus.hotovo(),mk);q.name='kusy';o.drobne.push(q)}
     for(const [l,gg,mm,bar] of [[b.balk,gb,mb,1],[b.vch,gv,mk,0]])if(l.length){const q=new T.InstancedMesh(gg,mm,l.length);l.forEach(([x,y,z,ry,h],i)=>{pom.position.set(x,y,z);pom.rotation.y=ry;pom.updateMatrix();q.setMatrixAt(i,pom.matrix);if(bar)q.setColorAt(i,col.set(BB[Math.floor(h*BB.length)]))});q.computeBoundingSphere();q.name=bar?'balkony':'vchody';o.drobne.push(q)}
     o.stred=g.boundingSphere.center;o.R=g.boundingSphere.radius;vysl.push(o)}

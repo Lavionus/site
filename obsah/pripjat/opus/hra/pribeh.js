@@ -96,3 +96,49 @@ export const MISTA_VECI={
   v_bryle:[-6.93,.458,-1.9], v_kresba:[8.36,1.85,-8.36], v_trida:[15.2,.759,10.74], v_diplom:[8.32,1.55,6.6], v_rozhlas:[16.5,1.62,.19], v_hodiny:[0,5.6,11.85], v_lodka:[1.5,-2.5,-6.4], v_masky:[17.4,.5,-7.3],
   b1:[7.35,.458,-5.4], b2:[-6.75,0,-10.0], b3:[13.2,0,-10.9], b4:[9.0,0,9.9],
 };
+
+// ---------- 3. kapitola: Zpáteční cesta ----------
+export const UKOLY3=[
+  {fakt:'batoh',  text:'Najdi batoh v paneláku u školy',rady:['Dům stojí severozápadně od školy a na mapě je označený.','Batoh je v prvním patře, tedy o jedny schody výš. Vejít můžeš kterýmkoli vchodem.','Hledej v ložnici. Leží na zemi u zdi.']},
+  {fakt:'dily',   text:'Sežeň tři díly do vysílačky',rady:['Všechna tři místa jsou označená na mapě. Pořadí je na tobě.','Elektronka je v ústředně na poště v přízemí, anténa v hotelu ve čtvrtém patře, akumulátor v nemocnici ve druhém patře.','Maroděrům se dá vyhnout. V dřepu tě hůř vidí i slyší, vleže skoro vůbec a kámen hozený stranou je odláká. Psa zastaví zavřené dveře.']},
+  {fakt:'volani', text:'Zavolej vysílačkou z devátého patra nebo výš',rady:['Potřebuješ vysoký panelák. Níž signál přes domy neprojde.','Dům se znakem u parku má šestnáct pater a dá se do něj vejít.','Vyjdi po schodech aspoň do devátého patra a drž tlačítko akce.']},
+  {fakt:'pristav',text:'Dojdi do přístavu',rady:['Přístav je na východním okraji města u zátoky.','Na mapě je označený kotvou.','Jdi po hlavní třídě a za parkem pořád na východ k vodě.']},
+  {fakt:'konec',  text:'Vydrž, než připluje loď',rady:['Loď je na cestě. Drž se u vody.','Najdi si místo, kde máš krytá záda.','Až loď přirazí, přijď k ní a nastup.']}];
+export const VECI3={vzkaz3:{nazev:'Tarasův vzkaz',ikona:6,dokument:'vzkaz3'},navod:{nazev:'Lístek z batohu',ikona:6,dokument:'navod'}};
+Object.assign(DOKUMENTY,{
+  vzkaz3:{nadpis:'Tarasův vzkaz',styl:'sesit',strany:[
+    ['Musím s lodí pryč, v zátoce je hlídka. Vrátím se, jakmile se mi ozveš.','Ve městě jsou marodéři. Kradou kov a svědky nemají rádi. A pozor na psy.'],
+    ['V paneláku u školy mám schovaný batoh. První patro, ložnice.','Je v něm nůž a vysílačka, jen jí pár věcí chybí. Které, to najdeš napsané uvnitř.','Taras']]},
+  navod:{nadpis:'Lístek z batohu',styl:'sesit',strany:[
+    ['Vysílačce chybí tři díly.','Elektronka: zkus ústřednu na poště.','Anténa: v hotelu Polissja, čtvrté patro.','Akumulátor: v nemocnici, druhé patro.'],
+    ['Pak vylez aspoň do devátého patra a zavolej. Níž signál přes domy neprojde.','Přijedu pro tebe do přístavu.']]}});
+export const DILY={elektronka:'Elektronka do vysílačky',antena:'Anténa do vysílačky',akumulator:'Akumulátor do vysílačky'};
+// Kde leží věci z příběhu: dům, patro (0 = přízemí), druhy místností podle přednosti; kdo tam čeká
+export const MISTA3=[
+  {vec:'batoh',bi:238,n:1,typ:['loznice','obyvak'],kdo:[],misto:[15,-139]},
+  {vec:'elektronka',bi:412,n:0,typ:['ustredna','kancelar'],kdo:['pes'],misto:[207,270]},
+  {vec:'antena',bi:131,n:4,typ:['hotelovy'],kdo:['nuz','strelec'],misto:[476,307]},
+  {vec:'akumulator',bi:324,n:2,typ:['pokoj','ordinace'],kdo:['nuz','nuz'],misto:[895,632]}];
+export const VOLANI_PATRO=8;                                               // deváté podlaží počítané od nuly
+export const PRISTAV=[905,420];
+export const ZAVER3=['Loď se odlepila od břehu a město se začalo zmenšovat. Nejdřív zmizely stromy, potom domy a úplně nakonec ruské kolo.','Taras celou cestu mlčel. Až u hráze se zeptal, jestli to za to stálo. A někde za zády se nad vodou ozval školní zvon.'];
+
+// ---------- 4. kapitola: Přežití ----------
+export const UKOLY4=[
+  {fakt:'material', text:'Sežeň dvě prkna a dva hřebíky',rady:['Prkna bývají ve skladech, v bednách a na pracovních stolech.','Hřebíky hledej i v zásuvkách. Obchody, dílny a hotel mají skladů víc než paneláky.']},
+  {fakt:'utociste', text:'Než padne tma, zatluč vchod do domu',rady:['Vybírej dům, kde je postel nebo pohovka a kde už nikdo nezůstal.','Postav se zevnitř ke vchodu a stiskni Q. Každá další vrstva vydrží o tolik déle, nejvýš jdou tři.','Zatlouct jde i zavřené dveře uvnitř. Na zadních dveřích bytu můžeš přečkat, i když vchod povolí.']},
+  {fakt:'noc1',     text:'Přežij první noc',rady:['V noci jich chodí víc, jsou rychlejší a slyší tě na dálku. Výstřel je přivolá k domu.','Na posteli se dá noc prospat. Bez zatlučených vchodů tě ale může něco vzbudit.','Do hlavy padnou po jedné ráně z pistole. Sekera a chladná hlava stačí na jednoho, ne na tři.']},
+  {fakt:'shoz',     text:'Vyzvedni zásoby shozené z vrtulníku',rady:['Každé ráno spadne ve městě bedna. Na mapě má červenou značku a stoupá z ní kouř.','U bedny bývá živo. Odlákej je kamenem nebo zápalnou lahví.']},
+  {fakt:'vydrz',    text:'Vydrž do šestého dne',rady:['Loď připluje po páté noci.','Dělej si zásoby vody, ta dochází nejrychleji. A schovej si antibiotika, kousnutí se samo nezahojí.']},
+  {fakt:'pristav',  text:'Dojdi do přístavu',rady:['Přístav je na východním okraji města a na mapě je označený kotvou.','Vyraz ráno. Nabij si a vezmi zápalné lahve, na břehu nebudeš mít kam uhnout.']},
+  {fakt:'konec',    text:'Vydrž, než připluje loď',rady:['Loď je na cestě. Drž se u vody a hlídej si záda.','Až loď přirazí, přijď k ní a nastup.']}];
+export const VECI4={vzkaz4:{nazev:'Tarasův vzkaz',ikona:6,dokument:'vzkaz4'},navod4:{nazev:'Jak přežít noc',ikona:6,dokument:'navod4'}};
+Object.assign(DOKUMENTY,{
+  vzkaz4:{nadpis:'Tarasův vzkaz',styl:'sesit',strany:[
+    ['Něco se v zóně probudilo. Nevím co a nechci to vědět. Chodí to po městě v šatech, co tu lidi nechali.','Ve dne jsou pomalí a skoro nevidí. V noci ne.'],
+    ['Zátoka je zavřená, dostanu se k tobě až za pět nocí. Každé ráno ti z vrtulníku shodí bednu.','Najdi si dům, zatluč dveře a buď potichu.','Taras']]},
+  navod4:{nadpis:'Jak přežít noc',styl:'sesit',strany:[
+    ['Ve dne: hledej jídlo, vodu, prkna a hřebíky. Dřep a leh tě schovají, běh je slyšet.','Před setměním: jeden dům, všechny jeho vchody zatlouct. Klávesa Q, zevnitř.','V noci: postel, nebo hlídka. Střílet jen když musíš.'],
+    ['Kousnutí může nakazit. Nákaza sama roste a zastaví ji jen antibiotika.','V batohu se dá vyrábět: obvaz z látky, zápalná láhev z lihu, prkno s hřebíky pod dveře.','Zápalnou láhev hodíš klávesou 5, prkno s hřebíky položíš klávesou 6.']]}});
+export const ZAVER4=['Loď se odlepila od břehu a na molu zůstaly stát postavy. Nespěchaly. Jen se dívaly, dokud je nepohltila mlha.','Taras se neptal, kolik jich bylo. Podal ti termosku a řekl, že ráno je ze všeho nejlepší.'];
+export const SMRTI={mrtvi:['Bylo jich moc a byli příliš blízko.','Příště si hlídej záda, nenech se zahnat do kouta a střílej na hlavu.'],zizen:['Voda došla a s ní i síly.','Láhve bývají v kuchyních, na pultech a ve skladech. Každá ranní bedna má dvě.'],hlad:['Nohy tě přestaly poslouchat.','Konzervy bývají v kuchyních a ve skladech. Suchary najdeš i v obchodech a šatních skříňkách.'],nakaza:['Horečka vystoupala tak vysoko, že z tebe zbylo jen tělo.','Kousnutí se samo nezahojí. Antibiotika hledej ve skříních s léky, v nemocnici jich je nejvíc.']};

@@ -1,0 +1,120 @@
+// Pripjať, 4. kapitola „Přežití“ – scéna: nemrtví kolem hráče, obléhání domu, barikády, spánek, oheň, pasti, shozy zásob a odjezd lodí.
+// Čísla a rozhodování jsou v preziti.js, protivníci v boj/nepratele.js.
+import * as T from '../../../lib/three-0.160/three.module.min.js';
+import * as B from '../boj/pravidla.js';
+import * as P from './preziti.js';
+import {vytvorBoj} from '../boj/boj.js';
+import {vec,latkaVeci} from '../boj/modely.js';
+import {Dily} from '../mesto/latky.js';
+import {vytvorLod} from './lod.js';
+import {castice} from './castice.js';
+import {PRISTAV} from './pribeh.js';
+const {hypot,sin,cos,atan2,min,max,PI,random,ceil,floor,round}=Math,$=s=>document.querySelector(s);
+const LUZKA=['postel','pohovka','nemocnicni','lehatko'];
+export const OHEN={polomer:2.2,cas:9,rana:9};
+
+export function vytvorKap4(k){
+  const {c,ui}=k,S=k.stav,mesto=c.mesto,domy=c.domy,poz=c.poz,f=()=>S().fakta,pz=()=>S().pz,ko=new T.Group();ko.name='preziti';c.svet.add(ko);
+  let zaVenku=3,zaTah=6,zaVpad=20,zat=null,zatCo=null,zaCo=0,ohne=[],zaOhen=0,mrtev=false,vrt=0,zaVrt=0,hudZa=0,strazeno=false,bedna=null,barM=[],pastM=[];
+  const noc=()=>P.jeNoc(S().hodina),strana=(x,z)=>max(-.9,min(.9,-sin(atan2(x-poz.x,z-poz.z)-c.kde().uhel-PI))),tisk=(x,z,y=poz.y)=>1/(1+(hypot(x-poz.x,z-poz.z)+Math.abs(y-poz.y)*1.5)*.055);
+
+  const mrtvi={
+    tempo:()=>P.tempo(S()),osazeni:(D,n,pl)=>P.osazeniM(S(),D.bi,n,{ucel:D.ucel,plocha:pl}),
+    venku(dt,nep){ // venku se drží počet podle denní doby; v noci je to k hráči táhne
+      if((zaVenku-=dt)<0){zaVenku=(noc()?1.6:4)+random()*3;const zivi=nep.seznam.filter(q=>q.bi==null&&!q.mrtev).length;if(zivi<P.kolikVenku(S())){const s=random()<.3&&!noc()?2:1;nep.prijdi(P.druh(S()),s,noc()?30:44,noc()?58:82,noc()&&random()<.45)}}
+      if((zaTah-=dt)<0){zaTah=noc()?5+random()*5:22;const l=nep.seznam.filter(q=>q.bi==null&&!q.mrtev&&q.stav==='klid');if(l.length){const q=l[random()*l.length|0],r=noc()?6:22;q.naposled=[poz.x+(random()-.5)*r,poz.z+(random()-.5)*r];q.stav='podezreni';q.hled=16;q.cekej=.3}}},
+    // kdo stojí za vchodem: do prken buší, dokud nepovolí
+    vchod(p){const s=S(),key=P.klicV(p.bi,p.e.id),typ=p.q?.typ||p.typ,y=domy.D.y0;if(!P.pevnost(s,key)){c.zvuk.dvere();return 'dovnitr'}
+      p.za=1.25+random()*.5;p.r=(p.r||0)+1;if(!noc()&&p.r>26){p.za=1e9;return 'cekej'}const pred=ceil(P.pevnost(s,key)/P.BARIKADA.kus);c.zvuk.bouchani(tisk(p.e.x,p.e.z,y),strana(p.e.x,p.e.z),true);if(random()<.3)c.zvuk.mrtvy('sten',tisk(p.e.x,p.e.z,y)*.7,strana(p.e.x,p.e.z));
+      if(P.buch(s,key,P.BUCHANI[typ])){c.zvuk.trisk();obnovBarikady();ui.hlaska('Vchod povolil!',4);k.uloz();return 'dovnitr'}
+      if(p.r===1)ui.hlaska('Někdo buší do zatlučeného vchodu.',4);if(ceil(P.pevnost(s,key)/P.BARIKADA.kus)!==pred)obnovBarikady();return 'cekej'},
+    dvere(q,w){const D=domy.D,s=S(),mid=(w.t0+w.t1)/2,[x,z]=D.svet(...(w.osa==='a'?[mid,w.v]:[w.v,mid]));c.zvuk.bouchani(tisk(x,z,q.p.y)*.8,strana(x,z),w.stav==='zabedneno');
+      if(w.stav==='zabedneno')return P.buch(s,P.klicD(D.bi,q.n,w.id),P.BUCHANI[q.typ]||1);w.drzi=(w.drzi??P.DVERE_HP)-(P.BUCHANI[q.typ]||1);return w.drzi<=0},
+    zabit(){pz().zabito++},
+    nejVchod(x,z){const D=domy.D;if(!D)return null;let nej=null,m=1e9;for(const e of vchodyKe()){const d=hypot(e.x-x,e.z-z);if(d<m){m=d;nej=e}}return nej}};
+  const boj=vytvorBoj(c,{ui,stav:S,uloz:k.uloz,klid:()=>mrtev||lod.konci,mrtvi,nejVec:P.nejVec,
+    porazka(){smrt('mrtvi')},zasazen(q){if(zat)zrusZat();if(P.nakaz(S()))ui.hlaska(pz().nakaza>40?'Další kousnutí. Nákaza postupuje.':'Rána pálí. Mohla by se zanítit.',4)},
+    rozbila,cile:pridejCile,zvlast:{obsazeni:()=>null,vec:()=>null}});
+  const nep=boj.nep,hluk0=nep.hluk;nep.hluk=(r,...a)=>{hluk0(r,...a);if(r>40&&domy.D)zaVpad-=r*(noc()?.16:.07)};
+  // vchody, kterými se dá dojít k hráči
+  function vchodyKe(){const D=domy.D;if(!D)return [];const m=domy.mistnostZ(),l=m?D.vchody.filter(e=>D.koren(e.m)===D.koren(m.id)):[];return l.length?l:D.vchody}
+
+  // ---------- obléhání ----------
+  function oblehani(dt){
+    if((zaVpad-=dt)>0)return;const s=S(),D=domy.D;zaVpad=P.zaKolikPrijdou(s);if(!noc()&&random()<.45)return;const uvnitr=nep.seznam.filter(q=>q.bi===D.bi&&!q.mrtev&&!q.id).length,ceka=nep.fronta.filter(p=>p.e&&p.za<1e8).length;if(uvnitr+ceka>=(s.obt==='klid'?2:3+min(3,s.pz.den>>1)))return;
+    const l=vchodyKe();if(!l.length)return;const e=l[random()*l.length|0],n=s.obt==='klid'?1:1+(random()<.08*s.pz.den?1:0)+(noc()&&random()<.03*s.pz.den?1:0);for(let i=0;i<n;i++)nep.uVchodu({typ:P.druh(s),za:.6+i*1.7+random(),e,bi:D.bi,n:0,x:e.x,y:D.y0,z:e.z});
+    if(!P.pevnost(s,P.klicV(D.bi,e.id))&&hypot(e.x-poz.x,e.z-poz.z)>7)ui.hlaska('Dole skřípl vchod.',3)}
+
+  // ---------- barikády ----------
+  function najdiZat(){const D=domy.D;if(!D||mrtev)return null;const u=c.kde().uhel,e=domy.vyjitU(poz.x,poz.z,u);if(e)return {key:P.klicV(D.bi,e.id),e,co:'vchod'};const w=domy.dvereU(poz.x,poz.z,u,1.7);return w&&(w.stav==='zavrene'||w.stav==='zabedneno')?{key:P.klicD(D.bi,domy.n,w.id),w,co:'dveře'}:null}
+  function ukazZat(){const e=$('#zatluc'),q=zatCo;if(!q||ui.otevreno||zat){e.hidden=true;return}const v=P.pevnost(S(),q.key),plno=v>P.BARIKADA.max-25,ma=P.maNaBarikadu(S().boj);e.hidden=false;e.disabled=plno||!ma;
+    e.querySelector('span').textContent=plno?'Pevnější už to nebude':q.co==='vchod'?v?'Přidat prkna na vchod':'Zatlouct vchod':v?'Přidat prkna na dveře':'Zatlouct dveře';e.querySelector('small').textContent=plno?'':ma?'2 prkna, 2 hřebíky':'Chybí 2 prkna a 2 hřebíky'}
+  function zacniZat(){if(zat||boj.zanepr||!zatCo)return false;const s=S(),v=P.pevnost(s,zatCo.key);if(v>P.BARIKADA.max-25){ui.hlaska('Pevnější už to nebude.',2.5);return false}if(!P.maNaBarikadu(s.boj)){ui.hlaska('Chybí 2 prkna a 2 hřebíky.',3);return false}
+    if(zatCo.w&&nep.vPruchodu(zatCo.w))return false;zat={...zatCo,t:0,za:0,x:poz.x,z:poz.z};return true}
+  const zrusZat=()=>{zat=null;ui.drzeni(null)};
+  function krokZat(dt){if((zaCo-=dt)<0){zaCo=.15;zatCo=najdiZat();ukazZat()}if(!zat)return;if(hypot(poz.x-zat.x,poz.z-zat.z)>.7||!domy.D){zrusZat();return}zat.t+=dt;ui.drzeni(min(1,zat.t/P.BARIKADA.cas));if((zat.za-=dt)<0){zat.za=.42;c.zvuk.kladivo();nep.hluk(12)}
+    if(zat.t>=P.BARIKADA.cas){const q=zat;zrusZat();if(!P.zatluc(S(),q.key))return;if(q.w)domy.zabedni(q.w);else obnovBarikady();const n=ceil(P.pevnost(S(),q.key)/P.BARIKADA.kus),zb=q.e?vchodyKe().filter(e=>!P.pevnost(S(),P.klicV(domy.D.bi,e.id))).length:0;
+      ui.hlaska(q.e?zb?'Vchod drží. Do téhle části domu vede ještě jiný.':n<3?'Vchod drží. Další vrstva vydrží déle.':'Vchod drží, co to dá.':'Dveře drží.',4);k.uloz()}}
+  function obnovBarikady(){for(const m of barM){m.removeFromParent();m.geometry.dispose()}barM=[];const D=domy.D;if(!D)return;for(const e of D.vchody){const v=P.pevnost(S(),P.klicV(D.bi,e.id));if(!v)continue;const d=new Dily(),n=ceil(v/P.BARIKADA.kus),h=(i,j)=>((e.id*13+i*7+j*5)%10)*.022-.10;
+      for(let i=0;i<n*2;i++)d.box(2.15,.16,.032,[0xa08658,0x8a7048,0x9a8058,0x7a6240][i%4],h(i,1)*.6,.42+(i*.46)%1.62+(i>3?.2:0),i*.018,0,0,h(i,2));for(const x of [-.92,.92])for(let i=0;i<n*2;i++)d.box(.016,.016,.012,0x3a3c3c,x,.42+(i*.46)%1.62+(i>3?.2:0),i*.018+.02);if(v%P.BARIKADA.kus&&v%P.BARIKADA.kus<45)d.box(1.1,.15,.03,0x8a7048,-.3,.14,.10,.1,0,.32);
+      const m=new T.Mesh(d.hotovo(),latkaVeci({svit:{value:.42}}));m.position.set(e.x-e.nx*.30,D.y0,e.z-e.nz*.30);m.rotation.y=atan2(-e.nx,-e.nz);m.castShadow=m.receiveShadow=true;m.renderOrder=1;c.svet.add(m);barM.push(m)}}
+  // strhnout vlastní prkna: vchod e, nebo dveře w
+  function odbedni({e,w}){const D=domy.D,s=S(),key=e?P.klicV(D.bi,e.id):P.klicD(D.bi,domy.n,w.id),n=P.rozeber(s,key);if(w)domy.odbedni(w);obnovBarikady();c.zvuk.trisk();nep.hluk(14);if(n)boj.ukazNalez([['prkna',n]],[]);k.uloz()}
+
+  // ---------- spánek ----------
+  function pridejCile(o){const D=domy.D;if(D){const y=D.y0+domy.n*D.fh,[a,b]=D.mistni(poz.x,poz.z);for(const u of domy.P.kusy){if(!LUZKA.includes(u.typ)||Math.abs(u.a-a)>3.6||Math.abs(u.b-b)>3.6)continue;const [x,z]=D.svet(u.a,u.b);if(!domy.vidi(poz.x,poz.z,x,z)&&hypot(u.a-a,u.b-b)>1.6)continue;o['l_'+u.id]={p:[x,y+.5,z],vys:[y+.1,y+.75],dosah:2.3,popis:()=>'Lehnout si a spát',akce:lehni}}}
+    const q=pz().shoz;if(!D&&q&&!q.vybrano&&hypot(q.x-poz.x,q.z-poz.z)<6){const y=mesto.vyska(q.x,q.z);o.shoz={p:[q.x,y+.4,q.z],vys:[y+.1,y+.6],dosah:2.7,doba:1.6,popis:()=>q.vybrano?null:'Otevřít bednu',drzet:()=>true,akce(){},toc(dt){if((zaOhen-=dt)<0){zaOhen=.4;c.zvuk.hrabani();nep.hluk(6)}},hotovo:vyberShoz}}return o}
+  function lehni(){const s=S(),p=s.pz;if(nep.utoci||nep.seznam.some(q=>!q.mrtev&&nep.tady(q)&&q.n===domy.n&&q.p.distanceTo(poz)<13)){ui.hlaska('Teď ne. Někdo je blízko.',3);return}if(!noc()&&p.sily>85){ui.hlaska('Na spaní je brzy.',3);return}
+    const l=vchodyKe(),z=l.filter(e=>P.pevnost(s,P.klicV(domy.D.bi,e.id))).length;ui.spanek({vchodu:l.length,zatluceno:z,noc:noc(),pozde:noc()||s.hodina>17},(h)=>spi(h))}
+  function spi(h){const s=S(),D=domy.D;c.presun={krok(){}};c.tma(true);k.po(900,()=>{const r=P.spanek(s,{doHodin:h,vchody:vchodyKe().map(e=>P.klicV(D.bi,e.id))});nep.odstran(q=>q.bi==null);nep.fronta.length=0;c.presun=null;c.cas0(s.hodina,true);c.tma(false);obnovBarikady();if(r.proc==='smrt'){smrt(r.ud.find(u=>u.startsWith('smrt:'))?.slice(5)||'hlad');return}for(const u of r.ud)if(u==='rano')rano();
+      if(r.proc==='vpad'){const e=D.vchody.find(e=>P.klicV(D.bi,e.id)===r.vchod);for(let i=0;i<(s.obt==='klid'?1:1+min(2,s.pz.den>>1));i++)nep.uVchodu({typ:P.druh(s),za:.4+i*2.2,e,bi:D.bi,n:0,x:e.x,y:D.y0,z:e.z});c.zvuk.trisk();zaVpad=P.zaKolikPrijdou(s);ui.hlaska('Probudila tě rána. Někdo je v domě!',5)}
+      else{ui.hlaska(r.proc==='hlad'?s.pz.voda<=3?'Probudila tě žízeň.':'Probudil tě hlad.':noc()?'Je ještě tma.':r.ud.includes('rano')?`Den ${s.pz.den}. Noc je za tebou.`:'Pár hodin spánku pomohlo.',5);k.zaloha()}k.uloz()})}
+
+  // ---------- oheň a pasti ----------
+  function rozbila(p){const D=domy.D,y=D?D.y0+domy.n*D.fh:mesto.vyska(p.x,p.z),g=castice('ohen');g.position.set(p.x,y+.05,p.z);ko.add(g);ohne.push({g,x:p.x,z:p.z,t:0,za:0,bi:D?D.bi:null,n:D?domy.n:0});c.zvuk.sklo();c.zvuk.vzplanuti();c.zablesk(.8);nep.hluk(26,p.x,p.z)}
+  function krokOhne(dt){let sv=null,mv=1e9;for(const o of [...ohne]){o.t+=dt;const tu=(domy.D?.bi??null)===o.bi;o.g.visible=tu;o.g.jas.value=min(1,(P0.cas-o.t)*.6,o.t*3)*(.9+.1*sin(o.t*23));if(tu){const d=hypot(o.x-poz.x,o.z-poz.z);if(d<mv){mv=d;sv={x:o.x,y:o.g.position.y,z:o.z,j:o.g.jas.value}}}if(o.t>P0.cas){o.g.removeFromParent();o.g.geometry.dispose();o.g.material.dispose();ohne=ohne.filter(q=>q!==o);continue}
+      if((o.za-=dt)<0){o.za=.25;if(tu)c.zvuk.ohen(tisk(o.x,o.z));for(const q of nep.okolo(o.x,o.z,P0.polomer,o.bi,o.n)){q.hori=3.2;nep.zran(q,P0.rana,{ohen:true})}
+        if(tu&&(o.bi==null||o.n===domy.n)&&hypot(poz.x-o.x,poz.z-o.z)<P0.polomer*.75){c.zvuk.bolest();if(B.zran(S().boj,4,S().obt)){smrt('mrtvi');return}}}}
+    c.zar(sv);if((zaOhen2-=dt)<0){zaOhen2=.3;for(const q of nep.seznam)if(q.hori>0&&!q.mrtev){q.hori-=.3;nep.zran(q,4,{ohen:true})}}}
+  const P0=OHEN;let zaOhen2=0;
+  function hodLahev(){const b=S().boj;if(!B.kolik(b,'molotov')){ui.hlaska('Nemáš zápalnou láhev. Vyrobíš ji v batohu.',3);return}if(boj.zanepr||zat)return;if(boj.hod('molotov'))B.uber(b,'molotov')}
+  function polozPast(){const b=S().boj,D=domy.D,u=c.kde().uhel;if(!B.kolik(b,'past')){ui.hlaska('Nemáš prkno s hřebíky. Vyrobíš ho v batohu.',3);return}const x=poz.x-sin(u)*.95,z=poz.z-cos(u)*.95;if(D&&!domy.vidi(poz.x,poz.z,x,z)||!D&&mesto.dum(x,z)<.2){ui.hlaska('Tady není místo.',2);return}
+    B.uber(b,'past');pz().pasti.push({x,z,y:D?D.y0+domy.n*D.fh:mesto.vyska(x,z),bi:D?D.bi:null,n:D?domy.n:0,u});c.zvuk.narazDo();obnovPasti();k.uloz()}
+  function obnovPasti(){for(const m of pastM)m.removeFromParent();pastM=pz().pasti.map(q=>{const m=vec('past',{value:q.bi==null?.8:.4});m.position.set(q.x,q.y+.004,q.z);m.rotation.y=(q.u||0)+PI/2;m.past=q;ko.add(m);return m})}
+  function krokPasti(){const l=pz().pasti;if(!l.length)return;const bi=domy.D?.bi??null;for(const m of pastM)m.visible=m.past.bi===bi;for(const q of [...l])for(const w of nep.okolo(q.x,q.z,.55,q.bi,q.n)){nep.zran(w,60,{noha:true});w.pauza=1.4;w.otres=.9;c.zvuk.trisk();l.splice(l.indexOf(q),1);obnovPasti();break}}
+
+  // ---------- shoz zásob ----------
+  function novyShoz(){const m=nep.misto(105,190)||nep.misto(60,230);if(!m)return;pz().shoz={x:m[0],z:m[1],den:pz().den,vybrano:false};strazeno=false;vrt=11;obnovShoz();ui.hlaska('Nad městem přeletěl vrtulník. Bedna je označená na mapě.',7)}
+  function obnovShoz(){if(bedna){bedna.removeFromParent();bedna=null}const q=pz().shoz;if(!q)return;bedna=new T.Group();const b=vec('bedna',{value:.9}),y=mesto.vyska(q.x,q.z);b.rotation.y=.6;bedna.add(b);
+    const s=new T.SphereGeometry(1.7,18,6,0,PI*2,0,PI*.5),A=s.attributes.position;for(let i=0;i<A.count;i++){const x=A.getX(i),z=A.getZ(i),h=A.getY(i);A.setXYZ(i,x*1.25,max(.03,h*.16+.10*sin(x*4.1+z*2.7)+.07*sin(z*6.3-x*3)),z*.95)}s.computeVertexNormals();const d=new Dily();d.pridej(s,0xb9b3a0);for(const [x,z] of [[.4,.3],[.4,-.25],[-.35,.1]])d.tyc([x-1.9,.45,z],[-.5+x,.10,z*2.4],.008,0x9a927c,5);const p=new T.Mesh(d.hotovo(),latkaVeci({svit:{value:.95}}));p.material.side=T.DoubleSide;p.position.x=2.5;p.receiveShadow=true;p.renderOrder=1;bedna.add(p);
+    if(!q.vybrano){const w=castice('kour');w.position.y=.5;w.position.x=-.6;bedna.add(w)}bedna.position.set(q.x,y,q.z);ko.add(bedna)}
+  function vyberShoz(){const s=S(),q=pz().shoz,nalez=[],b=s.boj;q.vybrano=true;for(const [j,n] of P.obsahShozu(s)){if(j==='baterie'){s.nahradni+=n;nalez.push([j,n]);continue}const v=B.pridej(b,j,n);if(v)nalez.push([j,v])}s.nahradni++;nalez.push(['baterie',1]);boj.ukazNalez(nalez,[]);obnovShoz();splneno();k.zaloha();k.uloz()}
+  function krokShoz(dt){const q=pz().shoz;if(vrt>0){vrt-=dt;if((zaVrt-=dt)<0){zaVrt=.082;const t=11-vrt;c.zvuk.vrtulnik(max(0,sin(min(1,t/11)*PI))*(domy.D?.35:1),sin(t*.5-2)*.7)}}
+    if(q&&!q.vybrano&&!strazeno&&!domy.D&&hypot(q.x-poz.x,q.z-poz.z)<62){strazeno=true;const n=S().obt==='klid'?1:2+min(3,pz().den>>1);for(let i=0;i<n;i++){const u=random()*6.28,r=2.5+random()*6,m={x:q.x+sin(u)*r,z:q.z+cos(u)*r};mesto.vytlac(m);const w=nep.novy(P.druh(S()),m.x,mesto.vyska(m.x,m.z),m.z);w.cekej=6+random()*8}}}
+
+  // ---------- loď a konec ----------
+  const lod=vytvorLod({c,ui,nep:()=>nep,trvani:()=>S().obt==='klid'?25:66,vlny:()=>S().obt==='klid'?[[14,'chodec',2]]:[[62,'chodec',3],[47,'bezec',2],[35,'chodec',3],[24,'obr',1],[13,'bezec',3]],nastoupil(){f().konec=true;nep.zakaz=true;nep.vycisti();k.finale()}});
+  const splneno=()=>{for(const j of P.splnene(S()))if(j==='vydrz')ui.hlaska('Pět nocí je pryč. Loď čeká na znamení z přístavu.',6)};
+  function rano(){const s=S();c.zvuk.budik();splneno();if(s.pz.den>=2&&!(s.fakta.vydrz&&!s.fakta.konec&&lod.je))novyShoz()}
+  function smrt(proc){if(mrtev)return;mrtev=true;pz().mrtev=true;zrusZat();nep.zakaz=true;c.zvuk.varovani();boj.ruka.g.visible=false;k.smrt(proc)}
+  function hud(){const s=S(),p=s.pz,d=(id,v,malo)=>{const e=$(id);e.querySelector('i').style.width=v+'%';e.querySelector('b').textContent=round(v)+' %';e.classList.toggle('malo',malo)};d('#ukJidlo',p.jidlo,p.jidlo<=25);d('#ukVoda',p.voda,p.voda<=25);d('#ukSily',p.sily,p.sily<=25);$('#ukNakaza').hidden=p.nakaza<=0;d('#ukNakaza',p.nakaza,p.nakaza>=50);
+    const h=floor(s.hodina),m=floor((s.hodina-h)*60/10)*10,e=$('#denHry');e.querySelector('b').textContent=p.den;e.querySelector('span').textContent=`${h}:${String(m).padStart(2,'0')}`;e.querySelector('i').textContent={den:'☀️',soumrak:'🌆',noc:'🌙'}[P.POPIS_DOBY(s.hodina)];e.classList.toggle('noc',noc());$('#ukMrtvi b').textContent=p.zabito}
+
+  return {boj,pravidla:P,get CILE(){return lod.cil(boj.cile)},volny:()=>null,
+    async nacti(){domy.vyjdi();domy.zapomen();domy.zvlast=()=>null;await boj.nacti();const g=new T.Group();g.add(vec('bedna'),castice('ohen'),castice('kour'));await c.preloz(g)},
+    start(){boj.start();document.body.classList.add('preziti');obnovPasti();obnovShoz();splneno();if(f().pristav&&!f().konec)lod.zacni();hud()},
+    klavesa(kod){if(kod==='KeyQ'){if(!zatCo)ui.hlaska('Zatlouct jde vchod nebo zavřené dveře, a to zevnitř.',3);else zacniZat();return true}if(/^(Digit|Numpad)5$/.test(kod)){hodLahev();return true}if(/^(Digit|Numpad)6$/.test(kod)){polozPast();return true}return boj.klavesa(kod)},
+    zatluc:zacniZat,hodLahev,polozPast,odbedni,zabedneno:(e)=>!!domy.D&&P.pevnost(S(),P.klicV(domy.D.bi,e.id))>0,zavreno:(bi,e)=>P.pevnost(S(),P.klicV(bi,e.id))>0,
+    vyrob(j){if(!P.vyrob(S(),j))return false;c.zvuk.sebrat();k.uloz();return true},smiBezet:()=>P.smiBezet(S()),
+    vesel(D){boj.vesel(D);obnovBarikady();zaVpad=noc()?10+random()*12:P.zaKolikPrijdou(S())},vysel(){boj.vysel();obnovBarikady();zrusZat();zaVenku=2},
+    znacky(){const o=[],s=S(),q=s.pz.shoz;if(q&&!q.vybrano)o.push({x:q.x,z:q.z,znak:'📦'});if(s.fakta.vydrz&&!s.fakta.konec)o.push({x:PRISTAV[0],z:PRISTAV[1],znak:'⚓'});const uz=new Set();for(const key of Object.keys(s.pz.barikady)){const m=/^v\|(\d+)\./.exec(key);if(!m||uz.has(m[1]))continue;uz.add(m[1]);const d=domy.stredy[+m[1]];if(d)o.push({x:d.x,z:d.z,znak:'🏠'})}return o},
+    // události z pravidel; true = vyřízeno tady
+    udalost(u){if(u.startsWith('smrt:')){smrt(u.slice(5));return true}
+      switch(u){case 'rano':rano();ui.hlaska(`Den ${pz().den}. Noc je za tebou.`,5);k.zaloha();return true;case 'noc':c.zvuk.budik();ui.hlaska('Padla tma. Teď jsou rychlejší a je jich víc.',5);return true;case 'soumrak':ui.hlaska('Za chvíli se setmí. Najdi úkryt a zatluč vchod.',6);return true;
+        case 'hlad':ui.hlaska('Máš hlad.',4);return true;case 'zizen':ui.hlaska('Máš žízeň.',4);return true;case 'unava':ui.hlaska('Docházejí ti síly. Chce to spánek.',4);return true;case 'nakaza50':ui.hlaska('Třese tě zimnice. Bez antibiotik se to nezlepší.',5);return true;case 'nakaza80':c.zvuk.varovani();ui.hlaska('Horečka je zlá. Antibiotika, a hned.',6);return true;
+        case 'limit':S().davka=55;c.zvuk.varovani();if(B.zran(S().boj,30,S().obt))smrt('mrtvi');else ui.hlaska('Dávka je moc vysoká a dělá se ti zle. Pryč odsud.',5);return true}return false},
+    krok(dt,h){const s=S();if(mrtev)return;boj.krok(dt,h);if(S()!==s||mrtev)return;krokZat(dt);if(domy.D)oblehani(dt);krokOhne(dt);if(mrtev)return;krokPasti();krokShoz(dt);if((hudZa-=dt)<0){hudZa=.25;hud();splneno()}
+      if(s.fakta.vydrz&&!s.fakta.pristav&&!s.fakta.konec&&lod.uPristavu(20)){s.fakta.pristav=true;lod.zacni();k.hotovo('Na obzoru je loď. Vydrž, než přirazí.',6)}lod.krok(dt)},
+    odpluj:t=>lod.odpluj(t),
+    zrus(){c.zar(null);boj.zrus();lod.zrus();c.svet.remove(ko);for(const m of barM)m.removeFromParent();document.body.classList.remove('preziti');$('#zatluc').hidden=true;domy.vyjdi();domy.zapomen()},
+    _test:{smrt,spi,rano,novyShoz,oblehani,get zatCo(){return zatCo},set zaVpad(v){zaVpad=v},vchodyKe,get ohne(){return ohne}}}}
