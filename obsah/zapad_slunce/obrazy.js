@@ -62,7 +62,7 @@ function vlneni(seed) {
 }
 
 /* Mléčná dráha – pás šumu s prachovými pruhy a teplejším středem */
-function mlecna(w, h, uhel) {
+function mlecna(w, h, uhel, prach) {   // prach = funkce(x 0–1, y 0–1, krytí, barva): hvězdný prach si vykreslí volající sám
   const S = sumik(77), mw = 560, mh = Math.max(40, Math.round(mw * h / w)), p = platno(mw, mh), c = p.getContext('2d'), im = c.createImageData(mw, mh), d = im.data, sa = Math.sin(uhel), ca = Math.cos(uhel), m = Math.min(mw, mh);
   for (let y = 0, i = 0; y < mh; y++) for (let x = 0; x < mw; x++, i += 4) {
     const X = (x - mw / 2) / m, Y = (y - mh / 2) / m, a = X * ca - Y * sa, b = X * sa + Y * ca + 0.05 * (S.fbm(a * 5 + 9, 3, 3) - 0.5);
@@ -75,7 +75,7 @@ function mlecna(w, h, uhel) {
   const r = nahoda(5), M = Math.min(w, h), D = Math.max(1, w / 2300);
   for (let i = 0; i < 5200; i++) {            // hvězdný prach: k ose pásu houstne
     const a = (r() - 0.5) * 1.5, b = (r() + r() + r() - 1.5) * 0.19, x = w / 2 + (a * ca + b * sa) * M, y = h / 2 + (-a * sa + b * ca) * M, o = hl(0, 0.16, Math.min(x / w, 1 - x / w, y / h, 1 - y / h)), j = r(); if (o <= 0) continue;
-    k.globalAlpha = o * (0.10 + 0.62 * j * j * j); k.fillStyle = r() < 0.25 ? '#ffe3c4' : r() < 0.4 ? '#c9d8ff' : '#fff'; const q = (j > 0.96 ? 1.5 : 1) * D; k.fillRect(x, y, q, q);
+    const kr = o * (0.10 + 0.62 * j * j * j), bar = r() < 0.25 ? '#ffe3c4' : r() < 0.4 ? '#c9d8ff' : '#fff'; if (prach) { prach(x / w, y / h, kr, bar); continue; } k.globalAlpha = kr; k.fillStyle = bar; const q = (j > 0.96 ? 1.5 : 1) * D; k.fillRect(x, y, q, q);
   }
   return v;
 }
@@ -135,5 +135,11 @@ function koruna(w, h, D, stredy, list, seed) {
   }
   c.fill(); return p;
 }
-window.ZAPAD_OBRAZY = { mrak, vlneni, mlecna, pisek, skala, boure, koruna, platno, sumik, nahoda, hl };
+/* dřevo: léta a žilky podél osy x, dlaždice pro vzorek (tmavé i světlé, barvu dává podklad) */
+function drevo() {
+  const S = sumik(71), w = 512, h = 256, p = platno(w, h), c = p.getContext('2d'), im = c.createImageData(w, h), d = im.data;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const k = S.fbm(x / 128, y / 16, 3, 4, 16), l = S.fbm(x / 64 + k, y / 4, 3, 8, 64), z = S.n(x / 32, y / 1.6, 16, 160), v = (k - 0.5) * 0.7 + (l - 0.5) * 1.0 + (z - 0.5) * 0.5, t = v < 0; d[i] = d[i + 1] = d[i + 2] = t ? 0 : 255; d[i + 3] = clamp(Math.abs(v) * (t ? 190 : 80), 0, 130); }
+  c.putImageData(im, 0, 0); return p;
+}
+window.ZAPAD_OBRAZY = { drevo, mrak, vlneni, mlecna, pisek, skala, boure, koruna, platno, sumik, nahoda, hl };
 })();

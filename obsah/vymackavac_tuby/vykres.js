@@ -2,12 +2,13 @@
    Vlevo pohledy dílů (obrysy z manifoldu – průměty s otvory, společné měřítko, celkové kóty), vpravo tuba, klíčové
    rozměry (štěrbina, vůle, čepy, osy), kusovník, razítko a kontrolní úsečka.
    vykres(p, o, meta) → {W, H, prvky}; meta = {datum, pohledy: [{nazev, polys}], kusovnik: [[název, ks, pozn.]], hmotnost, material}
+   Pro jiný generátor (rádlo) navíc meta.dilo, meta.druh, meta.rozmery = [[popis, hodnota]], meta.poznamka – pak se VYTU nepoužije.
    svg(v) → text SVG v mm; pdf(jsPDF, v, {pismo, nazev}) → dokument jsPDF (stejný formát prvků jako klinek_mobil/vykres.js). */
 (function () {
   'use strict';
   const uzel = typeof module !== 'undefined';
   const K = uzel ? require('./jadro.js') : window.VYTU;
-  const f = (x, d = 1) => K.fmt(x, d);
+  const f = (x, d = 1) => (uzel ? require('../gen3d/zaklad.js') : window.G3D).fmt(x, d);
   const W0 = 297, H0 = 210, OK = 10;
   const MERITKA = [5, 4, 3, 2.5, 2, 1.5, 1, 0.75, 0.5, 0.4, 0.3, 0.25, 0.2];
   const nazevM = m => (m >= 1 ? `${f(m, 2)} : 1` : `1 : ${f(1 / m, 2)}`);
@@ -37,7 +38,7 @@
   }
 
   function vykres(p, o, meta = {}) {
-    const prvky = [];
+    const prvky = [], dilo = meta.dilo || 'Vymačkávač tuby';
     const L = (b, s = 0.35, z = false, d) => prvky.push({ t: 'l', b, s, z, d });
     const T = (x, y, txt, h = 2.8, a = 'l', u = 0, max = 0) => { let s = t(String(txt)); if (max && s.length > max) s = s.slice(0, max - 1) + '…'; prvky.push({ t: 'txt', x, y, h, txt: s, a, u }); };
     const sipka = (Q, ux, uy) => L([[Q[0] + ux * 2.2 - uy * 0.7, Q[1] + uy * 2.2 + ux * 0.7], Q, [Q[0] + ux * 2.2 + uy * 0.7, Q[1] + uy * 2.2 - ux * 0.7]], 0.18);
@@ -53,8 +54,8 @@
     };
 
     /* ---------- pohledy ---------- */
-    T(OK + 2, OK + 7, p.nazev || 'Vymačkávač tuby', 4.5, 'l', 0, 60);
-    T(W0 - OK - 2, OK + 7, K.NAZVY.druh[p.druh], 3.4, 'r');
+    T(OK + 2, OK + 7, p.nazev || dilo, 4.5, 'l', 0, 60);
+    T(W0 - OK - 2, OK + 7, meta.druh || K.NAZVY.druh[p.druh], 3.4, 'r');
     const pohledy = (meta.pohledy || []).filter(v => v.polys && v.polys.length);
     const bx = pohledy.map(v => {
       const b = [Infinity, Infinity, -Infinity, -Infinity];
@@ -85,7 +86,7 @@
     /* ---------- parametry, kusovník ---------- */
     let y = OK + 18;
     T(182, y, 'Rozměry a vůle', 3.2); y += 1.5;
-    for (const [a, b] of rozmery(p, o)) { y += 4.4; T(184, y, a, 2.3, 'l', 0, 26); T(285, y, b, 2.3, 'r', 0, 36); L([[182, y + 1.2], [287, y + 1.2]], 0.12); }
+    for (const [a, b] of meta.rozmery || rozmery(p, o)) { y += 4.4; T(184, y, a, 2.3, 'l', 0, 26); T(285, y, b, 2.3, 'r', 0, 36); L([[182, y + 1.2], [287, y + 1.2]], 0.12); }
     y += 4.4;
     if (meta.material) { y += 4.4; T(184, y, 'Materiál', 2.3); T(285, y, meta.material, 2.3, 'r'); }
     if (meta.hmotnost) { y += 4.4; T(184, y, 'Hmotnost dílů', 2.3); T(285, y, `≈ ${f(meta.hmotnost, 0)} g`, 2.3, 'r'); }
@@ -99,14 +100,14 @@
     const rx = W0 - OK - 110, ry = H0 - OK - 20;
     L([[rx, ry], [W0 - OK, ry], [W0 - OK, H0 - OK], [rx, H0 - OK]], 0.5, true);
     L([[rx, ry + 10], [W0 - OK, ry + 10]], 0.25); L([[rx + 66, ry], [rx + 66, H0 - OK]], 0.25);
-    T(rx + 2, ry + 7, p.nazev || 'Vymačkávač tuby', 3.6, 'l', 0, 34);
-    T(rx + 2, ry + 15.5, 'Vymačkávač tuby', 2.5);
+    T(rx + 2, ry + 7, p.nazev || dilo, 3.6, 'l', 0, 34);
+    T(rx + 2, ry + 15.5, dilo, 2.5);
     T(rx + 68, ry + 7, meta.datum || '', 2.5);
     T(rx + 68, ry + 15.5, 'rozměry v mm · list 1/1', 2.4);
     const kx = OK + 4, ky = H0 - OK - 4, ref = m >= 2 ? 10 : m >= 1 ? 25 : 50, dl = ref * m;
     L([[kx, ky], [kx + dl, ky]], 0.35); L([[kx, ky - 1.5], [kx, ky + 1]], 0.25); L([[kx + dl, ky - 1.5], [kx + dl, ky + 1]], 0.25);
     T(kx + dl + 2, ky + 1, `= ${f(ref, 0)} mm na dílu (kontrola měřítka)`, 2.3);
-    T(OK + 2, H0 - OK - 9, 'Rozměry tub jsou typické – ověřte posuvkou. Tiskem neověřeno – lícování vyzkoušejte kalibračními vzorky.', 2.2);
+    T(OK + 2, H0 - OK - 9, meta.poznamka || 'Rozměry tub jsou typické – ověřte posuvkou. Tiskem neověřeno – lícování vyzkoušejte kalibračními vzorky.', 2.2);
     return { W: W0, H: H0, meritko: nazevM(m), m, prvky };
   }
 
@@ -130,7 +131,7 @@
     const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'l' });
     let uni = false;
     if (opt.pismo) { try { doc.addFileToVFS('LiberationSans-Regular.ttf', opt.pismo); doc.addFont('LiberationSans-Regular.ttf', 'LS', 'normal'); doc.setFont('LS', 'normal'); uni = true; } catch (e) { doc.setFont('helvetica', 'normal'); } }
-    doc.setProperties({ title: opt.nazev || 'Výkres', creator: 'Vymačkávač tuby – výkres' });
+    doc.setProperties({ title: opt.nazev || 'Výkres', creator: opt.tvurce || 'Vymačkávač tuby – výkres' });
     doc.setDrawColor(0, 0, 0); doc.setTextColor(0, 0, 0);
     for (const e of v.prvky) {
       if (e.t === 'txt') {

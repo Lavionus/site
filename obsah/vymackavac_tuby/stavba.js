@@ -697,6 +697,7 @@
     return A;
   }
 
-  const API = { postav, kontrolyModelu, plochaNaPodlozce, sit, preved, ROT, svetlejsi, KONTEXT };
+  // nástroje stavby používá i obsah/radlo/stavba.js
+  const API = { postav, kontrolyModelu, plochaNaPodlozce, sit, preved, ROT, svetlejsi, KONTEXT, nastroje, segmenty, zaoblObd, sestiuhelnik, diraCS, hranyP, textCS, textNaPlochu, cislaNaPlochu };
   if (uzel) module.exports = API; else window.VYTU_STAVBA = API;
 })();

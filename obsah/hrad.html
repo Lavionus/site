@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏰 Kamenný pán</title>
+<meta name="description" content="Simulátor hradu: stavba hradeb, hospodaření, údržba a obrana při obléhání ve 3D.">
+<link rel="stylesheet" href="../common.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js"></script>
+<script src="gen3d/gui.js"></script>
+<link rel="stylesheet" href="hrad/hrad.css">
+</head>
+<body class="demo">
+<header class="horni">
+  <h1>🏰 Kamenný pán</h1>
+  <nav class="lista-menu" aria-label="Nabídka hry">
+    <div class="menu"><button type="button" class="tl" data-nabidka="nabHra" aria-expanded="false">Hra ▾</button>
+      <div class="nabidka" id="nabHra" hidden>
+        <button type="button" class="pol jen-hra" data-akce="okno:pozice:uloz">💾 Uložit hru <span class="pozn">Ctrl+S</span></button>
+        <button type="button" class="pol" data-akce="okno:pozice:nacti">📂 Načíst hru</button>
+        <button type="button" class="pol jen-hra" data-akce="doSouboru">⬇️ Uložit do souboru</button>
+        <button type="button" class="pol" data-akce="zeSouboru">⬆️ Načíst ze souboru</button>
+        <hr>
+        <button type="button" class="pol" data-akce="okno:nova">🗺️ Volná hra</button>
+        <button type="button" class="pol" data-akce="okno:kampan">🎯 Kampaň</button>
+        <button type="button" class="pol jen-hra" data-akce="okno:zkouska">⚔️ Zkouška obléháním</button>
+        <hr>
+        <button type="button" class="pol" data-akce="okno:nastaveni">⚙️ Nastavení</button>
+        <button type="button" class="pol jen-hra" data-akce="hlavniNabidka">🏠 Hlavní nabídka</button>
+      </div></div>
+    <div class="menu"><button type="button" class="tl" data-nabidka="nabPohled" aria-expanded="false">Pohled ▾</button>
+      <div class="nabidka" id="nabPohled" hidden>
+        <button type="button" class="pol jen-hra" data-akce="vrstva:1" data-vrstva="1" aria-pressed="false">Stav hradu <span class="pozn">V</span></button>
+        <button type="button" class="pol jen-hra" data-akce="vrstva:2" data-vrstva="2" aria-pressed="false">Pokrytí střelbou <span class="pozn">C</span></button>
+        <button type="button" class="pol jen-hra" data-akce="minimapa" aria-pressed="true">Mapka <span class="pozn">M</span></button>
+        <button type="button" class="pol" data-akce="prepni:noc" aria-pressed="true">Střídat den a noc</button>
+        <button type="button" class="pol" data-akce="prepni:zvuk" aria-pressed="true">Zvuky</button>
+        <button type="button" class="pol" data-akce="prepni:hudba" aria-pressed="true">Hudba</button>
+        <hr class="jen-hra">
+        <button type="button" class="pol jen-hra" data-akce="domu">Zpět k hradu <span class="pozn">H</span></button>
+      </div></div>
+    <button type="button" class="tl napoveda-tl" data-akce="okno:napoveda" title="Nápověda (F1)" aria-label="Nápověda"><b>Nápověda</b></button>
+  </nav>
+  <div class="cas jen-hra" role="group" aria-label="Rychlost času">
+    <button type="button" data-akce="rychlost:0" data-rychlost="0" title="Pauza (mezerník)" aria-label="Pauza">❚❚</button>
+    <button type="button" data-akce="rychlost:1" data-rychlost="1" title="Rychlost 1× (1)">1×</button>
+    <button type="button" data-akce="rychlost:2" data-rychlost="2" title="Rychlost 2× (2)">2×</button>
+    <button type="button" data-akce="rychlost:4" data-rychlost="4" title="Rychlost 4× (3)">4×</button>
+  </div>
+</header>
+<div id="hud" class="hud jen-hra" aria-label="Zásoby a obyvatelé"></div>
+<main class="plocha" id="plocha">
+  <canvas id="platno" aria-label="Krajina s hradem"></canvas>
+  <nav class="dok jen-hra" aria-label="Panely">
+    <button type="button" data-akce="panel:stavet" title="Stavět (B)"><span>🔨</span>Stavět</button>
+    <button type="button" data-akce="panel:lide" title="Lidé (L)"><span>👥</span>Lidé</button>
+    <button type="button" data-akce="panel:udrzba" title="Údržba (U)"><span>🛠️</span>Údržba</button>
+    <button type="button" data-akce="panel:obrana" title="Obrana (O)"><span>🛡️</span>Obrana</button>
+    <button type="button" data-akce="panel:obchod" title="Obchod a sousedé (T)"><span>⚖️</span>Obchod</button>
+    <button type="button" data-akce="panel:kronika" title="Kronika (K)"><span>📜</span>Kronika</button>
+  </nav>
+  <aside id="panel" class="panel" hidden><div class="pan-h"><h2 id="panelNazev"></h2><button type="button" class="x" data-akce="zavriPanel" title="Zavřít (Esc)">✕</button></div><div class="pan-t" id="panelTelo"></div></aside>
+  <div class="pravy">
+    <section id="ukol" class="karticka" aria-label="Úkol" hidden></section>
+    <section id="udalost" class="karticka udalost" aria-label="Událost" hidden></section>
+    <section id="detail" class="karticka detail" aria-label="Podrobnosti" hidden></section>
+  </div>
+  <div id="utok" class="utok" hidden></div>
+  <div id="nastroj" class="nastroj" hidden></div>
+  <div id="potvrzeni" class="potvrzeni" hidden><div></div><div class="potv-t"><button type="button" data-akce="odmitni" aria-label="Zrušit">✕</button><button type="button" data-akce="otocit" class="jen-bud" aria-label="Otočit">⟳</button><button type="button" class="hlavni" data-akce="potvrd">✓ Postavit</button></div></div>
+  <div id="bublina" class="bublina" hidden></div>
+  <div id="legenda" class="legenda" hidden></div>
+  <div id="zpravy" class="zpravy" aria-live="polite"></div>
+  <div id="minimapa" class="minimapa jen-hra"><canvas id="mapa" width="180" height="180" aria-label="Mapka, kliknutím se přesunete"></canvas></div>
+  <div id="vysvetlivka" class="vysvetlivka" role="status" hidden></div>
+  <div id="uvod" class="uvod" hidden></div>
+  <div id="nacitani" class="nacitani">Chystá se krajina…</div>
+</main>
+<dialog id="okno" class="okno"></dialog>
+<input type="file" id="soubor" accept=".json,application/json" hidden>
+<script src="lib/three.0.160.0.min.js"></script>
+<script src="hrad/nahoda.js"></script>
+<script src="hrad/data.js"></script>
+<script src="hrad/teren.js"></script>
+<script src="hrad/cesty.js"></script>
+<script src="hrad/stavby.js"></script>
+<script src="hrad/lide.js"></script>
+<script src="hrad/boj.js"></script>
+<script src="hrad/svet.js"></script>
+<script src="hrad/udalosti.js"></script>
+<script src="hrad/hra.js"></script>
+<script src="hrad/vzory.js"></script>
+<script src="hrad/kampan.js"></script>
+<script src="hrad/textury_data.js"></script>
+<script src="hrad/textury.js"></script>
+<script src="hrad/modely.js"></script>
+<script src="hrad/povrchy.js"></script>
+<script src="hrad/priroda.js"></script>
+<script src="hrad/scena.js"></script>
+<script src="hrad/zvuk.js"></script>
+<script src="hrad/ulozeni.js"></script>
+<script src="hrad/ui.js"></script>
+<script src="hrad/panely.js"></script>
+<script src="hrad/okna.js"></script>
+<script>
+TrubkyGui.pripoj({ klic: 'webapp_hra_hrad_gui' });
+if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({ typ: 'dotahni', sada: 'hrad' }); }).catch(() => {});
+requestAnimationFrame(() => setTimeout(HRAD.UI.okna.start, 30));
+</script>
+</body>
+</html>

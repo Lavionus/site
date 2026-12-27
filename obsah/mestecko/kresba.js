@@ -10,8 +10,13 @@ export const DOBY = {
 export const POCASI = { jasno: { nazev: '🌤️ Jasno', mlha: .006, tlum: 0 }, mlha: { nazev: '🌫️ Mlha', mlha: .021, tlum: .55 }, dest: { nazev: '🌧️ Déšť', mlha: .016, tlum: .6 }, snih: { nazev: '❄️ Sníh', mlha: .014, tlum: .35 } };
 const SUM = `
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-float sum2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){return sum2(p)*.55+sum2(p*2.1+7.3)*.28+sum2(p*4.3+1.7)*.17;}`;
+uniform sampler2D uSum;
+float sum2(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(uSum,(i+f+.5)/256.,0.).r;}
+uniform sampler2D uFbm;
+float fbm(vec2 p){return textureLod(uFbm,p/64.,0.).r;}`;
+/* náhodná mřížka šumu předem v textuře: sum2 je jedno čtení místo čtyř hashů (integrovaná karta: voda a zdi asi třikrát rychlejší) */
+const sumTex = () => { const d = new Uint16Array(65536), z = v => v - Math.floor(v); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { let a = z(x * .1031), b = z(y * .1031), c = a; const k = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += k; b += k; c += k; d[y * 256 + x] = THREE.DataUtils.toHalfFloat(z((a + b) * c)); } const t = new THREE.DataTexture(d, 256, 256, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+const fbmTex = sum => { const s = sum.image.data, n = 512, z = Float32Array.from(s, v => THREE.DataUtils.fromHalfFloat(v)), f = new Float32Array(n * n); [[1, .55], [2, .28], [4, .17]].forEach(([k, v], o) => { const m = 64 * k - 1, q = k / 8; for (let y = 0, c = 0; y < n; y++) { const Y = (y + .5) * q, j = Math.floor(Y), b = Y - j, w = b * b * (3 - 2 * b), r0 = ((j & m) + o * 61 & 255) * 256, r1 = ((j + 1 & m) + o * 61 & 255) * 256; for (let x = 0; x < n; x++, c++) { const X = (x + .5) * q, i = Math.floor(X), a = X - i, u = a * a * (3 - 2 * a), c0 = (i & m) + o * 37 & 255, c1 = (i + 1 & m) + o * 37 & 255, h = z[r0 + c0], l = z[r1 + c0]; f[c] += v * ((h + (z[r0 + c1] - h) * u) * (1 - w) + (l + (z[r1 + c1] - l) * u) * w); } } }); const t = new THREE.DataTexture(Uint16Array.from(f, v => THREE.DataUtils.toHalfFloat(v)), n, n, THREE.RedFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
 const RM = 256;                                                          // půdorysná mapa: r = pevnina, g = světlo lamp, b = výška okolí
 
 export class Kresba {
@@ -20,7 +25,7 @@ export class Kresba {
     this.sc = new THREE.Scene(); this.sc.fog = new THREE.FogExp2('#cfe8f4', .006); this.kam = new THREE.PerspectiveCamera(34, 1, .5, 500); this.kam2 = this.kam.clone(); this.R = M.polomer + 1.5;
     this.hemi = new THREE.HemisphereLight(); this.sl = new THREE.DirectionalLight(); this.sl.castShadow = true; const s = this.sl.shadow, K = M.polomer + 1; s.mapSize.set(2048, 2048); Object.assign(s.camera, { left: -K, right: K, top: K, bottom: -K, near: 5, far: 90 }); s.bias = -.0006; s.normalBias = .02; s.radius = 2.5; this.sc.add(this.hemi, this.sl, this.sl.target);
     this.mapa = new THREE.DataTexture(new Uint8Array(RM * RM * 4), RM, RM); this.mapa.magFilter = this.mapa.minFilter = THREE.LinearFilter; this.mapa.needsUpdate = true;
-    this.u = { uT: { value: 0 }, uNoc: { value: 0 }, uMapa: { value: this.mapa }, uR: { value: this.R }, uOdraz: { value: 0 }, uSnih: { value: 0 }, uMokro: { value: 0 }, uNebe: { value: new THREE.Color() } };
+    this.u = { uT: { value: 0 }, uNoc: { value: 0 }, uMapa: { value: this.mapa }, uR: { value: this.R }, uOdraz: { value: 0 }, uSnih: { value: 0 }, uMokro: { value: 0 }, uNebe: { value: new THREE.Color() }, uSum: { value: sumTex() } }; this.u.uFbm = { value: fbmTex(this.u.uSum.value) };
     this.mat = this.material(); this.casti = []; this.kousky(); this.voda(); this.obloha(); this.body(); this.kap = 0; this.D = null; this.p = { doba: 'den', pocasi: 'jasno' }; this.rozmazVyska = null; this.rastr();
   }
   /* ---------- materiál domů ---------- */
@@ -81,15 +86,15 @@ float lam=mp.g*mp.g*exp(-max(0.,vW.y-${Y0})*1.15);outgoingLight+=diffuseColor.rg
 
   /* ---------- voda ---------- */
   voda() {
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 }); this.kapky = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)); this.vu = { ...this.u, uOdr: { value: this.rt.texture }, uMat: { value: new THREE.Matrix4() }, uH: { value: new THREE.Color() }, uMe: { value: new THREE.Color() }, uObz: { value: new THREE.Color() }, uSl: { value: new THREE.Vector3() }, uSB: { value: new THREE.Color() }, uMl: { value: .006 }, uKap: { value: this.kapky }, uDest: { value: 0 } };
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 }); this.kapky = Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)); this.vu = { ...this.u, uOdr: { value: this.rt.texture }, uMat: { value: new THREE.Matrix4() }, uH: { value: new THREE.Color() }, uMe: { value: new THREE.Color() }, uObz: { value: new THREE.Color() }, uSl: { value: new THREE.Vector3() }, uSB: { value: new THREE.Color() }, uMl: { value: .006 }, uKap: { value: this.kapky }, uKapN: { value: 0 }, uDest: { value: 0 } };
     this.vm = new THREE.ShaderMaterial({ uniforms: this.vu, transparent: true, vertexShader: 'uniform mat4 uMat;varying vec3 vW;varying vec4 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vP=uMat*w;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: `uniform float uT,uNoc,uR,uMl,uDest,uSnih;uniform sampler2D uOdr,uMapa;uniform vec3 uH,uMe,uObz,uSl,uSB;uniform vec4 uKap[8];varying vec3 vW;varying vec4 vP;${SUM}
+      fragmentShader: `uniform float uT,uNoc,uR,uMl,uDest,uSnih;uniform sampler2D uOdr,uMapa;uniform vec3 uH,uMe,uObz,uSl,uSB;uniform vec4 uKap[8];uniform int uKapN;varying vec3 vW;varying vec4 vP;${SUM}
 vec2 sklon(vec2 p){vec2 e=vec2(.02,0.);
 #define V(q) (sum2((q)*1.5+vec2(uT*.32,uT*.2))*.5+sum2((q)*mat2(.8,.6,-.6,.8)*2.9-vec2(uT*.42,-uT*.28))*.27+sum2((q)*6.3+vec2(-uT*.7,uT*.5))*.1)
 float a=V(p);return vec2(V(p+e.xy)-a,V(p+e.yx)-a)/.02;}
 void main(){float d=length(cameraPosition-vW);vec3 Vv=(cameraPosition-vW)/d;vec2 uv=vW.xz/(2.*uR)+.5;vec4 mp=max(abs(uv.x-.5),abs(uv.y-.5))<.5?texture2D(uMapa,uv):vec4(0.);
 float klid=1./(1.+d*.022);vec2 s=sklon(vW.xz)*.15*klid;
-for(int i=0;i<8;i++){vec4 k=uKap[i];float t=uT-k.z;if(t<3.5){vec2 q=vW.xz-k.xy;float r=length(q),f=r-t*1.5;s+=q/max(r,.05)*cos(f*11.)*exp(-f*f*7.)*k.w*exp(-t*1.3)*.4;}}
+for(int i=0;i<uKapN;i++){vec4 k=uKap[i];float t=uT-k.z;if(t<3.5){vec2 q=vW.xz-k.xy;float r=length(q),f=r-t*1.5;s+=q/max(r,.05)*cos(f*11.)*exp(-f*f*7.)*k.w*exp(-t*1.3)*.4;}}
 if(uDest>.01){vec2 g=vW.xz*2.6,ig=floor(g);float ph=h21(ig),t=fract(uT*1.3+ph);vec2 c=.25+.5*vec2(h21(ig+floor(uT*1.3+ph)),h21(ig+5.+floor(uT*1.3+ph)));vec2 q=fract(g)-c;float r=length(q);s+=q/max(r,.03)*cos((r-t*.4)*40.)*smoothstep(.09,0.,abs(r-t*.4))*(1.-t)*.35*uDest*klid;}
 vec3 N=normalize(vec3(-s.x,1.,-s.y));float c=max(dot(Vv,N),0.);float fr=.035+.965*pow(1.-c,4.6);vec2 sc=vP.xy/vP.w+s*vec2(.4,.75)*min(1.,9./d+.12);vec3 od=texture2D(uOdr,clamp(sc,.002,.998)).rgb;
 float bl=smoothstep(.02,.62,mp.r);vec3 vo=mix(uH,uMe,bl*.75+.1*fbm(vW.xz*.35+uT*.02));vo*=.86+.28*fbm(vW.xz*.16-uT*.015);vec3 b=mix(vo,od,clamp(fr*.92+.05,0.,1.));
@@ -104,12 +109,12 @@ b+=vec3(1.,.6,.26)*mp.g*mp.g*uNoc*.16;float ml=max(1.-exp(-uMl*uMl*d*d),smoothst
   kapni(x, z, sila = 1) { this.kap = (this.kap + 1) % 8; this.kapky[this.kap].set(x, z, this.u.uT.value, sila); }
   /* ---------- obloha ---------- */
   obloha() {
-    this.ou = { uT: this.u.uT, uNoc: this.u.uNoc, uOdraz: this.u.uOdraz, uN: { value: new THREE.Color() }, uO: { value: new THREE.Color() }, uSl: this.vu.uSl, uSB: { value: new THREE.Color() }, uD: this.vu.uH, uTl: { value: 0 } };
+    this.ou = { uSum: this.u.uSum, uFbm: this.u.uFbm, uT: this.u.uT, uNoc: this.u.uNoc, uOdraz: this.u.uOdraz, uN: { value: new THREE.Color() }, uO: { value: new THREE.Color() }, uSl: this.vu.uSl, uSB: { value: new THREE.Color() }, uD: this.vu.uH, uTl: { value: 0 } };
     const m = new THREE.ShaderMaterial({ uniforms: this.ou, side: THREE.BackSide, depthWrite: false, depthTest: false, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p;}', fragmentShader: `uniform float uT,uNoc,uTl,uOdraz;uniform vec3 uN,uO,uSl,uSB,uD;varying vec3 vD;${SUM}
-void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 b=mix(uO,uN,pow(smoothstep(0.,.75,y),.62));float s=max(dot(d,uSl),0.);b+=uSB*(pow(s,9.)*.22+pow(s,60.)*.35)*(1.-uNoc*.85)*(1.-uTl);b+=uSB*smoothstep(.9994,.9998,s)*4.*(1.-uTl);
+void main(){vec3 d=normalize(vD);if(d.y<0.)gl_FragColor=vec4(mix(uO,uD*.55,smoothstep(.07,.3,-d.y)),1.);else{float y=d.y;vec3 b=mix(uO,uN,pow(smoothstep(0.,.75,y),.62));float s=max(dot(d,uSl),0.);b+=uSB*(pow(s,9.)*.22+pow(s,60.)*.35)*(1.-uNoc*.85)*(1.-uTl);b+=uSB*smoothstep(.9994,.9998,s)*4.*(1.-uTl);
 if(uNoc>.6&&uOdraz<.5){vec2 q=d.xz/(1.+y)*90.;vec2 i=floor(q);float h=h21(i);vec2 f=fract(q)-.5-(vec2(h21(i+3.),h21(i+9.))-.5)*.6;b+=vec3(.9,.94,1.)*step(.9,h)*smoothstep(.13,0.,length(f))*(.55+.45*sin(uT*(1.+h*2.)+h*60.))*smoothstep(.02,.25,y)*(uNoc-.6)*2.2*(1.-uTl);}
 vec2 c=d.xz/(d.y+.22)*1.15+uT*.006;float o=smoothstep(.5-.3*uTl,.86,fbm(c*1.5)+.18*sum2(c*7.)-.08);b=mix(b,mix(uO,vec3(1.),.45*(1.-uNoc))*mix(1.04,.72,uTl)*mix(1.,.55,uNoc),o*smoothstep(.0,.22,d.y)*(.75-.35*uNoc));
-if(d.y<0.)b=mix(uO,uD*.55,smoothstep(.07,.3,-d.y));gl_FragColor=vec4(b,1.);
+gl_FragColor=vec4(b,1.);}
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
@@ -135,7 +140,7 @@ if(d.y<0.)b=mix(uO,uD*.55,smoothstep(.07,.3,-d.y));gl_FragColor=vec4(b,1.);
 
   velikost(w, h, dpr) { this.w = w; this.h = h; this.dpr = dpr; this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.kam.aspect = w / h; this.kam.fov = w < h ? 46 : 34; this.kam.updateProjectionMatrix(); this.rt.setSize(Math.max(2, Math.round(w * dpr * .5)), Math.max(2, Math.round(h * dpr * .5))); this.pxu.value = h * dpr / (2 * Math.tan(this.kam.fov * Math.PI / 360)); }
   kresli(t, skryj = []) {
-    const { r, kam, kam2 } = this; this.u.uT.value = t; kam.updateMatrixWorld(); r.info.reset(); const cil = this.pohled;
+    const { r, kam, kam2 } = this; this.u.uT.value = t; this.vu.uKapN.value = this.kapky.some(k => t - k.z < 3.5) ? 8 : 0; kam.updateMatrixWorld(); r.info.reset(); const cil = this.pohled;
     kam2.position.set(kam.position.x, -kam.position.y, kam.position.z); kam2.up.set(0, -1, 0); kam2.lookAt(cil.x, -cil.y, cil.z); kam2.projectionMatrix.copy(kam.projectionMatrix); kam2.projectionMatrixInverse.copy(kam.projectionMatrixInverse); kam2.updateMatrixWorld();
     // obraz od zrcadlené kamery je vodorovně překlopený, matice pro vodu proto bere přímo její projekci
     this.vu.uMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(kam2.projectionMatrix).multiply(kam2.matrixWorldInverse);

@@ -70,16 +70,15 @@ const PISKY = { svetly: { nazev: 'světlý', b: [.70, .655, .565] }, zlaty: { na
 
 class Obraz {
   constructor(cv) {
-    this.cv = cv; this.gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
-    this.ok = !!this.gl; this.pohled = { mer: 1, x: 0, y: 0 }; this.obrys = null; if (!this.ok) return; this.priprav();
+    this.cv = cv; this.gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    this.ok = !!this.gl; this.pohled = { mer: 1, x: 0, y: 0 }; this.obrys = null; if (!this.ok) return;   // potom await pripravPo()
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ztraceno = true; });
     cv.addEventListener('webglcontextrestored', () => { this.ztraceno = false; this.priprav(); if (this.poObnove) this.poObnove(); });
   }
-  priprav() {
-    const g = this.gl, sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(g.getShaderInfoLog(x)); return x; };
-    const p = this.pr = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(p); g.useProgram(p);
-    const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, 'a'); const a = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    this.u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = g.getActiveUniform(p, i).name.replace('[0]', ''); this.u[k] = g.getUniformLocation(p, k); }
+  async pripravPo() { this.priprav((await RELAX.programy(this.gl, { p: [VS, FS] }, ['a'])).p); }
+  priprav(P) {
+    const g = this.gl; P = P || RELAX.programyHned(g, { p: [VS, FS] }, ['a']).p; this.pr = P.p; this.u = P.u; g.useProgram(P.p);
+    const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     this.tex = {}; ['uP', 'uV', 'uB'].forEach((k, i) => { const t = this.tex[k] = g.createTexture(); g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); for (const [q, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, q, v); g.uniform1i(this.u[k], i); });
   }
   rozmer(w, h) { const g = this.gl; this.w = w; this.h = h; g.activeTexture(g.TEXTURE0); g.texImage2D(g.TEXTURE_2D, 0, g.R16F, w, h, 0, g.RED, g.FLOAT, null); g.activeTexture(g.TEXTURE1); g.texImage2D(g.TEXTURE_2D, 0, g.R16F, w, h, 0, g.RED, g.FLOAT, null); g.activeTexture(g.TEXTURE2); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); }

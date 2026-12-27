@@ -610,7 +610,8 @@ const Album = (function () {
 let rekVych = null, rekDenni = null;
 function naSvet(e) { const r = cv.getBoundingClientRect(); return X.svet((e.clientX - r.left) / PX, (e.clientY - r.top) / PX); }
 function prepniKlacik(zap) { klacik = zap === undefined ? !klacik : zap; $('bKlacik').setAttribute('aria-pressed', String(klacik)); $('scena').classList.toggle('klacik', klacik); tah = null; if (klacik) { cil = null; hlas('✏️ Kresli do písku. Vlny kresbu zase smyjí.', 3); } }
-function start() {
+async function start() {
+  const nac = window.NACITANI || { plan() {}, hotovo() {} }; nac.plan({ plaz: 450 }); await RELAX.krok('plaz', 'Čekám, až voda ustoupí z pláže…');
   cv = $('platno'); nactiStav();
   if (typeof Rekord !== 'undefined') {   // const v rekord.js není ve window
     rekVych = Rekord.sleduj('webapp_hra_plaz_vychazka', { popisek: 'Nejlepší vycházka', format: v => v + ' b' }).prvek($('rekordVych'));

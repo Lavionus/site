@@ -199,7 +199,9 @@ function tikCastic(dt, t) {
 const cesty = {};
 function tvarListku(t) { if (cesty[t]) return cesty[t]; const p = new Path2D(); if (t === 'kvety') { p.moveTo(0, 7); p.bezierCurveTo(-7, 2, -5, -7, -1.4, -7.4); p.lineTo(0, -5.6); p.lineTo(1.4, -7.4); p.bezierCurveTo(5, -7, 7, 2, 0, 7); } else { const b = [[0, -11], [2, -5.5], [5.5, -8], [5, -3], [10.5, -3.6], [6.4, .6], [8, 4], [3, 3.4], [.8, 5], [.7, 11], [-.7, 11], [-.8, 5], [-3, 3.4], [-8, 4], [-6.4, .6], [-10.5, -3.6], [-5, -3], [-5.5, -8], [-2, -5.5]]; b.forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); } return cesty[t] = p; }
 let zare = null; function svetluska() { if (zare) return zare; zare = document.createElement('canvas'); zare.width = zare.height = 64; const c = zare.getContext('2d'), r = c.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(250,255,190,1)'); r.addColorStop(.12, 'rgba(226,255,130,.85)'); r.addColorStop(.4, 'rgba(180,230,80,.18)'); r.addColorStop(1, 'rgba(160,220,60,0)'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); return zare; }
+let vrchVidet = true;
 function kresliVrch(t) {
+  const co = !!(castice.length || (kurzor.je || ruka) && nast.nastroj !== 'ruka' && !document.body.classList.contains('rx-necinny')); if (co !== vrchVidet) { vrchVidet = co; vrch.style.visibility = co ? '' : 'hidden'; if (!co) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, vrch.width, vrch.height); } } if (!co) return;
   const m = obraz.pohled.mer; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, vrch.width, vrch.height); const noc = nast.doba === 'noc', Db = DOBY[nast.doba], az = (Db.az + nast.uhel) * Math.PI / 180, dl = 26 / Math.tan(Db.vys * Math.PI / 180);
   const kresli = (c, stin) => { const X = (c.x + (stin ? -Math.cos(az) * dl * (Math.max(0, c.z) * 1.6 + .06) : 0)) * m + obraz.pohled.x, Y = (c.y + (stin ? -Math.sin(az) * dl * (Math.max(0, c.z) * 1.6 + .06) : 0)) * m + obraz.pohled.y, k = m * c.q * 1.15 * (1 + Math.max(0, c.z) * (stin ? .1 : .5));
     if (c.t === 'snih') { g.globalAlpha = c.al * (stin ? .12 : c.z > 0 ? .95 : .8); g.fillStyle = stin ? '#000' : noc ? '#aeb9d2' : '#fff'; g.beginPath(); g.arc(X, Y, 2.6 * k, 0, 7); g.fill(); return; }
@@ -264,8 +266,9 @@ function krokSmycky(dt, t) {
 
 /* ---------- start ---------- */
 async function start() {
-  try { obraz = new Obraz(cv); } catch (e) { obraz = { ok: false }; console.error(e); }
-  if (!obraz.ok) { $('bezGl').hidden = false; return; }
+  const nac = window.NACITANI || { plan() {}, hotovo() {} }; nac.plan({ obraz: 800, zahrada: 320 }); await RELAX.krok('obraz', 'Prosévám písek…');
+  try { obraz = new Obraz(cv); if (obraz.ok) await obraz.pripravPo(); } catch (e) { obraz = { ok: false }; console.error(e); }
+  if (!obraz.ok) { $('bezGl').hidden = false; nac.hotovo(); return; }
   obraz.poObnove = () => { obraz.rozmer(pisek.w, pisek.h); obraz.pisek(cele(), pisek.v); obraz.predmety(cele(), vrstva.vyska, vrstva.barva); spinavo = true; };
   RELAX.scena({ scena: $('scena'), tlacitko: $('bCela') }); RELAX.zvukTlacitko($('bZvuk'));
   for (const [t, p] of [['bHrabe', 'nHrabe'], ['bPridat', 'nPridat'], ['bZahradnik', 'nZahradnik'], ['bZahrady', 'nZahrady'], ['bSvetlo', 'nSvetlo'], ['bPomoc', 'nPomoc']]) RELAX.nabidka($(t), $(p), { pred: p === 'nZahrady' ? ulozene : p === 'nPridat' ? nahledy : null });
@@ -286,7 +289,7 @@ async function start() {
     const c = /^(Digit|Numpad)([0-5])$/.exec(e.code); if (c) { if (c[2] === '0') { zoom = 1; umistiPohled(); } else nastavNastroj(['hrabe', 'prst', 'kruhy', 'prkno', 'ruka'][c[2] - 1]); }
     else if (e.code === 'BracketLeft' || e.code === 'BracketRight') { nast.zuby = clamp(nast.zuby + (e.code === 'BracketRight' ? 1 : -1), 2, 15); ulozNast(); obnovListu(); } else if ((k === 'delete' || k === 'backspace') && vybrany) uprav('smaz');
   });
-  const d = await uloziste.cti('aktualni'); novaPlocha('siroka');
+  const d = await uloziste.cti('aktualni'); await RELAX.krok('zahrada', 'Pokládám kameny a hrabu první řádky…'); novaPlocha('siroka');
   RELAX.platno(cv, (w, h, r) => { W = w; H = h; dpr = r; vrch.width = cv.width; vrch.height = cv.height; umistiPohled(); });
   if (!nacti(d)) { zaloz('javor', W < H * .8 ? 'svitek' : 'siroka', true); hlaska('Táhni po písku a hrabej.', 6); } zmeneno = 0; nastavCastice(); zvukNalady(); nastavNastroj(nast.nastroj); RELAX.smycka(krokSmycky);
 }

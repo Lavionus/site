@@ -3723,6 +3723,13 @@ const KATALOG_SEKCE = [
         "tagy": ["vykrajovátka", "cukroví", "3d tisk", "pečení", "stl", "obj", "svg", "vánoce", "velikonoce", "perníčky", "monogram", "z obrázku", "šablona", "50 tvarů", "zvířátka", "srdíčko", "hvězda", "stromek", "skládané", "3d cukroví", "květ z vrstev", "stromeček z hvězd", "zasouvací", "sobík", "růže", "3mf", "pdf návod"]
       },
       {
+        "soubor": "obsah/radlo.html",
+        "nazev": "🥧 Rádlo na těsto",
+        "popis": "Navrhne rádlo s vlnkou, na pásky i kružítko na kolečka z těsta",
+        "stav": "vyvoj",
+        "tagy": ["rádlo", "rádýlko", "radýlko", "kolečko na těsto", "vykrajovátko", "kráječ těsta", "kružítko", "kolečka", "pásky", "nudle", "ravioli", "taštičky", "koláč", "mřížka", "pizza", "cukroví", "pečení", "vlnka", "perforace", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
         "soubor": "obsah/odmerky.html",
         "nazev": "🥄 Odměrky do kuchyně",
         "popis": "Navrhne odměrku s přesným objemem v ml, lžících nebo gramech",
@@ -4445,6 +4452,13 @@ const KATALOG_SEKCE = [
         "popis": "Dopravní strategie: tratě, silnice, vlaky a rostoucí města",
         "stav": "vyvoj",
         "tagy": ["doprava", "železnice", "vlaky", "tycoon", "budovatelská strategie", "ekonomika", "izometrie", "města", "průmysl", "procedurální mapa", "seed"]
+      },
+      {
+        "soubor": "obsah/hrad.html",
+        "nazev": "🏰 Kamenný pán",
+        "popis": "Simulátor hradu: stavba, hospodaření, opravy a obrana hradeb",
+        "stav": "vyvoj",
+        "tagy": ["hrad", "středověk", "budovatelská strategie", "obléhání", "obrana hradu", "hradby", "údržba", "simulace", "3D hra", "kampaň", "seed"]
       },
       {
         "soubor": "obsah/obleheni.html",

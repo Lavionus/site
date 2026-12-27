@@ -250,5 +250,7 @@ function staraMapa(stav, texty) {
   return p;
 }
 
-window.KARIBIK_MAPA = { priprav, kresliZem, kresliMlhu, mapka, staraMapa, platno, nahoda, hl, lerp, clamp, mix, sm, get dlazdic() { return dlazdice.size; } };
+/* totéž, co si priprav() udělá samo, ale po částech – při startu se mezi nimi kreslí ukazatel načítání */
+const predem = { vlny() { pripravTextury(); pripravVlny(); }, mraky(k) { W = k.W; H = k.H; mlhaPriprav(); } };
+window.KARIBIK_MAPA = { priprav, predem, kresliZem, kresliMlhu, mapka, staraMapa, platno, nahoda, hl, lerp, clamp, mix, sm, get dlazdic() { return dlazdice.size; } };
 })();

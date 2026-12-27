@@ -34,16 +34,17 @@ function kresba(druh, seed) {
   const D = DRUHY[druh], N = nahoda(seed * 131 + 7), o = new Uint8ClampedArray(TW * TH * 4), s = seed * 17 % 9973;
   const zakl = D.varianty ? D.varianty[Math.floor(N() * D.varianty.length)] : D.zaklad, sk = D.skvrny.map(q => q.slice()), posun = N() * 50; if (D.variantySkvrn) sk[0][0] = D.variantySkvrn[Math.floor(N() * 3)];
   const tr = .03 + N() * .014, tx = .105 + N() * .02, ty = (N() - .5) * .012;
+  const sirky = Float64Array.from({ length: TW }, (_, i) => sirka((i + .5) / TW)), c = [0, 0, 0], kus = (barva, m) => { for (let q = 0; q < 3; q++) c[q] = mix(c[q], barva[q], m); };
   for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
-    const x = (i + .5) / TW, y = ((j + .5) / TH - .5) * 2 * POL, w = sirka(x), a = Math.abs(y), k = (j * TW + i) * 4; let r, g, b, al;
+    const x = (i + .5) / TW, y = ((j + .5) / TH - .5) * 2 * POL, w = sirky[i], a = Math.abs(y), k = (j * TW + i) * 4; let r, g, b, al;
     const okr = (w - a) * TW; if (okr < -1) continue; al = clamp(okr + .5, 0, 1); const n = Math.sqrt(Math.max(0, 1 - (a / w) * (a / w)));
-    let c = zakl.slice(); const hlava = smooth((.2 - x) / .035), kus = (barva, m) => { for (let q = 0; q < 3; q++) c[q] = mix(c[q], barva[q], m); };
+    c[0] = zakl[0]; c[1] = zakl[1]; c[2] = zakl[2]; const hlava = smooth((.2 - x) / .035);
     if (D.boky) kus(D.boky, smooth((a / w - .6) / .2) * (1 - smooth((x - .72) / .1)) * (.75 + .25 * sum(x * 30, y * 60, s)));
     if (D.hlava) kus(D.hlava, hlava * .85);
     for (const [barva, prah, jem, kde] of sk) { const q = fbm(x * 5.2 * jem + posun, y * 11 * jem + posun * 1.7, s + Math.round(prah * 100)); let m = smooth((q - prah) / .022); if (kde === 'telo') m *= 1 - hlava; m *= 1 - .85 * smooth((x - .84) / .05); if (barva === CERVENA) m *= smooth((x - .035) / .02); kus(barva, m); }
     if (D.tancho) kus(CERVENA, smooth((tr - Math.hypot(x - tx, (y - ty) * 1.05)) * TW / 3));
     if (x > .19 && x < .85) {                       // šupiny
-      const u = x * TW / 7.2, v = y * TW / 6.4, ra = Math.floor(v), f = (u + (ra & 1) * .5) % 1, e = v - ra - .5, d = Math.hypot((f - .25) * 1.1, e), st = smooth((d - .3) / .28), sila = D.sit ? .42 * D.sit : D.hrbet ? (a < .012 ? .55 : 0) : .085; const z = 1 - st * sila + (D.sit ? (1 - st) * .12 : 0); c = c.map(q => q * z);
+      const u = x * TW / 7.2, v = y * TW / 6.4, ra = Math.floor(v), f = (u + (ra & 1) * .5) % 1, e = v - ra - .5, d = Math.hypot((f - .25) * 1.1, e), st = smooth((d - .3) / .28), sila = D.sit ? .42 * D.sit : D.hrbet ? (a < .012 ? .55 : 0) : .085; const z = 1 - st * sila + (D.sit ? (1 - st) * .12 : 0); c[0] *= z; c[1] *= z; c[2] *= z;
     }
     if (D.hrbet && a < .009 && x > .2 && x < .8) kus([52, 74, 104], .65);
     const pl = Math.exp(-Math.pow((y - (-.012)) / .02, 2)) * smooth((x - .04) / .1) * (1 - smooth((x - .7) / .12)); let sv = .4 + .66 * Math.pow(n, .8);
@@ -66,7 +67,7 @@ function ploutev(barva) {
 /* ---------- chování ---------- */
 const DILKU = 14;
 class Ryba {
-  constructor(d, x, y, uhel = 0) { this.d = d; this.x = x; this.y = y; this.uhel = uhel; this.v = 20; this.z = .5; this.zc = .5; this.faze = Math.random() * 9; this.toc = 0; this.bl = Math.random() * 99; this.lek = 0; this.tempo = 1; this.tempoCas = 0; this.kridla = Math.random() * 6; this.patr = []; const s = this.L / (DILKU - 1); for (let i = 0; i < DILKU; i++) this.patr.push({ x: x - Math.cos(uhel) * s * i, y: y - Math.sin(uhel) * s * i }); }
+  constructor(d, x, y, uhel = 0) { this.d = d; this.x = x; this.y = y; this.uhel = uhel; this.v = 20; this.z = .5; this.zc = .5; this.faze = Math.random() * 9; this.toc = 0; this.bl = Math.random() * 99; this.lek = 0; this.tempo = 1; this.tempoCas = 0; this.kridla = Math.random() * 6; this.a = 1; this.patr = []; const s = this.L / (DILKU - 1); for (let i = 0; i < DILKU; i++) this.patr.push({ x: x - Math.cos(uhel) * s * i, y: y - Math.sin(uhel) * s * i }); }
   get L() { return this.d.cm * 3.9; }
 }
 /* svet = {w, h, dist(x, y) = vzdálenost od břehu (kladná ve vodě), krmivo: [{x, y}], prst: {x, y, klid}|null, klid: 0–1 (zima = línější), snedl(ryba, krmivo)} */
@@ -75,7 +76,9 @@ function pohni(ryby, svet, dt, t) {
     let ax = Math.cos(r.uhel), ay = Math.sin(r.uhel), cilV = 24 + 9 * Math.sin(r.bl + t * .13); const L = r.L, dl = r.d.druh === 'chagoi';
     if ((r.tempoCas -= dt) < 0) { r.tempoCas = 1.5 + Math.random() * 4; r.tempo = .45 + Math.random() * .95; if (Math.random() < .3) r.zc = .15 + Math.random() * .8; }
     cilV *= r.tempo; const bl = (sum(t * .16 + r.bl, r.bl * 3.1, 5) - .5) * 2.6; ax += -Math.sin(r.uhel) * bl; ay += Math.cos(r.uhel) * bl;
-    for (const q of ryby) { if (q === r) continue; const dx = q.x - r.x, dy = q.y - r.y, d = Math.hypot(dx, dy) || 1, m = (L + q.L) * .42; if (d < m) { const k = (1 - d / m) * 1.5; ax -= dx / d * k; ay -= dy / d * k; } else if (d < 340) { ax += dx / d * .05 + Math.cos(q.uhel) * .055; ay += dy / d * .05 + Math.sin(q.uhel) * .055; } }
+    // hejno: blízké se vyhýbají, vzdálenější drží spolu; od osmi sousedů se jejich vliv dělí, ať se velké hejno neslepí do koule
+    let sou = 0, hx = 0, hy = 0; for (const q of ryby) { if (q === r) continue; const dx = q.x - r.x, dy = q.y - r.y, d2 = dx * dx + dy * dy; if (d2 > 115600) continue; const d = Math.sqrt(d2) || 1, m = (L + q.L) * .42; if (d < m) { const k = (1 - d / m) * 1.5; ax -= dx / d * k; ay -= dy / d * k; } else { sou++; hx += dx / d * .05 + Math.cos(q.uhel) * .055; hy += dy / d * .05 + Math.sin(q.uhel) * .055; } }
+    const hk = Math.min(1, 8 / (sou || 1)); ax += hx * hk; ay += hy * hk;
     // krmení
     let nej = null, nd = 620; for (const k of svet.krmivo) { const d = Math.hypot(k.x - r.x, k.y - r.y); if (d < nd) { nd = d; nej = k; } }
     r.ji = !!nej; if (nej && r.lek <= 0) { const k = 3.2; ax += (nej.x - r.x) / (nd || 1) * k; ay += (nej.y - r.y) / (nd || 1) * k; cilV = clamp(nd * 1.1, 26, 135); r.zc = nd < 160 ? 0 : .25; const tl = r.L * .02; if (Math.hypot(nej.x - r.x - ax * tl, nej.y - r.y - ay * tl) < 11 + L * .03) svet.snedl(r, nej); }

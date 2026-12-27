@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎣 Tropický rybář</title>
+<script src="relax/nacitani.js" data-barva="#3b9bd1"></script>
+<script src="relax/obraz.js"></script>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="relax/relax.css">
 <script src="../theme.js"></script>
@@ -453,7 +455,7 @@ const RybarLogika = (function () {
   const KLIC_ATLAS = 'webapp_hra_rybar_atlas', KLIC_ZVUK = 'webapp_hra_rybar_zvuk', KLIC_TIPY = 'webapp_hra_rybar_tipy';
   const KLIC_KLID = 'webapp_hra_rybar_klid', KLIC_SETKANI = 'webapp_hra_rybar_setkani', KLIC_DEN = 'webapp_hra_rybar_den';
   const RYCHLOST = 2, RYCHLOST_KLID = 1;            // herní minuty za sekundu
-  let cv, cw = 0, ch = 0, dpr = 1, snizeni = 1;
+  let cv, cw = 0, ch = 0, dpr = 1; const hustota = () => OBRAZ.dpr(2.5);
   let hra = null, odlozena = null, rnd = Math.random, atlas = {}, tipy = [], setkani = [], rek = null;
   let klid = { zap: false, doba: 'plyne', pocasi: 'stridave', sam: false };
   let ryby = [], hacek = null, naHacku = null;     // hacek = {x, y, cilY, stav, navnada, …}, naHacku = vytažený úlovek
@@ -983,7 +985,6 @@ const RybarLogika = (function () {
   }
 
   /* ================= SMYČKA ================= */
-  let plynuleOkno = 0, plynulePocet = 0;
   function krok(dt, t) {
     tHra += dt;
     if (!hra.konec && !cestovani && !$('okno').classList.contains('vidim')) {
@@ -1006,8 +1007,6 @@ const RybarLogika = (function () {
     Object.assign(stavSceny, { ryby, hacek, naHacku, cestovani, drzim, atlas, cas: hra.cas, mokro, navijeni });
     Z.kresli(stavSceny, dt, t);
     if (hacek && hacek.stav === 'boj') kresliNapeti();
-    // slabý stroj: když se dlouho netrefuje do 30 snímků za sekundu, ubere se rozlišení
-    plynuleOkno += dt; if (++plynulePocet === 90) { if (plynuleOkno / 90 > 0.036 && snizeni > 0.6) { snizeni *= 0.8; velikost(true); } plynuleOkno = plynulePocet = 0; }
   }
   function kresliNapeti() {
     const ctx = cv.getContext('2d'), b = hacek.boj, w = Math.min(300, cw * 0.56), x = Math.max(12, (cw - w) / 2), y = 16, zv = b.T > 0.85;
@@ -1090,15 +1089,15 @@ const RybarLogika = (function () {
     RELAX.scena({ scena: $('scena'), tlacitko: $('bScena') });
     document.querySelectorAll('.zalozky button').forEach(b => { b.onclick = () => prepniZalozku(b.dataset.z); });
     window.addEventListener('resize', () => velikost());
-    if (window.ResizeObserver) new ResizeObserver(() => velikost()).observe($('scena'));
+    if (window.ResizeObserver) new ResizeObserver(() => velikost()).observe($('scena')); OBRAZ.zmena(() => velikost(true));
   }
   let velikostCas = 0;
   function velikost(hned) {   // předkreslení scény trvá, při tažení okna se počká na klid
-    const s = $('scena'), d = Math.min(window.devicePixelRatio || 1, 2.5) * snizeni; if (s.clientWidth === cw && s.clientHeight === ch && d === dpr) return;
+    const s = $('scena'), d = hustota(); if (s.clientWidth === cw && s.clientHeight === ch && d === dpr) return;
     clearTimeout(velikostCas); if (hned || !cw) postavScenu(); else velikostCas = setTimeout(postavScenu, 120);
   }
   function postavScenu() {
-    const s = $('scena'); dpr = Math.min(window.devicePixelRatio || 1, 2.5) * snizeni; cw = s.clientWidth; ch = s.clientHeight; if (!cw || !ch) return;
+    const s = $('scena'); dpr = hustota(); cw = s.clientWidth; ch = s.clientHeight; if (!cw || !ch) return;
     const m = hra.misto; Z.postav({ w: cw, h: ch, dpr, misto: m, hloubka: R.MISTA[m].hloubka, sirka: R.SIRKA, dno: x => R.dno(m, x) });
   }
 

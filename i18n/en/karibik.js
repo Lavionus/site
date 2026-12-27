@@ -366,4 +366,7 @@ I18N.pridej('en', {
   'nad ostrovy za dne': 'over the islands by day',
   'asi {hod} h': 'about {hod} h',
   'kdekoli': 'anywhere',
+  'Čeřím hladinu…': 'Rippling the sea…',
+  'Rozprostírám mlhu nad neznámem…': 'Spreading fog over the unknown…',
+  'Rozmisťuji ostrovy a ukrývám poklad…': 'Placing islands and hiding the treasure…',
 });

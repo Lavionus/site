@@ -303,4 +303,5 @@ I18N.pridej('en', {
   'pes': 'dog',
   'mezerník': 'Space',
   'šipky': 'arrow keys',
+  'Snáší se noc a želvy se chystají…': 'Night is falling and the turtles are getting ready…',
 });

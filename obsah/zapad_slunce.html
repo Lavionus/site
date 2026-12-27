@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🌅 Západ slunce</title>
+<script src="relax/nacitani.js" data-barva="#ee8a4a"></script>
+<script src="relax/obraz.js"></script>
 <link rel="stylesheet" href="../common.css">
 <script src="../i18n.js"></script>
 <script src="../podpis.js" defer></script>
@@ -13,7 +15,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 #scena{position:relative;height:100vh;width:100%;overflow:hidden;background:#0b0d18;user-select:none;-webkit-user-select:none}
 #scena:fullscreen{height:100%}
 #scena:-webkit-full-screen{height:100%;width:100%}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#cv,#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 .ui{transition:opacity .9s;font-family:var(--font)}
 #scena.skryto .ui{opacity:0;pointer-events:none}
 #scena.skryto{cursor:none}
@@ -21,7 +23,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 .nazev{color:#fff5e4;font-size:1.25rem;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.5);display:flex;align-items:baseline;gap:10px}
 #hodiny{font-size:.95rem;font-weight:400;color:#ffe2bd;font-variant-numeric:tabular-nums;opacity:.9}
 .tlacitka{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.btn{background:rgba(20,18,36,.5);color:#fff3e0;border:1px solid rgba(255,230,200,.28);border-radius:20px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+/* bez rozmazaného pozadí (backdrop-filter): nad pohyblivou scénou stálo na slabé kartě 5 ms v každém snímku */
+.btn{background:rgba(24,21,42,.66);color:#fff3e0;border:1px solid rgba(255,230,200,.28);border-radius:20px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .btn:hover{background:rgba(60,44,70,.6)}
 .btn.on{border-color:#ffc27a;box-shadow:0 0 0 1px #ffc27a inset;color:#ffd9a8}
 .dolni{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:linear-gradient(rgba(5,5,12,0),rgba(5,5,12,.5));color:#f3e6d0;font-size:.85rem}
@@ -30,9 +33,10 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 input[type=range]{accent-color:#ffb266;width:100%}
 select{background:rgba(20,18,36,.6);color:#fff3e0;border:1px solid rgba(255,230,200,.28);border-radius:14px;padding:5px 8px;font:inherit;font-size:.85rem}
 select option{background:#1a1628}
-#misto{border-radius:20px;padding:6px 10px;font-size:.88rem;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.panel{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;background:rgba(16,14,30,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,220,180,.2);border-radius:14px;padding:12px 14px;color:#f3e6d0;font-size:.88rem;display:none;box-shadow:0 10px 40px rgba(0,0,0,.45)}
-.panel.otevreny{display:block}
+#misto{border-radius:20px;padding:6px 10px;font-size:.88rem}
+.panel{position:absolute;right:12px;top:58px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 140px);overflow:auto;background:rgba(16,14,30,.92);border:1px solid rgba(255,220,180,.2);border-radius:14px;padding:12px 14px;color:#f3e6d0;font-size:.88rem;display:none;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.panel.otevreny{display:block;z-index:3}
+#bPanelZavri{position:sticky;top:0;float:right;margin:-4px -4px 0 8px;width:36px;height:36px;padding:0;background:rgba(16,14,30,.9);z-index:1}
 .panel h3{margin:0 0 8px;font-size:.95rem;font-weight:600;color:#ffd9a8}
 .panel h3:not(:first-child){margin-top:14px}
 .vrstva{display:grid;grid-template-columns:22px 1fr 96px;align-items:center;gap:6px;margin:5px 0}
@@ -42,11 +46,15 @@ select option{background:#1a1628}
 .radek{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
 .radek span{flex:1}
 .pozn{font-size:.75rem;opacity:.65;margin-top:8px;line-height:1.35}
+#obrazPanel h3{margin-top:14px}
+#obrazPanel p,#obrazPanel li{font-size:.8rem;line-height:1.45;margin:6px 0}
+#obrazPanel summary{cursor:pointer;font-size:.85rem;padding:4px 0}
+#obrazPanel ul{margin:0;padding-left:18px}
 #dech{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);color:#fff6e6;font-size:clamp(1.3rem,3.4vw,2.2rem);letter-spacing:.12em;font-weight:300;text-shadow:0 2px 18px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity 1.2s;font-family:var(--font)}
 #titulek{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);color:#fff4e2;font-size:1rem;letter-spacing:.06em;text-shadow:0 1px 10px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity 1.6s;white-space:nowrap;font-family:var(--font)}
 #uvod{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,8,20,.35);transition:opacity 1s;overflow:auto}
 #uvod.pryc{opacity:0;pointer-events:none}
-#uvod .karta{background:rgba(18,14,32,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,220,180,.22);border-radius:18px;padding:20px 22px;max-width:min(620px,calc(100% - 32px));text-align:center;color:#f6ead6;font-family:var(--font);margin:auto}
+#uvod .karta{background:rgba(18,14,32,.86);border:1px solid rgba(255,220,180,.22);border-radius:18px;padding:20px 22px;max-width:min(620px,calc(100% - 32px));text-align:center;color:#f6ead6;font-family:var(--font);margin:auto}
 #uvod h2{margin:0 0 6px;font-weight:500;font-size:1.4rem;color:#ffd9a8}
 #uvod p{margin:0 0 14px;line-height:1.45;opacity:.85;font-size:.95rem}
 .mista{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 14px;text-align:left}
@@ -66,6 +74,7 @@ select option{background:#1a1628}
 </head>
 <body>
 <div id="scena">
+  <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="cv"></canvas>
   <div id="dech">nádech</div>
   <div id="titulek"></div>
@@ -83,7 +92,8 @@ select option{background:#1a1628}
   </div>
 
   <div class="ui panel" id="panel">
-    <h3>Zvuky</h3>
+    <button class="btn" id="bPanelZavri" title="Zavřít" aria-label="Zavřít">✕</button>
+    <h3 style="margin-top:0">Zvuky</h3>
     <div class="radek"><span>🔊 Hlasitost</span><input type="range" id="hlasitost" min="0" max="1" step="0.01" style="width:150px"></div>
     <div id="vrstvy"></div>
     <h3>Dýchání s vlnami</h3>
@@ -105,6 +115,7 @@ select option{background:#1a1628}
       </select>
     </div>
     <div class="pozn" id="spanekInfo"></div>
+    <div id="obrazPanel"></div>
     <div class="pozn">🎧 Se sluchátky uslyšíš zvuky prostorově – žabky kolem sebe i za zády, racky přelétat, bar na břehu za sebou. Každé místo má vlastní dozvuk.</div>
     <div class="pozn">Zvuky se mění s místem i denní dobou: racci utichnou se soumrakem, po západu se ozvou žabky coquí a cvrčci, za svítání zpívají ptáci. Na molu a na lodi vrže dřevo a lana. Klepnutím na vodu uděláš kruhy, na ohniště ho zapálíš nebo uhasíš a na noční oblohu spadne hvězda.<br>Klávesy: 1–5 místo · R ráno/večer · P počasí · L lampion · mezerník čas · M zvuk · B dýchání · H skrýt · F celá obrazovka</div>
   </div>
@@ -158,12 +169,20 @@ select option{background:#1a1628}
 </div>
 
 <script src="zapad_slunce/obrazy.js"></script>
+<script src="zapad_slunce/obloha.js"></script>
 <script>
 (function () {
 'use strict';
 const OB = window.ZAPAD_OBRAZY;
 const $ = id => document.getElementById(id);
 const scena = $('scena'), cv = $('cv'), g = cv.getContext('2d');
+/* obloha, moře a pláž na grafické kartě; bez ní (nebo s ?gl=0) se všechno kreslí postaru do 2D plátna */
+const glCv = $('gl'), glVolba = new URLSearchParams(location.search).get('gl'); let GLR = null;
+if (glVolba !== '0') try { GLR = window.ZAPAD_GL && ZAPAD_GL(glCv, glVolba === '1'); } catch (e) { console.warn(e); }
+function bezKarty() { GLR = null; glCv.hidden = true; if (W) { genMraky(); genMlecna(); } }
+glCv.addEventListener('webglcontextlost', () => { if (GLR) bezKarty(); });
+/* celý obraz (karta + 2D plátno) pro prolnutí a pro testy */
+function otiskObrazu(w = cv.width, h = cv.height) { const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = w; c.height = h; if (GLR) { GLR.znovu(); k.drawImage(glCv, 0, 0, w, h); } k.drawImage(cv, 0, 0, w, h); return c; }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = t => t * t * (3 - 2 * t);
@@ -261,21 +280,26 @@ const POPREDI = tabulka([[10, '#2e1e1a'], [2, '#211518'], [-3, '#150f17'], [-10,
 
 /* ---------- rozvržení ---------- */
 let W = 0, H = 0, dpr = 1, hY = 0, ppd = 1, S = 1, C = [0, 0], Ph = [0, 0], OKRAJ = 60;
-const vlny2 = (() => { const m = OB.vlneni(9); return { maska: m, p: OB.platno(m.w, m.h), pom: OB.platno(m.w, m.h), klic: '' }; })();
+let vlny2_ = null;   // vlnění pro kreslení bez karty; s kartou se vůbec nepočítá
+const dejVlny2 = () => vlny2_ || (vlny2_ = (m => ({ maska: m, p: OB.platno(m.w, m.h), pom: OB.platno(m.w, m.h), klic: '' }))(OB.vlneni(9)));
 let hvezdy = [], mraky = [], mlecna = null, jiskry = [], geo = {};
 const SKLON = 18 * Math.PI / 180;   // Karibik ~18° s. š. – slunce zapadá skoro kolmo
 function rozvrzeni() {
   const r = scena.getBoundingClientRect();
   W = Math.max(200, r.width); H = Math.max(200, r.height);
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = OBRAZ.dpr(2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   hY = H * MISTO.hor; ppd = H * 0.028; S = Math.min(H, W * (W < H ? 0.8 : 0.95));
   OKRAJ = Math.max(W, H) * 0.12;
   Ph = [W * 0.5, hY];
   const R = 57.3 * ppd;
   C = [Ph[0] + R * Math.cos(SKLON), Ph[1] - R * Math.sin(SKLON)];
-  genHvezdy(); genMraky(); genMlecna(); genJiskry(); genMisto();
+  genHvezdy(); genMlecna(); genJiskry(); if (GLR) rozvrzKartu(); if (!GLR) genMraky(); genMisto();
 }
+/* jiná ostrost, stejné místo: obloha, mraky ani hvězdy se nelosují znovu */
+function zmenOstrost() { const d = OBRAZ.dpr(2); if (!W || d === dpr) return; dpr = d; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (GLR) rozvrzKartu(true); else mlecnaK = { uhel: 99, p: OB.platno((W + 2 * OKRAJ) * dpr, (hY + OKRAJ) * dpr) }; genMisto(); }
+OBRAZ.zmena(zmenOstrost);
+{ const o = $('obrazPanel'); let je = false; new MutationObserver(() => { if (!je && $('panel').classList.contains('otevreny')) { je = true; OBRAZ.panel(o); } }).observe($('panel'), { attributes: true, attributeFilter: ['class'] }); }
 function rot(p, uhelDeg) {       // otočení kolem nebeského pólu
   const a = uhelDeg * Math.PI / 180, x = p[0] - C[0], y = p[1] - C[1];
   return [C[0] + x * Math.cos(a) - y * Math.sin(a), C[1] + x * Math.sin(a) + y * Math.cos(a)];
@@ -286,7 +310,7 @@ function nebeskyBod(oblouk, odchylka) {  // oblouk = stupně nad obzorem po drá
 }
 
 const pomMrak = document.createElement('canvas');
-let mrakEl = 99, mrakPoradi = 0;
+let mrakEl = 99, mrakPoradi = 0, mrakKdy = 0;
 function genHvezdy() {
   hvezdy = [];
   const M = OKRAJ;
@@ -306,7 +330,15 @@ function genHvezdy() {
   }
 }
 let mlecnaK = null;
-function genMlecna() { mlecnaK = { uhel: 99, p: OB.platno((W + 2 * OKRAJ) * dpr, (hY + OKRAJ) * dpr) }; mlecna = OB.mlecna(Math.round(W * 1.8), Math.round(H * 1.8), 1.05); }
+/* karta kreslí nejvýš 1,25 bodu na bod stránky: jemnější už není na vodě a mracích poznat a stojí to dvakrát tolik */
+let seminkoMraku = [Math.random() * 400, Math.random() * 400];
+function rozvrzKartu(jenOstrost = false) {
+  try {
+    GLR.rozvrz({ W, H, hY, ppd, dpr: Math.min(dpr, 1.25), voda: MISTO.voda, plaz: nast.misto === 'plaz', hvezdy, C, mlecna, pocasi: nast.pocasi, seminko: seminkoMraku, bourka: [Math.tan((W * 0.72 - W / 2) / ppd * Math.PI / 180) * 46, 46], jenOstrost,
+      ostrov: x => { let v = 0; for (const o of MISTO.ostrovy) v = Math.max(v, vyskaOstrova(o, o.tvar === 'mys' && x < 0 ? 0.5 : o.tvar === 'mys2' && x > W ? W - 0.5 : x)); return v; } });
+  } catch (e) { console.warn(e); bezKarty(); }
+}
+function genMlecna() { if (GLR) { mlecna = OB.mlecna(1024, Math.round(1024 * H / W), 1.05, (x, y, b, c) => { hvezdy.push({ x: (x * 1.8 - 0.75) * W - C[0], y: (y * 1.8 - 0.85) * H - C[1], b: b * 1.25, s: 0.55, f: 1 + x * 3, fa: 0, c: c === '#fff' ? [255, 250, 240] : c === '#c9d8ff' ? [190, 210, 255] : [255, 220, 190] }); }); return; } mlecnaK = { uhel: 99, p: OB.platno((W + 2 * OKRAJ) * dpr, (hY + OKRAJ) * dpr) }; mlecna = OB.mlecna(Math.round(W * 1.8), Math.round(H * 1.8), 1.05); }
 function genMraky() {
   mraky = [];
   const pridej = (typ, vyska, sirka, vys, n, rych) => {
@@ -533,8 +565,9 @@ function kresli(t) {
   cam.x += (cam.tx + drift - cam.x) * k; cam.y += (cam.ty - cam.y) * k;
 
   tikOhne(el);
+  if (GLR) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
   zakladTr();
-  g.fillStyle = rgb(K.mNear); g.fillRect(0, 0, W, H);
+  if (!GLR) { g.fillStyle = rgb(K.mNear); g.fillRect(0, 0, W, H); }
 
   /* ----- svět (obloha + moře), na lodi se houpe ----- */
   g.save();
@@ -542,11 +575,12 @@ function kresli(t) {
     const naklon = pomalu ? 0 : (1.1 * Math.sin(t * 2 * Math.PI / 8.7) + 0.4 * Math.sin(t * 2 * Math.PI / 5.3 + 1)) * Math.PI / 180;
     const zdvih = pomalu ? 0 : (K.sh - 0.5) * H * 0.012 + Math.sin(t * 0.6) * H * 0.004;
     g.translate(W / 2, H * 0.8); g.rotate(naklon); g.translate(-W / 2, -H * 0.8 + zdvih);
-    K.naklon = naklon;
+    K.naklon = naklon; K.zdvih = zdvih;
   }
   g.translate(cam.x * 0.3, 0);
   kresliNebe(K);
-  if (MISTO.voda === 'klid' || MISTO.voda === 'zrcadlo') {
+  if (GLR && !kresliKartou(K)) { g.restore(); bezKarty(); return; }
+  if (!GLR && (MISTO.voda === 'klid' || MISTO.voda === 'zrcadlo')) {
     g.restore(); zrcadlo(K); g.save(); g.translate(cam.x * 0.3, 0);
   }
   kresliMore(K);
@@ -561,9 +595,7 @@ function kresli(t) {
   g.restore();
 
   /* vinětace */
-  let gr = g.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.hypot(W, H) * 0.62);
-  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,10,0.38)');
-  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (!GLR) g.drawImage(vineta(), 0, 0, W, H);   // jinak ji dodá karta
 
   /* prolnutí při změně místa */
   if (prechod) {
@@ -584,30 +616,59 @@ function kresli(t) {
   }
 }
 
+/* ----- co potřebuje karta: barvy a polohy jako čísla (barvy 0–255, úhly v radiánech) ----- */
+const RAD = Math.PI / 180;
+function kresliKartou(K) {
+  const { t, el, noc, slC, sl, vl } = K, delka = H * 0.085, den = clamp((el + 1.5) / 7, 0, 1), uhly = (x, y) => [(x - W / 2) / ppd * RAD, (hY - y) / ppd * RAD];
+  const nizko = clamp(1 - Math.abs(el - 0.6) / 5.5, 0, 1), sviti = clamp((el + 7) / 6, 0, 1), majA = K.majak && K.lampaSila > 0 ? K.lampaSila * Math.exp(-Math.pow(majakUhel(t) / (MAJAK_KUZEL * 4), 2)) : 0;
+  // přicházející vlny: kde je která za chvíli
+  const hrebeny = []; if (nast.misto === 'plaz') for (const v of vlny) { const zb = v.t0 + v.tin * 0.35 - t; if (zb < -v.tin * 0.35 || hrebeny.length >= 12) continue; const o = 0.15 * (1 - Math.exp(-Math.max(0, zb) / 6.5)), dob = clamp(1 + zb / (v.tin * 0.35), 0, 1), nab = clamp((9 - zb) / 4, 0, 1); hrebeny.push(o, v.amp * dob * nab, v.seed, clamp((0.075 - o) / 0.05, 0, 1) * dob); }
+  while (hrebeny.length < 12) hrebeny.push(0);
+  const pena = vl.v ? vl.faze === 'in' ? smooth(clamp(vl.p / (vl.v.tin * 0.35), 0, 1)) : 1 - 0.85 * clamp((vl.p - vl.v.tin) / vl.v.tout, 0, 1) : 0, [ox, oy] = ohenXY();
+  const opar = rano() ? clamp((el + 6) / 4, 0, 1) * clamp((7 - el) / 5, 0, 1) * (MISTO.voda === 'zrcadlo' ? 1.3 : MISTO.voda === 'klid' ? 1.1 : 0.8) : 0;
+  return GLR.snimek(Object.assign({}, K, {   // kopie: popředí a dýchání dál čtou původní K (vl, cam, mesic…)
+    slA: [(sl[0] - W / 2) / ppd * RAD, el * RAD], mesicA: uhly(K.mesic[0], K.mesic[1]), mesic: [K.mesic[0], K.mesic[1], K.mr], mesicSila: K.mv * clamp((hY - K.mesic[1]) / ppd + 0.6, 0, 1),
+    zar: [lerp(0.25, 1.05, nizko) * sviti, lerp(0.10, 0.75, nizko) * sviti, 0.9 * nizko, clamp((7 - el) / 7, 0, 1) * clamp((el + 9) / 6, 0, 1)], vejir: 0.75 * nizko,
+    lit: krat(kf(MRAK, el + 1.2)[0], 1.12), litH: krat(kf(MRAK, el + 2.7)[0], 1.12), amb: krat(mix(K.hor, K.dol, 0.45), 0.92), blesk: [K.bleskX || 0, hY - H * 0.14, K.blesk || 0],
+    naklon: K.naklon || 0, posun: [cam.x * 0.3, K.zdvih || 0], zdvih: K.sh, cam: [cam.x, cam.y], lesk: 0.55 * clamp((el + 1.0) / 2.2, 0, 1), den, pomalu, flip: rano(), hvezdy: K.hv,
+    tyrkys: [0.010 * den, 0.150 * den, 0.165 * den], pisek: kf(PISEK, el)[0], majak: K.majak ? [...uhly(K.majak[0], K.majak[1]), majA, 0] : [0, 0, 0, 0], opar, oparC: mix(mix(K.obz, K.dol, 0.4), [235, 225, 230], 0.45),
+    vl: [vl.v ? vl.s * delka : 0, vl.v ? vl.v.seed : 0, mokroHlad, pena], hrebeny, ohen: [ox - cam.x, oy, ohen.sila * (0.86 + 0.09 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 15.7 + 1)) * clamp((3 - el) / 8, 0.12, 1), 0] }));
+}
+
 /* ----- obloha ----- */
 const MAJAK_KUZEL = 0.06;                     // poloviční šířka kužele paprsku (rad)
 function majakUhel(t) { const a = t * 0.75 + Math.PI; return a - Math.floor(a / (2 * Math.PI)) * 2 * Math.PI - Math.PI; }   // −π…π, 0 = míří na diváka
 function majakZablesk(a) { const u = a / MAJAK_KUZEL; return Math.exp(-u * u * 0.7); }
+/* Velké barevné přechody: 2D plátno je (hlavně ve Firefoxu) počítá na procesoru, 6–7 milionů bodů v každém snímku.
+   Tady se proto namalují do malého obrázku, jen když se barva změní, a roztáhne je grafická karta. */
+const PRECHOD = {};
+function prechodK(jm, w, h, klic, maluj) { const o = PRECHOD[jm] || (PRECHOD[jm] = { p: OB.platno(w, h), klic: '' }); if (o.klic !== klic) { o.klic = klic; const c = o.p.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); maluj(c); } return o.p; }
+/* svislý přechod: stopy [[poloha 0–1, 'rgba(…)'], …] */
+const sloupec = (jm, stopy) => prechodK(jm, 4, 512, stopy.join(';'), c => { const q = c.createLinearGradient(0, 0, 0, 512); for (const [u, b] of stopy) q.addColorStop(u, b); c.fillStyle = q; c.fillRect(0, 0, 4, 512); });
+/* kulatá záře v jedné barvě: stopy [[poloha, krytí], …]; sílu dává globalAlpha */
+const kruhZare = (jm, b, stopy) => prechodK(jm, 256, 256, b.map(v => v | 0).join(), c => { const q = c.createRadialGradient(128, 128, 0, 128, 128, 128); for (const [u, a] of stopy) q.addColorStop(u, rgb(b, a)); c.fillStyle = q; c.fillRect(0, 0, 256, 256); });
+const vineta = () => prechodK('vineta', 320, 320, W + 'x' + H, c => { c.scale(320 / W, 320 / H); const q = c.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.hypot(W, H) * 0.62); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,10,0.38)'); c.fillStyle = q; c.fillRect(0, 0, W, H); });
+const paprsekObr = b => prechodK('paprsek', 512, 64, b.map(v => v | 0).join(), c => { const q = c.createLinearGradient(0, 0, 512, 0); for (const [u, a] of [[0, 0], [0.12, 1], [0.7, 0.25], [1, 0]]) q.addColorStop(u, rgb(b, a)); c.fillStyle = q; c.beginPath(); c.moveTo(0, 32); c.lineTo(512, 1); c.lineTo(512, 63); c.fill(); });
 function kresliNebe(K) {
-  const { t, el, noc, zen, hor, dol, obz, slC, sl } = K, M = OKRAJ;
-  let gr = g.createLinearGradient(0, 0, 0, hY);
-  gr.addColorStop(0, rgb(zen)); gr.addColorStop(0.45, rgb(hor)); gr.addColorStop(0.82, rgb(dol)); gr.addColorStop(1, rgb(obz));
-  g.fillStyle = gr; g.fillRect(-M, -M, W + 2 * M, hY + M + 1);
+  const { t, el, noc, zen, hor, dol, obz, slC, sl } = K, M = OKRAJ, karta = !!GLR;
+  let gr;
+  if (!karta) {
+  g.fillStyle = rgb(zen); g.fillRect(-M, -M, W + 2 * M, M + 1);
+  g.drawImage(sloupec('nebe', [[0, rgb(zen)], [0.45, rgb(hor)], [0.82, rgb(dol)], [1, rgb(obz)]]), -M, 0, W + 2 * M, hY + 1);
 
   if (K.zareSila > 0.01) {
     g.save(); g.globalCompositeOperation = 'lighter';
     g.translate(K.zareX, K.zareY); g.scale(2.6, 1);
     const R = H * 0.34;
-    gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
-    gr.addColorStop(0, rgb(slC, K.zareSila)); gr.addColorStop(0.35, rgb(slC, K.zareSila * 0.35)); gr.addColorStop(1, rgb(slC, 0));
-    g.fillStyle = gr; g.fillRect(-R, -R, R * 2, R * 2); g.restore();
+    g.globalAlpha = K.zareSila; g.drawImage(kruhZare('zare', slC, [[0, 1], [0.35, 0.35], [1, 0]]), -R, -R, R * 2, R * 2); g.restore();
   }
 
+  }
   g.save(); g.beginPath(); g.rect(-M, -M, W + 2 * M, hY + M); g.clip();
   /* hvězdy a Mléčná dráha – otáčejí se kolem pólu */
   const otoceni = (oblouk() - OBL_START) * Math.PI / 180;
   const hvViditelnost = clamp((-el - 2.5) / 9, 0, 1);
-  if (hvViditelnost > 0) {
+  if (hvViditelnost > 0 && !karta) {
     g.save(); g.translate(C[0], C[1]); g.rotate(otoceni);
     if (mlecna && noc > 0.3) {
       g.globalAlpha = (noc - 0.3) / 0.7 * 0.9;
@@ -629,17 +690,14 @@ function kresliNebe(K) {
 
   /* paprsky soumraku – vějíř světla ze slunce, které je za obzorem nebo těsně nad ním */
   const pSila = clamp(1 - Math.abs(el - 0.2) / 4.5, 0, 1) * 0.042;
-  if (pSila > 0.004) {
+  if (pSila > 0.004 && !karta) {
     g.save(); g.globalCompositeOperation = 'lighter';
     const cx = sl[0], cy = Math.max(sl[1], hY + ppd * 0.4), dl = H * 1.3;
     for (let i = 0; i < 13; i++) {
       const a = -Math.PI / 2 + (hash(i * 3.7) - 0.5) * 2.5 + Math.sin(t * 0.03 + i) * 0.025;
       const sir = 0.015 + hash(i * 1.3) * 0.035;
       const puls = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 0.11 + i * 1.7), 2);
-      gr = g.createLinearGradient(cx, cy, cx + Math.cos(a) * dl, cy + Math.sin(a) * dl);
-      gr.addColorStop(0, rgb(slC, 0)); gr.addColorStop(0.12, rgb(slC, pSila * puls)); gr.addColorStop(0.7, rgb(slC, pSila * puls * 0.25)); gr.addColorStop(1, rgb(slC, 0));
-      g.fillStyle = gr; g.beginPath(); g.moveTo(cx, cy);
-      g.lineTo(cx + Math.cos(a - sir) * dl, cy + Math.sin(a - sir) * dl); g.lineTo(cx + Math.cos(a + sir) * dl, cy + Math.sin(a + sir) * dl); g.fill();
+      const sv = dl * Math.sin(sir) * 32 / 31; g.save(); g.translate(cx, cy); g.rotate(a); g.globalAlpha = pSila * puls; g.drawImage(paprsekObr(slC), 0, -sv, dl, sv * 2); g.restore();
     }
     g.restore();
   }
@@ -662,7 +720,7 @@ function kresliNebe(K) {
   /* Večernice a Měsíc (dorůstající srpek – zapadá po slunci) */
   const venuse = nebeskyBod(oblouk() + 30, -4);
   const vv = clamp((-el - 0.5) / 3, 0, 1) * clamp((hY - venuse[1]) / (ppd * 1.5), 0, 1);
-  if (vv > 0) {
+  if (vv > 0 && !karta) {
     g.save(); g.globalCompositeOperation = 'lighter';
     gr = g.createRadialGradient(venuse[0], venuse[1], 0, venuse[0], venuse[1], 9);
     gr.addColorStop(0, `rgba(255,252,235,${vv})`); gr.addColorStop(0.25, `rgba(255,245,215,${vv * 0.45})`); gr.addColorStop(1, 'rgba(255,240,200,0)');
@@ -671,7 +729,7 @@ function kresliNebe(K) {
   const mesic = nebeskyBod(oblouk() + 22, -3), mr = Math.max(7, H * 0.016);
   const mv = clamp((-el + 1) / 4, 0, 1);
   K.mesic = mesic; K.mv = mv;
-  if (mv > 0 && mesic[1] < hY + mr) {
+  if (mv > 0 && mesic[1] < hY + mr && !karta) {
     const k = Math.atan2(sl[1] - mesic[1], sl[0] - mesic[0]);
     g.save(); g.translate(mesic[0], mesic[1]); g.rotate(k);
     g.fillStyle = `rgba(120,130,170,${0.22 * mv})`; g.beginPath(); g.arc(0, 0, mr, 0, 7); g.fill();  // popelavý svit
@@ -685,13 +743,12 @@ function kresliNebe(K) {
 
   /* slunce – u obzoru zploštělé lomem světla a rozechvělé teplým vzduchem */
   const sr = Math.max(12, H * 0.032);
-  if (sl[1] - sr < hY) {
+  K.sr = sr; K.mr = mr; K.otoceni = otoceni; K.hv = hvViditelnost; K.venuse = venuse; K.vv = vv;
+  if (sl[1] - sr < hY && !karta) {
     const zplost = 1 - 0.24 * clamp((3 - el) / 3, 0, 1), ry = sr * zplost;
     g.save(); g.globalCompositeOperation = 'lighter';
     { const rz = sr * 5.4, sila = 0.62 - 0.22 * clamp((el - 4) / 8, 0, 1);
-      gr = g.createRadialGradient(sl[0], sl[1], sr * 0.7, sl[0], sl[1], rz);
-      for (let i = 0; i <= 8; i++) gr.addColorStop(i / 8, rgb(slC, sila * Math.pow(1 - i / 8, 2.7)));
-      g.fillStyle = gr; g.fillRect(sl[0] - rz, sl[1] - rz, rz * 2, rz * 2); }
+      g.globalAlpha = sila; g.drawImage(kruhZare('korona', slC, Array.from({ length: 9 }, (_, i) => [(0.7 + i / 8 * 4.7) / 5.4, Math.pow(1 - i / 8, 2.7)])), sl[0] - rz, sl[1] - rz, rz * 2, rz * 2); }
     g.restore();
     const chveni = pomalu ? 0 : clamp((2.2 - el) / 2.2, 0, 1);
     const top = sl[1] - ry, bot = Math.min(sl[1] + ry, hY);
@@ -717,18 +774,20 @@ function kresliNebe(K) {
   }
   g.restore();
 
-  /* mraky – přebarvují se nejvýš 5× za sekundu */
+  /* mraky – přebarvuje se jeden za 0,12 s a jen při viditelné změně odstínu */
   let prebarveno = Math.abs(el - mrakEl) > 0.5 ? -99 : 0; mrakEl = el;   // po skoku v čase všechny naráz
   mrakPoradi = (mrakPoradi + 1) % (mraky.length || 1);
-  for (const m of mraky) {
+  if (karta && nast.pocasi === 'bourka') kresliBlesky(K, { sirka: W * 0.26, vys: H * 0.34 }, W * 0.72 - W * 0.13, hY - H * 0.34);
+  if (!karta) for (const m of mraky) {
     const bourka = m.typ === 'bourka';
     const lit = bourka ? el + 6 : el + m.vyska * 0.35;
     const [bLit] = kf(MRAK, lit);
     const nebe = m.vyska > 10 ? hor : dol;
     const dole = bourka ? krat(kf(MRAK, el - 3)[0], 0.55) : el < 4 ? bLit : mix(bLit, [160, 160, 175], 0.25);
     const nahore = bourka ? bLit : el < 4 ? mix(bLit, krat(nebe, 0.8), 0.55) : bLit;
-    const klic = dole.map(Math.round).join() + nahore.map(Math.round).join() + Math.round(el * 4);
-    if (klic !== m.klic && (prebarveno < 1 && (prebarveno < 0 || m === mraky[mrakPoradi]) || !m.klic)) {
+    const klic = dole.map(v => Math.round(v / 3)).join() + nahore.map(v => Math.round(v / 3)).join() + Math.round(el * 3);
+    if (klic !== m.klic && (prebarveno < 1 && (prebarveno < 0 || m === mraky[mrakPoradi] && t - mrakKdy > 0.12) || !m.klic)) {
+      mrakKdy = t;
       prebarveno++;
       const b = m.barva.getContext('2d');
       const p = pomMrak.getContext('2d'); if (pomMrak.width < m.sirka || pomMrak.height < m.vys) { pomMrak.width = Math.max(pomMrak.width, m.sirka); pomMrak.height = Math.max(pomMrak.height, m.vys); }
@@ -777,11 +836,11 @@ function kresliNebe(K) {
   for (const o of MISTO.ostrovy) {
     const x0 = o.x0 * W, x1 = o.x1 * W;
     g.fillStyle = rgb(ostrovC);
-    g.beginPath(); g.moveTo(o.tvar === 'mys' ? -M : x0, hY + 1);
+    if (!karta) { g.beginPath(); g.moveTo(o.tvar === 'mys' ? -M : x0, hY + 1);
     if (o.tvar === 'mys') g.lineTo(-M, hY - vyskaOstrova(o, x0 + 0.1));
     for (let x = x0; x <= x1; x += 2.5) g.lineTo(x, hY - vyskaOstrova(o, x));
     if (o.tvar === 'mys2') g.lineTo(W + M, hY - vyskaOstrova(o, x1 - 0.1));
-    g.lineTo(o.tvar === 'mys2' ? W + M : x1, hY + 1); g.fill();
+    g.lineTo(o.tvar === 'mys2' ? W + M : x1, hY + 1); g.fill(); }
     // drobné palmy
     g.strokeStyle = rgb(ostrovC); g.lineWidth = 1.2;
     for (let i = 0; i < 2; i++) {
@@ -882,7 +941,7 @@ function kresliBlesky(K, m, x, y) {
   K.blesk = blesk.sila; K.bleskX = blesk.x;
   if (blesk.sila <= 0.01) return;
   g.save(); g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = blesk.sila * 0.85; g.drawImage(m.blesk, x, y);
+  g.globalAlpha = blesk.sila * 0.85; if (m.blesk) g.drawImage(m.blesk, x, y);
   g.globalAlpha = 1;
   if (blesk.klikata) {
     g.strokeStyle = `rgba(235,230,255,${blesk.sila})`; g.lineWidth = 1.6; g.lineJoin = 'round';
@@ -1024,44 +1083,38 @@ function zrcadlo(K) {
     g.drawImage(zrcBuf, 0, sy, cv.width, krok, off, h0 + d, cv.width, krok);
   }
   zakladTr();
-  const gr = g.createLinearGradient(0, hY, 0, H);
-  gr.addColorStop(0, rgb(K.mFar, klid ? 0.12 : 0.22)); gr.addColorStop(0.35, rgb(K.mMid, klid ? 0.35 : 0.45)); gr.addColorStop(1, rgb(K.mNear, 0.75));
-  g.fillStyle = gr; g.fillRect(0, hY, W, H - hY);
+  g.drawImage(sloupec('zrcadlo', [[0, rgb(K.mFar, klid ? 0.12 : 0.22)], [0.35, rgb(K.mMid, klid ? 0.35 : 0.45)], [1, rgb(K.mNear, 0.75)]]), 0, hY, W, H - hY);
 }
 
 /* ----- moře ----- */
 function kresliMore(K) {
-  const { t, el, noc, slC, sl } = K, M = OKRAJ, zrc = MISTO.voda === 'klid' || MISTO.voda === 'zrcadlo';
-  let gr;
-  if (!zrc) {
-    gr = g.createLinearGradient(0, hY, 0, H);
-    gr.addColorStop(0, rgb(K.mFar)); gr.addColorStop(0.18, rgb(K.mMid)); gr.addColorStop(1, rgb(K.mNear));
-    g.fillStyle = gr; g.fillRect(-M, hY, W + 2 * M, H - hY + M);
+  const { t, el, noc, slC, sl } = K, M = OKRAJ, zrc = MISTO.voda === 'klid' || MISTO.voda === 'zrcadlo', karta = !!GLR;
+  if (!zrc && !karta) {
+    g.fillStyle = rgb(K.mNear); g.fillRect(-M, H - 1, W + 2 * M, M + 1);
+    g.drawImage(sloupec('more', [[0, rgb(K.mFar)], [0.18, rgb(K.mMid)], [1, rgb(K.mNear)]]), -M, hY, W + 2 * M, H - hY);
     if (K.zareSila > 0.02) {   // odraz záře
       g.save(); g.globalCompositeOperation = 'lighter';
       g.translate(K.zareX, hY); g.scale(3.2, 0.9);
       const R = H * 0.2;
-      gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
-      gr.addColorStop(0, rgb(slC, K.zareSila * 0.45)); gr.addColorStop(1, rgb(slC, 0));
-      g.fillStyle = gr; g.fillRect(-R, 0, R * 2, R); g.restore();
+      g.globalAlpha = K.zareSila * 0.45; g.drawImage(kruhZare('odrazZare', slC, [[0, 1], [1, 0]]), 0, 128, 256, 128, -R, 0, R * 2, R); g.restore();
     }
   }
   // vlnění – dlaždice světlých a tmavých plošek kreslená po řádcích v perspektivě, sune se k divákovi
-  {
+  if (!karta) {
     const pas = H - hY, sv = mix(mix(K.hor, K.dol, 0.55), K.obz, 0.25), tm = krat(K.mNear, 0.45), klic = sv.concat(tm).map(v => Math.round(v / 3)).join();
-    if (klic !== vlny2.klic) {
-      vlny2.klic = klic; const { sv: a, tm: b, w, h } = vlny2.maska, c = vlny2.p.getContext('2d'), k = vlny2.pom.getContext('2d');
+    if (klic !== dejVlny2().klic) {
+      dejVlny2().klic = klic; const { sv: a, tm: b, w, h } = dejVlny2().maska, c = dejVlny2().p.getContext('2d'), k = dejVlny2().pom.getContext('2d');
       c.globalCompositeOperation = 'copy'; c.drawImage(b, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = rgb(tm, 0.55); c.fillRect(0, 0, w, h);
-      k.globalCompositeOperation = 'copy'; k.drawImage(a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = rgb(sv, 0.62); k.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; c.drawImage(vlny2.pom, 0, 0);
+      k.globalCompositeOperation = 'copy'; k.drawImage(a, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = rgb(sv, 0.62); k.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; c.drawImage(dejVlny2().pom, 0, 0);
     }
-    const konecV = MISTO.voda === 'prib' ? breh(W / 2) + H * 0.02 : H, w = vlny2.maska.w, h = vlny2.maska.h, sila = { zrcadlo: 0.26, klid: 0.42, prib: 0.62, utes: 0.66, vlnobiti: 0.66 }[MISTO.voda], rych = pomalu ? 0.2 : MISTO.voda === 'utes' || MISTO.voda === 'vlnobiti' ? 0.030 : 0.020;
+    const konecV = MISTO.voda === 'prib' ? breh(W / 2) + H * 0.02 : H, w = dejVlny2().maska.w, h = dejVlny2().maska.h, sila = { zrcadlo: 0.26, klid: 0.42, prib: 0.62, utes: 0.66, vlnobiti: 0.66 }[MISTO.voda], rych = pomalu ? 0.2 : MISTO.voda === 'utes' || MISTO.voda === 'vlnobiti' ? 0.030 : 0.020;
     const kym = MISTO.voda === 'vlnobiti' || nast.misto === 'lod', cil = g; let vp = null;   // natočené proužky jsou drahé: na lodi se poskládají rovně a otočí naráz
-    if (kym) { vp = vlny2.rovne; const sw = Math.ceil((W + 2 * M) / 2), sh = Math.ceil(H - hY); if (!vp || vp.width !== sw || vp.height !== sh) vp = vlny2.rovne = OB.platno(sw, sh); }
+    if (kym) { vp = dejVlny2().rovne; const sw = Math.ceil((W + 2 * M) / 2), sh = Math.ceil(H - hY); if (!vp || vp.width !== sw || vp.height !== sh) vp = dejVlny2().rovne = OB.platno(sw, sh); }
     { const g = vp ? vp.getContext('2d') : cil; if (vp) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, vp.width, vp.height); g.setTransform(0.5, 0, 0, 1, M / 2, -hY); }
     for (let d = 1; hY + d < konecV; ) {
       const kr = d < 40 ? 1.5 : d < 140 ? 2 : 3, u = Math.pow(d / pas, 0.476), u2 = Math.pow((d + kr) / pas, 0.476), sy = (((u * 2.4 - t * rych) * h) % h + h) % h, sh = Math.min(h - sy, Math.max(0.6, (u2 - u) * 2.4 * h)), dl = w * lerp(0.36, 1.35, u);
       g.globalAlpha = sila * Math.min(1, 0.25 + d / 26) * (1 - noc * 0.25); let x = -M - ((t * (4 + 10 * u) + u * 730 + Math.sin(t * 0.4 + u * 9) * 9 * u) % dl + dl) % dl;
-      for (; x < W + M; x += dl) g.drawImage(vlny2.p, 0, sy, w, sh, x, hY + d, dl + 0.5, kr + 0.4);
+      for (; x < W + M; x += dl) g.drawImage(dejVlny2().p, 0, sy, w, sh, x, hY + d, dl + 0.5, kr + 0.4);
       d += kr;
     }
     g.globalAlpha = 1; }
@@ -1071,13 +1124,13 @@ function kresliMore(K) {
   // třpytivá cesta od slunce, od měsíce a od majáku
   const konec = MISTO.voda === 'prib' ? breh(sl[0]) : H;
   const zk = MISTO.voda === 'zrcadlo' ? 0.45 : MISTO.voda === 'klid' ? 0.7 : 1;
-  trpyt(t, sl[0], konec, mix(slC, [255, 255, 240], 0.3), clamp((el + 1.2) / 3, 0, 1) * (el > 9 ? 0.6 : 0.95) * (zrc ? 0.75 : 1), (1 + Math.max(0, el) * 0.12) * zk);
-  if (K.mv > 0 && K.mesic[1] < hY) trpyt(t, K.mesic[0], konec, [220, 225, 240], clamp((hY - K.mesic[1]) / (ppd * 2), 0, 1) * noc * 0.55, 0.6 * zk);
-  if (K.majak && K.lampaSila > 0) trpyt(t, K.majak[0], konec, [255, 225, 170], K.lampaSila * 0.3 * Math.exp(-Math.pow(majakUhel(t) / (MAJAK_KUZEL * 4), 2)), 0.25);
+  if (!karta) trpyt(t, sl[0], konec, mix(slC, [255, 255, 240], 0.3), clamp((el + 1.2) / 3, 0, 1) * (el > 9 ? 0.6 : 0.95) * (zrc ? 0.75 : 1), (1 + Math.max(0, el) * 0.12) * zk);
+  if (!karta && K.mv > 0 && K.mesic[1] < hY) trpyt(t, K.mesic[0], konec, [220, 225, 240], clamp((hY - K.mesic[1]) / (ppd * 2), 0, 1) * noc * 0.55, 0.6 * zk, 'Mesic');
+  if (!karta && K.majak && K.lampaSila > 0) trpyt(t, K.majak[0], konec, [255, 225, 170], K.lampaSila * 0.3 * Math.exp(-Math.pow(majakUhel(t) / (MAJAK_KUZEL * 4), 2)), 0.25, 'Majak');
 
   odrazParniku(K);
   // odlesk blesku na hladině
-  if (K.blesk > 0.02) {
+  if (K.blesk > 0.02 && !karta) {
     g.save(); g.globalCompositeOperation = 'lighter';
     const gr2 = g.createRadialGradient(K.bleskX, hY, 0, K.bleskX, hY, H * 0.25);
     gr2.addColorStop(0, `rgba(200,195,255,${K.blesk * 0.35})`); gr2.addColorStop(1, 'rgba(200,195,255,0)');
@@ -1086,7 +1139,7 @@ function kresliMore(K) {
     g.restore();
   }
   kresliDelfiny(K);
-  kresliOpar(K);
+  if (!karta) kresliOpar(K);
   // útesy v moři a tříštící se vlny
   if (MISTO.voda === 'utes') kresliSkalyVMori(K);
 
@@ -1109,7 +1162,7 @@ function kresliMore(K) {
   }
 }
 const cocka = { klic: '', p: null };        // ploška vlny odrážející světlo
-function trpyt(t, sx, yEnd, barva, sila, sirkaK) {
+function trpyt(t, sx, yEnd, barva, sila, sirkaK, jm = 'Slunce') {
   if (sila <= 0.01) return;
   const klic = barva.map(v => Math.round(v / 6)).join();
   if (cocka.klic !== klic) {
@@ -1119,7 +1172,7 @@ function trpyt(t, sx, yEnd, barva, sila, sirkaK) {
   g.save(); g.globalCompositeOperation = 'lighter';
   { // souvislý pruh světla, který jiskry rozbíjejí
     const v = yEnd - hY; g.save(); g.translate(sx, hY); g.scale((10 + v * 0.20) * sirkaK / 100, v / 100);
-    const q = g.createRadialGradient(0, 0, 0, 0, 0, 100); q.addColorStop(0, rgb(barva, 0.34 * sila)); q.addColorStop(0.35, rgb(barva, 0.15 * sila)); q.addColorStop(1, rgb(barva, 0)); g.fillStyle = q; g.fillRect(-100, 0, 200, 100); g.restore(); }
+    g.globalAlpha = 0.34 * sila; g.drawImage(kruhZare('pruh' + jm, barva, [[0, 1], [0.35, 0.44], [1, 0]]), 0, 128, 256, 128, -100, 0, 200, 100); g.restore(); }
   for (let i = 0; i < jiskry.length; i++) {
     const j = jiskry[i], s = Math.sin(t * j.f + j.ph); if (s < 0.05) continue;
     const u = j.u, y = hY + 1 + (yEnd - hY - 4) * u * u, w = (9 + (y - hY) * 0.42) * sirkaK;
@@ -1206,9 +1259,7 @@ function kresliSvetlusky(K) {
     const x = W * lerp(oblast[0], oblast[1], s.x + 0.06 * Math.sin(K.t * 0.3 + s.f));
     const y = H * lerp(oblast[2], oblast[3], s.y + 0.05 * Math.sin(K.t * 0.4 + s.f * 2));
     const a = zar * (K.noc - 0.25) / 0.75;
-    const gr = g.createRadialGradient(x, y, 0, x, y, 9);
-    gr.addColorStop(0, `rgba(215,255,120,${a})`); gr.addColorStop(1, 'rgba(180,255,80,0)');
-    g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18);
+    g.globalAlpha = a; g.drawImage(kruhZare('svetluska', [205, 255, 108], [[0, 1], [1, 0]]), x - 9, y - 9, 18, 18);
   }
   g.restore();
 }
@@ -1227,7 +1278,8 @@ function svetloOhne(K) {                       // teplé světlo na písku – k
 }
 function kresliOhen(K) {
   const [x, y, r] = ohenXY(), { t, noc } = K, s = ohen.sila, kam = mix(K.fg, [120, 110, 104], 0.30 * (1 - noc)), sv = s * (0.8 + 0.2 * Math.sin(t * 8));
-  const kamen = (a, z) => { const kx = x + Math.cos(a) * r * 1.16, ky = y + Math.sin(a) * r * 0.40, v = r * (0.25 + 0.07 * hash(a * 9)); g.fillStyle = rgb(mix(kam, [214, 104, 44], 0.55 * sv * (z ? 0.35 : 1))); g.beginPath(); g.ellipse(kx, ky, v, v * 0.72, 0, 0, 7); g.fill(); };
+  const kamen = (a, z) => { const kx = x + Math.cos(a) * r * 1.16, ky = y + Math.sin(a) * r * 0.40, v = r * (0.25 + 0.07 * hash(a * 9)); g.fillStyle = rgb(mix(kam, [214, 104, 44], 0.55 * sv * (z ? 0.35 : 1))); const n = 9; g.beginPath(); for (let i = 0; i < n; i++) { const b = i / n * Math.PI * 2, w = v * (0.86 + 0.26 * hash(a * 7 + i * 3.1)); g.lineTo(kx + Math.cos(b) * w, ky + Math.sin(b) * w * 0.74); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = v * 0.3; g.strokeStyle = g.fillStyle; g.stroke(); g.fill();
+    g.fillStyle = z ? 'rgba(0,0,0,.20)' : `rgba(0,0,0,${0.22 * (1 - sv)})`; g.beginPath(); g.ellipse(kx, ky + v * 0.38, v * 0.98, v * 0.42, 0, 0, 7); g.fill(); g.fillStyle = rgb(mix(K.slC, [255, 240, 220], 0.4), (0.10 + 0.26 * K.zlata) * (1 - noc)); g.beginPath(); g.ellipse(kx - v * 0.08, ky - v * 0.46, v * 0.68, v * 0.24, 0, 0, 7); g.fill(); };
   g.fillStyle = 'rgba(10,6,6,.42)'; g.beginPath(); g.ellipse(x, y + r * 0.08, r * 1.35, r * 0.5, 0, 0, 7); g.fill();
   for (let i = 0; i < 6; i++) kamen(Math.PI + (i + 0.5) / 6 * Math.PI, 0);
   g.lineCap = 'round'; const poleno = (x1, y1, x2, y2, w) => { g.strokeStyle = rgb(mix(K.fg, [64, 40, 28], 0.5)); g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); if (s) { g.strokeStyle = `rgba(255,120,40,${(0.55 * sv).toFixed(3)})`; g.lineWidth = w * 0.3; g.beginPath(); g.moveTo(lerp(x1, x2, 0.25), lerp(y1, y2, 0.25) - w * 0.2); g.lineTo(lerp(x1, x2, 0.75), lerp(y1, y2, 0.75) - w * 0.2); g.stroke(); } };
@@ -1249,7 +1301,8 @@ function kresliOhen(K) {
     ohen.jiskry = ohen.jiskry.filter(j => t - j.t0 < j.d);
     for (const j of ohen.jiskry) { const u = t - j.t0, k = u / j.d; g.globalAlpha = (1 - k) * (0.6 + 0.4 * Math.sin(t * 20 + j.f)); g.fillStyle = '#ffb45a'; const v = Math.max(1, r * 0.045 * (1 - k * 0.6)); g.fillRect(j.x + j.vx * u + Math.sin(u * 4 + j.f) * r * 0.2, j.y + j.vy * u * (1 - k * 0.3), v, v); }
     g.restore(); g.globalAlpha = 1;
-    g.fillStyle = 'rgba(150,150,170,1)'; for (let i = 0; i < 6; i++) { const u = (t * 0.10 + i / 6) % 1, a = Math.sin(Math.PI * u) * 0.035 * s; g.globalAlpha = a; g.beginPath(); g.ellipse(x + Math.sin(u * 5 + i) * r * 0.5 + vit * r * 4 * u, y - r * (2.4 + 6.5 * u), r * (0.4 + 1.1 * u), r * (0.5 + 1.2 * u), 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+    const dym = kruhZare('dym', [150, 150, 170], [[0, 1], [0.4, 0.55], [0.75, 0.14], [1, 0]]);   // kouř: měkké chomáče, které se rozplývají
+    for (let i = 0; i < 9; i++) { const u = (t * 0.085 + i / 9) % 1, a = Math.sin(Math.PI * Math.sqrt(u)) * 0.075 * s, dx = r * (0.6 + 1.9 * u), dy = r * (0.8 + 2.0 * u); g.globalAlpha = a; g.drawImage(dym, x + Math.sin(u * 5 + i * 1.7) * r * 0.5 * (0.3 + u) + vit * r * 4 * u - dx, y - r * (2.3 + 6.5 * u) - dy, dx * 2, dy * 2); } g.globalAlpha = 1;
   }
   for (let i = 0; i < 6; i++) kamen((i + 0.5) / 6 * Math.PI, 1);
 }
@@ -1294,7 +1347,7 @@ let vzorPisku = null;
 function popPlaz(K) {
   const { t, el, noc, slC, sl, vl } = K, M = OKRAJ;
   const piC = kf(PISEK, el)[0], delka = H * 0.085, krokX = 10;
-  let gr;
+  if (!GLR) {   // písek, voda na něm a pěna: s kartou je kreslí obloha.js
   // hřeben lámající se vlny – průsvitná stěna prosvícená sluncem a bílá koruna
   if (vl.v && vl.faze === 'in' && vl.p < vl.v.tin * 0.5) {
     const u = vl.p / (vl.v.tin * 0.5), seed = vl.v.seed;
@@ -1320,7 +1373,7 @@ function popPlaz(K) {
       o.klic = klic; if (!vzorPisku) vzorPisku = g.createPattern(OB.pisek(), 'repeat');
       const c = (o.p || (o.p = OB.platno(sir * dpr, v * dpr))).getContext('2d');
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, o.p.width, o.p.height); c.setTransform(o.p.width / sir, 0, 0, o.p.height / v, M * o.p.width / sir, -o.y * o.p.height / v);
-      gr = c.createLinearGradient(0, H * 0.78, 0, H); gr.addColorStop(0, rgb(c0)); gr.addColorStop(1, rgb(c1)); c.fillStyle = gr;
+      const gr = c.createLinearGradient(0, H * 0.78, 0, H); gr.addColorStop(0, rgb(c0)); gr.addColorStop(1, rgb(c1)); c.fillStyle = gr;
       c.beginPath(); c.moveTo(-M, H + M); for (let x = -M; x <= W + M; x += krokX) c.lineTo(x, breh(x)); c.lineTo(W + M, H + M); c.fill();
       c.globalAlpha = 0.95 - 0.55 * noc; c.fillStyle = vzorPisku; c.fill();
     }
@@ -1336,17 +1389,17 @@ function popPlaz(K) {
   g.fill();
   if (K.zareSila > 0.05) {   // lesk mokrého písku
     g.save(); g.globalCompositeOperation = 'lighter';
-    gr = g.createLinearGradient(sl[0] - W * 0.25, 0, sl[0] + W * 0.25, 0);
-    gr.addColorStop(0, rgb(slC, 0)); gr.addColorStop(0.5, rgb(slC, K.zareSila * 0.35)); gr.addColorStop(1, rgb(slC, 0));
-    g.fillStyle = gr; g.fillRect(sl[0] - W * 0.25, breh(sl[0]) - 2, W * 0.5, mokro * 0.9 + 2); g.restore();
+    g.globalAlpha = K.zareSila * 0.35; g.drawImage(prechodK('mokro', 256, 4, slC.map(v => v | 0).join(), c => { const q = c.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, rgb(slC, 0)); q.addColorStop(0.5, rgb(slC)); q.addColorStop(1, rgb(slC, 0)); c.fillStyle = q; c.fillRect(0, 0, 256, 4); }), sl[0] - W * 0.25, breh(sl[0]) - 2, W * 0.5, mokro * 0.9 + 2); g.restore();
   }
   // voda, která se přelévá přes písek
   if (vl.v) {
     const s = vl.s, seed = vl.v.seed;
     const cela = x => breh(x) + s * delka + Math.sin(x * 0.011 + seed) * 5 * s + Math.sin(x * 0.037 + seed * 2) * 2 * s;
-    gr = g.createLinearGradient(0, breh(W / 2) - 3, 0, breh(W / 2) + s * delka);
-    gr.addColorStop(0, rgb(mix(K.mNear, K.mFar, 0.35), 0.7)); gr.addColorStop(1, rgb(mix(K.mNear, K.mFar, 0.5), 0.35));
-    g.fillStyle = gr;
+    {   // přechod jako vzorek z obrázku (nad i pod pásem pokračuje krajní barvou)
+      const y0 = breh(W / 2) - 3, vv = Math.max(4, s * delka + 3), b0 = rgb(mix(K.mNear, K.mFar, 0.35), 0.7), b1 = rgb(mix(K.mNear, K.mFar, 0.5), 0.35), o = sloupec('prelev', [[0, b0], [0.4, b0], [0.6, b1], [1, b1]]);
+      if (PRECHOD.prelev.vzor !== PRECHOD.prelev.klic) { PRECHOD.prelev.vzor = PRECHOD.prelev.klic; PRECHOD.prelev.w = g.createPattern(o, 'repeat'); }
+      const k = vv / 102.4; PRECHOD.prelev.w.setTransform(new DOMMatrix([1, 0, 0, k, 0, y0 - 204.8 * k])); g.fillStyle = PRECHOD.prelev.w;
+    }
     g.beginPath(); g.moveTo(-M, breh(-M) - 3);
     for (let x = -M; x <= W + M; x += krokX) g.lineTo(x, breh(x) - 3);
     for (let x = W + M; x >= -M; x -= krokX) g.lineTo(x, cela(x));
@@ -1391,7 +1444,9 @@ function popPlaz(K) {
       g.restore();
     }
   }
-  svetloOhne(K); kresliOhen(K);
+  svetloOhne(K); }
+  else mokroHlad = Math.max(vl.s * delka, mokroHlad - dtS * delka * 0.035);
+  kresliOhen(K);
   // palmy a houpací síť
   listuKresleno = 0;
   const fg = K.fg, vyk = vitr * 0.9 + 0.1;
@@ -1425,6 +1480,13 @@ function kresliPalmu(p, K) {
   }
   g.fillStyle = rgb(K.fg); g.strokeStyle = rgb(K.fg);
   g.beginPath(); g.moveTo(L[0][0], L[0][1]); L.forEach(q => g.lineTo(q[0], q[1])); for (let i = R.length - 1; i >= 0; i--) g.lineTo(R[i][0], R[i][1]); g.fill();
+  {   // zaoblený kmen: strana ke slunci chytá světlo, jizvy po listech jsou prstence
+    const kSl = p.t[0] > K.sl[0], sv = kSl ? L : R, st = kSl ? R : L, bod = (a, b, i, q) => [lerp(a[i][0], b[i][0], q), lerp(a[i][1], b[i][1], q)], sila = 0.10 + 0.34 * K.zlata + 0.10 * (1 - K.noc), sb = mix(K.slC, [255, 214, 170], 0.3);
+    for (const [q, a] of [[0.62, 0.30], [0.36, 0.42], [0.16, 0.5]]) { g.fillStyle = rgb(sb, sila * a); g.beginPath(); for (let i = 0; i <= N; i++) g.lineTo(sv[i][0], sv[i][1]); for (let i = N; i >= 0; i--) { const b = bod(sv, st, i, q); g.lineTo(b[0], b[1]); } g.fill(); }
+    g.lineWidth = Math.max(0.8, S * 0.0022); g.strokeStyle = rgb(krat(K.fg, 0.55), 0.85); g.beginPath();
+    for (let j = 2; j < 46; j++) { const u = j / 46 * N, i = Math.min(N - 1, Math.floor(u)), f = u - i, a = [lerp(L[i][0], L[i + 1][0], f), lerp(L[i][1], L[i + 1][1], f)], b = [lerp(R[i][0], R[i + 1][0], f), lerp(R[i][1], R[i + 1][1], f)], pr = p.tl * (0.22 + 0.16 * hash(j + p.f)); g.moveTo(a[0], a[1]); g.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + pr, b[0], b[1]); } g.stroke();
+  }
+  g.fillStyle = rgb(K.fg); g.strokeStyle = rgb(K.fg);
   // protisvětlo na straně ke slunci
   if (K.zlata > 0.05) {
     const strana = p.t[0] > K.sl[0] ? L : R;
@@ -1438,12 +1500,12 @@ function kresliPalmu(p, K) {
   }
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(p.t[0] + (i - 1) * p.tl * 0.8, p.t[1] + p.tl * 0.9, p.tl * 0.55, 0, 7); g.fill(); }
   // každý list je jednou nakreslený obrázek, který se jen natáčí kolem vrcholu kmene (kreslit tisíce lístků v každém snímku bylo nejdražší z celé scény)
-  const barvaL = K.fg.map(Math.round);
+  const barvaL = mix(K.fg, K.slC, 0.10 * K.zlata).map(Math.round); listSvit = { b: mix(mix(K.slC, K.dol, 0.35), [150, 170, 60], 0.30 * (1 - K.noc)), s: (0.35 + 0.65 * K.zlata) * (1 - K.noc) };
   for (const l of p.listy) {
     const kmit = Math.sin(fazeListu + l.faze) * 0.07 * vyk + Math.sin(t * 3.1 + l.faze) * 0.02 * vyk;
     const a0 = l.uhel - 0.06, a = l.uhel + kmit - vyk * 0.12, o = l.obr || (l.obr = {});
     const jina = !o.p || Math.abs(o.b[0] - barvaL[0]) + Math.abs(o.b[1] - barvaL[1]) + Math.abs(o.b[2] - barvaL[2]);
-    if (!o.p || o.dpr !== dpr || jina > 24 || jina && listuKresleno < 1) { nakresliList(o, l, a0, barvaL); listuKresleno++; }
+    if (!o.p || o.dpr !== dpr || jina > 24 || jina > 4 && listuKresleno < 1) { nakresliList(o, l, a0, barvaL); listuKresleno++; }
     const x0 = Math.cos(a0), y0 = Math.sin(a0) * 0.55, x1 = Math.cos(a), y1 = Math.sin(a) * 0.55, m = Math.hypot(x1, y1) / Math.hypot(x0, y0);
     let otoc = Math.atan2(y1, x1) - Math.atan2(y0, x0); if (otoc > Math.PI) otoc -= 2 * Math.PI; else if (otoc < -Math.PI) otoc += 2 * Math.PI;
     g.save(); g.translate(p.t[0], p.t[1]); g.rotate(otoc); g.scale(m, m * (1 + Math.sin(t * 5 + l.faze * 3) * 0.025 * vyk));   // lehké třepotání
@@ -1472,14 +1534,18 @@ function nakresliList(o, l, a0, barva) {
   const w = Math.ceil(o.w * dpr), h = Math.ceil(o.h * dpr); if (!o.p || o.p.width !== w || o.p.height !== h) o.p = OB.platno(w, h);
   const c = o.p.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(w / o.w, 0, 0, h / o.h, -o.x * w / o.w, -o.y * h / o.h);
   c.lineCap = 'round'; c.strokeStyle = c.fillStyle = rgb(barva); c.lineWidth = Math.max(1.4, S * 0.004); c.stroke(rachis); c.fill(listy);
+  // konce lístků jsou tenké a prosvítá jimi obloha, žebro chytá světlo shora
+  const sv = listSvit; c.globalCompositeOperation = 'source-atop'; const q = c.createRadialGradient(0, 0, l.delka * 0.15, 0, 0, l.delka * 1.15); q.addColorStop(0, rgb(sv.b, 0)); q.addColorStop(0.55, rgb(sv.b, 0.22 * sv.s)); q.addColorStop(1, rgb(sv.b, 0.52 * sv.s)); c.fillStyle = q; c.fillRect(o.x, o.y, o.w, o.h);
+  c.globalCompositeOperation = 'source-over'; c.strokeStyle = rgb(mix(barva, sv.b, 0.42 * sv.s)); c.lineWidth = Math.max(0.7, S * 0.0014); c.translate(0, -Math.max(0.5, S * 0.0012)); c.stroke(rachis);
 }
+let listSvit = { b: [255, 200, 120], s: 0 };
 function kresliKere(K, kere) {   // trsy jsou předkreslené, ve větru se jen naklánějí nad patou
   const { t } = K, barvy = [mix(K.fg, K.dol, 0.13 * (1 - K.noc)), krat(K.fg, 0.85)].map(b => b.map(Math.round)), sada = geo.kere || (geo.kere = {});
   let novych = 0;
   for (const vr of [0, 1]) for (const [bx, br] of kere) {
     const r = br * S * (vr ? 1.5 : 1.95), x = bx * W, y = H + r * 0.12, b = barvy[vr], klic = vr + '|' + bx, o = sada[klic] || (sada[klic] = {});
     const jina = !o.p || Math.abs(o.b[0] - b[0]) + Math.abs(o.b[1] - b[1]) + Math.abs(o.b[2] - b[2]);
-    if (!o.p || jina > 24 || jina && novych < 1) { nakresliKer(o, r, bx, vr, b); novych++; }
+    if (!o.p || jina > 24 || jina > 4 && novych < 1 && t - (sada.kdy || 0) > 0.15) { nakresliKer(o, r, bx, vr, b); novych++; sada.kdy = t; }
     const kyv = (Math.sin(t * 0.8 + bx * 9 + vr) * 0.05 + Math.sin(t * 2.1 + bx * 23 + vr * 2) * 0.018) * (0.3 + vitr);
     g.save(); g.translate(x, y); g.transform(1, 0, -kyv, 1, 0, 0); g.drawImage(o.p, -r * 1.7, -r * 1.35, r * 3.4, r * 1.9); g.restore();
   }
@@ -1512,6 +1578,34 @@ function lucerna(K, x, y, r, sila) {
   g.fillStyle = sk; g.beginPath(); g.ellipse(0, r * 0.85, r * 0.48, r * 0.66, 0, 0, 7); g.fill();
   g.beginPath(); for (const a of [-1, 1]) { g.moveTo(a * r * 0.42, r * 0.15); g.quadraticCurveTo(a * r * 0.72, r * 0.85, a * r * 0.42, r * 1.5); } g.stroke(); g.restore();
   return bl;
+}
+
+/* prkna mola: každé má jiný odstín a léta, mezi nimi jsou škvíry; obrázek se přemaluje jen při změně světla */
+let vzorDreva = null;
+function prknaMola(K, { cx, zK, HW, Y, drevo, tmave }) {
+  const { noc, slC, sl } = K, zp = 0.95, svetlo = '|' + [slC.map(v => Math.round(v / 6)), K.zareSila * 24 | 0, noc * 30 | 0, K.zlata * 20 | 0].join();
+  const o = pasObrazek(geo, 'prkna', drevo, [[cx - HW(zp), Y(zK), 2], [cx + HW(zp), Math.min(H + OKRAJ * 0.2, Y(zp)), 2]], c => {
+    if (!vzorDreva) vzorDreva = c.createPattern(OB.drevo(), 'repeat'); const r = nahodaK(17), obrys = (a, b, k = 1) => { c.beginPath(); c.moveTo(cx - HW(a) * k, Y(a)); c.lineTo(cx + HW(a) * k, Y(a)); c.lineTo(cx + HW(b) * k, Y(b)); c.lineTo(cx - HW(b) * k, Y(b)); c.closePath(); };
+    c.fillStyle = rgb(krat(tmave, 0.45)); obrys(zK, zp); c.fill();
+    for (let z = zK; z > zp; z -= 0.065) {                    // prkno leží napříč, od z k z − 0,065
+      const z1 = Math.max(zp, z - 0.0585), y0 = Y(z), v = Math.max(0.7, Y(z1) - y0), hw = HW(z), od = r() - 0.5, ohyb = (r() - 0.5) * 0.02; if (y0 > H + OKRAJ * 0.2) break;
+      c.save(); c.beginPath(); c.moveTo(cx - hw * (1.012 + ohyb), y0); c.lineTo(cx + hw * (1.012 - ohyb), y0); c.lineTo(cx + HW(z1) * (1.012 - ohyb), y0 + v); c.lineTo(cx - HW(z1) * (1.012 + ohyb), y0 + v); c.closePath();
+      c.fillStyle = rgb(mix(krat(drevo, 1 + od * 0.34), [150, 142, 134], 0.10 * r() * (1 - noc))); c.fill(); c.clip();
+      const m = 2.1 / z * W / 1600, px = r() * 512, py = r() * 256; c.save(); c.translate(cx - hw, y0); c.scale(m, m * 0.42); c.translate(-px, -py); c.globalAlpha = 0.95 - 0.45 * noc; c.fillStyle = vzorDreva; c.fillRect(px - 60, py, hw * 2.3 / m + 120, v / (m * 0.42) + 2); c.restore(); c.globalAlpha = 1;
+      c.fillStyle = rgb(mix(slC, [255, 240, 214], 0.3), (0.10 + 0.34 * K.zlata) * (1 - noc)); c.fillRect(cx - hw * 1.3, y0, hw * 2.6, Math.max(0.6, v * 0.09));   // hrana k moři chytá světlo
+      c.fillStyle = 'rgba(0,0,0,.26)'; c.fillRect(cx - hw * 1.3, y0 + v * 0.86, hw * 2.6, v * 0.16);
+      c.fillStyle = rgb(krat(tmave, 0.6), 0.9); for (const q of [-0.93, -0.90, 0.90, 0.93]) { c.beginPath(); c.ellipse(cx + hw * q, y0 + v * 0.5, Math.max(0.5, 2.3 / z), Math.max(0.4, 1.2 / z), 0, 0, 7); c.fill(); } c.restore();
+    }
+    c.globalCompositeOperation = 'source-atop';
+    { const q = c.createLinearGradient(0, Y(zK), 0, H); q.addColorStop(0, rgb(mix(K.obz, K.dol, 0.4), 0.22 * (1 - noc))); q.addColorStop(0.35, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.34)'); c.fillStyle = q; c.fillRect(0, Y(zK) - 2, W, H); }
+    if (K.zareSila > 0.05 && noc < 0.5) {                       // slunce se leskne na ohmataném dřevě, u kraje se světlo ztrácí
+      const sx = clamp(sl[0], cx - HW(zK) * 0.6, cx + HW(zK) * 0.6), dl = H - Y(zK); c.globalCompositeOperation = 'lighter'; obrys(zK, zp); c.clip();
+      for (const [sir, d, a] of [[0.05, 0.9, 0.30], [0.13, 1.05, 0.30], [0.30, 0.8, 0.13]]) { c.save(); c.translate(sx, Y(zK)); c.scale(1, dl * d / (W * sir)); const q = c.createRadialGradient(0, 0, 0, 0, 0, W * sir); q.addColorStop(0, rgb(slC, a * K.zareSila)); q.addColorStop(1, rgb(slC, 0)); c.fillStyle = q; c.fillRect(-W * sir, 0, W * sir * 2, W * sir); c.restore(); }
+    }
+    c.globalCompositeOperation = 'source-over';
+  }, svetlo);
+  g.fillStyle = rgb(krat(tmave, 0.75)); for (const sg of [-1, 1]) { g.beginPath(); for (let z = zK; z >= 0.95; z -= 0.1) g.lineTo(cx + sg * HW(z), Y(z)); for (let z = 0.95; z <= zK; z += 0.1) g.lineTo(cx + sg * HW(z) * 0.995, Y(z) + H * 0.026 / z); g.fill(); }
+  g.drawImage(o.p, o.x, o.y, o.w, o.h); g.fillStyle = rgb(tmave); g.fillRect(cx - HW(zK), Y(zK) - 0.5, HW(zK) * 2, Math.max(1.5, H * 0.006));
 }
 
 /* ================= POPŘEDÍ: MOLO ================= */
@@ -1549,6 +1643,7 @@ function popMolo(K) {
     g.beginPath(); g.moveTo(x + d * 0.5, y - v * 1.2); g.quadraticCurveTo((x + kul[0]) / 2, Math.max(y, kul[1]) + H * 0.01, kul[0], kul[1]); g.stroke();
   }
   // paluba
+  if (GLR) prknaMola(K, { cx, zK, HW, Y, drevo, tmave }); else {
   g.fillStyle = rgb(drevo);
   g.beginPath(); g.moveTo(cx - HW(zK), Y(zK)); g.lineTo(cx + HW(zK), Y(zK)); g.lineTo(cx + HW(0.95), Y(0.95)); g.lineTo(cx - HW(0.95), Y(0.95)); g.fill();
   // boční trám a čelo mola
@@ -1566,8 +1661,9 @@ function popMolo(K) {
     g.lineWidth = Math.max(0.6, 2.2 / z);
     g.beginPath(); g.moveTo(cx - HW(z), Y(z)); g.lineTo(cx + HW(z), Y(z)); g.stroke();
   }
+  }
   // odlesk zapadajícího slunce na prknech
-  if (K.zareSila > 0.05 && noc < 0.5) {
+  if (!GLR && K.zareSila > 0.05 && noc < 0.5) {
     g.save(); g.globalCompositeOperation = 'lighter';
     g.beginPath(); g.moveTo(cx - HW(zK), Y(zK)); g.lineTo(cx + HW(zK), Y(zK)); g.lineTo(cx + HW(0.95), Y(0.95)); g.lineTo(cx - HW(0.95), Y(0.95)); g.clip();
     odleskDreva(clamp(K.sl[0], cx - HW(zK) * 0.6, cx + HW(zK) * 0.6), Y(zK), W * 0.13, H - Y(zK), rgb(K.slC, K.zareSila * 0.34), rgb(K.slC, 0));
@@ -1580,7 +1676,14 @@ function popMolo(K) {
     for (const sg of [-1, 1]) {
       const x = cx + sg * HW(z) * 1.02, w = W * 0.028 / z;
       g.fillStyle = rgb(tmave); g.fillRect(x - w / 2, vrch(z), w, Yv(z) - vrch(z));
-      g.fillStyle = rgb(drevo); g.fillRect(x - w / 2, vrch(z), w, w * 0.25);
+      if (GLR) {   // kulatý kůl: světlo od slunce, mokrý spodek, řez s letokruhy
+        const y0 = vrch(z), v = Yv(z) - y0, kSl = K.sl[0] < x ? -1 : 1; for (const [q, a] of [[0.60, 0.10], [0.34, 0.16], [0.14, 0.24]]) { g.fillStyle = rgb(K.slC, a * (0.35 + 1.2 * K.zlata) * (1 - noc)); g.fillRect(kSl < 0 ? x - w / 2 : x + w / 2 - w * q, y0, w * q, v); }
+        g.fillStyle = 'rgba(0,0,0,.30)'; g.fillRect(x - w / 2, y0 + v * 0.80, w, v * 0.20); g.fillStyle = 'rgba(0,0,0,.22)'; for (let q = 0; q < 4; q++) g.fillRect(x - w / 2 + w * (0.18 + 0.2 * q + 0.08 * hash(z + q)), y0 + w * 0.3, Math.max(0.6, w * 0.03), v * (0.4 + 0.4 * hash(q * 3 + z)));
+        g.fillStyle = rgb(tmave); g.beginPath(); g.ellipse(x, y0 + 0.5, w / 2, w * 0.17, 0, 0, 7); g.fill(); g.fillStyle = rgb(mix(mix(drevo, [214, 180, 138], 0.30 * (1 - noc)), K.obz, 0.10)); g.beginPath(); g.ellipse(x, y0, w * 0.47, w * 0.15, 0, 0, 7); g.fill();
+        g.strokeStyle = rgb(tmave, 0.55); g.lineWidth = Math.max(0.5, w * 0.025); g.beginPath(); for (const q of [0.14, 0.27]) { g.moveTo(x + w * q, y0); g.ellipse(x, y0, w * q, w * q * 0.32, 0, 0, 7); } g.stroke();
+        g.strokeStyle = rgb(mix(drevo, [214, 190, 150], 0.35 * (1 - noc))); g.lineWidth = Math.max(0.8, w * 0.07); g.beginPath(); for (let q = 0; q < 3; q++) { g.moveTo(x - w / 2, y0 + w * (0.42 + q * 0.09)); g.quadraticCurveTo(x, y0 + w * (0.52 + q * 0.09), x + w / 2, y0 + w * (0.42 + q * 0.09)); } g.stroke();
+      } else {
+      g.fillStyle = rgb(drevo); g.fillRect(x - w / 2, vrch(z), w, w * 0.25); }
       if (K.zlata > 0.05) { g.fillStyle = rgb(K.slC, 0.25 * K.zlata); g.fillRect(x - sg * w / 2 - (sg > 0 ? 1.5 : 0), vrch(z), 1.5, Yv(z) - vrch(z)); }
       if (i > 0) {
         const z2 = kuly[i - 1], x2 = cx + sg * HW(z2) * 1.02, zm = (z + z2) / 2;
@@ -1752,9 +1855,11 @@ function popLod(K) {
   g.beginPath(); g.moveTo(-M, H + M);
   for (let s = -1.2; s <= 1.2; s += 0.05) { const b = bok(s); g.lineTo(b[0], b[1]); }
   g.lineTo(W + M, H + M); g.fill();
+  if (GLR) palubaLodi(K, spic, bok, teak); else {
   // prkna paluby míří ke špičce
   g.strokeStyle = rgb(tmave, 0.45); g.lineWidth = 1;
   for (let i = -9; i <= 9; i++) { g.beginPath(); g.moveTo(spic[0] + i * W * 0.012, spic[1] + H * 0.02); g.lineTo(spic[0] + i * W * 0.11, H + 4); g.stroke(); }
+  }
   // lišta na okraji a odlesk
   g.strokeStyle = rgb(mix(teak, [230, 210, 180], 0.3 * (1 - noc))); g.lineWidth = 3;
   g.beginPath(); for (let s = -1.2; s <= 1.2; s += 0.05) { const b = bok(s); g[s === -1.2 ? 'moveTo' : 'lineTo'](b[0], b[1] - 1); } g.stroke();
@@ -1787,6 +1892,8 @@ function popLod(K) {
   const st = [W * 0.64, H * 0.84], vrchol = [W * 0.64, -M];
   g.fillStyle = rgb(mix(fg, [170, 170, 180], 0.2 * (1 - noc)));
   g.beginPath(); g.moveTo(st[0] - W * 0.011, st[1]); g.lineTo(st[0] - W * 0.006, vrchol[1]); g.lineTo(st[0] + W * 0.006, vrchol[1]); g.lineTo(st[0] + W * 0.011, st[1]); g.fill();
+  if (GLR) for (const [q0, q1, b, a] of [[-1, -0.35, K.slC, 0.16], [-1, -0.62, K.slC, 0.24], [-1, -0.82, K.slC, 0.34], [0.15, 1, [0, 0, 0], 0.16], [0.55, 1, [0, 0, 0], 0.22]]) {   // zaoblení stěžně
+    g.fillStyle = rgb(b, b[0] ? a * (0.25 + K.zlata) * (1 - noc) : a); g.beginPath(); g.moveTo(st[0] + W * 0.011 * q0, st[1]); g.lineTo(st[0] + W * 0.006 * q0, vrchol[1]); g.lineTo(st[0] + W * 0.006 * q1, vrchol[1]); g.lineTo(st[0] + W * 0.011 * q1, st[1]); g.fill(); }
   g.strokeStyle = lano; g.lineWidth = 1.2;
   g.beginPath(); g.moveTo(vrchol[0], vrchol[1]); g.lineTo(spic[0], spic[1] - vys(0) * 0.2); g.stroke();                    // předstěh
   const vl = bok(-0.95), vp = bok(0.95);
@@ -1811,6 +1918,25 @@ function popLod(K) {
     if (sila > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * sila; g.beginPath(); g.moveTo(-M, H + M); for (let s = -1.2; s <= 1.2; s += 0.05) { const b = bok(s); g.lineTo(b[0], b[1]); } g.lineTo(W + M, H + M); g.clip(); g.drawImage(zar, lx - W * 0.33, H * 0.70, W * 0.62, H * 0.36); g.globalAlpha = 0.5 * sila; g.restore(); g.globalAlpha = 1;
       g.strokeStyle = `rgba(255,170,90,${0.45 * sila})`; g.lineWidth = 2; g.beginPath(); g.moveTo(st[0] + W * 0.0095, st[1]); g.lineTo(st[0] + W * 0.0075, H * 0.40); g.stroke(); }
     lucerna(K, lx, ly, r, sila); }
+}
+
+function palubaLodi(K, spic, bok, teak) {
+  const { noc, slC } = K, svetlo = '|' + [slC.map(v => Math.round(v / 6)), K.zareSila * 24 | 0, noc * 30 | 0].join();
+  const o = pasObrazek(geo, 'paluba', teak, [[-OKRAJ * 0.2, spic[1], 2], [W + OKRAJ * 0.2, H + OKRAJ * 0.2, 2]], c => {
+    if (!vzorDreva) vzorDreva = c.createPattern(OB.drevo(), 'repeat'); const r = nahodaK(23), obrys = () => { c.beginPath(); c.moveTo(-OKRAJ, H + OKRAJ); for (let s = -1.2; s <= 1.2; s += 0.05) { const b = bok(s); c.lineTo(b[0], b[1]); } c.lineTo(W + OKRAJ, H + OKRAJ); c.closePath(); };
+    obrys(); c.clip(); c.fillStyle = rgb(teak); c.fillRect(-OKRAJ, 0, W + 2 * OKRAJ, H + OKRAJ);
+    const y0 = spic[1] - H * 0.02, y1 = H * 1.06, X = (i, y) => spic[0] + i * W * lerp(0.0105, 0.066, (y - y0) / (y1 - y0));
+    for (let i = -19; i < 19; i++) {                            // každé prkno má svůj odstín a léta podél
+      c.save(); c.beginPath(); c.moveTo(X(i, y0), y0); c.lineTo(X(i + 1, y0), y0); c.lineTo(X(i + 1, y1), y1); c.lineTo(X(i, y1), y1); c.closePath(); c.fillStyle = rgb(krat(teak, 0.96 + (r() - 0.5) * 0.24)); c.fill(); c.clip();
+      const u = Math.atan2(X(i + 0.5, y1) - X(i + 0.5, y0), y1 - y0), m = W / 1600; c.translate(X(i + 0.5, y0), y0); c.rotate(Math.PI / 2 - u); c.scale(m * 2.2, m * 0.8); const px = r() * 512, py = r() * 256; c.translate(-px, -py); c.globalAlpha = 0.75 - 0.35 * noc; c.fillStyle = vzorDreva; c.fillRect(px - 20, py - 90, 900, 180); c.restore();
+    }
+    c.strokeStyle = rgb(krat(teak, 0.22), 0.9); for (let i = -19; i <= 19; i++) { c.beginPath(); c.moveTo(X(i, y0) - W * 0.0002, y0); c.lineTo(X(i, y1) - W * 0.0011, y1); c.lineTo(X(i, y1) + W * 0.0011, y1); c.lineTo(X(i, y0) + W * 0.0002, y0); c.fillStyle = c.strokeStyle; c.fill(); }
+    c.lineWidth = Math.max(1, W * 0.0011); for (let i = -19; i < 19; i++) { let y = y0 + H * (0.03 + 0.12 * r()); while (y < H) { c.beginPath(); c.moveTo(X(i, y), y); c.lineTo(X(i + 1, y), y); c.stroke(); y += H * (0.10 + 0.18 * r()); } }
+    // krajnice kopíruje bok lodi
+    c.lineWidth = W * 0.026; c.strokeStyle = rgb(krat(teak, 0.80)); c.beginPath(); for (let s = -1.2; s <= 1.21; s += 0.05) { const b = bok(s); c.lineTo(b[0], b[1]); } c.stroke(); c.lineWidth = Math.max(1, W * 0.0014); c.strokeStyle = rgb(krat(teak, 0.22), 0.8); c.beginPath(); for (let s = -1.2; s <= 1.21; s += 0.05) { const b = bok(s); c.lineTo(b[0], b[1] + W * 0.013); } c.stroke();
+    { const q = c.createLinearGradient(0, spic[1], 0, H); q.addColorStop(0, rgb(mix(K.obz, K.dol, 0.4), 0.26 * (1 - noc))); q.addColorStop(0.45, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(0,0,0,.36)'); c.fillStyle = q; c.fillRect(-OKRAJ, 0, W + 2 * OKRAJ, H + OKRAJ); }
+  }, svetlo);
+  g.drawImage(o.p, o.x, o.y, o.w, o.h);
 }
 
 /* ================= POPŘEDÍ: LAGUNA ================= */
@@ -2445,6 +2571,7 @@ function obnovTlacitka() {
 }
 $('bZvuk').onclick = () => zvukZap ? vypniZvuk() : zapniZvuk();
 $('bMix').onclick = () => { $('panel').classList.toggle('otevreny'); obnovTlacitka(); };
+$('bPanelZavri').onclick = () => { $('panel').classList.remove('otevreny'); obnovTlacitka(); };
 function prepniDech() {
   dech = !dech; prestavVlny(nyni());
   $('dech').style.opacity = dech ? 0.85 : 0;
@@ -2474,7 +2601,7 @@ function prepniCelou() {
 }
 $('bFull').onclick = prepniCelou;
 cv.addEventListener('dblclick', e => { e.preventDefault(); prepniCelou(); });
-['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { obnovTlacitka(); rozvrzeni(); drzObrazovku(); }));
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { obnovTlacitka(); if (W) rozvrzeni(); drzObrazovku(); }));
 
 $('bZnovu').onclick = () => { prubeh = 0; };
 $('bLampion').onclick = () => { pustLampion(); if (vyskaSlunce() > 1 && !$('titulek').textContent) titulek('Po setmění budou lampiony svítit víc', 4); };
@@ -2496,8 +2623,7 @@ rytEl.onchange = () => { nast.rytmus = rytEl.value; uloz(); if (dech) prestavVln
 const dobaEl = $('doba');
 function nastavDobu(v, bezPrechodu) {
   if (!bezPrechodu && W && v !== nast.doba) {
-    const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
-    prechod = { img: c, t0: nyni() };
+    prechod = { img: otiskObrazu(), t0: nyni() };
   }
   const zmena = v !== nast.doba;
   nast.doba = v === 'rano' ? 'rano' : 'vecer'; uloz(); dobaEl.value = nast.doba;
@@ -2515,9 +2641,8 @@ document.querySelectorAll('.doba-btn').forEach(b => b.onclick = () => nastavDobu
 nastavDobu(nast.doba, true);
 const pocEl = $('pocasi'); pocEl.value = nast.pocasi; if (!pocEl.value) pocEl.value = 'polo';
 function zmenPocasi(v) {
-  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
-  prechod = { img: c, t0: nyni() };
-  nast.pocasi = v; uloz(); pocEl.value = v; genMraky(); blesk.dalsi = 0; blesk.pulzy = [];
+  prechod = { img: otiskObrazu(), t0: nyni() };
+  nast.pocasi = v; uloz(); pocEl.value = v; if (GLR) { seminkoMraku = [Math.random() * 400, Math.random() * 400]; rozvrzKartu(); } else genMraky(); blesk.dalsi = 0; blesk.pulzy = [];
 }
 pocEl.onchange = () => { zmenPocasi(pocEl.value); pocEl.blur(); };
 const hlEl = $('hlasitost'); hlEl.value = nast.hlas;
@@ -2561,9 +2686,7 @@ PORADI.forEach((id, i) => {
 function zmenMisto(id, tise) {
   if (!MISTA[id]) return;
   if (id !== nast.misto && W) {
-    const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
-    c.getContext('2d').drawImage(cv, 0, 0);
-    prechod = { img: c, t0: nyni() };
+    prechod = { img: otiskObrazu(), t0: nyni() };
   }
   nast.misto = id; MISTO = MISTA[id]; uloz();
   mistoEl.value = id;
@@ -2618,7 +2741,6 @@ function tik() {           // běží i ve skryté záložce – zvuk a čas nes
   const t = nyni(), dt = Math.min(2, t - posledniInterval); posledniInterval = t;
   tikCasu(t); tikVetru(t); planujVlny(t); tikZvuku(t); aktualizujUI(t);
 }
-setInterval(tik, 200);
 function snimek() {
   requestAnimationFrame(snimek);
   const t = nyni();
@@ -2629,11 +2751,17 @@ function snimek() {
   hlidejSkryti(t);
 }
 let resizeCas = 0;
-window.addEventListener('resize', () => { clearTimeout(resizeCas); resizeCas = setTimeout(rozvrzeni, 150); });
-zmenMisto(nast.misto, true);
-planujVlny(nyni()); tik(); obnovTlacitka();
-requestAnimationFrame(snimek);
-window.ZAPAD = { nastav: p => { prubeh = clamp(p, 0, 1); }, doba: v => nastavDobu(v), pocasi: v => zmenPocasi(v), delfini: () => { dalsiDelfini = 0; }, blesk: () => { blesk.dalsi = 1; }, parnik: x => { parnik.x = x; }, misto: id => zmenMisto(id, true), lampion: (stari = 0) => { pustLampion().t0 -= stari; }, ohen: v => { ohen.chci = v; },
+window.addEventListener('resize', () => { clearTimeout(resizeCas); resizeCas = setTimeout(() => { if (W) rozvrzeni(); }, 150); });   // před prvním rozvržením (ještě se načítá) není co měnit
+/* první obloha a břeh se malují přes půl vteřiny: po krocích, ať je vidět, že se něco děje */
+(async () => {
+  const N = window.NACITANI; if (N) N.plan({ ...(GLR ? { karta: 2500 } : {}), misto: 550, obraz: 350 });
+  if (GLR) {   // karta si při první návštěvě překládá programy i několik vteřin; počkat po snímcích, ať stránka nestojí
+    if (N) await N.krok('karta', 'Rozsvěcím oblohu…'); await GLR.prelozVse(12000); }
+  if (N) { await N.krok('misto', 'Hledám místo s výhledem na moře…'); }
+  zmenMisto(nast.misto, true); if (N) await N.krok('obraz', 'Míchám barvy oblohy…');
+  planujVlny(nyni()); tik(); setInterval(tik, 200); obnovTlacitka(); snimek(); if (N) requestAnimationFrame(() => requestAnimationFrame(N.hotovo));
+})();
+window.ZAPAD = { karta: () => !!GLR, otisk: otiskObrazu, seminko: (a, b) => { seminkoMraku = [a, b]; if (GLR) rozvrzKartu(); }, nastav: p => { prubeh = clamp(p, 0, 1); }, doba: v => nastavDobu(v), pocasi: v => zmenPocasi(v), delfini: () => { dalsiDelfini = 0; }, blesk: () => { blesk.dalsi = 1; }, parnik: x => { parnik.x = x; }, misto: id => zmenMisto(id, true), lampion: (stari = 0) => { pustLampion().t0 -= stari; }, ohen: v => { ohen.chci = v; },
   stav: () => ({ lampionu: lampiony.length, ohen: ohen.sila, ohenZvuk: ohenStav, ohenXY: ohenXY(), obzor: hY, meteoru: meteory.length, prubeh, vyska: vyskaSlunce(), misto: nast.misto, vlny: vlny.length, zvukZap }) };
 })();
 </script>

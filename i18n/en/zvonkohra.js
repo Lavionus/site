@@ -84,4 +84,7 @@ I18N.pridej('en', {
   'Tuhle skladbu ti někdo poslal. Můžeš ji dotvořit.': 'Someone sent you this piece. You can finish it your way.',
   'Tažením nakresli destičku. Čím delší, tím hlubší tón.': 'Drag to draw a bar. The longer it is, the lower the note.',
   'mezerník': 'space',
+  'Pustit zvonkohru': 'Start the chimes',
+  'Prohlížeč dovolí zvuk až po klepnutí.': 'The browser allows sound only after a tap.',
+  'Zvon': 'Bell',
 });

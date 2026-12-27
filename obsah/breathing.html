@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>🫁 Dechové cvičení</title>
+<script src="relax/nacitani.js" data-barva="#7c9fe0"></script>
+<script src="relax/obraz.js"></script>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../lista.css">
 <link rel="stylesheet" href="relax/relax.css">
@@ -233,23 +235,21 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
    KRESLENÍ
    ================================================================== */
 const cv = $('cv'), c = cv.getContext('2d', { alpha: false }), stare = $('stare'), kc = $('krivka').getContext('2d');
-let W = 0, HH = 0, dpr = 1, kvalita = 1.5, sc = null, scId = '', dech = 0, prolni = 0, tS = Math.random() * 400 + 20, krivkaPlatno = null;
+let W = 0, HH = 0, dpr = 1, sc = null, scId = '', dech = 0, prolni = 0, tS = Math.random() * 400 + 20, krivkaPlatno = null;
 const hist = new Float32Array(160); let hi = 0, hz = 0;
 const pred = q => { const x = clamp(q, 0, 5) * 30, a = Math.floor(x), g = i => hist[((hi - i) % 160 + 160) % 160]; return g(a) + (g(a + 1) - g(a)) * (x - a); };
 const scenaD = () => DECH_SCENY.find(s => s.id === N.scena) || DECH_SCENY[0];
 function pripravScenu(prol) {
   if (!W) return;
   if (prol && sc && !RELAX.pomalu) { stare.width = cv.width; stare.height = cv.height; stare.getContext('2d').drawImage(cv, 0, 0); stare.classList.add('videt'); void stare.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => stare.classList.remove('videt'))); }
-  const s = scenaD(); dpr = Math.min(window.devicePixelRatio || 1, kvalita); cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr); W = cv.width / dpr; HH = cv.height / dpr;
-  if (scId !== s.id) { sc = s.vytvor(); scId = s.id; } sc.priprav(W, HH, dpr); mer.n = -20; mer.s = 0;
+  const s = scenaD(); dpr = OBRAZ.dpr(1.5); cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr); W = cv.width / dpr; HH = cv.height / dpr;
+  if (scId !== s.id) { sc = s.vytvor(); scId = s.id; } sc.priprav(W, HH, dpr);
 }
 function zvukSceny() { const s = scenaD(); Z.prostredi(s.zvuk); Z.hudba(s.hudba); }
 function rozmer() { const r = $('scena').getBoundingClientRect(), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (Math.abs(w - W) < 1 && Math.abs(h - HH) < 1) return; W = w; HH = h; pripravScenu(); }
 let rozCas = 0; new ResizeObserver(() => { if (!W) { rozmer(); return; } clearTimeout(rozCas); rozCas = setTimeout(rozmer, 90); }).observe($('scena'));
 
-/* pomalejší stroj: sníží se rozlišení obrazu, ne plynulost */
-const mer = { n: -20, s: 0 };
-function zmer(ms) { if (ms > 200) return; mer.n++; if (mer.n <= 0) return; mer.s += ms; if (mer.n < 50) return; const p = mer.s / mer.n; mer.n = 0; mer.s = 0; if (p > 27 && dpr > 0.62) { kvalita = dpr > 1 ? 1 : dpr > 0.8 ? 0.75 : 0.6; pripravScenu(); } }
+OBRAZ.zmena(() => pripravScenu());   // pomalejší stroj: sníží se rozlišení obrazu, ne plynulost
 
 const POPISY = { nadech: 'Nádech', prinadech: 'Ještě nádech', zadrz: 'Zadrž', vydech: 'Výdech', pauza: 'Zadrž' };
 let txt = null; function text(t) { if (txt === t) return; txt = t; const e = $('fazeText'); if (RELAX.pomalu) { e.textContent = t; return; } e.style.opacity = 0; setTimeout(() => { e.textContent = txt; e.style.opacity = 1; }, e.textContent ? 220 : 0); }
@@ -263,7 +263,7 @@ let min = 0;
 function snimek(ms) {
   requestAnimationFrame(snimek); if (document.hidden || !sc) { min = 0; return; }
   if (RELAX.pomalu && min && ms - min < 45) return;
-  const raw = min ? ms - min : 16, dt = Math.min(0.05, raw / 1000); min = ms; if (!RELAX.pomalu) zmer(raw);
+  const raw = min ? ms - min : 16, dt = Math.min(0.05, raw / 1000); min = ms;
   // dech pro obraz: v sezení podle hodin, jinak tichý náhled zvoleného rytmu
   let st, cil;
   if (S) { const t = S.konec ? S.sekund : Math.min(casS(), S.sekund - 1e-6); st = t < 0 ? { dech: 0, druh: '', cyklus: -1, vCyklu: 0 } : D.stav(S.f, t); cil = S.konec ? 0.35 + 0.35 * Math.sin((hodiny() - S.od) * 0.7) : t < 0 ? 0 : st.dech;
@@ -344,7 +344,7 @@ addEventListener('keydown', e => {
   else if (/^Digit[1-5]$/.test(e.code) && e.target.type !== 'range') volScenu(DECH_SCENY[+e.code[5] - 1].id);
 }, true);                                          // dřív než relax.js: ten na Esc nejdřív jen vrátí lištu
 
-ukazTechniku(); rozmer(); zvukSceny(); requestAnimationFrame(snimek);
+ukazTechniku(); rozmer(); zvukSceny(); requestAnimationFrame(snimek); if (window.NACITANI) requestAnimationFrame(() => requestAnimationFrame(NACITANI.hotovo));
 window.DECH_APP = { N, get S() { return S; }, casS, zacni, pauza, ukonci, volScenu, volTechniku, stav: () => S && D.stav(S.f, Math.max(0, casS())), get dech() { return dech; }, rychle: k => { const t = casS(); rychle = k; if (S) { S.drz = t; S.od = hodiny(); } nahled0 = hodiny(); }, get kvalita() { return dpr; }, historie: () => H };
 })();
 </script>

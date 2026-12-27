@@ -360,4 +360,5 @@ I18N.pridej('en', {
   'za soumraku': 'at dusk',
   'mezerník': 'Space',
   'šipky': 'arrow keys',
+  'Čekám, až voda ustoupí z pláže…': 'Waiting for the water to leave the beach…',
 });

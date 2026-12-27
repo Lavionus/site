@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🏴‍☠️ Tajemství Karibiku</title>
+<script src="relax/nacitani.js" data-barva="#d9a441"></script>
+<script src="relax/obraz.js"></script>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../lista.css">
 <script src="../theme.js"></script>
@@ -1450,12 +1452,12 @@ const KaribikLogika = (function () {
     // Esc nejdřív zastaví loď nebo zruší plán, teprve pak vrací ovládání ze scény
     addEventListener('keydown', e => { if (e.key !== 'Escape' || !stav) return; if ($('okno').classList.contains('vidim')) { zavriOkno(); e.stopImmediatePropagation(); } else if (pohyb) { pohyb.zastavit = true; e.stopImmediatePropagation(); } else if (plan) { plan = null; obnovAkce(); e.stopImmediatePropagation(); } }, true);
     window.addEventListener('resize', zmenaVelikosti);
-    if (window.ResizeObserver) new ResizeObserver(zmenaVelikosti).observe($('scena'));
+    if (window.ResizeObserver) new ResizeObserver(zmenaVelikosti).observe($('scena')); OBRAZ.zmena(zmenaVelikosti);
   }
   function zoom(d) { zoomI = clamp(zoomI + d, 0, ZOOMY.length - 1); u = Math.round(ZOOMY[zoomI] * dpr); }
   function omezKameru() { camX = clamp(camX, 0, W); camY = clamp(camY, 0, H); }
   function zmenaVelikosti() {
-    const sc = $('scena'), d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(sc.clientWidth * d), h = Math.round(sc.clientHeight * d), bok = $('bok');
+    const sc = $('scena'), d = OBRAZ.dpr(2), w = Math.round(sc.clientWidth * d), h = Math.round(sc.clientHeight * d), bok = $('bok');
     vpravo = sc.clientWidth > 760 && bok.offsetParent ? Math.round(bok.offsetWidth * d) : 0;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     cw = w; ch = h; dpr = d; u = Math.round(ZOOMY[zoomI] * dpr);
@@ -1631,7 +1633,8 @@ const KaribikLogika = (function () {
     $('oNova').onclick = () => { zavriOkno(); zacni($('rezim').value); };
   }
 
-  function start() {
+  async function start() {
+    const nac = window.NACITANI || { plan() {}, hotovo() {} }; nac.plan({ vlny: 230, mraky: 430, ostrovy: 250 }); await RELAX.krok('vlny', 'Čeřím hladinu…'); M.predem.vlny(); await RELAX.krok('mraky', 'Rozprostírám mlhu nad neznámem…'); M.predem.mraky(K); await RELAX.krok('ostrovy', 'Rozmisťuji ostrovy a ukrývám poklad…');
     cv = $('mapa'); ctx = cv.getContext('2d', { alpha: false });
     const nacist = k => { try { return zalomObjekt(JSON.parse(ls.get(k) || '{}')); } catch { return {}; } }; atlas = nacist(KLIC_ATLAS); ukazy = nacist(KLIC_UKAZY);
     if (ls.get(KLIC_ZVUK) === '0' && !ls.get('webapp_relax_zvuk')) Z.prepni(false);   // kdo měl zvuk vypnutý ve staré verzi, má ho vypnutý dál
@@ -1648,7 +1651,7 @@ const KaribikLogika = (function () {
     prepniBok(window.innerWidth > 1000 && ls.get(KLIC_BOK) !== '0');
     navesVstup();
     if (nacti()) pripravSvet(); else zacni('denni');
-    requestAnimationFrame(snimek);
+    requestAnimationFrame(snimek); requestAnimationFrame(() => requestAnimationFrame(() => nac.hotovo()));
   }
   document.addEventListener('DOMContentLoaded', start);
   /* háček pro testy a ladění */

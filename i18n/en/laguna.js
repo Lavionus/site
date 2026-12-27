@@ -398,4 +398,6 @@ I18N.pridej('en', {
   'Počkat do noci (u hladiny)': 'Wait until night (at the surface)',
   'Počkat do rána (u hladiny)': 'Wait until morning (at the surface)',
   'Počkat na den (u hladiny)': 'Wait for daylight (at the surface)',
+  'Pouštím do vody sluneční paprsky…': 'Letting sunbeams into the water…',
+  'Vysazuji korály a budím ryby…': 'Planting corals and waking the fish…',
 });

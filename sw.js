@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1251';
+const CACHE = PREFIX + 'v1256';
 const JADRO = [
   './',
   './index.html',
@@ -57,6 +57,8 @@ const JADRO = [
   './obsah/aplikace_pasma.json',
   './obsah/relax/relax.css',
   './obsah/relax/relax.js',
+  './obsah/relax/nacitani.js',
+  './obsah/relax/obraz.js',
   './obsah/nastaveni.html',
   './obsah/nastaveni_klice.js',
 ];
@@ -165,6 +167,38 @@ const OBLEHENI = [
   './obsah/obleheni/toky.js',
   './obsah/obleheni/ui.js',
   './obsah/obleheni/zvuk.js',
+];
+
+/* Kamenný pán (obsah/hrad.html) – simulátor hradu ve 3D, vše kreslí kód. Úmyslně chybí hrad/bot.js (jen pro testy).
+   Že seznam sedí se soubory na disku, hlídá _test/sw_hrad_check.js. */
+const HRAD = [
+  './obsah/hrad.html',
+  './obsah/gen3d/gui.js',
+  './obsah/lib/three.0.160.0.min.js',
+  './obsah/hrad/boj.js',
+  './obsah/hrad/cesty.js',
+  './obsah/hrad/data.js',
+  './obsah/hrad/hra.js',
+  './obsah/hrad/hrad.css',
+  './obsah/hrad/kampan.js',
+  './obsah/hrad/lide.js',
+  './obsah/hrad/modely.js',
+  './obsah/hrad/nahoda.js',
+  './obsah/hrad/okna.js',
+  './obsah/hrad/panely.js',
+  './obsah/hrad/scena.js',
+  './obsah/hrad/povrchy.js',
+  './obsah/hrad/priroda.js',
+  './obsah/hrad/stavby.js',
+  './obsah/hrad/svet.js',
+  './obsah/hrad/teren.js',
+  './obsah/hrad/textury.js',
+  './obsah/hrad/textury_data.js',
+  './obsah/hrad/udalosti.js',
+  './obsah/hrad/ui.js',
+  './obsah/hrad/ulozeni.js',
+  './obsah/hrad/vzory.js',
+  './obsah/hrad/zvuk.js',
 ];
 
 /* Dopravní magnát (obsah/magnat.html) – skripty + atlasy grafiky (~2 MB). Docachuje se celý při prvním otevření.
@@ -502,6 +536,7 @@ self.addEventListener('message', e => {
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'sine') e.waitUntil(dotahniSadu('sine', SINE));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'obleheni') e.waitUntil(dotahniSadu('obleheni', OBLEHENI));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'magnat') e.waitUntil(dotahniSadu('magnat', MAGNAT));
+  if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'hrad') e.waitUntil(dotahniSadu('hrad', HRAD));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'modelar') e.waitUntil(dotahniSadu('modelar', MODELAR));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'sochar') e.waitUntil(dotahniSadu('sochar', SOCHAR));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'potraviny') e.waitUntil(dotahniSadu('potraviny', POTRAVINY));
@@ -530,6 +565,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/obsah/sine.html')) e.waitUntil(dotahniSadu('sine', SINE));
   if (url.pathname.endsWith('/obsah/obleheni.html')) e.waitUntil(dotahniSadu('obleheni', OBLEHENI));
   if (url.pathname.endsWith('/obsah/magnat.html')) e.waitUntil(dotahniSadu('magnat', MAGNAT));
+  if (url.pathname.endsWith('/obsah/hrad.html')) e.waitUntil(dotahniSadu('hrad', HRAD));
   if (url.pathname.endsWith('/obsah/modelar.html')) e.waitUntil(dotahniSadu('modelar', MODELAR));
   if (url.pathname.endsWith('/obsah/sochar.html')) e.waitUntil(dotahniSadu('sochar', SOCHAR));
   if (url.pathname.endsWith('/obsah/potraviny.html')) e.waitUntil(dotahniSadu('potraviny', POTRAVINY));

@@ -91,4 +91,7 @@ I18N.pridej('en', {
   'Mlha': 'Fog',
   'Déšť': 'Rain',
   'Sníh': 'Snow',
+  'Napouštím záliv…': 'Filling the bay…',
+  'Stavím domky…': 'Building houses…',
+  'Rozsvěcím okna…': 'Lighting the windows…',
 });

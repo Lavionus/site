@@ -126,4 +126,6 @@ I18N.pridej('en', {
   'Zahrada je uložená.': 'The garden is saved.',
   'Uložit se nepodařilo, prohlížeč nemá místo.': 'Saving failed, the browser has no space left.',
   'Táhni po písku a hrabej.': 'Drag across the sand to rake it.',
+  'Prosévám písek…': 'Sifting the sand…',
+  'Pokládám kameny a hrabu první řádky…': 'Placing stones and raking the first lines…',
 });

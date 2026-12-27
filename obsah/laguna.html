@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🐠 Laguna</title>
+<script src="relax/nacitani.js" data-barva="#2fa7bd"></script>
+<script src="relax/obraz.js"></script>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../lista.css">
 <link rel="stylesheet" href="relax/relax.css">
@@ -1007,7 +1009,7 @@ const LagunaLogika = (function () {
     Object.assign(potK, pot); if (pot.rychlost < 60) { potK.y += Math.sin(t * 0.9) * 3.4; potK.uhel += Math.sin(t * 0.9 + 1) * 0.05; }
     return Object.assign({ W, H, k: kk, camX: cx, camY: cy, t, den: S.den, zlato: S.zlato, slunce: S.slunce, L, D: osazeni, ryby, bubliny, musle, zevy: zevySt, pot: potK, dest, velryba, kveteni, zare, stopa, kresliMusli, baterka: L.efekt.baterka(lvl('baterka')), mer: merit, pixel: false, kvalita: 2 }, navic);
   }
-  let merit = false, pixelArt = true, nizke = null, nizkeCtx = null, jemnost = 1;
+  let merit = false, pixelArt = true, nizke = null, nizkeCtx = null;
   function vykresli() {
     if (pixelArt) {
       const PX = Math.max(2, Math.min(4, Math.round(Math.sqrt(cw * ch) / 480))), lw = Math.ceil(cw / PX), lh = Math.ceil(ch / PX);
@@ -1179,7 +1181,7 @@ const LagunaLogika = (function () {
   function nastavCas(h) { cas = h; const doba = L.dobaDne(cas); for (let i = ryby.length - 1; i >= 0; i--) if (!L.aktivni(ryby[i].d, doba) && !['sasanka', 'ukryt'].includes(ryby[i].d.poz)) odeber(i); stalePobyty(); obnovHud(); }
 
   /* ================= SMYČKA ================= */
-  let hudCas = 0, predDoba = null, pomaluCas = 12, predSnimek = 0;
+  let hudCas = 0, predDoba = null;
   function krok(dt) {
     t += dt * (RELAX.pomalu ? 0.35 : 1);
     if (!(klid.zap && klid.stoji)) cas = (cas + dt / HODINA) % 24;
@@ -1199,22 +1201,21 @@ const LagunaLogika = (function () {
   function snimek(dt) {
     krok(dt);
     vykresli();
-    const z = performance.now(), ms = z - predSnimek; predSnimek = z;            // slabší stroj: jemnost dolů, plynulost zůstane
-    if (!pixelArt && ms < 200 && O.novych === 0) { pomaluCas = pomaluCas * 0.98 + ms * 0.02; if (pomaluCas > 30 && jemnost > 0.6) { jemnost *= 0.82; pomaluCas = 12; velikost(true); } }
     hudCas -= dt; if (hudCas <= 0) { hudCas = 0.25; obnovHud(); obnovZvuk(); }
     if (Math.random() < dt * 0.2) ulozPozici();
   }
 
   /* ================= VSTUP ================= */
   function velikost(vzdy) {
-    const s = $('scena'), w = Math.max(1, s.clientWidth), h = Math.max(1, s.clientHeight), d = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.4e6 / (w * h))) * (pixelArt ? 1 : jemnost);
+    const s = $('scena'), w = Math.max(1, s.clientWidth), h = Math.max(1, s.clientHeight), d = OBRAZ.dpr(Math.min(2, Math.sqrt(3.4e6 / (w * h))));
     if (vzdy !== true && w === cw && h === ch && d === dpr) return;
     cw = w; ch = h; dpr = d; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
     k = Math.max(Math.sqrt(cw * ch / (980 * 600)), ch / 780); O.vycisti();
     if (osazeni) camY = cilKameryY();
     if (!$('panelObal').hidden) panel(zalozka);
   }
-  function start() {
+  async function start() {
+    const nac = window.NACITANI || { plan() {}, hotovo() {} }; nac.plan({ svetlo: 330, utes: 320 }); await RELAX.krok('svetlo', 'Pouštím do vody sluneční paprsky…'); O.pripravTextury(); await RELAX.krok('utes', 'Vysazuji korály a budím ryby…');
     cv = $('platno'); ctx = cv.getContext('2d', { alpha: false });
     atlas = ls.json(KLIC_ATLAS, {}); postup = Object.assign(postup, ls.json(KLIC_POSTUP, {})); if (!postup.okamziky) postup.okamziky = {};
     for (const id of Object.keys(atlas)) if (!L.DRUH[id]) delete atlas[id];
@@ -1282,7 +1283,7 @@ const LagunaLogika = (function () {
     RELAX.zvukTlacitko($('bZvuk'));
     RELAX.scena({ scena: $('scena'), tlacitko: $('bCela') });
     window.addEventListener('resize', velikost);
-    if (window.ResizeObserver) new ResizeObserver(velikost).observe($('scena'));
+    if (window.ResizeObserver) new ResizeObserver(velikost).observe($('scena')); OBRAZ.zmena(velikost);
     obnovKlid(); obnovSbirku(); obnovVybavu(); stare.atlas = stare.fotky = 1;
     sklad.cti('album').then(a => { if (Array.isArray(a)) { const mam = new Set(album.map(q => q.id)); album = album.concat(a.filter(q => q && q.id && L.MAPA[q.mapa] && !mam.has(q.id))); if (mam.size) ulozAlbum(); obnovFotky(); } });
     zapis('🤿 Skočil jsi do laguny. Voda je teplá a průzračná.', '');

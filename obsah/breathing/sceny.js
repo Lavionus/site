@@ -123,10 +123,11 @@ function list(c, x, y, r, a, B, naklon) {              // plovoucí list leknín
   c.stroke(); c.restore();
 }
 function leknin() {
+  let kdyK = 9, posK = -2;
   let W, H, D, poz, poz2, P, R, cx, cy, kv, kc, kr, gl, zl, sv, kruhy = [], minC = -1, jisk;
   return {
     priprav(w, h, d) {
-      W = w; H = h; D = d; const rn = nahoda(11), S = sumik(5); R = Math.min(h * 0.33, w * 0.36); cx = w / 2; cy = h * 0.47; P = platky(3);
+      kdyK = 9; W = w; H = h; D = d; const rn = nahoda(11), S = sumik(5); R = Math.min(h * 0.33, w * 0.36); cx = w / 2; cy = h * 0.47; P = platky(3);
       poz = vrstva(W, H, D, c => {
         c.fillStyle = svisly(c, 0, H, [[0, '#2b5566'], [0.16, '#1b4256'], [0.5, '#0e2a3d'], [1, '#050f1b']]); c.fillRect(0, 0, W, H);
         const vl = poBodech(320, 200, (x, y, o) => { const v = S.fbm(x / 320 * 5, y / 200 * 22, 4, 1 << 12), k = y / 200; o[0] = 120; o[1] = 190; o[2] = 205; o[3] = clamp((v - 0.5) * 420, 0, 1) * 0 + clamp((v - 0.52) * 330 * (1 - k * 0.75), 0, 70); });
@@ -144,7 +145,7 @@ function leknin() {
         kvet(c, platky(21), W * 0.17, H * 0.31, R * 0.24, 0.42, 1, 0.15, 0.66); kvet(c, platky(33), W * 0.84, H * 0.26, R * 0.19, 0.16, 2, 0.1, 0.6);
         const vi = c.createRadialGradient(cx, cy, Math.min(W, H) * 0.3, cx, cy, Math.hypot(W, H) * 0.62); vi.addColorStop(0, 'rgba(2,8,16,0)'); vi.addColorStop(1, 'rgba(2,8,16,.62)'); c.fillStyle = vi; c.fillRect(0, 0, W, H);
       });
-      const v = R * 3.1; kr = v; kv = platno(v * D, v * D); kc = kv.getContext('2d'); zl = platno(v / 3, v / 3);
+      const v = R * 3.1; kr = v; kv = platno(v * D, v * D); kc = kv.getContext('2d', { willReadFrequently: true }); zl = platno(v / 3, v / 3); zl.getContext('2d', { willReadFrequently: true });   // samé přechody a cesty: rychlejší je kreslit je v paměti a na kartu poslat hotový květ
       gl = zareNa(R * 0.95, D, [255, 176, 200], 1.9); poz2 = vrstva(W, H, D, c => { c.drawImage(poz, 0, 0, W, H); c.globalCompositeOperation = 'lighter'; razitko(c, zare(256, [255, 176, 200], 1.9), cx, cy + R * 0.12, R * 2.5, 0.42); }); sv = zare(32, [232, 255, 170], 2.4);
       jisk = Array.from({ length: W < 700 ? 12 : 20 }, () => ({ x: rn(), y: 0.12 + rn() * 0.75, a: rn() * TAU, b: rn() * TAU, v: 0.4 + rn() * 0.7, r: 5 + rn() * 9 })); kruhy = [];
     },
@@ -158,9 +159,11 @@ function leknin() {
       // třpyt na hladině
       for (let i = 0; i < 34; i++) { const u = (i * 0.6180339) % 1, y = H * (0.17 + 0.78 * ((i * 0.381966) % 1)), a = Math.sin(t * (0.5 + (i % 5) * 0.13) + i * 2.1); if (a < 0.25) continue; const d = 10 + 26 * y / H; c.fillStyle = `rgba(170,214,224,${((a - 0.25) * 0.16).toFixed(3)})`; c.beginPath(); c.ellipse(W * u, y, d, 0.9 + y / H, 0, 0, TAU); c.fill(); }
       c.globalCompositeOperation = 'source-over';
-      kc.setTransform(D, 0, 0, D, 0, 0); kc.clearRect(0, 0, kr, kr); kvet(kc, P, kr / 2, kr * 0.60, R, o, t, 0.15 + 0.85 * b, 0.97);
+      if ((kdyK += s.dt) > 0.028 || s.cyklus !== posK) {   // květ se rozvíjí vteřiny: stačí ho přepočítat asi 30× za sekundu
+        kdyK = 0; posK = s.cyklus; kc.setTransform(D, 0, 0, D, 0, 0); kc.clearRect(0, 0, kr, kr); kvet(kc, P, kr / 2, kr * 0.60, R, o, t, 0.15 + 0.85 * b, 0.97);
       // odraz: převrácený, stlačený a zjemněný
-      const z = zl.getContext('2d'); z.clearRect(0, 0, zl.width, zl.height); z.drawImage(kv, 0, 0, zl.width, zl.height);
+        const z = zl.getContext('2d'); z.clearRect(0, 0, zl.width, zl.height); z.drawImage(kv, 0, 0, zl.width, zl.height);
+      }
       const y0 = cy + R * 0.18; const pr = 32, hv = kr * 0.62 * 0.62 / pr, hz = zl.height * 0.62 / pr;
       for (let i = 0; i < pr; i++) { const dx = (Math.sin(t * 0.9 + i * 0.52) + 0.5 * Math.sin(i * 1.7 - t * 0.6)) * (0.3 + i * 0.09); c.globalAlpha = 0.40 * (1 - i / pr); c.drawImage(zl, 0, zl.height * 0.62 - (i + 1) * hz, zl.width, hz, cx - kr / 2 + dx, y0 + i * hv, kr, hv + 0.6); }
       kop(c, kv, cx - kr / 2, cy - kr * 0.60 + R * 0.12, D, 1);

@@ -9,12 +9,16 @@
    RELAX.zvuk.kapka/plac/sum/cvak(…)     – drobné zvuky
    RELAX.zvuk.hudba({stupnice, zaklad, hustota, nastroje} | null) – tichá skládaná hudba (hraje, jen když ji uživatel chce)
    RELAX.zvuk.vystup                     – uzel pro vlastní zvuky hry (platí na něj hlasitost, ztlumení i usínání); před spuštěním null
+   await RELAX.zvuk.zkus()               – zkusí zvuk hned po otevření; false = prohlížeč čeká na dotyk
+   RELAX.zvuk.pusteno(f)                 – zavolá f, až prohlížeč zvuk opravdu pustí (hned, když už hraje)
    RELAX.zvukPanel(prvek)                – posuvníky, nahrávky, časovač usínání
    RELAX.nabidka(tlacitko, panel)        – rozbalovací nabídka lišty
    RELAX.scena({scena, prodleva})        – „jen scéna“, celá obrazovka, skrývání kurzoru, displej nezhasne
    RELAX.hlaska(text, sekundy)
    RELAX.sklad(nazev)                    – {cti, zapis, smaz} nad IndexedDB (větší uložené věci)
    RELAX.ulozObrazek(canvas, jmeno)
+   RELAX.krok(klic, text)                – krok ukazatele načítání (nacitani.js); bez něj jen pustí vykreslení
+   RELAX.programy(gl, {jmeno: [vs, fs]}, [atributy]) – přeloží shadery najednou a počká na ně, aniž by stránka stála (kde to jde)
    ============================================================ */
 (function () {
 'use strict';
@@ -71,6 +75,7 @@ function priprav() {
   }
   const conv = ac.createConvolver(); conv.buffer = ir;
   const dozvuk = G(1), mokre = G(0.55); dozvuk.connect(conv); conv.connect(mokre); mokre.connect(hlavni);
+  ac.addEventListener('statechange', () => { if (ac.state === 'running' && nast.zap) { const c = cekaji; cekaji = []; c.forEach(f => f()); } posluchaci.forEach(f => f()); });
   A = { ac, G, hlavni, priroda, hudba, efekty, dozvuk, bily: sumBuf(ac, 2, false), hnedy: sumBuf(ac, 3, true), hlasu: 0 };
   return A;
 }
@@ -128,6 +133,8 @@ function prepni(zap) {
   return nast.zap;
 }
 const hrajeZvuk = () => !!(A && nast.zap && A.ac.state === 'running');
+async function zkus() { if (!nast.zap) return false; const z = navigator.getAutoplayPolicy ? navigator.getAutoplayPolicy('audiocontext') : 'allowed'; if (z !== 'allowed') return hrajeZvuk(); start(); for (let i = 0; i < 12 && !hrajeZvuk(); i++) await new Promise(ok => setTimeout(ok, 25)); return hrajeZvuk(); }
+let cekaji = []; function pusteno(f) { if (hrajeZvuk()) f(); else cekaji.push(f); }
 
 /* ---------- nástroje: násobky základního tónu, síla, doznívání (s) ---------- */
 const NASTROJE = {
@@ -257,8 +264,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { plyn(A.hlavni.gain, 0, 0.2); setTimeout(() => { if (document.hidden && !usneV && !nast.pozadi) A.ac.suspend().catch(() => {}); }, 900); }
   else start();
 });
-/* první dotyk zapne zvuk (prohlížeč ho dřív nepustí) */
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (nast.zap && (!A || A.ac.state === 'suspended')) start(); }, { capture: true, passive: true }));
+/* první dotyk zapne zvuk (prohlížeč ho dřív nepustí). U prstu se za dotyk počítá až jeho zvednutí, proto i pointerup, touchend a click. */
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => { if (nast.zap && (!A || A.ac.state !== 'running' && A.ac.state !== 'closed')) start(); }, { capture: true, passive: true }));
 
 /* ==================================================================
    OVLÁDÁNÍ
@@ -314,7 +321,7 @@ function zvukPanel(p) {
     const zb = usneV ? Math.ceil((usneV - Date.now()) / 60000) : 0; if (zb) s.value = String([10, 20, 30, 60].find(m => m >= zb) || 60);
     const pz = el('input', { type: 'checkbox' }); pz.checked = nast.pozadi; pz.onchange = () => { nast.pozadi = pz.checked; uloz(); };
     p.append(s, el('label', { className: 'rx-volba' }, pz, el('span', { text: 'Hrát i v zavřené záložce na pozadí' })),
-      el('p', { text: 'Nahrávky se stahují, až když jsou potřeba (jedna má 1–4 MB).' }));
+      el('p', { text: 'Nahrávky se stahují, až když jsou potřeba (jedna má 1–4 MB).' })); if (window.OBRAZ) OBRAZ.panel(p);
   };
   kresli(); posluchaci.push(() => { if (p.hidden) return; const f = document.activeElement; if (f && p.contains(f) && f.type === 'range') return; kresli(); });
   return kresli;
@@ -322,7 +329,7 @@ function zvukPanel(p) {
 /* hotové tlačítko 🔊 v liště: rozbalí panel zvuku */
 function zvukTlacitko(tl) {
   const p = el('div', { id: 'rxZvuk' }); document.body.append(p); const kresli = zvukPanel(p);
-  nabidka(tl, p, { pred: kresli }); const stav = () => { tl.textContent = nast.zap ? '🔊' : '🔇'; tl.title = 'Zvuk, hudba a usínání (M vypne a zapne)'; tl.setAttribute('aria-label', 'Zvuk'); }; stav(); posluchaci.push(stav);
+  nabidka(tl, p, { pred: kresli }); const stav = () => { const ceka = nast.zap && !hrajeZvuk(); tl.textContent = nast.zap ? '🔊' : '🔇'; tl.classList.toggle('rx-ceka', ceka); tl.title = ceka ? 'Zvuk začne prvním klepnutím do hry' : 'Zvuk, hudba a usínání (M vypne a zapne)'; tl.setAttribute('aria-label', 'Zvuk'); }; stav(); posluchaci.push(stav);
 }
 
 /* ---------- scéna ---------- */
@@ -361,11 +368,20 @@ function scena(o) {
 
 /* plátno, které drží velikost scény a hustotu bodů displeje */
 function platno(cv, zmena, maxDpr = 2) {
-  const f = () => { const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, maxDpr), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (cv.width === Math.round(w * dpr) && cv.height === Math.round(h * dpr)) return; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); zmena(w, h, dpr); };
-  if (window.ResizeObserver) new ResizeObserver(f).observe(cv.parentElement); addEventListener('resize', f); f(); return f;
+  const f = () => { const r = cv.parentElement.getBoundingClientRect(), dpr = window.OBRAZ ? OBRAZ.dpr(maxDpr) : Math.min(devicePixelRatio || 1, maxDpr), w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height)); if (cv.width === Math.round(w * dpr) && cv.height === Math.round(h * dpr)) return; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); zmena(w, h, dpr); };
+  if (window.ResizeObserver) new ResizeObserver(f).observe(cv.parentElement); addEventListener('resize', f); if (window.OBRAZ) OBRAZ.zmena(f); f(); return f;
 }
 /* smyčka: volá krok(dt, t) – dt nejvýš 0,05 s, skrytá záložka stojí */
-function smycka(krok) { let p = 0; const f = c => { requestAnimationFrame(f); const t = c / 1000, dt = Math.min(0.05, p ? t - p : 0.016); p = t; if (!document.hidden) krok(dt, t); }; requestAnimationFrame(f); }
+function smycka(krok) { let p = 0; const f = c => { requestAnimationFrame(f); const t = c / 1000, dt = Math.min(0.05, p ? t - p : 0.016); p = t; if (document.hidden) return; krok(dt, t); if (snimku < 2 && ++snimku === 2 && window.NACITANI) NACITANI.hotovo(); }; requestAnimationFrame(f); }
+let snimku = 0;
+
+/* ---------- načítání ---------- */
+const krokNacteni = (k, t) => window.NACITANI ? NACITANI.krok(k, t) : new Promise(ok => setTimeout(ok, 0));
+function zacniProgram(g, v, f, atributy = []) { const p = g.createProgram(), sh = [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].map(([t, z]) => { const x = g.createShader(t); g.shaderSource(x, z); g.compileShader(x); g.attachShader(p, x); return x; }); atributy.forEach((a, i) => g.bindAttribLocation(p, i, a)); g.linkProgram(p); return { p, sh }; }
+function dokonciProgram(g, o) { if (!g.getProgramParameter(o.p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(o.sh.map(x => g.getShaderInfoLog(x)).join(' ') + g.getProgramInfoLog(o.p)); const u = {}, n = g.getProgramParameter(o.p, g.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const k = g.getActiveUniform(o.p, i).name.replace('[0]', ''); u[k] = g.getUniformLocation(o.p, k); } o.sh.forEach(x => g.deleteShader(x)); return { p: o.p, u }; }
+/* všechny naráz: ovladač je překládá vedle sebe; kde umí hlásit konec, čeká se bez zablokování stránky */
+async function programy(g, zdroje, atributy) { const ext = g.getExtension('KHR_parallel_shader_compile'), z = Object.entries(zdroje).map(([k, [v, f]]) => [k, zacniProgram(g, v, f, atributy)]), P = {}; for (const [k, o] of z) { if (ext) { const do_ = performance.now() + 15000; while (!g.isContextLost() && performance.now() < do_ && !g.getProgramParameter(o.p, ext.COMPLETION_STATUS_KHR)) await new Promise(ok => setTimeout(ok, 12)); } P[k] = dokonciProgram(g, o); } return P; }
+const programyHned = (g, zdroje, atributy) => Object.fromEntries(Object.entries(zdroje).map(([k, [v, f]]) => [k, zacniProgram(g, v, f, atributy)]).map(([k, o]) => [k, dokonciProgram(g, o)]));
 
 /* ---------- úložiště ---------- */
 function sklad(nazev) {
@@ -383,8 +399,8 @@ function ulozObrazek(cv, jmeno) { cv.toBlob(b => { if (!b) { hlaska('Obrázek se
 function nahoda(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 window.RELAX = {
-  zvuk: { start, prepni, prostredi, hudba, ton, sum, kapka, plac, cvak, plynuly, usni, stupen, midi, STUPNICE, NAHRAVKY, NASTROJE, get zapnuto() { return nast.zap; }, get hraje() { return hrajeZvuk(); }, get kontext() { return A && A.ac; }, get vystup() { return A && A.efekty; }, stav: () => ({ nast, cil, stopy: Object.fromEntries(Object.entries(stopy).map(([k, s]) => [k, s.stav || ''])), hlasu: A ? A.hlasu : 0, ac: A ? A.ac.state : null }) },
-  zvukPanel, zvukTlacitko, nabidka, zavriNabidku, scena, hlaska, platno, smycka, sklad, ulozObrazek, nahoda, el, clamp, rnd,
+  zvuk: { start, prepni, zkus, pusteno, prostredi, hudba, ton, sum, kapka, plac, cvak, plynuly, usni, stupen, midi, STUPNICE, NAHRAVKY, NASTROJE, get zapnuto() { return nast.zap; }, get hraje() { return hrajeZvuk(); }, get kontext() { return A && A.ac; }, get vystup() { return A && A.efekty; }, stav: () => ({ nast, cil, stopy: Object.fromEntries(Object.entries(stopy).map(([k, s]) => [k, s.stav || ''])), hlasu: A ? A.hlasu : 0, ac: A ? A.ac.state : null }) },
+  krok: krokNacteni, programy, programyHned, zvukPanel, zvukTlacitko, nabidka, zavriNabidku, scena, hlaska, platno, smycka, sklad, ulozObrazek, nahoda, el, clamp, rnd,
   pomalu: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
 };
 })();
