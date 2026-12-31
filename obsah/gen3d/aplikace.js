@@ -91,7 +91,8 @@
       return norm(cfg.vychozi()).p;
     }
     let casUlozeni = null;
-    const ulozHned = () => { try { localStorage.setItem(KLIC, JSON.stringify(p)); } catch (e) { if (cfg.plneUloziste) cfg.plneUloziste(e); } };
+    // po zápisu se čekání ruší, aby zavírané okno nepřepsalo novější práci z jiného okna
+    const ulozHned = () => { casUlozeni = null; try { localStorage.setItem(KLIC, JSON.stringify(p)); } catch (e) { if (cfg.plneUloziste) cfg.plneUloziste(e); } };
     const uloz = () => { if (!cfg.zpozdeniUlozeni) return ulozHned(); clearTimeout(casUlozeni); casUlozeni = setTimeout(ulozHned, cfg.zpozdeniUlozeni); };
     addEventListener('pagehide', () => { if (casUlozeni) { clearTimeout(casUlozeni); ulozHned(); } });
     let casovac = null;

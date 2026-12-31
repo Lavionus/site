@@ -16,6 +16,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
   M.vytvorTelesa = function (S) {
     const objekty = new Map();          // id → {skupina, mesh, hrany, ram, klic, uzel}
+    let schovane = null;                // těleso dočasně nahrazené náhledem (T.schovej)
     const geometrie = new Map();        // klíč → {geom, hrany, odkazu}
 
     /** Obrysové hrany tělesa (čáry). U obřích sítí se nestaví – EdgesGeometry milionu trojúhelníků
@@ -229,7 +230,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       o.venku = venku;
       M.maticeUzlu(u, o.skupina.matrix);
       o.skupina.matrixWorldNeedsUpdate = true;
-      o.skupina.visible = !u.skryto;
+      o.skupina.visible = !u.skryto && u.id !== schovane;
       // rámeček je v přirozených souřadnicích (matice skupiny už nese měřítko)
       const k = M.meritkoUzlu(u);
       o.ram.scale.set(...u.rozmer.map((v, i) => (v + 0.02) / k[i]));
@@ -382,6 +383,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         // zrcadlené těleso: otočit pořadí, ať normály míří ven
         if (o.skupina.matrix.determinant() < 0) for (let i = 0; i < idx.length; i += 3) { const x = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = x; }
         return { poz, idx };
+      },
+
+      /** Dočasně nekreslit těleso id (místo něj panel ukazuje vlastní náhled); null = zase ukázat. Dokument se nemění. */
+      schovej(id) {
+        if (schovane === id) return;
+        schovane = id;
+        for (const o of objekty.values()) if (o.uzel) o.skupina.visible = !o.uzel.skryto && o.uzel.id !== schovane;
+        M.prekresli();
       },
 
       /** Pixelová obálka tělesa (pro výběr obdélníkem): [x0, y0, x1, y1] nebo null. */

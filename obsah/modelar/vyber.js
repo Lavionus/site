@@ -46,6 +46,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (M.app.rezim === 'magnet' || M.app.rezim === 'magnet2') { M.klikMagnet(zasah); return; }
       if (M.app.rezim === 'vyztuha' || M.app.rezim === 'vyztuha2') { M.klikVyztuha(zasah); return; }
       if (M.app.rezim === 'ukosPlochy') { M.klikUkos(zasah, px, py); return; }
+      if (M.app.rezim === 'nechatPlochy') { M.klikNechat(px, py); return; }
       if (M.app.rezim === 'poleKrivka') { M.klikPoleKrivka(zasah); return; }
       if (M.app.rezim === 'textNaPlochu') { if (zasah) M.klikTextNaPlochu(zasah); return; }
       // hrany chytá SVG vrstva přesných úprav; klik na rovnou plochu vedle hran = celý její obrys

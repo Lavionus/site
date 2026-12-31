@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏘️ Vyúčtování nájmu a služeb</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js"></script>
+<script src="lib/qrcode/qrcode.js"></script>
+<script src="qr_platba/jadro.js"></script>
+<script src="vyuctovani_najmu/data.js"></script>
+<script src="vyuctovani_najmu/jadro.js"></script>
+<script src="vyuctovani_najmu/uloziste.js"></script>
+<script src="vyuctovani_najmu/dokument.js"></script>
+<script src="vyuctovani_najmu/agenda.js"></script>
+<script src="vyuctovani_najmu/listiny.js"></script>
+<script src="vyuctovani_najmu/banka.js"></script>
+<style>
+body{background:var(--bg);color:var(--text);margin:0;min-height:100vh}
+[hidden]{display:none!important}
+.stranka{max-width:1180px;margin:0 auto;padding:14px 14px 48px}
+.hlava{position:sticky;top:0;z-index:30}
+@media(max-height:520px){.hlava{position:static}}
+.lista h1{max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover{background:var(--accent-hover)}
+.tl.smaz{color:var(--danger)}
+:is(.tl,input,select,textarea,summary,a,.zalozky button):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:900px){.lista .txt{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:7px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka .tl[aria-current="true"]{background:var(--accent-soft)}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+.zalozky{display:flex;gap:2px;padding:0 8px;background:var(--bg-elevated);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.zalozky::-webkit-scrollbar,.souhrn-pruh::-webkit-scrollbar{display:none}
+.zalozky button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0;cursor:pointer;font:inherit;font-size:.88rem}
+.zalozky button:hover{color:var(--text);background:var(--bg-hover)}
+.zalozky button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.odznak{display:inline-block;font-size:.7rem;border-radius:9px;padding:0 6px;margin-left:4px;font-weight:600;border:1px solid var(--border-strong);line-height:1.5}
+.odznak.chyba{color:var(--danger);border-color:var(--danger)} .odznak.varovani{color:var(--warn);border-color:var(--warn)}
+.souhrn-pruh{display:flex;gap:18px;padding:6px 14px;background:var(--bg-panel);border-bottom:1px solid var(--border);font-size:.8rem;color:var(--text-muted);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.souhrn-pruh span{flex-shrink:0} .souhrn-pruh b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+
+.karta{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px;margin-bottom:14px;min-width:0}
+.karta > h2{font-size:1.04rem;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.karta > h2 .vpr{margin-left:auto;display:flex;gap:6px;font-weight:400;flex-wrap:wrap}
+.karta > h2 + :is(.mrizka,.pole,.lide,.kontroly,.osa,.posun){margin-top:10px}
+.popis{font-size:.83rem;color:var(--text-muted);margin:0 0 12px;line-height:1.5;max-width:100ch}
+.popis a,.zakon a{color:var(--accent)}
+h3{font-size:.9rem;margin:14px 0 6px;font-weight:600}
+.mrizka{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 12px;align-items:end}
+.mrizka .sir2{grid-column:span 2}
+@media(max-width:430px){.mrizka .sir2{grid-column:auto}}
+.pole{display:block;min-width:0}
+.pole > span{display:block;font-size:.76rem;color:var(--text-faint);margin-bottom:3px}
+input,select,textarea{background:var(--bg-input);border:1px solid var(--border-strong);border-radius:5px;color:var(--text);padding:7px 8px;font-size:.9rem;font-family:inherit;box-sizing:border-box;width:100%;min-width:0}
+input[type=checkbox]{width:17px;height:17px;padding:0;accent-color:var(--accent);flex:none;margin:0}
+input[aria-invalid="true"]{border-color:var(--danger);outline:1px solid var(--danger)}
+input.cis{text-align:right;font-variant-numeric:tabular-nums}
+textarea{min-height:62px;resize:vertical;line-height:1.45}
+.zask{display:flex;align-items:center;gap:8px;font-size:.86rem;min-height:35px;cursor:pointer}
+.posun{overflow-x:auto;max-width:100%}
+table.t{border-collapse:collapse;width:100%;font-size:.85rem}
+.t th,.t td{padding:5px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.t th{color:var(--text-muted);font-weight:600;font-size:.77rem;vertical-align:bottom}
+.t .c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tfoot td{font-weight:600;border-bottom:0}
+.t tr:last-child td{border-bottom:0}
+.t input:not([type=checkbox]),.t select{min-width:74px}
+.t thead .c{white-space:normal}
+.t td.jm input{min-width:120px}
+.najem + .najem{border-top:2px solid var(--border);margin-top:16px;padding-top:14px}
+.radek-tl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pole + .drob,.mrizka + .drob,.radek-tl + .drob,.tl + .drob,.drob + .pole,.mrizka + #urokVysl{margin-top:8px}
+.mrizka.jedno{grid-template-columns:minmax(0,320px)}
+.dok .mrizka .pole{margin-bottom:0}
+.mut{color:var(--text-muted)} .drob{font-size:.78rem;color:var(--text-muted);line-height:1.5}
+.pre{color:var(--ok)} .ned{color:var(--danger)}
+
+.uvod{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;font-size:.88rem;line-height:1.5}
+.uvod p{margin:0;flex:1 1 300px}
+
+/* obsazenost bytů v období */
+.osa{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:6px 10px;align-items:center;font-size:.8rem;margin-top:4px}
+.osa .pas{position:relative;height:30px;background:var(--bg-input);border:1px solid var(--border);border-radius:5px;overflow:hidden}
+.osa .usek{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 30%,var(--bg-panel));border-right:2px solid var(--bg-elevated);padding:0 7px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);box-sizing:border-box}
+.osa .usek.vlastnik{background:color-mix(in srgb,var(--ok) 26%,var(--bg-panel))}
+.osa .usek.prazdny{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--text) 14%,transparent) 6px 8px);color:var(--text-muted)}
+.osa .mesice{display:flex;font-size:.68rem;color:var(--text-faint)}
+.osa .mesice span{text-align:left;overflow:hidden;flex:none;box-sizing:border-box;border-left:1px solid var(--border);padding-left:3px}
+
+details.blok{border-top:1px solid var(--border);margin-top:12px;padding-top:8px}
+details.blok > summary{cursor:pointer;font-size:.86rem;font-weight:600;padding:3px 0}
+details.blok[open] > summary{margin-bottom:8px}
+.po-mesicich input{min-width:58px;padding:5px;text-align:right}
+.po-mesicich th{text-align:center}
+.po-mesicich input.vychozi{color:var(--text-faint)}
+
+/* služby */
+.sluzba-hl{display:grid;grid-template-columns:auto minmax(150px,1.5fr) minmax(150px,1.2fr) minmax(110px,.7fr) auto;gap:10px;align-items:end}
+.sluzba-hl .ikona{font-size:1.4rem;line-height:35px}
+@media(max-width:720px){.sluzba-hl{grid-template-columns:auto minmax(0,1fr) auto}.sluzba-hl .sir{grid-column:1/-1}}
+.zaklad-klice{font-size:.79rem;color:var(--text-muted);margin:8px 0 0;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.stitek{font-size:.72rem;border:1px solid var(--border-strong);border-radius:9px;padding:1px 8px;white-space:nowrap}
+.stitek.z{color:var(--ok);border-color:var(--ok)} .stitek.d{color:var(--warn);border-color:var(--warn)}
+
+/* výsledek */
+.dlazdice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:14px}
+.dl{border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elevated);padding:11px 14px;min-width:0}
+.dl .nad{font-size:.77rem;color:var(--text-muted)} .dl .velke{font-size:1.32rem;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.lide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.clovek{border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px;background:var(--bg-panel);min-width:0}
+.clovek .kdo{font-weight:600} .clovek .castka{font-size:1.25rem;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
+.pruhy{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;font-size:.77rem;align-items:center;color:var(--text-muted);margin:6px 0 10px}
+.pruhy i{height:9px;border-radius:4px;background:var(--accent);display:block;min-width:2px} .pruhy i.z{background:var(--text-faint)}
+.pruhy b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.kontroly{list-style:none;margin:0;padding:0;font-size:.86rem;line-height:1.5}
+.kontroly li{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.kontroly li:last-child{border-bottom:0} .kontroly li > span:nth-child(2){flex:1;min-width:0}
+.kontroly .uz{font-weight:700;flex:none;width:1.2em;text-align:center}
+.kontroly .chyba .uz{color:var(--danger)} .kontroly .varovani .uz{color:var(--warn)} .kontroly .info .uz{color:var(--accent)} .kontroly .ok .uz{color:var(--ok)}
+
+/* dokument */
+.dok{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
+.dok.sirsi{grid-template-columns:400px minmax(0,1fr)} .dok .nejvys{margin:0 0 8px} .dok h3{margin-top:16px}
+@media(max-width:860px){.dok,.dok.sirsi{grid-template-columns:minmax(0,1fr)}}
+.dok .karta{margin:0} .dok .pole{margin-bottom:10px}
+.papir{background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius);padding:12px;overflow:hidden;min-width:0}
+.papir .list{width:794px;box-sizing:border-box;padding:48px 52px;box-shadow:var(--shadow);margin:0 auto}
+.papir .list.sirka{width:1060px}
+
+/* listina – vždy černá na bílé (papír), na obrazovce i v tisku */
+.list{background:#fff;color:#1b1f23;font:13.4px/1.5 'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;position:relative}
+.list h1{font-size:21px;margin:0;color:#16324a} .list .podtitul{margin:2px 0 16px;color:#46515b;font-size:14px}
+.list h2{font-size:16px;margin:22px 0 6px;color:#16324a} .list h3{font-size:13.5px;margin:14px 0 5px;color:#16324a} .list h4{font-size:12.4px;margin:10px 0 2px}
+.list p{margin:6px 0} .list small{font-size:11px;color:#55606a}
+.strany{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:14px}
+.strany h3{margin:0 0 3px;font-size:11.4px;font-weight:600;color:#55606a}
+.list .tab{width:100%;border-collapse:collapse;font-size:12.4px;margin:8px 0}
+.list .tab th{background:#eaf0f5;text-align:left;font-weight:600;color:#16324a}
+.list .tab th,.list .tab td{border:1px solid #c3ccd4;padding:4px 7px;vertical-align:top}
+.list .tab .c{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .list .tab thead .c{white-space:normal}
+.list .maly{font-size:11.2px;color:#46515b;line-height:1.4} .list .odsad{padding-left:20px!important;color:#46515b}
+.list .soucet td{font-weight:700;background:#f4f7f9}
+.list .mesice{font-size:10.8px;table-layout:fixed} .list .mesice th:first-child{width:92px} .list .mesice th,.list .mesice td{padding:3px 4px}
+.list .prehled{font-size:11px} .list .prehled th,.list .prehled td{padding:4px 5px} .list .prehled.husta,.list .prehled.husta small{font-size:9px} .list .prehled.husta th,.list .prehled.husta td{padding:3px}
+/* dlouhé slovo bez mezer (adresa webu) by jinak při tisku zmenšilo celou stránku */
+.list{overflow-wrap:anywhere} .list .tab{overflow-wrap:break-word} .list .tab:not(.prehled) td:not(.c){overflow-wrap:anywhere} .list .prehled td:first-child{overflow-wrap:anywhere;min-width:90px}
+.list .vysledek{display:flex;justify-content:space-between;gap:20px;align-items:center;border:2px solid #16324a;border-radius:6px;padding:12px 16px;margin:14px 0;break-inside:avoid}
+.list .vysledek.ned,.list .vysledek.pre{color:inherit}
+.list .vysledek .nad{font-size:13px;font-weight:600} .list .vysledek .castka{font-size:25px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.list .vysledek.ned .castka{color:#9c2a20} .list .vysledek.pre .castka{color:#17653a}
+.list .qr{text-align:center;flex:none} .list .qr svg{width:122px;height:122px;display:block}
+.list .pouceni,.list .navrh,.list .pozn{font-size:11.6px;color:#333c44} .list .navrh h3{margin:10px 0 2px}
+.list .pouceni{border-top:1px solid #c3ccd4;margin-top:12px;padding-top:8px}
+.list .podpis{display:flex;justify-content:space-between;align-items:flex-end;margin-top:34px;break-inside:avoid} .list .cara{border-top:1px solid #1b1f23;min-width:230px;text-align:center;padding-top:3px}
+.list .teplo{border-top:2px solid #16324a;margin-top:26px} .list .priloha5{font-size:10.6px;color:#333c44} .list .priloha5 p{margin:2px 0}
+.list .graf{width:100%;max-width:640px;height:auto;display:block;margin:4px 0 8px} .list .graf text{fill:#1b1f23;font-family:inherit}
+.list .ukazka{position:absolute;top:22px;right:40px;border:2px solid #9c2a20;color:#9c2a20;font-weight:700;letter-spacing:.12em;padding:2px 10px;border-radius:4px;transform:rotate(4deg);font-size:14px}
+
+.zakon td{vertical-align:top;line-height:1.5} .zakon td:first-child{font-weight:600}
+@media(max-width:720px){.zakon table,.zakon tbody,.zakon tr,.zakon td{display:block}.zakon thead{display:none}.zakon tr{border-bottom:1px solid var(--border);padding:8px 0}.zakon td{border:0;padding:2px 0}.zakon td[data-n]::before{content:attr(data-n);display:block;font-size:.72rem;color:var(--text-faint)}}
+.zdroje{font-size:.83rem;line-height:1.6;padding-left:20px;margin:6px 0}
+.zdroje li{margin-bottom:4px;overflow-wrap:anywhere}
+
+dialog.okno{margin:auto;border:1px solid var(--border);border-radius:10px;background:var(--bg-elevated);color:var(--text);padding:18px 20px;width:min(720px,calc(100vw - 20px));max-height:calc(100vh - 30px);box-sizing:border-box;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+dialog.okno h2{margin:0 0 8px;font-size:1.08rem} dialog.okno ol,dialog.okno ul{padding-left:20px;font-size:.88rem;line-height:1.6}
+dialog.siroke{width:min(980px,calc(100vw - 20px))}
+.pruvodce .kroky{flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap}
+.krok{background:none;border:1px solid var(--border-strong);border-radius:14px;color:var(--text-muted);padding:3px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.krok.hotovo{color:var(--ok);border-color:var(--ok)} .krok.ted{color:var(--text);border-color:var(--accent);font-weight:600}
+.t tr.vybrany td{background:var(--accent-soft)}
+.ramecek{border:1px solid var(--border);border-radius:6px;padding:8px 9px;margin-bottom:6px}
+.mrizka.dva{grid-template-columns:1fr 1fr}
+.karta.uzka{max-width:460px} .karta.uzka .pole{margin-top:8px}
+.pruhy.roky{margin:0 0 14px} .dl.lepsi{border-color:var(--accent)}
+.list .body{margin:4px 0;padding-left:20px} .list .body li{margin-bottom:3px}
+.list .podpis.dva{gap:40px;margin-top:46px} .list .souhlas{border-top:1px dashed #8a949d;margin-top:26px;padding-top:4px;break-inside:avoid}
+#obsah .zdroje a{color:var(--accent)}
+@media(max-width:620px){
+  .t.sklad thead{display:none} .t.sklad,.t.sklad tbody{display:block}
+  .t.sklad tr{display:block;border-bottom:1px solid var(--border);padding:7px 0}
+  .t.sklad td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:3px 6px;text-align:right;white-space:normal!important}
+  .t.sklad td:empty{display:none} .t.sklad td[data-n]::before{content:attr(data-n);color:var(--text-muted);font-size:.8rem;text-align:left;flex:none;max-width:45%}
+  .t.sklad td>input:not([type=checkbox]),.t.sklad td>select{max-width:60%}
+  .t.sklad td:has(select+.drob),.t.sklad td:has(select+select){flex-wrap:wrap} .t.sklad td:has(select+.drob)>select{max-width:100%;flex:1 1 100%} .t.sklad td br{display:none} .t.sklad td:has(>br){flex-wrap:wrap} .t.sklad td br+.drob{flex:1 1 100%;margin-top:-6px}
+  .t.mesice :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(5)){display:none}
+  .pruhy.roky{grid-template-columns:1fr auto;grid-auto-flow:dense} .pruhy.roky i{grid-column:1/-1;grid-row:auto}
+}
+#tisk{display:none}
+@media print{
+  @page{size:A4;margin:12mm 13mm}
+  :root,html,body{color-scheme:light only!important;background:#fff!important;background-image:none!important;min-height:0!important}
+  html::before,html::after,body::before,body::after{display:none!important}
+  body > *:not(#tisk){display:none!important}
+  #tisk{display:block!important}
+  #tisk .list{width:auto;padding:0;zoom:.87;line-height:1.4;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #tisk .list:last-child{break-after:auto}
+  #tisk .list .ukazka{top:2px;right:4px}
+  #tisk .tab th,#tisk .tab td{padding:3px 6px}
+  #tisk .tab tfoot{display:table-row-group}      /* součet jen na konci, ne pod každou stránkou */
+  #tisk .teplo h2{margin-top:0} #tisk .teplo .tab{margin:5px 0}
+  #tisk .tab tr,#tisk .graf,#tisk .navrh,#tisk .pouceni{break-inside:avoid} #tisk h2,#tisk h3,#tisk h4{break-after:avoid}
+  #tisk .teplo{break-before:page;border-top:0;margin-top:0}
+}
+</style>
+</head>
+<body>
+<header class="hlava">
+  <div class="lista">
+    <h1>🏘️ Vyúčtování nájmu a služeb</h1>
+    <span class="skup"><button class="tl" data-nabidka="nabProjekt" aria-haspopup="true" title="Domy a byty, období, soubory">📁<span class="txt"> Projekt</span> ▾</button></span>
+    <span class="skup"><span class="skup-tl"><button class="tl" id="btnZpet" data-pr="zpet" title="Zpět (Ctrl+Z)" aria-label="Zpět" disabled>↶</button><button class="tl" id="btnZnovu" data-pr="znovu" title="Znovu (Ctrl+Y)" aria-label="Znovu" disabled>↷</button></span></span>
+    <span class="skup"><button class="tl" data-nabidka="nabTisk" aria-haspopup="true" title="Tisk, PDF, tabulka, kalendář">🖨<span class="txt"> Tisk a výstupy</span> ▾</button></span>
+    <span class="skup"><button class="tl" data-nabidka="nabDalsi" aria-haspopup="true" title="Domy, porovnání let, zvýšení nájemného, protokol, daň">🧰<span class="txt"> Další</span> ▾</button></span>
+    <div class="vpravo"><button class="tl" data-pr="napoveda" title="Jak na to">❓<span class="txt"> Nápověda</span></button></div>
+  </div>
+  <nav class="zalozky" role="tablist" id="zalozky" aria-label="Části vyúčtování"></nav>
+  <div class="souhrn-pruh" id="pruh"></div>
+</header>
+<div class="nabidka" id="nabProjekt" hidden></div>
+<div class="nabidka" id="nabTisk" hidden>
+  <button class="tl" data-pr="tisk1">🖨 Vyúčtování vybraného nájemce <kbd>Ctrl+P</kbd></button>
+  <button class="tl" data-pr="tiskVse">🖨 Vyúčtování všech nájemců</button>
+  <button class="tl" data-pr="tiskKauce">🖨 Vyúčtování jistoty</button>
+  <button class="tl" data-pr="tiskPrehled">🖨 Přehled domu (na šířku)</button>
+  <hr>
+  <button class="tl" data-pr="csv">📤 Přehled do tabulky (CSV)</button>
+  <button class="tl" data-pr="platbyCsv">📤 Platby do tabulky (CSV)</button>
+  <button class="tl" data-pr="ics">📅 Lhůty do kalendáře (ICS)</button>
+  <div class="titulek" style="text-transform:none;letter-spacing:0">PDF: v okně tisku zvolte „Uložit jako PDF“</div>
+</div>
+<div class="nabidka" id="nabDalsi" hidden>
+  <button class="tl" data-pr="zalozka" data-z="platby">💳 Platby a upomínky</button>
+  <button class="tl" data-pr="zalozka" data-z="zvyseni">📈 Zvýšení nájemného</button>
+  <button class="tl" data-pr="zalozka" data-z="predani">🔑 Předávací protokol</button>
+  <button class="tl" data-pr="zalozka" data-z="dan">🧮 Podklad pro daň z nájmu</button>
+  <hr>
+  <button class="tl" data-pr="zalozka" data-z="domy">🏘️ Přehled domů</button>
+  <button class="tl" data-pr="zalozka" data-z="roky">📊 Porovnání let</button>
+  <hr>
+  <button class="tl" data-pr="pruvodceZap">🧭 Průvodce vyplněním</button>
+</div>
+<main class="stranka" id="obsah"></main>
+<div id="tisk"></div>
+<input type="file" id="soubor" accept=".json,application/json" hidden>
+<input type="file" id="souborBanka" accept=".csv,.txt,text/csv,text/plain" hidden>
+<dialog class="okno siroke" id="dlgBanka" aria-labelledby="dlgBankaH"><h2 id="dlgBankaH">Platby z výpisu</h2><div id="bankaTelo"></div></dialog>
+<dialog class="okno" id="dlgNovy" aria-labelledby="dlgNovyH"><form method="dialog">
+  <h2 id="dlgNovyH">Nové vyúčtování</h2>
+  <div class="mrizka">
+    <label class="pole sir2"><span>Název</span><input id="nvNazev" maxlength="80" placeholder="Např. Dům Lipová 2026"></label>
+    <label class="pole"><span>Co pronajímáte</span><select id="nvTyp"><option value="byt">Jeden byt (náklady znám z vyúčtování SVJ)</option><option value="dum">Dům s více byty (rozúčtovávám sám)</option></select></label>
+    <label class="pole"><span>Počet bytů</span><input id="nvByty" class="cis" inputmode="numeric" value="3" disabled></label>
+    <label class="pole"><span>Období od</span><input id="nvOd" type="date"></label>
+    <label class="pole"><span>Období do</span><input id="nvDo" type="date"></label>
+  </div>
+  <div class="radek-tl" style="justify-content:flex-end"><button class="tl" value="ne" formnovalidate>Zrušit</button><button class="tl hlavni-tl" value="ano">Založit</button></div>
+</form></dialog>
+<dialog class="okno" id="dlgOdecty" aria-labelledby="dlgOdH"><h2 id="dlgOdH">Převzít spotřebu z Domácích odečtů</h2><div id="odTelo"></div></dialog>
+<dialog class="okno" id="dlgNapoveda" aria-labelledby="dlgNapH">
+  <h2 id="dlgNapH">Jak na to</h2>
+  <ol>
+    <li><b>Dům a období.</b> Zadejte zúčtovací období, sebe jako pronajímatele a byty s plochou.</li>
+    <li><b>Nájemníci.</b> Od kdy do kdy bydlí, kolik je osob a jaké platí zálohy. Když někdo v měsíci zaplatil jinak nebo se změnil počet osob, rozbalte měsíce.</li>
+    <li><b>Služby.</b> Ke každé zadejte skutečný náklad za období a způsob rozdělení. Zelený štítek znamená způsob podle zákona, žlutý potřebuje písemnou dohodu.</li>
+    <li><b>Výsledek.</b> Zkontrolujte upozornění. Součet podílů vždy sedí s náklady na haléř.</li>
+    <li><b>Dokument.</b> Vytiskněte nebo uložte do PDF, u nedoplatku je QR platba. Po doručení doplňte datum v záložce Lhůty.</li>
+    <li><b>Platby.</b> Načtěte výpis z banky v CSV. Platby se přiřadí podle variabilního symbolu, nejasné rozhodnete sami. Uvidíte, kdo dluží, a připravíte upomínku.</li>
+    <li>Na další rok použijte <b>Projekt → Založit další období</b>: konečné stavy měřidel se stanou počátečními.</li>
+  </ol>
+  <ul>
+    <li><b>Pronajímáte jeden byt v SVJ?</b> Vyberte způsob „částka přímo na byt“ a opište jen položky služeb. Fond oprav, správa domu ani pojištění mezi ně nepatří.</li>
+    <li>Dobu, kdy byt nikdo neužíval, nese pronajímatel. Náklady podle osob se mezitím dělí mezi ostatní.</li>
+    <li>Bydlíte-li v domě sami, přidejte se jako „pronajímatel (vlastní užívání)“.</li>
+    <li><b>Nabídka 🧰 Další</b> umí zvýšení nájemného, předávací protokol, podklad pro daň, přehled všech domů a porovnání let.</li>
+    <li>Data zůstávají jen v tomto prohlížeči. Zálohu si uložte přes Projekt → Uložit do souboru.</li>
+  </ul>
+  <p class="drob">Stránka počítá a připomíná, není to právní rada. Znění předpisů a co je věc dohody najdete v záložce Zákon a dohoda.</p>
+  <form method="dialog" class="radek-tl" style="justify-content:flex-end"><button class="tl hlavni-tl">Zavřít</button></form>
+</dialog>
+<script src="vyuctovani_najmu/ui.js"></script>
+<script src="vyuctovani_najmu/ui_agenda.js"></script>
+</body>
+</html>

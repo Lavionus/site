@@ -80,6 +80,7 @@ export function vytvorHru(c){
     uloziste.smaz(1);ui.hud(s,0);ui.znacky([]);ui.hlaska('');c.zvuk.odtok(false);const h0=s.hodina;let t=0;c.presun={krok(dt){t+=dt;const q=min(1,t/7),e=q*q*(3-2*q);const h=h0+(9.75-h0)*e;c.cas0(h);if(t>2.2&&!this.a){this.a=1;c.zvuk.ozvena('voda',PISNICKA);c.filtr('ozvena')}
       if(t>9){c.presun=null;s.hodina=9.75;ui.zaver(s,{znovu:()=>c.nova(s.obt,1),dal:()=>c.nova(s.obt,2),volne:()=>ui.hlaska('Škola je teď tvoje. Můžeš dohledat zbylé vzpomínky.',6)})}}}}
 
+  ui.stav=()=>s;
   const api={
     ui,get bezi(){return !!s},get stav(){return s},
     ulozena:kap=>uloziste.cti(kap),
@@ -93,7 +94,8 @@ export function vytvorHru(c){
     konec(tise){if(!s)return;uloz();c.presun=null;c.zvuk.odtok(false);sv.zrus();k2?.zrus();k3?.zrus();s=sv=k2=k3=null;cil=null;if(ui.otevreno)ui.zavri();ui.ukazHud(false);ui.drzeni(null);c.filtr('');if(!tise)c.poKonci()},
     uloz,
     denik(z){if(!s||c.presun)return;if(ui.otevreno==='denik'){ui.zavri();return}if(ui.otevreno)return;c.zvuk.papir();ui.denik(s,{napoved(){J.rada(s);uloz()},poz:c.kde(),zalozka:z,k2,k3,mesto:c.mesto,domy:c.domy,uloz,prejdi(m){ui.zavri();c.zvuk.krok('beton');const q=stanoviste(m);c.postav(q);uloz()},vyber(id){k2.vyber(id);ui.zavri()}})},
-    klavesa(e){                                               // vrací true, když ji hra spotřebovala
+    klavesa(e){
+      if(ui.otevreno==='denik'&&!e.repeat&&ui.klavesaBatohu?.(e.code))return true;                                               // vrací true, když ji hra spotřebovala
       if(!s)return false;if(e.code==='Escape'&&ui.otevreno){if(ui.otevreno!=='zaver')ui.zavri();return true}
       if(ui.otevreno==='klavir'){const n=/^(?:Digit|Numpad)([1-8])$/.exec(e.code);if(n&&!e.repeat){document.querySelectorAll('.klaviatura button')[n[1]-1]?.click();return true}}
       if(e.code==='KeyJ'&&!e.repeat){api.denik();return true}
@@ -105,7 +107,7 @@ export function vytvorHru(c){
     foto:{duch(){if(k2&&!api.blokuje())k2.prepniDucha()},dalsi(){if(k2&&!api.blokuje())k2.dalsi()}},
     akce(){if(!s||!cil||api.blokuje())return false;const o=co();if(!o)return false;if(o.drzet?.())return true;o.akce();return true},
     get boj(){return k3?.boj||null},hod(){if(k3&&!api.blokuje())k3.boj.hod()},vPruchodu:q=>!!k3?.boj.nep.vPruchodu(q),hluk(r){k3?.boj.hluk(r)},vesel(D){k3?.vesel(D);if(k3)uloz()},vysel(){k3?.vysel();if(k3)uloz()},utok(v){if(!k3)return false;if(!v||!api.blokuje())k3.boj.utok(v);return true},
-    get preziti(){return s?.kap===4?k3:null},rekord,smiBezet:()=>s?.kap!==4||!k3||k3.smiBezet(),
+    get preziti(){return s?.kap===4?k3:null},rekord,smiBezet:()=>s?.kap!==4||!k3||k3.smiBezet(),tempo:()=>s?.kap===4&&k3?k3.tempo():1,
     oslni:()=>k3?.boj.nep.oslni()??1,
     svetlo:()=>s&&(!s.fakta.konec||s.kap===4)?J.jasBaterky(s):1,
     krok(dt,{drzi,sviti,uroven,rychlost,telo,beh}){

@@ -10,7 +10,7 @@
    ho načte importScripts i v prohlížečích bez import() ve workeru. */
 /* global importScripts, MDL */
 importScripts('../lib/three.0.160.0.min.js', 'spolecne.js', 'jadro/sit.js', 'jadro/tvary.js',
-  'jadro/model.js', 'jadro/skica.js', 'jadro/vazby.js', 'jadro/tazeni.js', 'jadro/dily.js', 'jadro/spoje.js', 'jadro/kapsy.js', 'jadro/drzak.js', 'jadro/naSiti.js', 'jadro/booleany.js', 'jadro/vykres.js', 'jadro/zjednoduseni.js', '../lib/manifold/manifold.klasicky.js');
+  'jadro/model.js', 'jadro/skica.js', 'jadro/vazby.js', 'jadro/tazeni.js', 'jadro/dily.js', 'jadro/spoje.js', 'jadro/kapsy.js', 'jadro/drzak.js', 'jadro/naSiti.js', 'jadro/tvar.js', 'jadro/booleany.js', 'jadro/vykres.js', 'jadro/zjednoduseni.js', '../lib/manifold/manifold.klasicky.js');
 
 let B = null, chybaStartu = null;
 const pripraveno = (async () => {
@@ -42,9 +42,11 @@ self.onmessage = async e => {
     // manifold se nenačetl (WASM nejde stáhnout): hlavní vlákno přepne na výpočet u sebe
     if (chybaStartu) { self.postMessage({ id, ok: false, start: true, chyba: chybaStartu }); return; }
     if (zdroje) for (const [k, z] of Object.entries(zdroje)) MDL.zdroje.set(k, z);
+    // odlehčení tvaru počítá i přes deset sekund: hlásit postup
+    MDL.prubehTvaru = p => self.postMessage({ id, prubeh: p });
     if (typ === 'sit') {
       const r = B.vysledekSkupiny(uzel);
-      self.postMessage({ id, ok: true, poz: r.sit.poz, idx: r.sit.idx, barvyTroj: r.barvyTroj, paleta: r.paleta, objem: r.objem },
+      self.postMessage({ id, ok: true, poz: r.sit.poz, idx: r.sit.idx, barvyTroj: r.barvyTroj, paleta: r.paleta, objem: r.objem, odhad: r.odhad },
         [r.sit.poz.buffer, r.sit.idx.buffer, r.barvyTroj.buffer]);
       return;
     }

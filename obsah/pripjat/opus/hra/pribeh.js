@@ -125,20 +125,49 @@ export const ZAVER3=['Loď se odlepila od břehu a město se začalo zmenšovat.
 
 // ---------- 4. kapitola: Přežití ----------
 export const UKOLY4=[
-  {fakt:'material', text:'Sežeň dvě prkna a dva hřebíky',rady:['Prkna bývají ve skladech, v bednách a na pracovních stolech.','Hřebíky hledej i v zásuvkách. Obchody, dílny a hotel mají skladů víc než paneláky.']},
+  {fakt:'material', text:'Sežeň dvě prkna a dva hřebíky',rady:['Prkna bývají ve skladech, v bednách a na pracovních stolech. Nebo pokácej strom kamennou sekerkou a prkna si vyrob.','Hřebíky hledej i v zásuvkách. Obchody, dílny a hotel mají skladů víc než paneláky.']},
   {fakt:'utociste', text:'Než padne tma, zatluč vchod do domu',rady:['Vybírej dům, kde je postel nebo pohovka a kde už nikdo nezůstal.','Postav se zevnitř ke vchodu a stiskni Q. Každá další vrstva vydrží o tolik déle, nejvýš jdou tři.','Zatlouct jde i zavřené dveře uvnitř. Na zadních dveřích bytu můžeš přečkat, i když vchod povolí.']},
   {fakt:'noc1',     text:'Přežij první noc',rady:['V noci jich chodí víc, jsou rychlejší a slyší tě na dálku. Výstřel je přivolá k domu.','Na posteli se dá noc prospat. Bez zatlučených vchodů tě ale může něco vzbudit.','Do hlavy padnou po jedné ráně z pistole. Sekera a chladná hlava stačí na jednoho, ne na tři.']},
   {fakt:'shoz',     text:'Vyzvedni zásoby shozené z vrtulníku',rady:['Každé ráno spadne ve městě bedna. Na mapě má červenou značku a stoupá z ní kouř.','U bedny bývá živo. Odlákej je kamenem nebo zápalnou lahví.']},
-  {fakt:'vydrz',    text:'Vydrž do šestého dne',rady:['Loď připluje po páté noci.','Dělej si zásoby vody, ta dochází nejrychleji. A schovej si antibiotika, kousnutí se samo nezahojí.']},
+  {fakt:'vydrz',    text:'Vydrž do osmého dne',rady:['Loď připluje po sedmé noci. Ta bude krvavá: nebe zrudne a půjdou všichni.','Obchodní dům na náměstí má otevřeno od šesti ráno do půl desáté večer. Koupíš tam, co se ti nedaří najít.','Dělej si zásoby vody, ta dochází nejrychleji. A schovej si antibiotika, kousnutí se samo nezahojí.']},
   {fakt:'pristav',  text:'Dojdi do přístavu',rady:['Přístav je na východním okraji města a na mapě je označený kotvou.','Vyraz ráno. Nabij si a vezmi zápalné lahve, na břehu nebudeš mít kam uhnout.']},
   {fakt:'konec',    text:'Vydrž, než připluje loď',rady:['Loď je na cestě. Drž se u vody a hlídej si záda.','Až loď přirazí, přijď k ní a nastup.']}];
 export const VECI4={vzkaz4:{nazev:'Tarasův vzkaz',ikona:6,dokument:'vzkaz4'},navod4:{nazev:'Jak přežít noc',ikona:6,dokument:'navod4'}};
 Object.assign(DOKUMENTY,{
   vzkaz4:{nadpis:'Tarasův vzkaz',styl:'sesit',strany:[
     ['Něco se v zóně probudilo. Nevím co a nechci to vědět. Chodí to po městě v šatech, co tu lidi nechali.','Ve dne jsou pomalí a skoro nevidí. V noci ne.'],
-    ['Zátoka je zavřená, dostanu se k tobě až za pět nocí. Každé ráno ti z vrtulníku shodí bednu.','Najdi si dům, zatluč dveře a buď potichu.','Taras']]},
+    ['Zátoka je zavřená, dostanu se k tobě až za sedm nocí. Každé ráno ti z vrtulníku shodí bednu.','Najdi si dům, zatluč dveře a buď potichu. Vysílačku nech zapnutou, budu se ozývat.','Taras']]},
   navod4:{nadpis:'Jak přežít noc',styl:'sesit',strany:[
     ['Ve dne: hledej jídlo, vodu, prkna a hřebíky. Dřep a leh tě schovají, běh je slyšet.','Před setměním: jeden dům, všechny jeho vchody zatlouct. Klávesa Q, zevnitř.','V noci: postel, nebo hlídka. Střílet jen když musíš.'],
-    ['Kousnutí může nakazit. Nákaza sama roste a zastaví ji jen antibiotika.','V batohu se dá vyrábět: obvaz z látky, zápalná láhev z lihu, prkno s hřebíky pod dveře.','Zápalnou láhev hodíš klávesou 5, prkno s hřebíky položíš klávesou 6.']]}});
+    ['Kousnutí může nakazit. Nákaza sama roste a zastaví ji jen antibiotika.','V batohu se dá vyrábět: obvaz z látky, zápalná láhev z lihu, prkno s hřebíky pod dveře.','Co si v batohu dáš do rychlých slotů, použiješ klávesami 5 až 9.'],
+    ['Útočiště: truhla na zásoby, lampa, vařič a venku sud na dešťovku. Vyrobíš je v batohu a klepnutím postavíš před sebe.','Prázdné láhve naplníš v řece. Vodu z ní nejdřív převař.','Natažený budík je odláká zvukem, světlice světlem.'],
+    ['Neber všechno. S víc než dvaceti kily se jde pomalu a neuběhneš. Přebytky odlož na zem, počkají tam.','Kapsy, krosna a bunda se hodí víc než desátá konzerva.','Zbraně se opotřebují. Sada na údržbu je zase spraví.'],
+    ['Počasí: v mlze tě vidí hůř, v dešti a bouřce tě hůř slyší.','Bledý v košili křičí a svolává ostatní. Umlč ho dřív, než dokřičí.','Za všechno, co se ti povede, máš zkušenosti. S každou úrovní si v deníku vybereš, co se naučíš.'],
+    ['Těžba: sekerka na stromy a nábytek, krumpáč na auta, kov a kámen, lopata na hlínu. Každá rána něco dá.','Ponk a výheň zvládnou, co v ruce nejde: ocel, cement, lepší nářadí. Dělají samy, i když jsi jinde.','Venku se dá stavět. Dřevěný rám polož z rychlého slotu a kladivem ho zpevni.'],
+    ['Bloky musí mít oporu. Co visí moc daleko od pevné země, spadne.','Hroty a ostnatý drát dej před zeď, ne za ni.','Sedmá noc je krvavá. Přesně vědí, kde jsi, a chodí ve vlnách od deseti do čtyř.','Práce, výstřely a oheň zanechají stopu. Když je velká, přijde se podívat křiklavec.']]}});
 export const ZAVER4=['Loď se odlepila od břehu a na molu zůstaly stát postavy. Nespěchaly. Jen se dívaly, dokud je nepohltila mlha.','Taras se neptal, kolik jich bylo. Podal ti termosku a řekl, že ráno je ze všeho nejlepší.'];
+export const ZAVER4V=['Loď se odlepila od břehu a na molu zůstaly stát postavy. Věra se na ně dívala, dokud je nepohltila mlha.','Pak ti převázala ruku a řekla, že na poště už nikoho nečekala. Taras vám oběma podal termosku.'];
+// Co se ozve z vysílačky. den a h = kdy, plati = za kolik hodin už to nemá smysl hlásit, vera = na jaký stav se posune její příběh
+export const VYSILANI=[
+  {id:'t1',den:1,h:10.5,plati:6,kdo:'Taras',text:'Slyšíš mě? Dobře. Porozhlédni se po prknech a po hřebících, bez nich noc nepřečkáš.'},
+  {id:'t11',den:1,h:13,plati:3,kdo:'Taras',text:'Netahej všechno s sebou. Co neuneseš, polož v domě na zem. Nikdo ti to nevezme, oni konzervy nejedí.'},
+  {id:'t2',den:1,h:16.5,plati:3,kdo:'Taras',text:'Slunce jde dolů. Najdi si dům s postelí a zatluč všechny jeho vchody.'},
+  {id:'t3',den:2,h:8.6,plati:4,kdo:'Taras',text:'Od západu jdou mraky, za chvíli začne pršet. V dešti tě hůř slyší a sud se naplní sám.'},
+  {id:'v1',den:2,h:12,plati:1e9,vera:1,kdo:'Neznámá stanice',kdyz:s=>s.pz.vera.stav<2,text:'Volám každého, kdo poslouchá. Jmenuji se Věra, jsem zdravotní sestra a schovávám se na poště v telefonní ústředně. Mám horečku a došla mi antibiotika.'},
+  {id:'t4',den:2,h:14,plati:20,kdo:'Taras',kdyz:s=>s.pz.vera.stav===1,text:'Tu ženu na poště slyším taky. Kdybys k ní měl cestu, vezmi antibiotika a obvaz. Ve dvou se noc drží líp.'},
+  {id:'t5',den:3,h:6.6,plati:5,kdo:'Taras',text:'Město leží v mlze. Uvidíš je až zblízka, ale oni tebe taky.'},
+  {id:'t12',den:3,h:11.5,plati:4,kdo:'Taras',text:'Po bytech zůstaly mapky s křížkem. Lidé si tu schovávali věci, že se pro ně vrátí. Když nějakou najdeš, rozlušti ji.'},
+  {id:'t13',den:2,h:18.5,plati:14,kdo:'Hryhorij',text:'Obchodní dům na náměstí má otevřeno. Beru rubly, prodám náboje, jídlo i nářadí. A kdo hledá práci, tomu ji dám. V noci neotvírám nikomu.'},
+  {id:'t6',den:3,h:16,plati:4,kdo:'Taras',text:'Od elektrárny se valí dav a k večeru bude u vás. Přidej další vrstvu prken a zhasni v přízemí.'},
+  {id:'v2',den:4,h:10,plati:12,kdo:'Věra',kdyz:s=>s.pz.vera.stav===1,text:'Tady Věra. Ještě jsem tu, ale dlouho už to nevydržím. Kdo to slyšíte, pošta stojí na hlavním náměstí.'},
+  {id:'t7',den:4,h:13,plati:8,kdo:'Taras',text:'Motor běží a nafta je. Ještě čtyři noci. Pokácej pár stromů a začni stavět, prkna ve dveřích ti stačit nebudou.'},
+  {id:'t8',den:5,h:14,plati:4,kdo:'Taras',text:'Blíží se bouřka a s ní druhý dav. Nabij všechno, co máš.'},
+  {id:'v3',den:5,h:20.2,plati:8,kdo:'Šum',kdyz:s=>s.pz.vera.stav===3,text:'Na kmitočtu z pošty už je jen ticho.'},
+  {id:'t14',den:6,h:9,plati:10,kdo:'Taras',text:'Zítra v noci má nebe zrudnout. Naposledy to bylo před týdnem a z hlídky u mostu nezbyl nikdo. Hroty před zeď, náboje k ruce.'},
+  {id:'t15',den:7,h:15,plati:7,kdo:'Taras',text:'Je to dnes. Od deseti do čtyř půjdou pořád a budou vědět, kde jsi. Vydrž do rána, vyplouvám.'},
+  {id:'t9',den:8,h:6.4,plati:30,kdo:'Taras',text:'Jsem na vodě. Přijď do přístavu a drž se u břehu.'},
+  {id:'t10',den:9,h:9,plati:40,kdo:'Taras',kdyz:s=>!!s.fakta.konec,text:'Vím, že tam zůstáváš. Bedny budou padat dál. A každou sedmou noc zrudne nebe.'}];
+// co řekne Věra; vybírá se podle toho, jak na tom hráč je
+export const VERA_RECI={prosba:['Nepřibližuj se moc, nevím, jestli to na mně není. Kousli mě předevčírem.','Potřebuji antibiotika a čistý obvaz. Pak s tebou můžu jít.'],dik:['Děkuji. Už jsem nevěřila, že se ty dveře otevřou.','Umím ošetřit rány a s kladivem to taky zvládnu. Jdu s tebou.'],
+  zraneni:'Posaď se a ukaž mi to. Takhle ven nemůžeš.',nakaza:'Máš horečku. Tohle nesmíme nechat být.',horda:'Dnes v noci jich bude hodně. Prohlédla jsem vchody, ještě bych přidala prkna.',noc:'Lehni si, já budu hlídat. Kdyby něco, vzbudím tě.',den:['Ráno jsem zkontrolovala prkna. Co povolilo, to jsem spravila.','Až půjdeš kolem lékárny, vezmi antibiotika. Nikdy jich není dost.','Včera v noci stál jeden pod oknem a jen se díval. Nic nedělal, jen se díval.','V ústředně jsem je slyšela v drátech. Doufám, že to byl jenom vítr.'],zitra:'Dnes už víc neudělám. Zítra se na to podívám znovu.'};
 export const SMRTI={mrtvi:['Bylo jich moc a byli příliš blízko.','Příště si hlídej záda, nenech se zahnat do kouta a střílej na hlavu.'],zizen:['Voda došla a s ní i síly.','Láhve bývají v kuchyních, na pultech a ve skladech. Každá ranní bedna má dvě.'],hlad:['Nohy tě přestaly poslouchat.','Konzervy bývají v kuchyních a ve skladech. Suchary najdeš i v obchodech a šatních skříňkách.'],nakaza:['Horečka vystoupala tak vysoko, že z tebe zbylo jen tělo.','Kousnutí se samo nezahojí. Antibiotika hledej ve skříních s léky, v nemocnici jich je nejvíc.']};

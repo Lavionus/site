@@ -7,7 +7,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const ZNAK = { zaklad: '⬛', pridat: '✚', dira: '▨', prunik: '∩', obal: '⬡', zaobleni: '◠', srazeni: '◺', skorepina: '▢', odsazeni: '⇲', ukos: '⏢', vypln: '⬡' };
+  const ZNAK = { zaklad: '⬛', pridat: '✚', dira: '▨', prunik: '∩', obal: '⬡', zaobleni: '◠', srazeni: '◺', skorepina: '▢', odsazeni: '⇲', ukos: '⏢', vypln: '⬡', tvar: '🦴' };
   const CO = { zaklad: 'základ', pridat: 'přidat', dira: 'odečíst', prunik: 'průnik', obal: 'obal' };
 
   M.vytvorPostup = function (S) {
@@ -118,7 +118,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       okno.close();
       if (M.cestaKUzlu(M.app.dok, id).length ? !M.otevriKDilu(id) : (M.nastavVyber([id]), false)) return;
       if (k.typ === 'occt') { if (k.operace === 'odsazeni') M.otevriOdsazeni(); else M.otevriUpravuHran(k.operace); }
-      else if (k.typ === 'sit') { if (k.operace === 'ukos') M.otevriUkos(); else M.otevriVypln(); }
+      else if (k.typ === 'sit') { if (k.operace === 'ukos') M.otevriUkos(); else if (k.operace === 'tvar') M.otevriOdlehceni(); else M.otevriVypln(); }
       else if (k.druh === 'skica') M.otevriSkicar(id);
       if (M.app.dok.uvnitr) Dialog.info('Po úpravě klikni na Hotovo – zbytek stavby se přepočítá.');
     }

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏺 Staré deskové hry</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="../rekord.js" defer></script>
+<script src="stare_deskovky/zaver.js" defer></script>
+<script src="stare_deskovky/mlyn.js" defer></script>
+<script src="stare_deskovky/vrhcaby.js" defer></script>
+<script src="stare_deskovky/tafl.js" defer></script>
+<script src="stare_deskovky/jadro.js" defer></script>
+<script src="stare_deskovky/ulohy.js" defer></script>
+<script src="stare_deskovky/ulohy_data.js" defer></script>
+<script src="stare_deskovky/vyuka.js" defer></script>
+<script src="stare_deskovky/rozbor.js" defer></script>
+<script src="stare_deskovky/deska.js" defer></script>
+<script src="stare_deskovky/ui.js" defer></script>
+<style>
+*{box-sizing:border-box}
+html{height:100%}
+body{background:var(--bg-deep);color:var(--text);font-family:var(--font);margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none !important}
+h2,h3,p{margin:0}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 9px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.karta:focus-visible,.zap button:focus-visible,.zalozky button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+@media (max-width:1080px){.lista .txt{display:none}}
+@media (max-width:700px){.lista .skup-nazev,.lista h1 .dlouhy{display:none}.lista .tl{padding:7px 9px}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:230px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:7px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .prep::before{content:'';display:inline-block;width:1em;color:var(--accent);font-weight:700;flex:none}
+.nabidka .prep[aria-pressed="true"]{background:none;border-color:transparent}
+.nabidka .prep[aria-pressed="true"]::before{content:'✓'}
+
+.prac{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px}
+.hraci{display:flex;flex-direction:column;min-height:0;min-width:0;padding:6px 12px 8px;gap:5px;align-items:center}
+.stul{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative}
+#deska{display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#deska:focus{outline:none}
+#deska.klavesy:focus{outline:3px solid var(--accent);outline-offset:3px}
+.hrac{width:100%;max-width:var(--sirka,900px);display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 8px;border-radius:7px;border:1px solid transparent;font-size:.86rem;flex:none}
+.hrac.na-tahu{background:var(--accent-soft);border-color:var(--accent)}
+.hrac img{width:24px;height:24px;flex:none}
+.hrac b{white-space:nowrap}
+.hrac .pozn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hrac .info{color:var(--text-muted);margin-left:auto;display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.hrac .zasoba{display:flex}
+.hrac .zasoba img{width:20px;height:20px;margin-left:-7px}
+.hrac .body{font-weight:700;color:var(--text)}
+.ovladac{width:100%;max-width:var(--sirka,900px);display:flex;align-items:center;gap:8px;min-height:38px;flex:none;flex-wrap:wrap}
+.ovladac #stav{flex:1 1 200px;font-size:.92rem;line-height:1.35}
+.ovladac #stav.dulezite{font-weight:600}
+.ovladac .vzkaz{margin-top:3px;font-weight:600}
+.ovladac .vzkaz.dobre{color:var(--ok,#3fa55b)}
+.ovladac .vzkaz.spatne{color:var(--danger,#d9534f)}
+.ovladac .akce{display:flex;gap:6px;flex-wrap:wrap}
+.ovladac .akce .tl{padding:7px 14px;font-size:.92rem}
+
+.panel{background:var(--bg-panel);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0}
+.zalozky{display:flex;border-bottom:1px solid var(--border);flex:none;overflow-x:auto;scrollbar-width:none}
+.zalozky button{background:none;border:0;border-bottom:2px solid transparent;color:var(--text-muted);padding:9px 7px;flex:1 0 auto;cursor:pointer;font-size:.85rem;font-family:inherit;white-space:nowrap;outline-offset:-3px}
+.zalozky button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.obsah{flex:1;min-height:0;overflow:auto;padding:10px 13px 24px;font-size:.88rem;line-height:1.55}
+.obsah article p,.obsah article ul{margin:0 0 9px}
+.obsah article ul{padding-left:19px}
+.obsah article li{margin-bottom:4px}
+.obsah article h2{font-size:1.04rem;margin:2px 0 8px}
+.obsah article h3{font-size:.9rem;margin:14px 0 4px}
+.obsah a{color:var(--accent)}
+.zdroje{font-size:.79rem;color:var(--text-muted);border-top:1px solid var(--border);padding-top:8px;margin-top:14px}
+.zdroje li{margin-bottom:3px}
+.pozn{font-size:.79rem;color:var(--text-muted);line-height:1.45}
+.ukazky{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px;margin:8px 0 10px}
+.ukazky figure{margin:0;background:var(--bg-input);border:1px solid var(--border);border-radius:7px;padding:6px}
+.ukazky svg{display:block;width:100%;height:auto;max-height:150px}
+.ukazky figcaption{font-size:.76rem;color:var(--text-muted);line-height:1.35;margin-top:4px}
+
+.zap{display:grid;grid-template-columns:2.2em 1fr 1fr;font-variant-numeric:tabular-nums;font-size:.84rem;align-items:start}
+.zap .c{color:var(--text-faint);padding:3px 0}
+.zap button{background:none;border:0;border-radius:4px;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:3px 5px;min-width:0;overflow-wrap:anywhere}
+.zap button:hover{background:var(--bg-hover)}
+.zap button[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.zap button i{font-style:normal;color:var(--text-muted);margin-right:5px}
+.zn{font-weight:700;margin-left:4px} .zn1{color:var(--warn)} .zn2{color:color-mix(in srgb,var(--warn) 40%,var(--danger,#d9534f))} .zn3{color:var(--danger,#d9534f)}
+.zap .cely{grid-column:1/-1;color:var(--text-muted);padding:4px 5px;border-top:1px solid var(--border);margin-top:3px}
+.posuv{display:flex;gap:4px;margin-bottom:9px;flex-wrap:wrap}
+.posuv .tl{flex:1 1 auto;text-align:center}
+.prazdno{color:var(--text-faint);padding:12px 4px}
+#dlgVysledky table.cisla{table-layout:fixed}
+#dlgVysledky table.cisla th:first-child{width:32%}
+table.cisla{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.cisla td,.cisla th{padding:4px 5px;border-bottom:1px solid var(--border);text-align:right}
+.cisla td:first-child,.cisla th:first-child{text-align:left}
+.cisla th{color:var(--text-muted);font-weight:500}
+.sloupce{display:flex;gap:7px;align-items:flex-end;height:120px;margin:12px 0 4px;position:relative}
+.sloupce div{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px;position:relative}
+.sloupce div span{position:absolute;z-index:1;top:-1.6em;left:50%;transform:translateX(-50%);padding:0 3px;border-radius:3px;background:var(--bg-elevated);line-height:1.4;text-align:center;font-size:.76rem;color:var(--text-muted)}
+.sloupce::after{content:'';position:absolute;left:0;right:0;bottom:var(--cek,50%);border-top:2px dashed var(--warn)}
+.graf{margin:0 0 10px} .graf svg{display:block;width:100%;height:auto;background:var(--bg-input);border:1px solid var(--border);border-radius:7px;cursor:pointer}
+.graf .plocha{fill:var(--accent);opacity:.22} .graf .cara{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round} .graf .osaG{stroke:var(--border-strong);stroke-width:1} .graf .ted{stroke:var(--text);stroke-width:1;stroke-dasharray:3 3}
+.graf .zn2{fill:color-mix(in srgb,var(--warn) 40%,var(--danger,#d9534f));stroke:var(--bg-input)} .graf .zn3{fill:var(--danger,#d9534f);stroke:var(--bg-input)}
+.graf figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:3px}
+#zal-rozbor h3,#zal-uceni h3{font-size:.92rem;margin:14px 0 6px} #zal-uceni h3:first-child,#zal-rozbor h3:first-child{margin-top:0}
+#zal-rozbor p{margin:6px 0 8px} progress{width:100%;accent-color:var(--accent);margin:4px 0 8px}
+.tl.chyba{display:block;width:100%;text-align:left;white-space:normal;margin-bottom:5px;padding:6px 9px}
+.tl[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.tl.lekce{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;white-space:normal;margin-bottom:5px;padding:8px 10px}
+.tl.lekce .pozn{white-space:nowrap}
+.mrizka{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px;margin:4px 0 10px} .mrizka .tl{text-align:center;padding:8px 4px} .mrizka .hotova{border-color:var(--ok,#3fa55b)}
+.cisla tr.ja td{background:var(--accent-soft);font-weight:600}
+.osa{display:flex;gap:7px;font-size:.8rem;color:var(--text-muted)} .osa span{flex:1;text-align:center}
+
+dialog.okno{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0;width:min(620px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog.okno[open]{display:flex;flex-direction:column}
+dialog.okno>form{display:flex;flex-direction:column;min-height:0}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+.okno .hlava{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.okno .hlava h2{font-size:1.02rem;flex:1}
+.okno .hlava,.okno .pata{flex:none}
+.okno .telo{min-height:0;padding:12px 14px 16px;overflow:auto;font-size:.88rem;line-height:1.55}
+.okno .telo p{margin:0 0 9px} .okno .telo ul{margin:0 0 10px;padding-left:20px} .okno .telo h3{font-size:.92rem;margin:14px 0 4px}
+.okno kbd{font-family:inherit;font-size:.78rem;border:1px solid var(--border-strong);border-radius:4px;padding:0 5px;background:var(--bg-control)}
+.okno .pata{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--border)}
+fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
+legend{font-size:.78rem;color:var(--text-muted);padding:0;margin-bottom:4px}
+.volby{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.volby label{position:relative;cursor:pointer}
+.volby input{position:absolute;opacity:0;pointer-events:none}
+.volby span{display:block;border:1px solid var(--border);background:var(--bg-control);border-radius:7px;padding:7px 10px;height:100%;font-size:.86rem;line-height:1.35}
+.volby small{display:block;color:var(--text-muted);font-size:.75rem}
+.volby input:checked+span{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.volby input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
+label.chk{display:flex;gap:8px;font-size:.86rem;margin:7px 0;cursor:pointer;line-height:1.4}
+label.chk input{accent-color:var(--accent);margin:3px 0 0;flex:none}
+.karticka{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg-panel);border:1px solid var(--accent);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:16px 18px;text-align:center;width:min(330px,92%);z-index:5}
+.karticka h2{font-size:1.2rem;margin-bottom:4px}
+.karticka p{font-size:.88rem;color:var(--text-muted);margin-bottom:12px}
+.karticka .akce{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.karticka .rek{margin-bottom:12px}
+.skryte{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tisk{display:none}
+
+@media (max-width:900px){
+  body{height:auto;min-height:100dvh;overflow:auto;display:block}
+  .lista{position:sticky;top:0;z-index:30}
+  .prac{display:block}
+  .hraci{padding:6px 6px 10px}
+  .stul{min-height:0}
+  .panel{border-left:0;border-top:1px solid var(--border)}
+  .obsah{overflow:visible}
+  .hrac .info{gap:7px;font-size:.8rem}
+}
+@media (max-width:420px){.hrac{padding:2px 5px;gap:6px;font-size:.82rem}.hrac .zasoba img{width:15px;height:15px;margin-left:-9px}.hrac .info{font-size:.76rem;gap:6px}}
+@media print{
+  @page{size:A4;margin:10mm}
+  :root{color-scheme:light !important}
+  html,body{background:#fff !important}
+  html::before,body::before{display:none !important}
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  body>*:not(#tisk){display:none !important}
+  #tisk{display:block}
+  #tisk section{break-after:page}
+  #tisk section:last-child{break-after:auto}
+  #tisk svg{display:block;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<header class="lista">
+  <h1>🏺 <span class="dlouhy">Staré deskové hry</span></h1>
+  <div class="skup"><span class="skup-nazev">Hra</span><div class="skup-tl" id="hry">
+    <button class="tl" data-hra="mlyn" aria-pressed="false">Mlýn</button>
+    <button class="tl" data-hra="vrhcaby" aria-pressed="false">Vrhcáby</button>
+    <button class="tl" data-hra="tafl" aria-pressed="false">Hnefatafl</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Partie</span><div class="skup-tl">
+    <button class="tl" id="tlNova" title="Nová partie">🆕 <span class="txt">Nová…</span></button>
+    <button class="tl" id="tlZpet" title="Vzít tah zpět (Z)" aria-label="Vzít tah zpět">↶</button>
+    <button class="tl" id="tlZnovu" title="Znovu zahrát vrácený tah (Y)" aria-label="Znovu zahrát vrácený tah">↷</button>
+    <button class="tl" id="tlRada" title="Poradit tah (R)">💡 <span class="txt">Poradit</span></button>
+    <button class="tl" data-nabidka="nabPartie" aria-expanded="false" aria-haspopup="true" title="Vzdát, remíza, zápis a soubory"><span class="txt">Další</span> ▾</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Naučit se</span><div class="skup-tl">
+    <button class="tl" id="tlUceni" title="Výuka krok za krokem a úlohy">🎓 <span class="txt">Učení</span></button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Zobrazit</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabVzhled" aria-expanded="false" aria-haspopup="true" title="Zvuk, animace a pomůcky na desce">⚙️ <span class="txt">Nastavení</span> ▾</button>
+    <button class="tl" id="tlVysledky" title="Výsledky a rekordy">🏆 <span class="txt">Výsledky</span></button>
+  </div></div>
+  <div class="vpravo"><button class="tl" id="tlPomoc" title="Nápověda" aria-label="Nápověda">❓</button></div>
+</header>
+
+<div class="nabidka" id="nabPartie" hidden>
+  <button class="tl" data-akce="remiza">🤝 Nabídnout remízu</button>
+  <button class="tl" data-akce="vzdat" data-jenpartie>🏳️ Vzdát…</button>
+  <button class="tl" data-akce="rozbor" data-jenpartie>📈 Rozebrat partii</button>
+  <hr data-jenpartie>
+  <button class="tl" data-jenpartie data-akce="kopirovat">📋 Kopírovat zápis</button>
+  <button class="tl" data-jenpartie data-akce="txt">📄 Stáhnout zápis (TXT)</button>
+  <button class="tl" data-jenpartie data-akce="ulozit">💾 Uložit partii do souboru</button>
+  <button class="tl" data-akce="nacist">📂 Načíst partii ze souboru</button>
+  <hr>
+  <button class="tl" data-akce="tisk">🖨️ Vytisknout desku a kameny</button>
+</div>
+<div class="nabidka" id="nabVzhled" hidden>
+  <button class="tl prep" data-nast="tahy">Ukazovat možné tahy</button>
+  <button class="tl prep" data-nast="souradnice">Souřadnice na desce</button>
+  <button class="tl prep" data-nast="zvuk">Zvuk</button>
+  <button class="tl prep" data-nast="animace">Animace tahů a kostek</button>
+  <button class="tl prep" data-nast="autohod">Vrhcáby: házet samo, když nejde zdvojit</button>
+  <button class="tl prep" data-nast="otocit">Vrhcáby: černý dole (ve dvou)</button>
+</div>
+<input type="file" id="soubor" accept=".json,application/json" hidden>
+
+<div class="prac">
+  <main class="hraci">
+    <div class="hrac" id="hracH"></div>
+    <div class="stul" id="stul">
+      <canvas id="deska" tabindex="0" role="application" aria-label="Herní deska. Šipkami vyberete pole, Enterem táhnete."></canvas>
+      <div class="karticka" id="karticka" hidden></div>
+    </div>
+    <div class="hrac" id="hracD"></div>
+    <div class="ovladac"><div id="stav" role="status"></div><div class="akce" id="akce"></div></div>
+    <div class="skryte" id="hlas" aria-live="polite"></div>
+  </main>
+  <aside class="panel">
+    <div class="zalozky" role="tablist" id="zalozky">
+      <button role="tab" data-zal="zapis" aria-selected="true">Zápis</button>
+      <button role="tab" data-zal="rozbor" aria-selected="false">Rozbor</button>
+      <button role="tab" data-zal="uceni" aria-selected="false">Učení</button>
+      <button role="tab" data-zal="pravidla" aria-selected="false">Pravidla</button>
+      <button role="tab" data-zal="historie" aria-selected="false">Historie</button>
+      <button role="tab" data-zal="kostky" aria-selected="false">Kostky</button>
+    </div>
+    <div class="obsah" id="panelObsah" tabindex="-1">
+      <section id="zal-zapis">
+        <div class="posuv">
+          <button class="tl" id="pZac" title="Na začátek" aria-label="Na začátek">⏮</button><button class="tl" id="pZpet" title="O tah zpět" aria-label="O tah zpět">◀</button><button class="tl" id="pDal" title="O tah dál" aria-label="O tah dál">▶</button><button class="tl" id="pKon" title="Na konec" aria-label="Na konec">⏭</button>
+          <button class="tl hlavni-tl" id="pOdtud" hidden>Hrát odtud</button>
+        </div>
+        <div id="zapisTelo" class="zap"></div>
+      </section>
+      <section id="zal-rozbor" hidden></section>
+      <section id="zal-uceni" hidden></section>
+      <section id="zal-kostky" hidden></section>
+
+      <section id="zal-pravidla" hidden>
+        <article data-pro="mlyn">
+          <div data-varianta="mlyn_maly">
+            <h2>Malý mlýn</h2>
+            <p>Každý má tři kameny a hraje se na devíti bodech. Vyhrává, kdo je první dostane do řady: vodorovně, svisle nebo úhlopříčně. Nic se nebere.</p>
+            <ul>
+              <li>Hráči střídavě položí své tři kameny, začíná bílý.</li>
+              <li>Potom se posouvá jeden kámen po silné čáře na sousední volný bod. Po tenkých úhlopříčkách se netáhne, jen se počítají do řady.</li>
+              <li>V okně Nová partie jde zapnout, že kámen smí skočit na kterýkoli volný bod. Tak se podle H. Murrayho hrála anglická hra nine holes.</li>
+              <li>Remíza je při třetím opakování stejné pozice.</li>
+            </ul>
+            <div class="ukazky">
+              <figure data-druh="maly" data-mlyn="B:a3,b2,c1 C:b3,c3,a1"><figcaption>Bílý má řadu přes střed a vyhrál.</figcaption></figure>
+              <figure data-druh="maly" data-mlyn="B:a3,b3,c2 C:a1,b2,a2 >:c2-c3"><figcaption>Posun c2–c3 dokončí horní řadu.</figcaption></figure>
+            </div>
+            <p>Hru jde spočítat celou: má 5390 dosažitelných pozic. Kdo začne doprostřed, při posouvání po čarách vždy vyhraje. Proto se první kámen doprostřed často zakazuje a pak je to remíza. Remíza je i hra se skákáním.</p>
+          </div>
+          <div data-varianta="mlyn_sest">
+            <h2>Mlýn se 6 kameny</h2>
+            <p>Menší příbuzný: dva čtverce, 16 průsečíků a šest kamenů pro každého. Neskáče se, jinak platí pravidla obyčejného mlýna.</p>
+          </div>
+          <div data-varianta="mlyn_lasker">
+            <h2>Laskerův mlýn</h2>
+            <p>Každý má deset kamenů. Celou dobu si v každém tahu vyberete: položit nový kámen, nebo posunout ten, který už na desce je. Jinak platí pravidla obyčejného mlýna.</p>
+          </div>
+          <div data-varianta="mlyn_dvanact">
+            <h2>Mlýn s 12 kameny</h2>
+            <p>Deska má navíc čtyři úhlopříčky. Dá se po nich posouvat a mlýn na nich platí taky. Každý má dvanáct kamenů. Když se při kladení zaplní celá deska, je to remíza.</p>
+            <p class="pozn">V Jihoafrické republice se skoro stejná hra jmenuje morabaraba a hraje se soutěžně. Její turnajová pravidla mají navíc omezení, která tu nejsou: zákaz hned zavřít právě rozbitý mlýn a kratší limit tahů na konci.</p>
+          </div>
+          <div data-ne="mlyn_maly">
+          <h2>Jak se hraje mlýn</h2>
+          <p data-ne="mlyn_sest mlyn_lasker mlyn_dvanact">Každý má devět kamenů. Hraje se na 24 průsečících tří čtverců, začíná bílý.</p>
+          <h3>1. Kladení</h3>
+          <p>Hráči střídavě pokládají po jednom kameni na volný průsečík, dokud neodloží všechny.</p>
+          <h3>2. Posouvání</h3>
+          <p>Potom se střídavě posouvá jeden kámen po čáře na sousední volný průsečík.</p>
+          <h3 data-ne="mlyn_sest">3. Skákání</h3>
+          <p data-ne="mlyn_sest">Komu zbudou jen tři kameny, smí s kterýmkoli z nich na libovolný volný průsečík.</p>
+          <h3>Mlýn a braní</h3>
+          <div class="ukazky">
+            <figure data-mlyn="B:a7,d7,g7 C:d6,b4,f2,d1"><figcaption>Tři kameny na jedné čáře jsou mlýn. Bílý vezme jeden černý kámen.</figcaption></figure>
+            <figure data-mlyn="B:a7,d7,g7,d5,e5 C:b4,f2,d1,a4 >:g7-g4"><figcaption>Dvojitý mlýn: posunem g7–g4 a zpět se zavírá pokaždé znovu.</figcaption></figure>
+          </div>
+          <ul>
+            <li>Kdo zavře mlýn, musí vzít jeden kámen soupeře.</li>
+            <li>Kámen, který sám stojí v mlýně, se smí vzít, jen když soupeř jiný nemá.</li>
+            <li>Když jeden tah zavře dva mlýny, bere se stejně jen jeden kámen.</li>
+            <li>Mlýn se smí otevřít a znovu zavřít, kolikrát chcete.</li>
+          </ul>
+          <h3>Konec partie</h3>
+          <ul>
+            <li>Prohrává, komu zbudou dva kameny nebo kdo nemá kam táhnout.</li>
+            <li>Remíza je při třetím opakování stejné pozice se stejným hráčem na tahu, po 50 tazích každého bez vzatého kamene a dohodou. První dvě remízy tu hra vyhlásí sama; na turnaji si o ně hráč musí říct.</li>
+          </ul>
+          </div>
+          <p class="pozn" data-ne="mlyn_maly">Doma se hraje různě. V okně Nová partie jde vypnout skákání a braní kamenů z mlýnů (turnajová pravidla ho dovolují od roku 2010).</p>
+          <div class="zdroje">Zdroje pravidel, ověřeno 30. 12. 2026:
+            <ul>
+              <li><a href="http://move-this.com/spielregeln/" target="_blank" rel="noopener">move-this.com: pravidla mlýna</a> (dva mlýny naráz, opakování, 50 tahů)</li>
+              <li><a href="https://www.brettspielnetz.de/spielregeln/muehle.php" target="_blank" rel="noopener">BrettspielNetz: Mühle</a> a <a href="https://de.wikipedia.org/wiki/M%C3%BChle_(Spiel)" target="_blank" rel="noopener">německá Wikipedie</a> (braní z mlýnů od roku 2010)</li>
+            </ul>
+            Původní znění pravidel světového svazu WMD se nám otevřít nepodařilo.
+            <p>Varianty:</p>
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Three_men%27s_morris" target="_blank" rel="noopener">Wikipedia: Three men’s morris</a> (malý mlýn a nine holes podle Murrayho, výhra začínajícího přes střed)</li>
+              <li><a href="https://en.wikipedia.org/wiki/Nine_men%27s_morris#Variants" target="_blank" rel="noopener">Wikipedia: Nine men’s morris, Variants</a> (6, 12 kamenů, Lasker)</li>
+              <li><a href="https://althofer.de/stahlhacke-lasker-morris-2003.pdf" target="_blank" rel="noopener">P. Stahlhacke: The Game of Lasker Morris, 2003 (PDF)</a></li>
+            </ul></div>
+        </article>
+
+        <article data-pro="vrhcaby">
+          <div data-varianta="vrhcaby_nack">
+            <h2>Nackgammon</h2>
+            <p>Pravidla jsou stejná, jen začátek je jiný: vzadu stojí čtyři kameny místo dvou, po dvou na polích 24 a 23. Na polích 13, 8 a 6 jsou 4, 3 a 4 kameny. Partie jsou delší a méně je rozhodnou první hody. Rozestavení vymyslel Nack Ballard.</p>
+          </div>
+          <div data-varianta="vrhcaby_hyper">
+            <h2>Hyper-backgammon</h2>
+            <p>Každý má jen tři kameny, na začátku po jednom na polích 24, 23 a 22. Ostatní pravidla platí beze změny. Partie trvá pár minut a skoro pořád se vyhazuje.</p>
+            <p class="pozn">Pro tuhle variantu má počítač vlastní síť, naučil se ji hraním sám proti sobě.</p>
+          </div>
+          <h2>Jak se hrají vrhcáby</h2>
+          <p>Každý vede své kameny (obvykle patnáct) po 24 polích do své domácí čtvrtiny (pole 1–6 vpravo) a odtud ven z desky. Vyhrává, kdo je první vyvede všechny.</p>
+          <h3>Začátek a hod</h3>
+          <ul>
+            <li>Na začátku hodí každý jednou kostkou. Kdo má víc, začíná a odehraje obě hozená čísla. Při shodě se hází znovu.</li>
+            <li>Každá kostka je samostatný posun. Jedním kamenem jde zahrát obě, když je volné i místo mezi nimi.</li>
+            <li>Stejná čísla se hrají dvakrát, tedy čtyři posuny.</li>
+          </ul>
+          <h3>Kam se smí</h3>
+          <ul>
+            <li>Na pole se dvěma a více kameny soupeře se vstoupit nedá.</li>
+            <li>Osamělý kámen soupeře vstupem vyhodíte na bar uprostřed desky.</li>
+            <li>Kdo má kámen na baru, musí ho nejdřív vrátit do hry v domácí čtvrtině soupeře. Dokud to nejde, jinými kameny nehraje.</li>
+          </ul>
+          <h3>Musí se odehrát, co jde</h3>
+          <p>Když jde zahrát obě čísla, musí se zahrát obě, u dvojice co nejvíc. Když jde zahrát jen jedno z nich, musí to být to větší. Deska nabízí jen tahy, které to splňují.</p>
+          <h3>Vyvádění</h3>
+          <p>Začíná, až jsou všechny vaše kameny doma. Číslo 4 vyvede kámen z pole 4. Když je pole prázdné, hraje se kamenem z vyššího pole. Teprve když žádný vyšší není, vyvede se kámen z nejvyššího obsazeného pole.</p>
+          <h3>Zdvojovací krychle</h3>
+          <ul>
+            <li>Dokud nikdo nezdvojil, leží krychle uprostřed číslem 64 nahoru a platí za 1.</li>
+            <li>Před svým hodem smíte navrhnout dvojnásobnou sázku. Soupeř přijme, nebo se partie vzdá za dosavadní cenu.</li>
+            <li>Kdo přijal, krychli drží a další zdvojení smí nabídnout jen on.</li>
+          </ul>
+          <h3>Výhra</h3>
+          <ul>
+            <li><b>Běžná:</b> soupeř už aspoň jeden kámen vyvedl. Počítá se hodnota krychle.</li>
+            <li><b>Gammon:</b> soupeř nevyvedl nic. Dvojnásobek.</li>
+            <li><b>Backgammon:</b> nevyvedl nic a má ještě kámen na baru nebo ve vaší domácí čtvrtině. Trojnásobek.</li>
+          </ul>
+          <h3>Utkání na body</h3>
+          <p>Crawfordovo pravidlo: jakmile někomu schází jediný bod, hraje se jedna partie bez krychle. V dalších už zase platí. Ve volné hře můžete zapnout Jacobyho pravidlo: gammon a backgammon se počítají, jen když se v partii zdvojovalo.</p>
+          <h3>Zápis</h3>
+          <p>31: 8/5 6/5 znamená hod 3 a 1, kámen z pole 8 na 5 a z 6 na 5. Hvězdička je vyhozený kámen, „bar“ návrat do hry, „off“ vyvedení. Každý čísluje pole ze své strany.</p>
+          <div class="zdroje">Zdroje pravidel, ověřeno 30. 12. 2026:
+            <ul>
+              <li><a href="https://www.bkgm.com/rules.html" target="_blank" rel="noopener">Backgammon Galore: Rules of Backgammon</a></li>
+              <li><a href="https://www.bkgm.com/gloss/lookup.cgi?crawford+rule" target="_blank" rel="noopener">Backgammon Galore: Crawford Rule</a></li>
+              <li><a href="https://www.bkgm.com/variants/Nackgammon.html" target="_blank" rel="noopener">Nackgammon</a> a <a href="https://www.bkgm.com/variants/HyperBackgammon.html" target="_blank" rel="noopener">Hyper-backgammon</a> tamtéž</li>
+              <li><a href="https://www.bkgm.com/articles/Janowski/cubeformulae.pdf" target="_blank" rel="noopener">R. Janowski: Take-Points in Money Games (PDF)</a>, odhad zdvojení v záložce Rozbor</li>
+            </ul></div>
+        </article>
+
+        <article data-pro="tafl">
+          <h2>Jak se hraje hnefatafl</h2>
+          <p>Nerovný boj: král s hrstkou obránců uprostřed, dvojnásobek útočníků kolem. Král chce utéct, útočníci ho chtějí zajmout. <span data-ne="trh">Začínají útočníci.</span><span data-varianta="trh">V této variantě začínají obránci.</span></p>
+          <h3>Tah a zajetí</h3>
+          <ul>
+            <li>Všechny kameny včetně krále chodí jako věž: rovně o libovolný počet volných polí.</li>
+            <li>Kámen padne, když ho soupeř svým tahem sevře ze dvou protějších stran. Najednou může padnout i víc kamenů.</li>
+            <li>Vstoupit mezi dva soupeřovy kameny je bezpečné.</li>
+            <li>Král smí zajímat jako ostatní.</li>
+          </ul>
+          <div class="ukazky">
+            <figure data-mriz="...../.UoU./....."><figcaption>Bílý mezi dvěma černými padne.</figcaption></figure>
+            <figure data-ne="trh tawl" data-mriz="O..../u..../X...." data-pole="0,2"><figcaption>O prázdný roh nebo trůn se dá zajímat také.</figcaption></figure>
+          </div>
+          <h3 data-ne="trh tawl">Trůn</h3>
+          <p data-ne="trh tawl">Prostřední pole patří králi. Ostatní kameny jím smějí projít, jen když je prázdné, a stát na něm nesmějí. Útočníka lze o trůn sevřít vždy, obránce jen o prázdný. Král se na trůn smí vrátit.</p>
+
+          <div data-varianta="brandubh">
+            <h2>Brandubh 7×7</h2>
+            <p>8 útočníků proti 4 obráncům a králi. Pravidla podle World Tafl Federation.</p>
+            <ul>
+              <li><b>Král vyhrává</b> v kterémkoli rohu. V rohu smí stát jen on.</li>
+              <li><b>Krále zajmou</b> dva útočníci z protějších stran jako jiný kámen, nebo útočník a roh. Na trůnu ho musejí obklopit čtyři. O trůn sevřít nejde.</li>
+            </ul>
+            <div class="ukazky">
+              <figure data-mriz="...../.UkU./....." ><figcaption>Mimo trůn stačí na krále dva.</figcaption></figure>
+              <figure data-mriz="..U../.UkU./..U.." data-pole="2,1"><figcaption>Na trůnu jsou potřeba čtyři.</figcaption></figure>
+            </div>
+          </div>
+          <div data-varianta="tablut">
+            <h2>Tablut 9×9</h2>
+            <p>16 útočníků proti 8 obráncům a králi. Pravidla zapsal Linné v roce 1732, tady podle novějších překladů.</p>
+            <ul>
+              <li><b>Král vyhrává</b> na kterémkoli poli u okraje.</li>
+              <li><b>Krále zajmou</b> dva útočníci z protějších stran. Na trůnu ho musejí obklopit čtyři, na poli vedle trůnu tři.</li>
+              <li>Když je král na trůnu ze tří stran obklíčený a na čtvrté má obránce, jde toho obránce sevřít mezi útočníka a krále.</li>
+            </ul>
+            <div class="ukazky">
+              <figure data-mriz="..U../.UkU./....." data-pole="2,2"><figcaption>Vedle trůnu stačí tři, čtvrtou stranu drží trůn.</figcaption></figure>
+              <figure data-mriz="..U../.UKoU/..U.." data-pole="2,1"><figcaption>Poslední obránce vedle obklíčeného krále padne.</figcaption></figure>
+            </div>
+            <p class="pozn">Linné nepíše, kdo začíná, ani zda se prázdným trůnem smí procházet. Držíme se historických pravidel Aage Nielsena: začínají útočníci a projít se smí.</p>
+          </div>
+          <div data-varianta="kodan">
+            <h2>Kodaňský hnefatafl 11×11</h2>
+            <p>24 útočníků proti 12 obráncům a králi. Turnajová varianta z roku 2012.</p>
+            <ul>
+              <li><b>Král vyhrává</b> v kterémkoli rohu.</li>
+              <li><b>Krále zajmou</b> čtyři útočníci ze všech stran, vedle trůnu tři. Na okraji desky ho zajmout nejde.</li>
+              <li><b>Štítová zeď:</b> řada dvou a více kamenů na okraji padne naráz, když je sevřená z obou konců a proti každému z nich stojí soupeř. Jeden konec smí držet i roh. Král v takové řadě nepadá.</li>
+              <li><b>Pevnost na okraji:</b> obránci vyhrávají také tehdy, když se král dotýká okraje, může se hnout a útočníci už hradbu kolem něj nemohou prorazit.</li>
+            </ul>
+            <div class="ukazky">
+              <figure data-mriz="UoooU/.UUU./....."><figcaption>Štítová zeď u horního okraje: padnou všichni tři.</figcaption></figure>
+              <figure data-mriz=".OK.O/.OOO./....."><figcaption>Pevnost: král má kam táhnout a hradbu nejde sevřít.</figcaption></figure>
+            </div>
+          </div>
+          <div data-varianta="trh">
+            <h2>Zjednodušený tablut 9×9</h2>
+            <p>Nejjednodušší pravidla ze všech: 16 útočníků proti 8 obráncům a králi, ale deska nemá žádná zvláštní pole.</p>
+            <ul>
+              <li><b>Král vyhrává</b> na kterémkoli poli u okraje.</li>
+              <li><b>Krále zajmou</b> vždy dva útočníci z protějších stran, stejně jako jiný kámen.</li>
+              <li>Prostředním polem smí projít i na něm stát kdokoli.</li>
+            </ul>
+            <p class="pozn">Novodobá verze pro trhy a slavnosti, A. Nielsen ji poprvé použil v roce 2018. Opakování a obklíčení se v ní neřeší, doplnili jsme je podle jeho historických pravidel.</p>
+          </div>
+          <div data-varianta="tawl">
+            <h2>Tawlbwrdd 11×11</h2>
+            <p>Velšská hra: 24 útočníků proti 12 obráncům a králi. Deska nemá žádná zvláštní pole.</p>
+            <ul>
+              <li><b>Král vyhrává</b> na kterémkoli poli u okraje.</li>
+              <li><b>Krále zajmou</b> dva útočníci z protějších stran.</li>
+            </ul>
+            <p class="pozn">Pravidla i rozestavení jsou novodobá rekonstrukce. Ze středověku známe jen básně a krátký popis Roberta ap Ifana z roku 1587: deska 11×11, král uprostřed, 12 mužů kolem něj a 24 útočníků.</p>
+          </div>
+          <h3>Další konce partie</h3>
+          <ul>
+            <li>Útočníci vyhrávají, když krále a všechny zbylé obránce uzavřou souvislým kruhem. Kruh se nesmí opírat o okraj desky.</li>
+            <li>Kdo nemá kam táhnout, prohrál.</li>
+            <li>Věčné opakování je zakázané a prohrává ho bílý. Tady to znamená: když stejná pozice nastane potřetí, vyhráli útočníci. Před takovým tahem vás hra varuje.</li>
+            <li>Když už nikdo nemá čím vyhrát, je to remíza. Tu nabídněte v nabídce Další.</li>
+          </ul>
+          <div class="zdroje">Zdroje pravidel, ověřeno 30. 12. 2026:
+            <ul>
+              <li><a href="https://aagenielsen.dk/brandubh2_rules_en.pdf" target="_blank" rel="noopener">World Tafl Federation: Brandubh rules (PDF)</a></li>
+              <li><a href="https://aagenielsen.dk/historical_hnefatafl_rules.php" target="_blank" rel="noopener">Aage Nielsen: Historical Hnefatafl rules</a> a <a href="https://aagenielsen.dk/tablut_translations.php" target="_blank" rel="noopener">překlady Linného zápisu</a></li>
+              <li><a href="https://aagenielsen.dk/copenhagen_rules.php" target="_blank" rel="noopener">Copenhagen Hnefatafl 11×11</a></li>
+              <li><a href="https://aagenielsen.dk/tablutmarketregler_engelsk.pdf" target="_blank" rel="noopener">A. Nielsen: Simple Tablut (PDF)</a> a <a href="https://aagenielsen.dk/simple_hnefatafl_rules.php" target="_blank" rel="noopener">Simple Hnefatafl rules</a> (tawlbwrdd)</li>
+            </ul></div>
+        </article>
+      </section>
+
+      <section id="zal-historie" hidden>
+        <article data-pro="mlyn">
+          <h2>Odkud je mlýn</h2>
+          <p>Často se píše, že je starý 3400 let, protože jeho desky jsou vyryté do střešních kamenů chrámu v egyptské Kurně. Jenže rytiny se datovat nedají a u některých jsou koptské kříže, takže mohou být mnohem mladší.</p>
+          <p>Římané znali určitě malý mlýn se třemi kameny na hráče. Nejspíš o něm píše Ovidius v Umění milovat. Velký mlýn s devíti kameny je v Evropě bezpečně doložený až z byzantské doby.</p>
+          <p>Ve středověku se hrál hlavně v Anglii. Herní desky, většinou pro menší příbuznou hru, jsou vyryté i do kamenných lavic katedrál v Canterbury, Gloucesteru, Norwichi, Salisbury a ve Westminsterském opatství.</p>
+          <p>Šachový mistr světa Emanuel Lasker vymyslel vlastní variantu: každý má deset kamenů a posouvat se smí už při kladení. Popsal ji v roce 1931.</p>
+          <p>Mlýn se šesti kameny se hrál ve středověké Itálii, Francii a Anglii. Kolem roku 1600 zmizel.</p>
+          <p>Ralph Gasser v 90. letech hru vyřešil počítačem. Když ani jeden hráč neudělá chybu, skončí mlýn remízou.</p>
+          <div class="zdroje">Zdroje, ověřeno 30. 12. 2026:
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Nine_men%27s_morris" target="_blank" rel="noopener">Wikipedia: Nine men’s morris</a>, <a href="https://de.wikipedia.org/wiki/M%C3%BChle_(Spiel)" target="_blank" rel="noopener">Mühle (Spiel)</a></li>
+              <li><a href="https://doi.org/10.1111/j.1467-8640.1996.tb00251.x" target="_blank" rel="noopener">R. Gasser: Solving Nine Men’s Morris (1996)</a></li>
+            </ul></div>
+        </article>
+        <article data-pro="vrhcaby">
+          <h2>Odkud jsou vrhcáby</h2>
+          <p>Hry s kostkami a patnácti kameny na 24 polích jsou staré, dnešní backgammon zdaleka ne. Nejstarší hru, kterou v této rodině bezpečně poznáme, popisuje epigram byzantského císaře Zenona z 5. století. Jmenovala se tabula, házelo se třemi kostkami a kameny začínaly mimo desku.</p>
+          <p>Ve středověku se hrálo po celé Evropě. Ludvík IX. hru v roce 1254 svým úředníkům zakázal, kastilský král Alfons X. nechal pravidla několika takových her v roce 1283 sepsat.</p>
+          <p>České slovo vrhcáby vzniklo z německého Wurfzabel: vrh a zkomolená latinská tabula, deska.</p>
+          <p>Jméno backgammon se poprvé objevuje v dopise z roku 1647. První pravidla zapsal kolem roku 1672 Francis Willughby. Zdvojovací krychle je nejmladší: přidali ji hráči v newyorských klubech ve 20. letech 20. století.</p>
+          <div class="zdroje">Zdroje, ověřeno 30. 12. 2026:
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Backgammon#History" target="_blank" rel="noopener">Wikipedia: Backgammon, History</a></li>
+              <li><a href="https://cs.wikipedia.org/wiki/Vrhc%C3%A1by" target="_blank" rel="noopener">Wikipedie: Vrhcáby</a> (původ slova)</li>
+            </ul></div>
+        </article>
+        <article data-pro="tafl">
+          <h2>Odkud je hnefatafl</h2>
+          <p>Tafl hráli Seveřané a jejich sousedé od Irska po Skandinávii. Úplná středověká pravidla se nedochovala, jen kameny, zlomky desek a zmínky v ságách. Ve 12. století hru vytlačily šachy.</p>
+          <p><b>Tablut</b> přežil u Sámů. Carl Linné ho viděl v roce 1732 na cestě Laponskem a do deníku si zapsal pravidla i desku. Obráncům se říkalo Švédové, útočníkům Moskvané.</p>
+          <p>Z jeho latiny vznikl v roce 1811 anglický překlad s chybami. Hlavní z nich: krále prý musejí vždy obklopit čtyři. Podle něj se pak skládaly všechny novodobé verze, a proto bývaly nevyvážené. Novější překlady to opravily.</p>
+          <p><b>Brandubh</b>, irsky „černý havran“, známe ze dvou básní: pět mužů proti osmi. K tomu se hodí dřevěná deska 7×7 nalezená v roce 1932 v irském Ballinderry. Pravidla, podle kterých se hraje tady, jsou dnešní rekonstrukce.</p>
+          <p><b>Kodaňská pravidla</b> sestavili v roce 2012 Aage Nielsen, Adam Bartley a Tim Millar.</p>
+          <div class="zdroje">Zdroje, ověřeno 30. 12. 2026:
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Tafl_games" target="_blank" rel="noopener">Wikipedia: Tafl games</a></li>
+              <li><a href="https://aagenielsen.dk/tablut_translations.php" target="_blank" rel="noopener">Překlady Linného zápisu vedle sebe</a></li>
+              <li><a href="https://aagenielsen.dk/copenhagen_rules.php" target="_blank" rel="noopener">Copenhagen Hnefatafl 11×11</a></li>
+            </ul></div>
+        </article>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<dialog class="okno" id="dlgNova"><form method="dialog" id="formNova">
+  <div class="hlava"><h2>Nová partie</h2><button class="tl" type="button" data-zavri aria-label="Zavřít">✕</button></div>
+  <div class="telo">
+    <fieldset><legend>Hra</legend><div class="volby" id="nHra">
+      <label><input type="radio" name="hra" value="mlyn"><span>Mlýn<small>bez náhody, 10 minut</small></span></label>
+      <label><input type="radio" name="hra" value="vrhcaby"><span>Vrhcáby<small>kostky a rozvaha</small></span></label>
+      <label><input type="radio" name="hra" value="tafl"><span>Hnefatafl<small>král proti přesile</small></span></label>
+    </div></fieldset>
+    <fieldset data-jen="mlyn"><legend>Varianta</legend><div class="volby">
+      <label><input type="radio" name="druh" value="klasik"><span>9 kamenů<small>obyčejný mlýn</small></span></label>
+      <label><input type="radio" name="druh" value="maly"><span>Malý, 3 kameny<small>tři v řadě, 2 minuty</small></span></label>
+      <label><input type="radio" name="druh" value="sest"><span>6 kamenů<small>dva čtverce</small></span></label>
+      <label><input type="radio" name="druh" value="lasker"><span>Lasker, 10 kamenů<small>posouvat se smí hned</small></span></label>
+      <label><input type="radio" name="druh" value="dvanact"><span>12 kamenů<small>deska s úhlopříčkami</small></span></label>
+    </div></fieldset>
+    <fieldset data-jen="vrhcaby"><legend>Rozestavení</legend><div class="volby">
+      <label><input type="radio" name="rozestaveni" value="klasik"><span>Obyčejné<small>15 kamenů</small></span></label>
+      <label><input type="radio" name="rozestaveni" value="nack"><span>Nackgammon<small>4 kameny vzadu</small></span></label>
+      <label><input type="radio" name="rozestaveni" value="hyper"><span>Hyper<small>jen 3 kameny</small></span></label>
+    </div></fieldset>
+    <fieldset data-jen="tafl"><legend>Varianta</legend><div class="volby">
+      <label><input type="radio" name="varianta" value="brandubh"><span>Brandubh 7×7<small>rychlá, útěk do rohu</small></span></label>
+      <label><input type="radio" name="varianta" value="tablut"><span>Tablut 9×9<small>Linné 1732, útěk na okraj</small></span></label>
+      <label><input type="radio" name="varianta" value="kodan"><span>Kodaňská 11×11<small>turnajová, útěk do rohu</small></span></label>
+      <label><input type="radio" name="varianta" value="trh"><span>Zjednodušený 9×9<small>bez zvláštních polí</small></span></label>
+      <label><input type="radio" name="varianta" value="tawl"><span>Tawlbwrdd 11×11<small>velšský, útěk na okraj</small></span></label>
+    </div></fieldset>
+    <fieldset data-jen="vrhcaby"><legend>Délka</legend><div class="volby">
+      <label><input type="radio" name="cil" value="1"><span>1 partie<small>bez krychle</small></span></label>
+      <label><input type="radio" name="cil" value="3"><span>Do 3 bodů</span></label>
+      <label><input type="radio" name="cil" value="5"><span>Do 5 bodů</span></label>
+      <label><input type="radio" name="cil" value="7"><span>Do 7 bodů</span></label>
+      <label><input type="radio" name="cil" value="0"><span>Volně<small>body se jen sčítají</small></span></label>
+    </div></fieldset>
+    <fieldset><legend>Soupeř</legend><div class="volby">
+      <label><input type="radio" name="souper" value="1"><span>Počítač lehký</span></label>
+      <label><input type="radio" name="souper" value="2"><span>Počítač střední</span></label>
+      <label><input type="radio" name="souper" value="3"><span>Počítač těžký</span></label>
+      <label><input type="radio" name="souper" value="0"><span>Podle vás<small>sílí a slábne s vámi</small></span></label>
+      <label><input type="radio" name="souper" value="dva"><span>Ve dvou<small>u jednoho zařízení</small></span></label>
+    </div></fieldset>
+    <fieldset id="nStrana"><legend>Hraju za</legend><div class="volby">
+      <label><input type="radio" name="strana" value="0"><span data-strana="0">Bílé</span></label>
+      <label><input type="radio" name="strana" value="1"><span data-strana="1">Černé</span></label>
+      <label><input type="radio" name="strana" value="los"><span>Vylosovat</span></label>
+    </div></fieldset>
+    <fieldset data-jen="mlyn" data-druhy="maly"><legend>Pravidla</legend><div class="volby">
+      <label><input type="radio" name="malySkok" value="0"><span>Posouvat po čarách</span></label>
+      <label><input type="radio" name="malySkok" value="1"><span>Skákat kamkoli</span></label></div>
+      <label class="chk"><input type="checkbox" name="bezStredu"><span>První kámen nesmí doprostřed</span></label>
+    </fieldset>
+    <fieldset data-jen="mlyn" data-druhy="klasik sest lasker dvanact"><legend>Pravidla</legend>
+      <label class="chk" data-jen="mlyn" data-druhy="klasik lasker dvanact"><input type="checkbox" name="letani"><span>Se třemi kameny se skáče</span></label>
+      <label class="chk"><input type="checkbox" name="zMlynu"><span>Když má soupeř všechny kameny v mlýnech, smí se vzít i odtud</span></label>
+    </fieldset>
+    <fieldset data-jen="vrhcaby"><legend>Pravidla</legend>
+      <label class="chk"><input type="checkbox" name="krychle"><span>Zdvojovací krychle</span></label>
+      <label class="chk"><input type="checkbox" name="crawford"><span>Crawfordovo pravidlo (v utkání na body)</span></label>
+      <label class="chk"><input type="checkbox" name="jacoby"><span>Jacobyho pravidlo (ve volné hře)</span></label>
+    </fieldset>
+    <p class="pozn" id="nPozn" hidden>Rozehraná partie této hry se zahodí.</p>
+  </div>
+  <div class="pata"><button class="tl" type="button" data-zavri>Zrušit</button><button class="tl hlavni-tl" value="ano" id="nStart">Začít hrát</button></div>
+</form></dialog>
+
+<dialog class="okno" id="dlgVysledky"><div class="hlava"><h2>Výsledky proti počítači</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div>
+  <div class="telo"><div id="vysledkyTelo"></div>
+  <p class="pozn">Partie, ve kterých jste vzali tah zpět nebo si nechali poradit, se nepočítají.</p>
+  <button class="tl" id="tlVynulovat">Vynulovat výsledky</button></div></dialog>
+
+<dialog class="okno" id="dlgVzdat"><div class="hlava"><h2>Vzdát partii</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div>
+  <div class="telo"><p>Za kolik partii vzdáváte?</p><div class="volby" id="vzdatVolby">
+    <button class="tl" data-n="1">Běžná prohra</button><button class="tl" data-n="2">Gammon</button><button class="tl" data-n="3">Backgammon</button></div>
+  <p class="pozn" style="margin-top:10px">Soupeř nabídku nemusí přijmout, když má dalším hraním naději na víc.</p></div></dialog>
+
+<dialog class="okno" id="dlgPomoc"><div class="hlava"><h2>Nápověda</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div>
+  <div class="telo">
+    <h3>Jak táhnout</h3>
+    <p>Klepněte na kámen a pak na označené pole, nebo kámen přetáhněte. V mlýně nejdřív kameny pokládáte klepnutím na průsečík. Když zavřete mlýn, klepněte na kámen, který chcete vzít.</p>
+    <p>Ve vrhcábech hodíte tlačítkem nebo klepnutím na pravou polovinu desky. Odehrajete obě kostky a tah potvrdíte tlačítkem Hotovo. Do té doby jde každý posun vrátit.</p>
+    <h3>Klávesy</h3>
+    <ul>
+      <li><kbd>← ↑ ↓ →</kbd> pohyb po desce, <kbd>Enter</kbd> vybrat a táhnout, <kbd>Esc</kbd> zrušit výběr</li>
+      <li><kbd>H</kbd> hodit nebo potvrdit tah, <kbd>D</kbd> zdvojit</li>
+      <li><kbd>Z</kbd> tah zpět, <kbd>Y</kbd> znovu, <kbd>R</kbd> poradit, <kbd>N</kbd> nová partie</li>
+    </ul>
+    <h3>Poctivé kostky</h3>
+    <p>Kostky hází kryptografický generátor prohlížeče a počítač budoucí hody nezná. Když vezmete tah zpět, padne potom totéž. Kolikrát které číslo padlo, ukazuje záložka Kostky.</p>
+    <h3>Soupeř</h3>
+    <p>Počítač přemýšlí ve vašem zařízení, nic se nikam neposílá. Ve vrhcábech se těžká úroveň naučila hrát sama proti sobě. V mlýně a hnefataflu počítá tahy dopředu, těžká úroveň asi dvě vteřiny.</p>
+    <p>Soupeř „Podle vás“ se po každé partii posune: když vyhrajete, přitvrdí, když prohrajete, poleví. Každá varianta má svůj stupeň, najdete ho ve Výsledcích.</p>
+    <h3>Učení a úlohy</h3>
+    <p>Tlačítko 🎓 otevře výuku krok za krokem a úlohy. Rozehraná partie mezitím počká, vrátíte se k ní tlačítkem Zpět k partii.</p>
+    <h3>Rozbor partie</h3>
+    <p>Záložka Rozbor najde nejhorší tahy obou stran. Klepněte na tah a na desce uvidíte červeně, co se zahrálo, a modře, co bylo lepší. Ve vrhcábech se zvlášť počítají chyby a zvlášť štěstí v kostkách a jde tam spočítat i zdvojení.</p>
+    <h3>Ukládání</h3>
+    <p>Každá ze tří her si pamatuje svou rozehranou partii v tomto prohlížeči. Do souboru ji uložíte v nabídce Další.</p>
+  </div></dialog>
+<div id="tisk"></div>
+</body>
+</html>

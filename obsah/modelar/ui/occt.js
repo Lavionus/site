@@ -498,7 +498,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       } catch (e) {
         if (t !== token) return;
         if (n !== ed.nacteni) return;
-        const odlehcene = u => !!(u.sitUprava && u.sitUprava.typ === 'vypln') || (u.deti || []).some(odlehcene);
+        const odlehcene = u => !!(u.sitUprava && u.sitUprava.typ !== 'ukos') || (u.deti || []).some(odlehcene);
         ed.chyba = /příliš složit/.test(e.message || '') && odlehcene(ed.puvodni)
           ? 'Odlehčené těleso má na přesnou úpravu moc plošek. Odeber odlehčení, uprav hrany a potom ho odlehči znovu.'
           : 'Přesné jádro těleso nepostavilo: ' + (e.message || e);
@@ -640,7 +640,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (v.length !== 1) { Dialog.chyba('Vyber jedno (nezamčené) těleso.'); return; }
       const u = v[0];
       if (u.role === 'dira') { Dialog.chyba('Díra se zaoblit nedá – uprav těleso, ze kterého se odečítá.'); return; }
-      if (op === 'skorepina' && M.jeOdlehcene(M.odlehceniNavrch(u)) && !maVrstvu(u, op)) {
+      if (op === 'skorepina' && M.jeOdlehcene(M.odlehceniNavrch(u)) && M.odlehceniNavrch(u).sitUprava.typ === 'vypln' && !maVrstvu(u, op)) {
         Dialog.info('Odlehčené těleso už je uvnitř duté. Skořepinu z něj uděláš, když odlehčení nejdřív odebereš (v panelu tělesa „Odebrat úpravu“).');
         return;
       }

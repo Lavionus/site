@@ -1,7 +1,9 @@
 /* Modelář 3D – úpravy počítané nad výslednou sítí skupiny (bez DOM, jde ve workeru i v node):
-   úkos stěn (náklon svislých ploch – formy, snadné vyjmutí) a odlehčení vnitřku (plástev, mřížka, gyroid).
+   úkos stěn (náklon svislých ploch – formy, snadné vyjmutí) a odlehčení vnitřku (plástev, mřížka, gyroid);
+   třetí úprava, odlehčení tvaru zvenku, má vlastní soubor jadro/tvar.js.
    Uzel skupiny: sitUprava = { typ: 'ukos', uhel (°), stoji: 'spodek' | 'vrsek', plochy: [{stred, normala}] ([] = všechny svislé) }
-                          | { typ: 'vypln', vzor: 'plastev' | 'mrizka' | 'gyroid', bunka, stena, plast (mm), otevrit: 'nic' | 'nahore' | 'dole' | 'oboje' }.
+                          | { typ: 'vypln', vzor: 'plastev' | 'mrizka' | 'gyroid', bunka, stena, plast (mm), otevrit: 'nic' | 'nahore' | 'dole' | 'oboje' }
+                          | { typ: 'tvar', tuhost (%), okraj (mm), smer: 'vse' | 'boky', plochy: [{stred, normala}] (stěny, které zůstanou) }.
    Pořadí: operace dětí → sitUprava → přesná úprava (occt). Obě úpravy materiál jen ubírají, obálka se nezvětší.
    Úkos: nad každým trojúhelníkem stěny klín s hloubkou (z − z₀)·tg α, v koutech dorovnaný na pokos.
    Výplň: dutina = (těleso zmenšené o plášť) ∩ (prázdno vzoru); zmenšení ze vzdálenostního pole na mřížce. */
@@ -14,11 +16,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   M.VZORY_VYPLNE = { plastev: 'Plástev', mrizka: 'Mřížka', gyroid: 'Gyroid' };
   M.normalizujSitUpravu = function (s) {
     if (!s || typeof s !== 'object') return null;
-    if (s.typ === 'ukos') {
-      const bod = b => Array.isArray(b) && b.length === 3 && b.every(x => typeof x === 'number' && isFinite(x)) ? b.map(x => Math.round(x * 1e6) / 1e6) : null;
-      return { typ: 'ukos', uhel: cislo(s.uhel, 3, 0.1, 60), stoji: s.stoji === 'vrsek' ? 'vrsek' : 'spodek',
-        plochy: (Array.isArray(s.plochy) ? s.plochy : []).slice(0, 2000).map(h => ({ stred: bod(h && h.stred), normala: bod(h && h.normala) })).filter(h => h.stred && h.normala) };
-    }
+    const bod = b => Array.isArray(b) && b.length === 3 && b.every(x => typeof x === 'number' && isFinite(x)) ? b.map(x => Math.round(x * 1e6) / 1e6) : null;
+    const steny = () => (Array.isArray(s.plochy) ? s.plochy : []).slice(0, 2000).map(h => ({ stred: bod(h && h.stred), normala: bod(h && h.normala) })).filter(h => h.stred && h.normala);
+    if (s.typ === 'ukos') return { typ: 'ukos', uhel: cislo(s.uhel, 3, 0.1, 60), stoji: s.stoji === 'vrsek' ? 'vrsek' : 'spodek', plochy: steny() };
+    if (s.typ === 'tvar') return { typ: 'tvar', tuhost: cislo(s.tuhost, 80, 40, 98), okraj: cislo(s.okraj, 4, 0.8, 50), smer: s.smer === 'boky' ? 'boky' : 'vse', plochy: steny() };
     if (s.typ === 'vypln') {
       const bunka = cislo(s.bunka, 8, 1, 200);
       return { typ: 'vypln', vzor: M.VZORY_VYPLNE[s.vzor] ? s.vzor : 'plastev', bunka, stena: cislo(s.stena, 1.2, 0.2, 0.9 * bunka), plast: cislo(s.plast, 1.6, 0, 100),
@@ -233,8 +234,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   }
 
   // ------------------------------------------------------------ výplň
-  /** Znaménková vzdálenost od povrchu na mřížce (uvnitř kladná, oříznutá na pas): {f(x, y, z), krok}. */
-  function vzdalenostniPole(p, k, t, min, max, krok, pas) {
+  /** Znaménková vzdálenost od povrchu na mřížce (uvnitř kladná, oříznutá na pas): f(x, y, z). bezZnamenka = jen velikost
+      (povrch nemusí být uzavřený, mimo pas vrací pas). */
+  function vzdalenostniPole(p, k, t, min, max, krok, pas, bezZnamenka = false) {
     const o = min.map(x => x - 2 * krok), n = [0, 1, 2].map(i => Math.ceil((max[i] - min[i]) / krok) + 5), nx = n[0], ny = n[1], nz = n[2];
     const D = new Float32Array(nx * ny * nz).fill(pas * pas), nt = t.length / 3;
     for (let f = 0; f < nt; f++) {
@@ -257,7 +259,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         }
       }
     }
+    if (bezZnamenka) for (let q = 0; q < D.length; q++) D[q] = Math.sqrt(D[q]);
     // uvnitř / venku: sloupce podél Z, mírně vychýlené, ať neprochází hranami
+    else {
     const prusec = Array.from({ length: nx * ny }, () => null), ex = krok * 1.3e-3, ey = krok * 1.9e-3;
     for (let f = 0; f < nt; f++) {
       const a = t[f * 3] * k, b = t[f * 3 + 1] * k, c = t[f * 3 + 2] * k;
@@ -284,14 +288,18 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         D[c] = (uvnitr ? 1 : -1) * Math.sqrt(D[c]);
       }
     }
+    }
     return (x, y, z) => {
       const a = (x - o[0]) / krok, b = (y - o[1]) / krok, c = (z - o[2]) / krok;
-      if (a < 0 || b < 0 || c < 0 || a >= nx - 1 || b >= ny - 1 || c >= nz - 1) return -pas;
+      if (a < 0 || b < 0 || c < 0 || a >= nx - 1 || b >= ny - 1 || c >= nz - 1) return bezZnamenka ? pas : -pas;
       const i = Math.floor(a), j = Math.floor(b), l = Math.floor(c), u = a - i, v = b - j, q = c - l, e = (l * ny + j) * nx + i, g = e + nx * ny;
       return (1 - q) * ((1 - v) * (D[e] * (1 - u) + D[e + 1] * u) + v * (D[e + nx] * (1 - u) + D[e + nx + 1] * u))
         + q * ((1 - v) * (D[g] * (1 - u) + D[g + 1] * u) + v * (D[g + nx] * (1 - u) + D[g + nx + 1] * u));
     };
   }
+
+  M.vzdalenostniPole = vzdalenostniPole;
+  M.vzdalenostTrojuhelniku2 = vzd2;
 
   const MAX_BUNEK = 1.6e6;
   /** Krok sítě gyroidu: stěna aspoň přes jednu buňku, vlna aspoň 9 bodů; null = pro takovou velikost příliš jemné. */
@@ -704,6 +712,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const s = sklad();
     let out = null;
     try {
+      if (u.typ === 'tvar') {
+        const r = M.odlehciTvar(w, m, s, u, svarena(m), M.prubehTvaru || null);
+        out = r.m;
+        return { m: out, ubrane: r.ubrane, odhad: r.odhad };
+      }
       const pryc = u.typ === 'ukos' ? klinyUkosu(w, m, s, u) : dutinaVyplne(w, m, s, u);
       if (!pryc) { out = m.translate([0, 0, 0]); return { m: out, ubrane: -1 }; }
       const p = s(pryc.asOriginal());

@@ -1,0 +1,22 @@
+// papirove_zalozky/siluety_data – en (sdílený modul obsah/papirove_zalozky/siluety_data.js). Doplňuje _test/i18n_vytahni.py; null = zatím nepřeloženo.
+I18N.pridej('en', {
+  'Drak sedící': 'Sitting dragon',
+  'Dračí hlava': 'Dragon head',
+  'Drak ležící': 'Lying dragon',
+  'Dráče': 'Baby dragon',
+  'Čínský drak': 'Chinese dragon',
+  'Fénix': 'Phoenix',
+  'Jednorožec': 'Unicorn',
+  'Kůň': 'Horse',
+  'Liška': 'Fox',
+  'Kočka z profilu': 'Cat in profile',
+  'Medvěd': 'Bear',
+  'Zajíc': 'Hare',
+  'Ptáček': 'Little bird',
+  'Drak v letu': 'Flying dragon',
+  'Gryf': 'Griffin',
+  'Jelen': 'Stag',
+  'Vlk': 'Wolf',
+  'Veverka': 'Squirrel',
+  'Havran': 'Raven',
+});

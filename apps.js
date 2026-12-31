@@ -430,6 +430,14 @@ const KATALOG_SEKCE = [
         "tagy": ["zásoby", "spíž", "mrazák", "lednice", "potraviny", "datum spotřeby", "nákupní seznam", "EAN", "čárový kód", "domácnost", "plýtvání"]
       },
       {
+        "soubor": "obsah/zhasne.html",
+        "nazev": "🕯️ Když zhasne – výpadek proudu",
+        "popis": "Kolik dní vydrží vaše domácnost bez proudu a co s tím jde udělat",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["výpadek proudu", "blackout", "nejde proud", "72 hodin", "nouzové zásoby", "krizová připravenost", "evakuace", "pitná voda", "mrazák", "lednice", "topení", "svíčka", "powerbanka", "rádio na baterie", "poruchová linka", "ČEZ Distribuce", "EG.D", "PREdistribuce", "náhrada za výpadek", "krizový plán", "kartička do peněženky", "domácnost", "simulátor"]
+      },
+      {
         "soubor": "obsah/predplatne.html",
         "nazev": "💳 Správce předplatných",
         "popis": "Přehled předplatných a pravidelných plateb s kalendářem obnov",
@@ -713,6 +721,14 @@ const KATALOG_SEKCE = [
         "popis": "Rozdělí měsíční příjem do obálek a hlídá výdaje i cíle spoření",
         "stav": "beta",
         "tagy": ["rozpočet", "obálková metoda", "nulový rozpočet", "plánování", "spoření", "cíle spoření", "měsíční rozpočet", "import výpisu", "CSV banka", "domácnost", "finance", "peníze"]
+      },
+      {
+        "soubor": "obsah/vyuctovani_najmu.html",
+        "nazev": "🏘️ Vyúčtování nájmu a služeb",
+        "popis": "Vyúčtování služeb, platby nájemníků, upomínky, protokol a daň",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["nájem", "pronájem", "pronajímatel", "nájemník", "vyúčtování služeb", "rozúčtování", "zálohy", "přeplatek", "nedoplatek", "teplo", "voda", "kauce", "jistota", "byt", "platby nájmu", "výpis z banky", "dlužník", "upomínka", "zvýšení nájemného", "předávací protokol", "daň z nájmu", "67/2013"]
       }
     ]
   },
@@ -1705,6 +1721,13 @@ const KATALOG_SEKCE = [
         "popis": "Vstup, očkování, zásuvky, tísňová čísla, klima a svátky států",
         "stav": "beta",
         "tagy": ["zásuvky", "adaptér", "napětí", "tísňová čísla", "měna", "předvolba", "časové pásmo", "strana jízdy", "spropitné", "pitná voda", "dálniční známka", "mýto", "MZV", "státy světa", "cestování", "víza", "očkování", "malárie", "státní svátky", "klima", "fráze", "jet lag", "rozpočet cesty", "silniční pravidla", "velikosti oblečení", "volné táboření", "spaní v autě", "obytňák", "pláže", "houby", "drony", "nudismus", "alkohol na veřejnosti"]
+      },
+      {
+        "soubor": "obsah/stopy_zvirat.html",
+        "nazev": "🐾 Stopy zvířat",
+        "popis": "Určení stop i z kusu otisku, měření z fotky, deník s mapou, karty 1:1",
+        "stav": "vyvoj",
+        "tagy": ["stopy", "stopování", "zvířata", "savci", "ptáci", "příroda", "les", "trus", "určování", "hospodářská zvířata", "pracovní listy", "děti", "mapa nálezů"]
       }
     ]
   },
@@ -1778,6 +1801,13 @@ const KATALOG_SEKCE = [
         "popis": "Návrh ozubeného telluria k výrobě s fázemi a zatměními",
         "stav": "beta",
         "tagy": ["tellurium", "orrery", "planetárium", "ozubená kola", "převody", "Měsíc", "fáze", "roční období", "zatmění", "STL", "DXF", "3D tisk"]
+      },
+      {
+        "soubor": "obsah/orloj.html",
+        "nazev": "🕰️ Pražský orloj",
+        "popis": "Funkční orloj: čtyři časy, zvěrokruh, Měsíc, apoštolové a plakát",
+        "stav": "vyvoj",
+        "tagy": ["orloj", "Staroměstský orloj", "astroláb", "hodiny", "staročeské hodiny", "planetní hodiny", "hvězdný čas", "zvěrokruh", "znamení", "Slunce", "Měsíc", "fáze Měsíce", "apoštolové", "kohout", "zvon", "Mikuláš z Kadaně", "mistr Hanuš", "Mánes", "kalendářní deska", "ozubená kola", "Praha", "plakát", "narození", "dárek", "kvíz", "astronomie"]
       },
       {
         "soubor": "obsah/slunecni_hodiny.html",
@@ -2063,6 +2093,13 @@ const KATALOG_SEKCE = [
         "popis": "Kreslení se souměrností: mandaly, tapetové vzory, omalovánky",
         "stav": "vyvoj",
         "tagy": ["mandala", "symetrie", "souměrnost", "kaleidoskop", "vzor", "tapetový vzor", "kachličky", "omalovánka", "antistres", "ornament", "kreslení", "PDF", "SVG"]
+      },
+      {
+        "soubor": "obsah/malovany_les.html",
+        "nazev": "🌳 Malovaný les – generátor obrazů",
+        "popis": "Obrazy lesa ze seedu: stromy, zvířata, vitráž, mozaika, denní doba",
+        "stav": "vyvoj",
+        "tagy": ["obraz", "polární záře", "jezero", "mlýn", "vodopád", "medvěd", "vitráž", "mozaika", "linoryt", "denní doba", "jednorožec", "levandule", "palmy", "halloween", "generátor obrazů", "malba", "seed", "generativní umění", "živý obraz", "čtyři roční období", "zvířata", "jelen", "liška", "hory", "les", "stromy", "krajina", "cesta", "rozcestí", "potok", "mlha", "podzim", "olejomalba", "akvarel", "impasto", "pointilismus", "akryl", "plátno", "triptych", "tapeta na plochu", "plakát", "dekorace", "tisk", "PDF"]
       }
     ]
   },
@@ -2341,6 +2378,41 @@ const KATALOG_SEKCE = [
         "tagy": ["přání", "pop-up", "vyskakovací přání", "3D přání", "kirigami", "narozeniny", "Vánoce", "Valentýn", "svatba", "dárek", "skládání papíru", "vystřihovánka", "plotr", "PDF", "SVG", "DXF"]
       },
       {
+        "soubor": "obsah/kvetomluva.html",
+        "nazev": "💐 Řeč květin",
+        "popis": "Kytice, která něco říká a příjemci se rozvine z poupat",
+        "stav": "vyvoj",
+        "tagy": ["květomluva", "řeč květin", "kytice", "květiny", "růže", "význam květin", "herbář", "láska", "vyznání", "omluva", "poděkování", "vzkaz", "přání", "přáníčko", "Valentýn", "narozeniny", "svatba", "výročí", "dárek", "květinářství", "tisk", "3D"]
+      },
+      {
+        "soubor": "obsah/nocni_vlak.html",
+        "nazev": "🌙 Noční vlak",
+        "popis": "Noční jízda k moři ve starém kupé a lidé, kteří přistoupí cestou",
+        "stav": "vyvoj",
+        "tagy": ["vlak", "noc", "kupé", "příběh", "vyprávění", "cesta", "železnice", "průvodčí", "jízdenka", "maják", "moře", "hvězdy", "usínání", "relaxace", "zvuky vlaku", "déšť", "dopis sobě", "vzkaz do budoucna", "krajina", "nespavost"]
+      },
+      {
+        "soubor": "obsah/ohnostroj.html",
+        "nazev": "🎆 Ohňostroj na míru",
+        "popis": "Ohňostroj na hudbu se vzkazem z hvězd, pošle se jako odkaz",
+        "stav": "vyvoj",
+        "tagy": ["ohňostroj", "Silvestr", "Nový rok", "novoroční přání", "půlnoc", "odpočet", "rakety", "petardy", "pyrotechnika", "vzkaz", "přání", "narozeniny", "oslava", "svatba", "láska", "hudba", "Praha", "video", "simulátor", "3D"]
+      },
+      {
+        "soubor": "obsah/posta_po_mori.html",
+        "nazev": "🌊 Pošta po moři",
+        "popis": "Vzkaz v láhvi, který poplave po skutečných mořských proudech",
+        "stav": "vyvoj",
+        "tagy": ["moře", "oceán", "láhev", "vzkaz v láhvi", "dopis", "mořské proudy", "Golfský proud", "glóbus", "mapa světa", "zeměpis", "plavba", "lodní deník", "pláž", "kachničky", "příběhy", "vzkaz", "přání", "odkaz", "simulátor", "relaxace", "3D"]
+      },
+      {
+        "soubor": "obsah/snezitko.html",
+        "nazev": "🔮 Sněžítko",
+        "popis": "Zatřeste, natáhněte klíček a zespodu najdete vzkaz",
+        "stav": "vyvoj",
+        "tagy": ["sněžítko", "sněhová koule", "skleněná koule", "těžítko", "sníh", "zima", "Vánoce", "dárek", "vzkaz", "přání", "odkaz", "hrací strojek", "melodie", "miniatura", "vesnice", "maják", "hrad", "vláček", "3D", "3D tisk", "STL", "sklenice", "relaxace"]
+      },
+      {
         "soubor": "obsah/vlocky.html",
         "nazev": "❄️ Vločky a řetězy z papíru",
         "popis": "Vystřihovánky ze skládaného papíru: vločky a řetězy figurek",
@@ -2381,6 +2453,47 @@ const KATALOG_SEKCE = [
         "popis": "Bludiště, spojovačky, osmisměrky, počítání a psaní podle věku",
         "stav": "vyvoj",
         "tagy": ["pracovní list", "předškolák", "škola", "děti", "grafomotorika", "bludiště", "spojovačka", "osmisměrka", "počítání", "násobilka", "psaní písmen", "vybarvování", "učitel", "tisk", "PDF"]
+      }
+    ]
+  },
+  {
+    "nazev": "🧶 Ruční práce & řemesla",
+    "skupina": "tvorba",
+    "polozky": [
+      {
+        "soubor": "obsah/brasnarstvi.html",
+        "nazev": "👝 Brašnářská dílna",
+        "popis": "Střihy z kůže na míru, šablony 1 : 1 a postup s obrázky",
+        "stav": "vyvoj",
+        "tagy": ["kůže", "brašnářství", "střih", "šablona", "peněženka", "pouzdro na karty", "opasek", "pouzdro na nůž", "pouzdro na nářadí", "obal na sešit", "klíčenka", "taška", "pouzdro na telefon", "pouzdro na brýle", "řemínek k hodinkám", "popruh", "obojek", "vodítko", "zápisník", "pytlík", "monogram", "vady kůže", "kalkulace ceny", "sedlářský steh", "děrovací vidličky", "šití", "k tisku", "laser", "SVG", "DXF"]
+      },
+      {
+        "soubor": "obsah/karetky.html",
+        "nazev": "🧵 Tkaní na karetkách",
+        "popis": "Navrhne tkanici, ukáže líc i rub a vede tkaním řádek po řádku",
+        "stav": "vyvoj",
+        "tagy": ["tkaní", "karetky", "karetkování", "destičky", "tkanice", "pás", "popruh", "stuha", "osnova", "útek", "navlečení", "S Z", "dvojvazba", "lomený kepr", "nápis", "Oseberg", "vikingové", "středověk", "příze", "vzor", "ruční práce", "obrázek na vzor", "fotka", "kosočtverce", "beraní roh", "kıvrım", "předčítání", "zkrut", "tisk", "pdf", "svg", "tdd"]
+      },
+      {
+        "soubor": "obsah/patchwork.html",
+        "nazev": "🛏️ Patchwork",
+        "popis": "Navrhne deku, rozepíše řezání látek a kroky šití, vytiskne šablony",
+        "stav": "vyvoj",
+        "tagy": ["patchwork", "deka", "přehoz", "quilt", "quiltování", "sešívaná deka", "blok", "záplaty", "látka", "bavlna", "šití", "švadlena", "přídavek na šev", "metráž", "plán řezání", "řezací kolečko", "srubový blok", "šití přes papír", "prošívání", "quilting", "deka z fotky", "medailon", "zbytky látek", "Drážďanský talíř", "Opilcova cesta", "paper piecing", "lem", "okraj", "polštář", "ruční práce", "šablony", "tisk", "pdf", "svg"]
+      },
+      {
+        "soubor": "obsah/mramorovani.html",
+        "nazev": "🌊 Mramorování papíru",
+        "popis": "Barvy na hladině, hřebeny, nápisy: předsádky, sady archů, video, tisk",
+        "stav": "vyvoj",
+        "tagy": ["mramorování", "mramorovaný papír", "ebru", "suminagaši", "předsádka", "vazba knihy", "obálka", "nonpareil", "paví oka", "hřeben", "vzor", "textura", "bezešvá dlaždice", "kreslení", "generátor", "pero", "k tisku", "PNG", "PDF", "návod", "nápis", "knižní štítek", "sada papírů", "video vzniku"]
+      },
+      {
+        "soubor": "obsah/mydla_svicky.html",
+        "nazev": "🧼 Mýdla a svíčky",
+        "popis": "Bezpečný výpočet louhu na mýdlo, dávky na svíčky, deník a etikety",
+        "stav": "vyvoj",
+        "tagy": ["mýdlo", "domácí mýdlo", "louh", "hydroxid sodný", "NaOH", "KOH", "zmýdelnění", "přetučnění", "tekuté mýdlo", "svíčky", "vosk", "knot", "parafín", "sójový vosk", "včelí vosk", "vůně", "recept", "deník", "etiketa", "první pomoc", "sklad surovin", "cena mýdla", "zásobní roztok", "zrání mýdla", "vrstvené svíčky", "zkouška hoření", "porovnání receptů"]
       }
     ]
   },
@@ -2582,6 +2695,13 @@ const KATALOG_SEKCE = [
         "popis": "Hrajte na klavír myší, dotykem nebo klávesnicí",
         "stav": "beta",
         "tagy": ["klavír", "klávesy", "hudba", "tóny", "nástroj"]
+      },
+      {
+        "soubor": "obsah/hraci_strojek.html",
+        "nazev": "🎶 Hrací strojek",
+        "popis": "Děrný pásek, klika a zvonivé melodie, pásek i k vytištění 1:1",
+        "stav": "vyvoj",
+        "tagy": ["hrací strojek", "hrací skříňka", "děrný pásek", "děrná páska", "flašinet", "klika", "melodie", "skládání hudby", "koledy", "vltava", "midi", "wav", "noty", "vzkaz", "přání", "dárek", "tisk", "plotr", "laser", "3d"]
       },
       {
         "soubor": "obsah/tuner.html",
@@ -2832,6 +2952,13 @@ const KATALOG_SEKCE = [
         "tagy": ["hračky", "kostky", "stavebnice", "kuličková dráha", "puzzle", "lupenková pila", "zvířátka", "tahací hračka", "učící věž", "dětský nábytek", "EN 71-1", "ergonomie", "stabilita", "šablona 1:1", "PDF", "DXF", "STL", "3D"]
       },
       {
+        "soubor": "obsah/drevene_prevody.html",
+        "nazev": "⚙️ Dřevěné mlýnské převody",
+        "popis": "Palečné kolo a cévník ze dřeva: 3D model a výkresy na stavbu",
+        "stav": "vyvoj",
+        "tagy": ["převod", "mlýn", "vodní mlýn", "větrný mlýn", "palečné kolo", "cévník", "palce", "cévy", "loukotě", "ozubené kolo", "dřevěná kola", "sekerník", "stoupa", "žentour", "kolíkové kolo", "výkres", "kusovník", "šablona 1:1", "truhlářství", "PDF", "DXF", "STL", "3D"]
+      },
+      {
         "soubor": "obsah/rostouci_zidle.html",
         "nazev": "🪑 Rostoucí židle",
         "popis": "Dětská židle s přestavitelným sedákem, roste s dítětem",
@@ -2859,6 +2986,27 @@ const KATALOG_SEKCE = [
         "stav": "beta",
         "jen_cs": true,
         "tagy": ["kalkulace", "nabídka", "cenová nabídka", "truhlář", "zakázka", "ceník", "prořez", "hranování", "kování", "režie", "marže", "DPH", "varianty", "plán vs. skutečnost", "kusovník", "PDF"]
+      },
+      {
+        "soubor": "obsah/hodinovy_stroj.html",
+        "nazev": "🕰️ Hodinový stroj",
+        "popis": "Kyvadlové hodiny ze dřeva: krok, soukolí, živý chod a šablony 1 : 1",
+        "stav": "vyvoj",
+        "tagy": ["hodiny", "kyvadlo", "kyvadlové hodiny", "dřevěné hodiny", "krok", "kotva", "Graham", "ozubená kola", "pastorek", "převody", "závaží", "číselník", "šablony", "DXF", "laser", "CNC", "lupínková pila", "překližka", "skříň hodin", "nekonečný provaz", "Huygens", "nářezový plán", "seřízení hodin", "deník chodu"]
+      },
+      {
+        "soubor": "obsah/reproboxy.html",
+        "nazev": "🔊 Reproboxy na míru",
+        "popis": "Uzavřená, bassreflex, zářič i propust: návrhář, výhybka, výkresy",
+        "stav": "vyvoj",
+        "tagy": ["reproduktor", "reprobedna", "ozvučnice", "bedna", "bassreflex", "subwoofer", "Thiele-Small", "nátrubek", "výhybka", "basy", "audio", "zvuk", "stavba beden", "přířezy", "DXF", "pasivní zářič", "pásmová propust", "isobarik", "FRD", "ZMA", "ekvalizér", "akustika místnosti"]
+      },
+      {
+        "soubor": "obsah/mechanicke_hracky.html",
+        "nazev": "🎠 Mechanické hračky na kliku",
+        "popis": "Navrhne hračku s vačkami a pohyblivými figurkami i šablony 1 : 1",
+        "stav": "vyvoj",
+        "tagy": ["hračka", "automat", "vačka", "klika", "figurky", "překližka", "laser", "šablona", "DXF", "STL", "3D tisk", "kolotoč", "lupínková pilka"]
       }
     ]
   },
@@ -2869,9 +3017,23 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/pudorys.html",
         "nazev": "🏠 Půdorys a rozvody",
-        "popis": "Nakreslí půdorys s kótami, rozvody, vybavením a 3D náhledem",
+        "popis": "Půdorys s okruhy, topením, kontrolou návrhu, pohledy na stěny a 3D",
         "stav": "beta",
-        "tagy": ["půdorys", "dispozice", "patro", "místnost", "stěny", "okna", "dveře", "kóty", "rozvody", "voda", "elektro", "kanalizace", "plyn", "topení", "zásuvky", "dxf", "3d", "výkaz", "plocha m2", "stavba", "rekonstrukce"]
+        "tagy": ["půdorys", "dispozice", "patro", "místnost", "stěny", "okna", "dveře", "kóty", "rozvody", "voda", "elektro", "kanalizace", "plyn", "topení", "zásuvky", "dxf", "3d", "výkaz", "plocha m2", "stavba", "rekonstrukce", "elektrické okruhy", "jistič", "rozvaděč", "jednopólové schéma", "instalační zóny", "pohled na stěnu", "tepelné ztráty", "radiátor", "šablona bytu", "procházka 3d", "sada výkresů"]
+      },
+      {
+        "soubor": "obsah/projde.html",
+        "nazev": "🛋️ Projde to? – stěhování nábytku",
+        "popis": "Projde pohovka dveřmi, rohem nebo schodištěm? A jak s ní točit",
+        "stav": "vyvoj",
+        "tagy": ["stěhování", "nábytek", "pohovka", "gauč", "sedačka", "skříň", "lednice", "postel", "dveře", "chodba", "roh", "schodiště", "výtah", "auto", "rozměry", "vejde se", "vynést", "3d"]
+      },
+      {
+        "soubor": "obsah/slunce_v_byte.html",
+        "nazev": "☀️ Slunce v bytě",
+        "popis": "Kdy a kam svítí slunce do pokoje, i se stínem domů naproti",
+        "stav": "vyvoj",
+        "tagy": ["slunce", "oslunění", "proslunění", "byt", "pokoj", "okno", "světlo", "stín", "orientace bytu", "světové strany", "prohlídka bytu", "koupě bytu", "markýza", "lodžie", "balkon", "kytky", "monitor", "slunovrat", "ČSN EN 17037", "3d"]
       },
       {
         "soubor": "obsah/wooden_shed_3d.html",
@@ -2974,6 +3136,13 @@ const KATALOG_SEKCE = [
         "popis": "Navrhne šablony na tažení štukových říms a lišt, pokosnice a měrky",
         "stav": "beta",
         "tagy": ["štuk", "římsa", "šablona", "tažení", "lišta", "profil", "sádra", "omítka", "kordon", "šambrána", "rozeta", "fabion", "ogee", "pokos", "restaurování", "šablona 1:1", "DXF", "3D tisk", "STL", "3MF", "generátor"]
+      },
+      {
+        "soubor": "obsah/obklady.html",
+        "nazev": "🟦 Kladečský plán obkladů a dlažby",
+        "popis": "Rozkreslí dlaždice v celé místnosti i ve 3D, sepíše řezy a nákup",
+        "stav": "vyvoj",
+        "tagy": ["obklady", "dlažba", "dlaždice", "kladečský plán", "spárořez", "koupelna", "kuchyň", "obkladač", "spára", "dořez", "odřezky", "stromeček", "vazba", "diagonála", "šestihran", "lepidlo", "spárovačka", "rezerva", "cena", "výkres", "tisk", "pdf", "svg", "dxf", "3d", "listela", "mozaika", "sokl", "lišty", "hydroizolace", "dilatace", "řezání na stavbě", "sprchový kout"]
       }
     ]
   },
@@ -3218,6 +3387,13 @@ const KATALOG_SEKCE = [
         "popis": "Tvarujte krajinu a sledujte, jak po ní teče voda a tvoří vodopády",
         "stav": "beta",
         "tagy": ["voda", "vodopád", "tekutina", "proudění", "fyzika", "simulace", "částice", "SPH", "kaskáda", "přehrada", "řeka", "pískoviště", "výuka"]
+      },
+      {
+        "soubor": "obsah/mosty.html",
+        "nazev": "🌉 Mostní dílna",
+        "popis": "Příhradové mosty: výuka statiky, zkouška vozidlem, úkoly a výzva dne",
+        "stav": "vyvoj",
+        "tagy": ["most", "příhrada", "statika", "nosník", "vzpěr", "tah a tlak", "stavebnice", "inženýr", "hra", "rozpočet", "Pratt", "Warren", "průhyb", "oblouk", "lana", "výuka", "styčníková metoda", "průsečná metoda", "příčinková čára", "frekvence", "optimalizace", "vítr", "výzva dne"]
       }
     ]
   },
@@ -4693,6 +4869,13 @@ const KATALOG_SEKCE = [
         "popis": "Zahraj si proti počítači, který umí číst tvé zvyky",
         "stav": "beta",
         "tagy": ["kámen nůžky papír", "hra", "náhoda"]
+      },
+      {
+        "soubor": "obsah/stare_deskovky.html",
+        "nazev": "🏺 Staré deskové hry",
+        "popis": "Mlýn, vrhcáby a hnefatafl proti počítači i ve dvou, s výukou a úlohami",
+        "stav": "vyvoj",
+        "tagy": ["mlýn", "vrhcáby", "backgammon", "hnefatafl", "tafl", "tablut", "brandubh", "vikingové", "deskovka", "desková hra", "strategie", "logická hra", "kostky", "zdvojovací krychle", "král", "proti počítači", "pro dva", "historie", "středověk", "pravidla", "tisk", "malý mlýn", "Lasker", "morabaraba", "nackgammon", "hyper-backgammon", "tawlbwrdd", "úlohy", "výuka", "rozbor partie", "krychle"]
       }
     ]
   },
@@ -5260,6 +5443,13 @@ const KATALOG_SEKCE = [
         "popis": "Odhad doby od smrti podle teploty těla a posmrtných změn",
         "stav": "vyvoj",
         "tagy": ["soudní lékařství", "Henssge", "nomogram", "posmrtné skvrny", "ztuhlost"]
+      },
+      {
+        "soubor": "obsah/otisky_prstu.html",
+        "nazev": "☝️ Otisky prstů – trenažér",
+        "popis": "Kurz čtení otisků: vzory, markanty, jizvy a porovnání stopy",
+        "stav": "vyvoj",
+        "tagy": ["otisky prstů", "daktyloskopie", "papilární linie", "markanty", "smyčka", "oblouk", "závit", "delta", "jádro", "vidlice", "stopa", "porovnání", "shoda", "vyloučení", "kriminalistika", "forenzní", "trenažér", "cvičení", "výuka", "cvičný list", "kurz", "ACE-V", "slepé ověření", "karta deseti otisků", "daktyloskopická karta", "jizva", "protokol", "tisk", "pdf"]
       }
     ]
   },
@@ -5696,9 +5886,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/Heritage.html",
         "nazev": "🌳 Heritage – genealogická aplikace",
-        "popis": "Správa osob a rodinných vztahů s importem GEDCOM",
+        "popis": "Rodokmen jako strom, motýl i vějíř, kontrola údajů, GEDCOM a tisk",
         "stav": "beta",
-        "tagy": ["rodokmen", "genealogie", "předkové", "rodina", "strom", "gedcom", "příbuznost", "matrika", "bratranec", "rodinný strom", "export"]
+        "tagy": ["rodokmen", "genealogie", "předkové", "rodina", "strom", "gedcom", "příbuznost", "matrika", "bratranec", "rodinný strom", "export", "vějíř předků", "výročí", "pdf"]
       },
       {
         "soubor": "obsah/gene_map.html",
@@ -5741,6 +5931,21 @@ const KATALOG_SEKCE = [
         "popis": "Přepis matrik psaných kurentem, převod dat a nácvik písma",
         "stav": "vyvoj",
         "tagy": ["kurent", "kurrent", "švabach", "staré písmo", "matrika", "genealogie", "paleografie", "čtení rukopisu", "přepis", "transkripce", "sken", "německé písmo", "latina", "slovníček", "zkratky", "jména", "nemoci", "povolání", "staré míry", "převod data", "svátky", "Velikonoce", "juliánský kalendář", "římské číslice", "chronogram", "šablony zápisů", "cvičení", "psaní stylusem", "převodník", "tisk"]
+      },
+      {
+        "soubor": "obsah/erby.html",
+        "nazev": "🛡️ Erbovní dílna",
+        "popis": "Skládání erbu s českým i anglickým popisem, prapor, pečeť a album",
+        "stav": "vyvoj",
+        "tagy": ["erb", "znak", "heraldika", "blason", "štít", "tinktury", "šrafování", "lev", "orlice", "lilie", "kříž", "klenot", "přilba", "přikryvadla", "heslo", "polcení", "čtvrcení", "rodový erb", "znak obce", "pečeť", "razítko", "rytina", "generátor erbů", "SVG", "tisk", "genealogie", "štítonoši", "koruna", "řád", "aliance", "alianční znak", "prapor", "korouhev", "turnajský límec", "album erbů", "vlastní figura", "anglický blason"]
+      },
+      {
+        "soubor": "obsah/matriky.html",
+        "nazev": "⛪ Průvodce matrikami",
+        "popis": "Kam pro matriky, jak číst zápisy a deník pátrání po předcích",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["matrika", "matriky", "genealogie", "rodokmen", "předkové", "archiv", "SOA", "farnost", "křestní zápis", "narození", "oddací", "úmrtí", "rodný list", "matriční úřad", "ochranné lhůty", "latina", "němčina", "kurent", "slovníček", "povolání", "příčiny smrti", "církevní svátky", "převod data", "Velikonoce", "7bris", "citace", "deník pátrání", "GEDCOM", "sčítání lidu", "pozemkové knihy", "gruntovní knihy", "vojenské matriky", "přepis zápisu", "vývod předků", "trénink čtení", "žádost archivu", "plná moc", "badatelna"]
       }
     ]
   },
@@ -6075,6 +6280,13 @@ const KATALOG_SEKCE = [
           "statistiky",
           "github"
         ]
+      },
+      {
+        "soubor": "obsah/hora.html",
+        "nazev": "⛰️ Pod jednou horou",
+        "popis": "Celý web jako hora: sekce jsou síně, stránky komory, hloubka je čas",
+        "stav": "vyvoj",
+        "tagy": ["hora", "trpaslíci", "historie webu", "mapa webu", "letopis", "kronika", "kovář", "průvodce", "náhodná stránka", "časová osa", "statistiky", "plakát", "hornictví", "důl", "reliéf", "3D tisk"]
       },
       {
         "soubor": "obsah/contact_page.html",

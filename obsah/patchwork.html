@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛏️ Patchwork</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../meze.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="papir2d/vystup.js" defer></script>
+<script src="papir2d/archy.js" defer></script>
+<script src="patchwork/bloky.js" defer></script>
+<script src="patchwork/rezani.js" defer></script>
+<script src="patchwork/jadro.js" defer></script>
+<script src="patchwork/vykres.js" defer></script>
+<script src="patchwork/prosivani.js" defer></script>
+<script src="patchwork/fotodeka.js" defer></script>
+<script src="patchwork/ukazky.js" defer></script>
+<script src="patchwork/editor.js" defer></script>
+<script src="patchwork/ui.js" defer></script>
+<style>
+*{box-sizing:border-box}
+html{height:100%}
+body{box-sizing:border-box;background:var(--bg-deep);color:var(--text);font-family:var(--font);margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none !important}
+h2,h3,p{margin:0}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.cip:focus-visible,.karta:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.nebezpeci{color:var(--danger)}
+@media (max-width:1340px){.lista h1 .dlouhy{display:none}}
+@media (max-width:1180px){.lista .txt{display:none}}
+@media (max-width:700px){.lista .skup-nazev{display:none}.lista h1 .dlouhy{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+.nabidka .prep::before{content:'';display:inline-block;width:1em;color:var(--accent);font-weight:700;flex:none}
+.nabidka .prep[aria-pressed="true"]{background:none;border-color:transparent}
+.nabidka .prep[aria-pressed="true"]::before{content:'✓'}
+
+.cip{background:var(--bg-control);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:3px 11px;font-size:.82rem;font-family:inherit;cursor:pointer;white-space:nowrap;flex:none}
+.cip:hover{background:var(--bg-hover)}
+.cip[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.cip .var{color:var(--warn);margin-left:4px}
+
+.pohledy{display:flex;gap:5px;padding:5px 10px;background:var(--bg-panel);border-bottom:1px solid var(--border);overflow-x:auto;flex:none;scrollbar-width:thin}
+.prac{flex:1;min-height:0;display:grid;grid-template-columns:312px minmax(0,1fr) 316px}
+.prac.siroke{grid-template-columns:minmax(0,1fr) 316px}
+.prac.siroke .levy{display:none}
+.panel{background:var(--bg-panel);overflow:auto;min-height:0;padding:8px 10px 40px}
+.levy{border-right:1px solid var(--border)} .pravy{border-left:1px solid var(--border)}
+.platno{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg-deep)}
+.platno svg#plan{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.platno svg#plan:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ukazatel{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:4px 6px;max-width:calc(100% - 60px);pointer-events:none}
+.ukazatel span{background:color-mix(in srgb,var(--bg-panel) 90%,transparent);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:.78rem;font-variant-numeric:tabular-nums}
+.ukazatel .spatne{color:var(--warn);border-color:var(--warn)}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.zoom .tl{width:32px;height:32px;padding:0;font-size:1rem}
+details.sk{border-bottom:1px solid var(--border)}
+details.sk>summary{cursor:pointer;font-size:.88rem;font-weight:600;padding:8px 2px;list-style-position:inside}
+details.sk>.vn{padding:0 2px 12px}
+label{display:block;font-size:.76rem;color:var(--text-muted);margin:7px 0 2px}
+input,select{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:5px 7px;font-size:.86rem;font-family:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=color]{padding:2px;height:30px;cursor:pointer}
+input[type=checkbox]{width:auto;accent-color:var(--accent);flex:none;margin:2px 0 0}
+label.chk{display:flex;gap:7px;color:var(--text);font-size:.84rem;margin:8px 0 2px;cursor:pointer;line-height:1.35}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px;align-items:end}
+.tlacitka{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pozn{font-size:.76rem;color:var(--text-faint);line-height:1.45;margin-top:6px}
+.zalozky{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:-2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.zalozky button{background:none;border:0;border-bottom:2px solid transparent;color:var(--text-muted);padding:7px 8px;cursor:pointer;font-size:.84rem;font-family:inherit;white-space:nowrap}
+.zalozky button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi div{background:var(--bg-input);border:1px solid var(--border);border-radius:6px;padding:6px 9px}
+.kpi b{display:block;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.73rem;color:var(--text-muted)}
+.kpi .spatne b{color:var(--warn)}
+h3.nad{font-size:.84rem;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+td,th{padding:4px 3px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--text-faint);font-weight:500;font-size:.74rem}
+tr.souc td{font-weight:700;border-bottom:0}
+.nalez{display:flex;gap:8px;font-size:.84rem;line-height:1.45;padding:7px 9px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;margin-bottom:6px;background:var(--bg-input)}
+.nalez.var{border-left-color:var(--warn)} .nalez.chyba{border-left-color:var(--danger)} .nalez.ok{border-left-color:var(--ok)}
+dialog.okno{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0;width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog.okno[open]{display:flex;flex-direction:column}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+.okno .hlava{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg-panel)}
+.okno .hlava h2{font-size:1.02rem;flex:1}
+.okno .telo{padding:12px 14px 18px;overflow:auto;font-size:.88rem;line-height:1.55}
+.okno .telo p{margin:0 0 9px} .okno .telo ul{margin:0 0 10px;padding-left:20px} .okno .telo h3{font-size:.92rem;margin:14px 0 4px}
+.okno kbd{font-family:inherit;font-size:.78rem;border:1px solid var(--border-strong);border-radius:4px;padding:0 5px;background:var(--bg-control)}
+.okno a{color:var(--accent)}
+.mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.volba{background:var(--bg-control);border:1px solid var(--border);border-radius:8px;padding:6px;color:var(--text);font-family:inherit;cursor:pointer;text-align:left;font-size:.8rem;min-width:0;line-height:1.4}
+.volba:hover{border-color:var(--accent)}
+.volba svg{display:block;width:100%;height:104px;background:var(--bg-deep);border-radius:5px;margin-bottom:5px}
+.volba b{display:block;font-size:.86rem} .volba small{color:var(--text-muted)}
+.volba.akt{border-color:var(--accent);background:var(--accent-soft)}
+.volba .tlacitka{margin-top:4px}
+
+/* látky a bloky */
+.vz{width:26px;height:26px;border-radius:5px;border:1px solid var(--border-strong);padding:0;overflow:hidden;cursor:pointer;background:var(--bg-input);flex:none;display:inline-block;vertical-align:middle}
+.vz svg{display:block;width:100%;height:100%}
+.vz:hover{border-color:var(--accent)} .vz:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.vz.plus{color:var(--text-muted);font-size:1rem;line-height:1;background:none;border-style:dashed}
+span.vz{cursor:default}
+.role{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.8rem;color:var(--text-muted)} .role>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere} .role .sm{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:190px}
+.kblok{border:1px solid var(--border);border-radius:8px;padding:7px;margin-top:6px;background:var(--bg-input)}
+.kblok .hor{display:flex;gap:9px;align-items:flex-start} .kblok .hor svg{width:66px;height:66px;flex:none;border-radius:4px} .kblok b{font-size:.88rem} .kblok small{color:var(--text-faint);display:block;font-size:.76rem}
+.kblok .tlacitka{margin-top:5px} .kblok .tl,.latka .tl{font-size:.78rem;padding:3px 7px}
+.latka{border:1px solid var(--border);border-radius:8px;margin-top:5px;background:var(--bg-input)} .latka>summary{display:flex;align-items:center;gap:8px;padding:5px 8px;cursor:pointer;font-size:.86rem;list-style:none} .latka>summary::-webkit-details-marker{display:none} .latka>summary .jm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .latka>summary small{color:var(--text-faint)} .latka .det{padding:0 8px 9px}
+.velikosti{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px} .velikosti .cip{padding:2px 8px;font-size:.78rem}
+.radekpole{display:flex;align-items:flex-end;gap:6px} .radekpole>div{flex:1;min-width:0} .radekpole .vz{width:30px;height:30px}
+#nabLatka{min-width:230px} #nabLatka .mrizl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:4px 6px} #nabLatka .vz{width:34px;height:34px} #nabLatka .vz.akt{outline:2px solid var(--accent);outline-offset:1px}
+.palety{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:5px;margin-top:6px} .paleta{background:var(--bg-control);border:1px solid var(--border);border-radius:6px;padding:4px;cursor:pointer;color:var(--text);font:inherit;font-size:.76rem;text-align:left} .paleta:hover{border-color:var(--accent)} .paleta i{display:flex;height:16px;border-radius:3px;overflow:hidden;margin-bottom:3px} .paleta i u{flex:1}
+.lbloku{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;box-shadow:var(--shadow);padding:5px 8px;width:max-content;max-width:calc(100% - 16px);font-size:.84rem} .lbloku b{padding:0 4px}
+/* stránkové pohledy */
+.stranka{overflow:auto;height:100%;padding:12px 16px 50px} .stranka>.sir{max-width:1080px;margin:0 auto}
+.filtr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:10px} .filtr input[type=search]{width:210px}
+.kniha{display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));gap:9px}
+.kniha .volba svg{height:auto;aspect-ratio:1;background:none} .kniha .volba{position:relative} .kniha .znak{position:absolute;right:9px;top:9px;background:var(--accent);color:var(--on-accent,#fff);border-radius:10px;font-size:.7rem;padding:1px 7px;font-weight:600}
+h2.nadp{font-size:1.04rem;margin:18px 0 7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap} h2.nadp:first-child{margin-top:2px} h2.nadp small{font-weight:400;color:var(--text-muted);font-size:.8rem;margin-left:auto}
+.list{background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:12px}
+.plan-l{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start} .plan-l .kr{max-height:560px;overflow:auto;border:1px solid var(--border);border-radius:5px;background:#fff} .plan-l .kr svg{display:block;width:100%;height:auto}
+.list td,.list th{text-align:left} .list td.c,.list th.c{text-align:right;white-space:nowrap} .list tr.hot td{color:var(--text-faint);text-decoration:line-through} .list tr.hot td:first-child{text-decoration:none}
+.list input[type=checkbox]{width:17px;height:17px;margin:0;vertical-align:middle}
+.rozpis{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start} .rozpis>svg{width:100%;height:auto;background:#fff;border-radius:5px}
+.kroky{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:9px;margin-top:10px} .krok{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--bg-input);font-size:.83rem;line-height:1.4} .krok svg{display:block;width:100%;height:112px;margin:5px 0} .krok.hot{opacity:.62} .krok label{margin:0;display:flex;gap:7px;align-items:center;color:var(--text);font-size:.88rem;font-weight:600;cursor:pointer} .krok small{color:var(--text-muted);display:block}
+ol.postup{margin:6px 0 0;padding:0;list-style:none} ol.postup li{padding:5px 0;border-bottom:1px solid var(--border);font-size:.88rem;line-height:1.5} ol.postup label{display:flex;gap:9px;color:var(--text);font-size:inherit;margin:0;cursor:pointer} ol.postup li.hot span{color:var(--text-faint);text-decoration:line-through}
+.archy{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px} .archy>div{background:#fff;border:1px solid var(--border);border-radius:3px;box-shadow:var(--shadow)} .archy svg{display:block;width:100%;height:auto}
+.dva{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px} .dva>svg{width:100%;height:auto;border-radius:5px}
+/* prošívání, porovnání barev, deka z fotky */
+.vzory-pros{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))} .pros-l{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;margin-top:12px;align-items:start} .pros-n svg{display:block;width:100%;height:auto;max-height:74vh} .pros-l .list table td{padding:5px 3px}
+.volba.var{cursor:default} .volba.var>button{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer} .volba.var i{display:flex;height:9px;border-radius:3px;overflow:hidden;margin-top:4px} .volba.var i u{flex:1} #dlgVarianty,#dlgFoto{width:min(1020px,calc(100vw - 16px))} #varianty .volba svg{height:190px}
+#nabBlok{min-width:230px} #nabBlok .mrizl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:0 6px 4px} #nabBlok .vz{width:34px;height:34px} #nabBlok .vz.akt{outline:2px solid var(--accent);outline-offset:1px}
+.fo{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px} #foNahled svg{display:block;width:100%;height:auto;max-height:calc(100dvh - 210px)} #foPuv{max-width:100%;max-height:170px;border-radius:5px;display:block} .fo input[type=range]{padding:0}
+@media (max-width:760px){.pros-l,.fo{grid-template-columns:minmax(0,1fr)}}
+/* editor */
+#dlgEditor{width:min(980px,calc(100vw - 16px))} .ed{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px} #edPlatno{width:100%;height:auto;max-height:calc(100dvh - 190px);touch-action:none;user-select:none;-webkit-user-select:none;background:#fff;border-radius:6px;cursor:crosshair;display:block} .edrole{display:flex;gap:6px;align-items:center;margin-top:4px} .edrole button.b{width:30px;height:30px;border-radius:6px;border:2px solid var(--border-strong);cursor:pointer;flex:none} .edrole button.b[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+@media (max-width:760px){.ed,.dva,.rozpis,.plan-l{grid-template-columns:minmax(0,1fr)}.rozpis>svg,.dva>svg{max-width:240px}.stranka{padding:10px 8px 30px}.filtr input[type=search]{width:100%}#edPlatno{max-height:62dvh}}
+@media (max-width:1000px){.prac.siroke .platno{height:auto;overflow:visible}.stranka{overflow:visible;height:auto}}
+@media (max-width:1000px){
+  body{height:auto;min-height:100dvh;overflow:auto;display:block}
+  .lista{position:sticky;top:0;z-index:30}
+  .prac{display:flex;flex-direction:column}
+  .platno{height:56vh;height:56dvh;min-height:300px;border-bottom:1px solid var(--border)}
+  .platno{order:0}.pravy{order:1;border-left:0;border-bottom:1px solid var(--border);padding-bottom:12px}.levy{order:2;border-right:0}
+  .panel{overflow:visible}
+}
+@media (min-width:700px) and (max-width:1000px){.kpi{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:1000px){.lista .tl{padding:7px 9px}}
+</style>
+</head>
+<body>
+<header class="lista zalomit" id="lista">
+  <div class="skup skup-projekt"><h1>🛏️ Patchwork</h1></div>
+  <div class="skup" role="group" aria-label="Projekt"><span class="skup-nazev" aria-hidden="true">Projekt</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabProjekt" title="Nový, moje projekty, ukázky, soubor">📁<span class="txt"> Projekt</span> ▾</button>
+    <button class="tl" data-prikaz="zpet" id="tlZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+    <button class="tl" data-prikaz="znovu" id="tlZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Návrh"><span class="skup-nazev" aria-hidden="true">Návrh</span><div class="skup-tl">
+    <button class="tl" data-prikaz="knihovna" title="Vybrat další blok z knihovny">🧩<span class="txt"> Přidat blok</span></button>
+    <button class="tl" data-prikaz="editor" title="Nakreslit vlastní blok">✏️<span class="txt"> Vlastní blok</span></button>
+    <button class="tl" data-nabidka="nabNahoda" title="Zamíchat látky, otočení nebo celou deku">🎲<span class="txt"> Náhodně</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Výstup"><span class="skup-nazev" aria-hidden="true">Výstup</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabZobrazit" title="Co se kreslí v náhledu">👁<span class="txt"> Zobrazit</span> ▾</button>
+    <button class="tl" data-prikaz="tisk" title="Tisk a PDF (Ctrl+P)">🖨️<span class="txt"> Tisk a PDF</span></button>
+    <button class="tl" data-nabidka="nabVystup" title="Obrázek a tabulka">⬇️<span class="txt"> Uložit</span> ▾</button>
+  </div></div>
+  <span class="vpravo"><button class="tl" data-prikaz="napoveda" title="Nápověda (F1)" aria-label="Nápověda">❓</button></span>
+</header>
+
+<div id="nabProjekt" class="nabidka" hidden>
+  <button class="tl" data-prikaz="novy">📄 Nový projekt a ukázky…</button>
+  <button class="tl" data-prikaz="fotodeka">🖼 Deka z fotky…</button>
+  <button class="tl" data-prikaz="moje">🗂 Moje projekty…</button>
+  <button class="tl" data-prikaz="prejmenovat">✎ Přejmenovat projekt…</button>
+  <button class="tl" data-prikaz="kopie">⧉ Uložit jako kopii</button>
+  <hr>
+  <button class="tl" data-prikaz="json">💾 Uložit do souboru (JSON) <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="otevrit">📂 Otevřít soubor… <kbd>Ctrl+O</kbd></button>
+</div>
+<div id="nabNahoda" class="nabidka" hidden>
+  <button class="tl" data-prikaz="n-latky">🎨 Zamíchat látky ve směsích</button>
+  <button class="tl" data-prikaz="n-otoceni">⟳ Náhodně otočit bloky</button>
+  <button class="tl" data-prikaz="n-paleta">🌈 Jiné barvy</button>
+  <button class="tl" data-prikaz="varianty">🎨 Porovnat barvy vedle sebe…</button>
+  <hr>
+  <button class="tl" data-prikaz="n-deka">🎲 Celá náhodná deka <kbd>N</kbd></button>
+</div>
+<div id="nabZobrazit" class="nabidka" hidden>
+  <button class="tl prep" data-prikaz="z-svy" aria-pressed="true">Švy</button>
+  <button class="tl prep" data-prikaz="z-vzory" aria-pressed="true">Vzory látek</button>
+  <button class="tl prep" data-prikaz="z-koty" aria-pressed="true">Rozměry</button>
+  <button class="tl prep" data-prikaz="z-sede" aria-pressed="false">Jen světlost (černobíle)</button>
+  <button class="tl prep" data-prikaz="z-prosiv" aria-pressed="false">Prošívání</button>
+  <hr>
+  <button class="tl" data-prikaz="prizpusobit">⛶ Přizpůsobit náhled <kbd>0</kbd></button>
+</div>
+<div id="nabVystup" class="nabidka" hidden>
+  <button class="tl" data-prikaz="png">🖼 Obrázek deky PNG</button>
+  <button class="tl" data-prikaz="svg">⬇️ Obrázek deky SVG</button>
+  <button class="tl" data-prikaz="csv">📊 Nákup a řezání (CSV)</button>
+</div>
+<div id="nabLatka" class="nabidka" hidden></div>
+<div id="nabBlok" class="nabidka" hidden></div>
+
+<div class="pohledy" id="pohledy" role="tablist" aria-label="Pohledy">
+  <button class="cip" role="tab" data-pohled="deka">🛏️ Deka</button><button class="cip" role="tab" data-pohled="bloky">🧩 Bloky</button><button class="cip" role="tab" data-pohled="rezani">✂️ Řezání</button><button class="cip" role="tab" data-pohled="siti">🧵 Šití</button><button class="cip" role="tab" data-pohled="sablony">📐 Šablony</button><button class="cip" role="tab" data-pohled="prosivani">🪡 Prošívání</button>
+</div>
+
+<div class="prac" id="prac">
+  <aside class="panel levy" aria-label="Zadání">
+    <details class="sk" open data-sk="bloky"><summary>🧩 Bloky v dece</summary><div class="vn" id="lBloky"></div></details>
+    <details class="sk" open data-sk="rozl"><summary>▦ Rozložení</summary><div class="vn" id="lRozl"></div></details>
+    <details class="sk" data-sk="latky" open><summary>🎨 Látky</summary><div class="vn" id="lLatky"></div></details>
+    <details class="sk" data-sk="prouzky" open><summary>╋ Proužky mezi bloky</summary><div class="vn" id="lProuzky"></div></details>
+    <details class="sk" data-sk="okraje" open><summary>▣ Okraje, lem a zadní díl</summary><div class="vn" id="lOkraje"></div></details>
+  </aside>
+  <main class="platno" id="platno">
+    <div id="vDeka" style="height:100%">
+      <svg id="plan" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="application" aria-label="Náhled deky, klepnutím se vybírá blok" data-i18n="ne"></svg>
+      <div class="ukazatel" id="ukazatel"></div>
+      <div class="zoom"><button class="tl" data-prikaz="plus" title="Přiblížit" aria-label="Přiblížit">+</button><button class="tl" data-prikaz="minus" title="Oddálit" aria-label="Oddálit">−</button><button class="tl" data-prikaz="prizpusobit" title="Přizpůsobit náhled (0)" aria-label="Přizpůsobit náhled">⛶</button></div>
+      <div class="lbloku" id="lbloku" hidden></div>
+    </div>
+    <div id="vStranka" class="stranka" hidden><div class="sir" id="obsahStranky"></div></div>
+  </main>
+  <aside class="panel pravy" aria-label="Výsledky">
+    <div class="zalozky" role="tablist" id="zalozky"><button role="tab" data-zal="souhrn">Souhrn</button><button role="tab" data-zal="nakup">Nákup</button><button role="tab" data-zal="kontrola">Kontrola</button></div>
+    <div id="vysledky"></div>
+  </aside>
+</div>
+<svg id="defsLatky" width="0" height="0" style="position:absolute" aria-hidden="true" data-i18n="ne"></svg>
+
+<dialog class="okno" id="dlgNovy" aria-label="Nový projekt"><div class="hlava"><h2>📄 Nový projekt a ukázky</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo"><p>Dosavadní projekt zůstane v Moje projekty.</p><div class="tlacitka" style="margin:0 0 10px"><button class="tl" data-prikaz="fotodeka">🖼 Deka z fotky…</button></div><div class="mriz" id="ukazky"></div></div></dialog>
+<dialog class="okno" id="dlgMoje" aria-label="Moje projekty"><div class="hlava"><h2>🗂 Moje projekty</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo"><p>Projekty jsou uložené jen v tomto prohlížeči. Zálohu do souboru najdete v nabídce Projekt.</p><div class="mriz" id="moje"></div></div></dialog>
+<dialog class="okno" id="dlgBlok" aria-label="Blok"><div class="hlava"><h2 id="blokNadpis"></h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo" id="blokTelo"></div></dialog>
+<dialog class="okno" id="dlgVarianty" aria-label="Porovnat barvy"><div class="hlava"><h2>🎨 Porovnat barvy</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo"><p>Klepnutím se barvy použijí na deku. Látky z fotky si barvu nechají.</p><div id="varianty"></div></div></dialog>
+<dialog class="okno" id="dlgFoto" aria-label="Deka z fotky"><div class="hlava"><h2>🖼 Deka z fotky</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Obrázek se rozloží na čtverce a každý dostane nejbližší látku. Fotka zůstane v tomto prohlížeči, do projektu se neukládá.</p>
+  <div class="tlacitka" style="margin:0 0 12px"><button class="tl hlavni-tl" id="foVyber">📂 Vybrat obrázek</button></div>
+  <div class="fo" id="foObsah" hidden><div>
+    <canvas id="foPuv" width="10" height="10" role="img" aria-label="Vybraný obrázek"></canvas>
+    <div class="m2"><div><label for="foSl">Polí na šířku</label><input id="foSl" type="number" min="6" max="40" value="24"></div><div><label for="foD">Strana pole <span id="foDj" data-i18n="ne">cm</span></label><input id="foD" type="number" min="1" max="30" step="0.5" value="5"></div></div>
+    <div class="m2"><div><label for="foLatky">Látky</label><select id="foLatky"><option value="foto">podle obrázku</option><option value="moje">jen ty z projektu</option></select></div><div><label for="foBarev">Nejvýš látek</label><input id="foBarev" type="number" min="2" max="20" value="8"></div></div>
+    <label class="chk"><input type="checkbox" id="foPul"> <span>I půlené čtverce, hrany budou hladší</span></label>
+    <div class="m2"><div><label for="foHlad">Osamocená pole</label><select id="foHlad"><option value="0">nechat</option><option value="1" selected>srovnat</option><option value="2">srovnat víc</option></select></div><div><label for="foPomer">Tvar deky</label><select id="foPomer"><option value="foto">jako obrázek</option><option value="1">čtverec</option><option value="0.75">3 : 4 na výšku</option><option value="1.3333">4 : 3 na šířku</option></select></div></div>
+    <div id="foPosunR" hidden><label for="foPosun">Posun výřezu</label><input id="foPosun" type="range" min="0" max="100" value="50"></div>
+    <label for="foJas">Jas</label><input id="foJas" type="range" min="-60" max="60" value="0"><label for="foKon">Kontrast</label><input id="foKon" type="range" min="-60" max="100" value="0">
+  </div><div><div id="foNahled" data-i18n="ne"></div><p class="pozn" id="foInfo"></p><div class="tlacitka"><button class="tl hlavni-tl" id="foOk" disabled>Udělat z toho deku</button></div></div></div>
+</div></dialog>
+<dialog class="okno" id="dlgEditor" aria-label="Vlastní blok"><div class="hlava"><h2>✏️ Vlastní blok</h2><button class="tl" data-ed="zpet" id="edZpet" title="Zpět" aria-label="Zpět">↶</button><button class="tl" data-ed="znovu" id="edZnovu" title="Znovu" aria-label="Znovu">↷</button><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo"><div class="ed">
+  <div><svg id="edPlatno" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Kreslení bloku" data-i18n="ne"></svg><p class="pozn" id="edRada"></p></div>
+  <div>
+    <label for="edNazev">Název</label><input id="edNazev" type="text" maxlength="60">
+    <div class="tlacitka" role="group" aria-label="Nástroj"><button class="tl" data-edn="rez">✂️ Řezat</button><button class="tl" data-edn="barva">🎨 Barvit</button><button class="tl" data-edn="spoj">🔗 Spojit</button></div>
+    <div class="m2"><div><label for="edN">Mřížka</label><select id="edN"></select></div><div><label for="edSym">Opakovat</label><select id="edSym"><option value="ne">jen jednou</option><option value="otoc">otočit 4×</option><option value="zrcadlo">zrcadlit do stran</option><option value="vse">otočit i zrcadlit</option></select></div></div>
+    <h3 class="nad">Látky bloku</h3><div id="edRole"></div>
+    <h3 class="nad">Jak vypadá vedle sebe</h3><svg id="edNahled" style="width:100%;max-width:210px;height:auto;border-radius:5px" data-i18n="ne"></svg>
+    <div id="edInfo" style="margin-top:10px"></div>
+    <div class="tlacitka"><button class="tl hlavni-tl" data-ed="hotovo">Uložit a dát do deky</button><button class="tl" data-ed="smazat">Začít znovu</button></div>
+  </div>
+</div></div></dialog>
+<dialog class="okno" id="dlgTisk" aria-label="Tisk a PDF"><div class="hlava"><h2>🖨️ Tisk a PDF</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="m2"><div><label for="tFormat">Papír</label><select id="tFormat"><option>A4</option><option>A3</option><option>Letter</option></select></div><div><label for="tBlok">Šablony pro blok</label><select id="tBlok"></select></div></div>
+  <div class="m2"><label class="chk"><input type="checkbox" id="tPrehled" checked> <span>Přehled a nákup</span></label><label class="chk"><input type="checkbox" id="tRezani" checked> <span>Plán řezání</span></label><label class="chk"><input type="checkbox" id="tSiti" checked> <span>Postup šití</span></label><label class="chk"><input type="checkbox" id="tSablony"> <span>Šablony dílů 1:1</span></label><label class="chk"><input type="checkbox" id="tPapir"> <span>Předlohy pro šití přes papír 1:1</span></label><label class="chk"><input type="checkbox" id="tPros"> <span>Předloha prošívání 1:1</span></label></div>
+  <p class="pozn" id="tPocet"></p>
+  <p class="pozn">Šablony a předlohy tiskněte na 100 %, bez přizpůsobení stránce. Úsečka dole musí měřit přesně 50 mm, kontrolní čtverec 50 × 50 mm.</p>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="tTisk">🖨️ Vytisknout</button><button class="tl" id="tPdf">⬇️ PDF</button></div>
+  <div id="tNahled" class="archy" style="margin-top:12px" data-i18n="ne"></div>
+</div></dialog>
+<dialog class="okno" id="dlgNapoveda" aria-label="Nápověda"><div class="hlava"><h2>❓ Patchwork</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Navrhněte deku z tradičních nebo vlastních bloků. Stránka spočítá látky, rozkreslí řezání a vypíše pořadí šití.</p>
+  <h3>Postup</h3>
+  <ul>
+    <li>V ukázkách nebo v knihovně vyberte blok. Vlevo nastavte velikost, počet a látky.</li>
+    <li>Klepnutím na čtvereček vyměníte látku. Tlačítkem + přidáte další a látky se v dece budou střídat.</li>
+    <li>Klepnutím na blok v náhledu ho otočíte, vyměníte nebo prohodíte s jiným.</li>
+    <li>V záložce Řezání je plán pro každou látku, v záložce Šití kroky. Hotové si odškrtávejte.</li>
+    <li>Jinou látku než jednobarevnou nahrajete jako fotku. Zůstane jen v tomto prohlížeči.</li>
+  </ul>
+  <h3>Rozměry</h3>
+  <ul>
+    <li>Velikost bloku je hotový rozměr v dece. Všechny rozměry v plánu řezání už mají přídavky na švy.</li>
+    <li>Přídavek je 0,75 cm, v palcích ¼″. Šijte ho všude stejně, jinak bloky nesednou. Nejdřív ušijte jeden blok a přeměřte ho.</li>
+    <li>Čtverce na trojúhelníky zaokrouhlujeme nahoru. Sešitý dílek proto zařízněte na rozměr z postupu.</li>
+    <li>Látku před řezáním vyperte a vyžehlete, bavlna se může srazit. Pak ji přeměřte a skutečnou šířku zadejte v záložce Nákup.</li>
+    <li>Metráž vychází ze skutečného plánu řezání, k němu je přičtená rezerva. U čtvrtek je počet kusů bez rezervy, jednu navíc si přidejte sami. Je to dobrý plán, ne nutně nejúspornější.</li>
+    <li>Úsporný plán skládá do jednoho pruhu různé díly. Jednoduché pruhy spotřebují víc látky, ale řežou se rychleji. Přepnete je v záložce Nákup.</li>
+    <li>U látky s proužkem nebo nápisy nastavte směr vzoru. Díly se pak na látce neotáčejí a látky je potřeba víc. U lemu se směr nehlídá.</li>
+    <li>Zbytky z domova napište k látce, třeba 30 × 40; 2× 25 × 60. Od nákupu se odečte jen to, co se z nich opravdu nařeže.</li>
+  </ul>
+  <h3>Bloky s oblouky</h3>
+  <p>Opilcova cesta, Drážďanský talíř nebo vějíř se řežou podle šablon ze záložky Šablony. Krátké čárky na přídavku obou dílů patří k sobě, v těch místech díly sešpendlete. Talíř se sešije z klínů a našije na celý čtverec. V editoru se bloky s oblouky dají jen přebarvit.</p>
+  <h3>Medailon</h3>
+  <p>V Rozložení zvolte medailon. Kolem velkého středu přidávejte kola z bloků a hladké pásy. Pás před kolem z bloků si šířku trochu upraví, aby na něj navázal celý počet bloků.</p>
+  <h3>Deka z fotky</h3>
+  <p>Najdete ji v nabídce Projekt. Nejlépe vyjdou jednoduché obrázky s velkými plochami. V malém počtu polí jemné rysy, například obličej, poznat nebudou.</p>
+  <h3>Prošívání</h3>
+  <p>Vzor se opakuje po blocích a na jejich hranách navazuje. Předlohu jednoho opakování vytisknete v záložce Prošívání. Délka nitě je odhad.</p>
+  <h3>Šití přes papír</h3>
+  <p>Předloha je zrcadlově. Látka leží na nepotištěné straně, šije se po čáře na potištěné straně v pořadí čísel. Nahrubo nastříhaný kousek látky musí po přeložení zakrýt celé pole i přídavek. Papír se po sešití vytrhne.</p>
+  <h3>Názvy bloků</h3>
+  <p>U každého bloku je anglický název. České názvy jsou trojí: zavedené (používá je víc českých zdrojů nebo česká kniha), doložené jedním zdrojem a naše překlady. Poznáte to v podrobnostech bloku. Tentýž blok mívá i anglicky několik jmen.</p>
+  <h3>Odkud to je</h3>
+  <ul>
+    <li>Tvary bloků a tabulky řezů: <a href="https://wtcquilt.com/" target="_blank" rel="noopener">wtcquilt.com</a> a <a href="https://www.quilterscache.com/" target="_blank" rel="noopener">Quilter’s Cache</a>. S jejich nákresy jsme tvary porovnali.</li>
+    <li>Anglické názvy: <a href="https://www.nps.gov/home/planyourvisit/quilt-discovery-experience.htm" target="_blank" rel="noopener">Quilt Discovery Experience</a>, National Park Service.</li>
+    <li>České názvy a přídavek 0,75 cm: <a href="https://www.kunhutky.cz/patchwork/index.php?m=9&amp;m1=zakladovka/006" target="_blank" rel="noopener">Kunhůtky</a>, <a href="https://www.bargello.cz/" target="_blank" rel="noopener">Bargello</a>, <a href="https://www.bellus-gallery.com/bloky" target="_blank" rel="noopener">Bellus Gallery</a> a <a href="http://cz.doczz.net/doc/401058/obsah---albatros-media" target="_blank" rel="noopener">obsah knihy o patchworku</a> z vydavatelství Albatros Media.</li>
+    <li>Bloky s oblouky a jejich šití: <a href="https://fieldguidetoquilts.com/" target="_blank" rel="noopener">A Field Guide to Quilts</a> (nákresy z knih Ruth Finleyové a Carrie Hallové), <a href="https://www.quiltlab.co/quilt-blocks/drunkards-path" target="_blank" rel="noopener">QuiltLab</a>, <a href="https://www.thefabrichut.com/blogs/news/drunkards-path-quilt" target="_blank" rel="noopener">The Fabric Hut</a> a <a href="https://www.patchwork-na-nachodsku.eu/rozpisy/" target="_blank" rel="noopener">Patchwork na Náchodsku</a>.</li>
+    <li>Vyrovnávací pás medailonu: <a href="https://www.quiltingdaily.com/how-to-calculate-coping-border-widths-and-lengths/" target="_blank" rel="noopener">Quilting Daily</a>. Spotřeba nitě: <a href="https://www.coats.com/en-us/info-hub/thread-consumption-guide/" target="_blank" rel="noopener">Coats</a>.</li>
+    <li>Rozložení srubu (stavba stodoly, rovné brázdy, blesk): <a href="https://www.internationalquiltmuseum.org/exhibition/design-dynamics-log-cabin-quilts" target="_blank" rel="noopener">International Quilt Museum</a>.</li>
+  </ul>
+  <p>Ověřeno 30. prosince 2026.</p>
+  <h3>Klávesy</h3>
+  <p>Šipky vybírají blok, <kbd>R</kbd> ho otočí, <kbd>B</kbd> vymění za další, <kbd>Del</kbd> vrátí podle pravidla. <kbd>N</kbd> náhodná deka, <kbd>0</kbd> přizpůsobit náhled, <kbd>1</kbd> až <kbd>6</kbd> pohledy, <kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd> zpět a znovu. Kolečko přibližuje, tažení posouvá.</p>
+  <h3>Souvisí</h3>
+  <p><a href="strihy.html">Střihy</a>, <a href="vzory_z_obrazku.html">Vzory z obrázku</a>, <a href="rezny_plan.html">Řezný plán</a>.</p>
+</div></dialog>
+<input type="file" id="soubor" accept=".json,application/json" hidden>
+<input type="file" id="foto" accept="image/*" hidden>
+<input type="file" id="fotoDeka" accept="image/*" hidden>
+</body>
+</html>

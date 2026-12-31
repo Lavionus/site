@@ -78,7 +78,7 @@ export function vytvorDomy({svet,mesto,data,Q,poz,volnoOd}){
     stiny:new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'attribute vec4 aU;varying vec4 u;void main(){u=aU;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 u;void main(){vec2 d=(1.-abs(u.xy))*u.zw;float a=smoothstep(0.,.22,d.x)*smoothstep(0.,.22,d.y);gl_FragColor=vec4(vec3(0.),a*.62);}'})};
   // ---------- plány ----------
   const plany=new Map(),stredy=data.budovy.map(([d,,,z,,,K])=>{if(z||d>3)return null;let x=0,y=0,a=1e9,b=-1e9,e=1e9,f=-1e9;const l=K[0],n=l.length/2|0;let px=0,py=0;for(let i=0;i<l.length;i+=2){px+=l[i];py+=l[i+1];a=min(a,px);b=max(b,px);e=min(e,py);f=max(f,py)}return {x:(a+b)/20,z:(e+f)/20,r:hypot(b-a,f-e)/20,n}});
-  const volno=(x,z)=>{const q={x,z};mesto.vytlac(q);return hypot(q.x-x,q.z-z)<.05&&!mesto.vDome(x,z)&&mesto.smiVen(x,z)&&!(volnoOd&&volnoOd(x,z))};
+  const volno=(x,z)=>{const q={x,z};mesto.vytlac(q,.3,true);return hypot(q.x-x,q.z-z)<.05&&!mesto.vDome(x,z)&&mesto.smiVen(x,z)&&!(volnoOd&&volnoOd(x,z))};
   function plan(bi){if(plany.has(bi))return plany.get(bi);let D=planDomu(data,bi,{ZEM,mimo:mesto.vSkole});if(D){vyberVchody(D,volno);if(!D.vchody.length)D=null;else D.patraV=new Map()}plany.set(bi,D);return D}
   // ---------- vchody zvenku ----------
   const kv=new T.Group();kv.name='vchodyDomu';svet.add(kv);const gV=(()=>{const d=new Dily();d.box(2,3.1,.1,0x2b2925,0,1.5,.05).box(.12,2.5,.24,0x7f7a6e,-.98,1.25,.1).box(.12,2.5,.24,0x7f7a6e,.98,1.25,.1).box(2.1,.55,.2,0x8d887b,0,2.8,.09).box(.86,2.1,.05,0x5f4a34,-.44,1.13,.11).box(.86,2.1,.05,0x554331,.42,1.13,.09,-.12).box(.5,.7,.02,0x181a19,-.44,1.35,.14).box(.05,.3,.05,0x9a9d95,-.1,1.1,.16).box(2.5,.14,1.3,0x96917f,0,2.62,.62).box(2.3,.16,1.15,0x8a867b,0,.02,.55);return d.hotovo()})();
@@ -110,10 +110,12 @@ export function vytvorDomy({svet,mesto,data,Q,poz,volnoOd}){
   const dokonci=g=>{let r;while(!(r=g.next()).done);return r.value};
   const uSchodu=(a,b)=>D.patra>1&&D.mist.some(q=>q.typ==='schody'&&D.pristupne.has(q.id)&&a>q.a0-5&&a<q.a1+5&&b>q.b0-5&&b<q.b1+5);
   function ukaz(a,b){vidMistnosti(a,b);const s=uSchodu(a,b);for(const [i,P] of D.patraV)if(P.ko)P.ko.visible=i===n||s&&abs(i-n)===1}
+  function smaz(P,k,pr){const y0=D.y0+k*D.fh,krid=new Set(P.kridM||[]);P.ko.traverse(q=>{if(!q.isMesh||krid.has(q)||q.material!==m.kusy&&q.material!==m.stiny&&q.material!==m.sklo)return;const st=q.material===m.stiny,I=q.geometry.index,A=I.array,V=q.geometry.attributes.position.array;let zm=false;
+      for(const u of pr){const o=st?.12:.012,[a0,a1,b0,b1]=u.x,bb=q.geometry.boundingBox;if(bb&&(bb.min.x>a1+o||bb.max.x<a0-o||bb.min.z>b1+o||bb.max.z<b0-o))continue;for(let t=0;t<A.length;t+=3){const a=A[t]*3,b=A[t+1]*3,c=A[t+2]*3,x=(V[a]+V[b]+V[c])/3,z=(V[a+2]+V[b+2]+V[c+2])/3,y=(V[a+1]+V[b+1]+V[c+1])/3-y0;if(x>a0-o&&x<a1+o&&z>b0-o&&z<b1+o&&y>(st?-.1:.004)&&y<(u.h||1)+.45){A[t+1]=A[t+2]=A[t];zm=true}}}if(zm)I.needsUpdate=true})}
   function zavri(){if(!D)return;svet.remove(ko);ko.traverse(q=>q.geometry?.dispose());for(const P of D.patraV.values()){P.ko=null;P.kridM=null;P.poM=null}D=null;ko=null;fronta=null;vidKde=null;uDum.value=-9;api.zmena?.()}
   const api={
     get D(){return D},get n(){return n},get P(){return D?popis(n):null},plan,vchodU,plany,stredy,mat:m,NAZVY,
-    set zvlast(f){zvlast=f},set stavy(f){stavy=f},set poPatre(f){poPatre=f},zmena:null,
+    set zvlast(f){zvlast=f},set stavy(f){stavy=f},set poPatre(f){poPatre=f},get poPatre(){return poPatre},zmena:null,
     nastav(o){mV=o},
     // vstup do domu bi vchodem e nebo na místo {x,y,z}
     vejdi(bi,kde){const N=plan(bi);if(!N)return false;zavri();D=N;ko=new T.Group();ko.position.set(D.ox,0,D.oz);ko.rotation.y=-D.uhel;ko.name='vnitrek';svet.add(ko);ko.updateMatrixWorld(true);uDum.value=bi;
@@ -136,6 +138,8 @@ export function vytvorDomy({svet,mesto,data,Q,poz,volnoOd}){
     otevri(q,stav='dokoran'){const P=popis(n),r=q.stav==='zavrene';q.stav=stav;q.otevrene=true;P.prek=P.prek.filter(k=>k.dvere!==q);P.prekazky();P.sit=P.otvory=null;vidKde=null;api.otevreno?.(D,n,q,stav);if(r&&stav==='dokoran'){q.uhel=max(.02,q.uhel||0);q.cil=1.45;if(!(api.pohyb||=[]).includes(q))api.pohyb.push(q)}P.krid?.();api.zmena?.()},
     // přibít prkny (Přežití): průchod drží zavřený, dokud barikáda nepovolí
     zabedni(q){const P=popis(n);q.stav='zabedneno';q.uhel=0;q.otevrene=false;api.pohyb=(api.pohyb||[]).filter(w=>w!==q);if(!P.prek.some(k=>k.dvere===q))P.prek.push(prekDveri(q));P.prekazky();P.sit=P.otvory=null;vidKde=null;api.otevreno?.(D,n,q,'zabedneno');P.krid?.();api.zmena?.()},
+    // rozebraný nábytek (Přežití): zmizí z překážek i ze sítě patra; trojúhelníky uvnitř jeho obrysu se složí do bodu
+    odeberKus(k,ids){const P=popis(k),pr=P.kusy.filter(u=>ids.includes(u.id));if(!pr.length)return false;P.kusy=P.kusy.filter(u=>!pr.includes(u));P.prekazky();P.sit=null;if(P.ko)smaz(P,k,pr);api.zmena?.();return true},
     odbedni(q){q.stav='zavrene';q.uhel=0;api.otevreno?.(D,n,q,'zavrene');popis(n).krid?.();api.zmena?.()},
     // dveře, které jde přibouchnout: otevřené křídlo před hráčem, který nestojí mezi futry
     kZavreni(x,z,u){const [a,b]=D.mistni(x,z);let nej=null,mm=1.75;for(const q of popis(n).dvere){if(q.stav!=='dokoran'||!D.dosah(n).has(q.i)||q.t1-q.t0>1.3)continue;const s=(q.t0+q.t1)/2,[c,d]=q.osa==='a'?[s,q.v]:[q.v,s],e=hypot(c-a,d-b);if(e>=mm||abs(q.osa==='a'?b-q.v:a-q.v)<.42)continue;const [wx,wz]=D.svet(c,d);if((-sin(u)*(wx-x)-cos(u)*(wz-z))/e<.9)continue;mm=e;nej=q}return nej},

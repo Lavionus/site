@@ -192,9 +192,18 @@
   const VH = /\b100(vh|dvh|svh|lvh)\b/;
   const ROZMERY = ['height', 'min-height', 'max-height', 'top', 'bottom', 'inset'];
 
+  // Tělo vysoké přesně 100vh se tu zmenší samo, spodní okraj pro pruh už nepotřebuje (jinak by se
+  // výška pruhu odečetla dvakrát a nad pruhem zbyl prázdný proužek). Rozhoduje se v tomtéž pravidle,
+  // které výšku nastavuje, takže to platí i při přepnutí přes @media.
+  const TELO = /(^|[\s>])body([.:#[][^\s>+~]*)?$/;
+
   function zmensVCssPravidle(pravidlo) {
     const deklarace = pravidlo.style;
     if (deklarace) {
+      const vyska = deklarace.getPropertyValue('height');
+      if (vyska && pravidlo.selectorText && pravidlo.selectorText.split(',').some(c => TELO.test(c.trim()))) {
+        deklarace.setProperty('--podpis-okraj', VH.test(vyska) ? '0px' : 'var(--podpis-vyska)', deklarace.getPropertyPriority('height'));
+      }
       for (const vlastnost of ROZMERY) {
         const hodnota = deklarace.getPropertyValue(vlastnost);
         if (hodnota && VH.test(hodnota)) {
@@ -297,7 +306,7 @@
     const telo = document.body;
     const puvodni = getComputedStyle(telo).paddingBottom;
     if (getComputedStyle(telo).boxSizing !== 'border-box') telo.style.boxSizing = 'border-box';
-    telo.style.paddingBottom = `calc(${puvodni} + var(--podpis-vyska))`;
+    telo.style.paddingBottom = `calc(${puvodni} + var(--podpis-okraj, var(--podpis-vyska)))`;
 
     const podpis = document.createElement('div');
     podpis.id = ID;

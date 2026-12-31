@@ -7,6 +7,7 @@ import {vytvorZvuk} from './zvuk.js';
 import {vytvorSkok} from './skok.js';
 import {vytvorHru} from './hra/hra.js';
 import {nactiMesto,vytvorMesto,SKOLA} from './mesto/mesto.js';
+import {vytvorPtaky} from './mesto/ptaci.js';
 import {vytvorDomy} from './domy/vnitrek.js';
 import {VYSKA_TELA} from './domy/vybaveni.js';
 import {MISTA_MESTA,nazevMista,stanoviste} from './mesto/mista.js';
@@ -60,16 +61,21 @@ const lerp=(a,b,t)=>a+(b-a)*t,LL=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>lerp(x,b
 function nebe(v){let i=0;while(i<NEBE.length-2&&v>NEBE[i+1][0])i++;const a=NEBE[i],b=NEBE[i+1],t=min(1,max(0,(v-a[0])/(b[0]-a[0])));return a.slice(1).map((x,k)=>LL(x,b[k+1],t))}
 let hodina=typeof nast.hodina==='number'?nast.hodina:15.6, den={}, zmenaSvetla=true, stinZnovu=true, sondaZa=0;
 const obl={sl:{value:new T.Vector3},sj:{value:new T.Color},zen:{value:new T.Color},hor:{value:new T.Color},noc:{value:0},cas:{value:0},mesic:{value:new T.Vector3}};
-let hSvetla=-99;
+let hSvetla=-99,mrakSvetla=0;
+// počasí (jen Přežití): mrak a mlha 0–1, dest 0–1; blesk = krátké prosvětlení oblohy, mokro se vsakuje pomalu
+const poc={mrak:0,mlha:0,dest:0,krev:0},zaklB={zen:new T.Color,hor:new T.Color,okoli:new T.Color};let bleskJ=0,mokro=0;
 // lehce = v Přežití se čas hýbe pořád; světlo zavřené školy pak stačí přepočítat jednou za herní hodinu
 function nastavCas(h,lehce=false){
   hodina=h;const s=smerSlunce(h),v=Math.asin(s.y)/rad;let [I,c,z,o,n]=nebe(v),smer=s,noc=min(1,max(0,(-v-3)/8)),mesic=false;
   if(v<-1){mesic=true;smer=smerSlunce(15.4);I=.055*min(1,max(0,(-v-1)/7));c=[.62,.76,1]}
   else I*=min(1,max(0,(v+.6)/2));
+  if(poc.mrak>0){const k=poc.mrak*.93,lu=q=>.3*q[0]+.55*q[1]+.15*q[2],s=1-.36*poc.dest,L=(lu(z)*.5+lu(o)*.5)*s,N=lu(n)*(1-.22*poc.dest),t=(q,m,g)=>q.map((x,i)=>LL(x,m*g[i],k));z=t(z,L*.92,[.89,1,1.17]);o=t(o,L*1.06,[.91,1,1.13]);n=t(n,N,[.94,1,1.08]);I*=1-.97*poc.mrak}
+  // krvavá noc (Přežití): rudá obloha, rudé světlo měsíce
+  if(poc.krev>0&&mesic){const k=poc.krev,t=(q,m)=>q.map((x,i)=>LL(x,m[i],k));z=t(z,[.0125,.0022,.0019]);o=t(o,[.042,.0078,.0042]);n=t(n,[.0145,.0062,.0060]);c=t(c,[1,.36,.24]);I*=1+.5*k}
   den={smer,v,I,c,n,noc,mesic};slunce.color.setRGB(...c);slunce.intensity=I;slunce.position.copy(smer).multiplyScalar(DALKA).add(slunce.target.position);
   obl.sl.value.copy(s);obl.sj.value.setRGB(...(mesic?[1,.35,.12]:c)).multiplyScalar(mesic?.0:I);obl.zen.value.setRGB(...z);obl.hor.value.setRGB(...o);obl.noc.value=noc;obl.mesic.value.copy(smerSlunce(15.4));
   spolecne.okoli.value.setRGB(...n).multiplyScalar(.8);spolecne.zemLom.value.setRGB(...n).multiplyScalar(.13).add(new T.Color(...c).multiplyScalar(I*max(0,smer.y)*.028));
-  if(!lehce||abs(h-hSvetla)>1.2){zmenaSvetla=true;hSvetla=h}stinZnovu=true;const m=Math.round(h*60);$('#casText').textContent=`${m/60|0}:${String(m%60).padStart(2,'0')}`;$('#cas').value=m;
+  zaklB.zen.copy(obl.zen.value);zaklB.hor.copy(obl.hor.value);zaklB.okoli.copy(spolecne.okoli.value);if(!lehce||abs(h-hSvetla)>1.2||abs(poc.mrak-mrakSvetla)>.3){zmenaSvetla=true;hSvetla=h;mrakSvetla=poc.mrak}stinZnovu=true;const m=Math.round(h*60);$('#casText').textContent=`${m/60|0}:${String(m%60).padStart(2,'0')}`;$('#cas').value=m;
 }
 slunce.target.position.set(6,2.2,0);
 
@@ -110,7 +116,7 @@ function slozSvetlo(){
 }
 
 // ---------- stavba scény ----------
-const vse=[], hala=new Set();let mesto=null,domy=null,mestoData=null,post,sonda,sondaKam,voda,zrc,zrcKam,prachB,H,D,oblohaM;
+const vse=[], hala=new Set();let mesto=null,domy=null,ptaci=null,mestoData=null,post,sonda,sondaKam,voda,zrc,zrcKam,prachB,H,D,oblohaM;
 const geo=(P,N)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',N);return g};
 const f3=(jm)=>{const q=D.pole(jm+'.p');if(q instanceof Float32Array)return q;const n=q.length/4,P=new Float32Array(n*3);for(let i=0;i<n;i++){P[i*3]=q[i*4]*48/65535-12;P[i*3+1]=q[i*4+1]*48/65535-8;P[i*3+2]=q[i*4+2]*48/65535-16}return P};
 const nor=jm=>new T.BufferAttribute(D.pole(jm+'.n'),4,true);
@@ -164,22 +170,23 @@ function postav(tx){
    g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);
    const vn=H.trava.map(([x,y,z,ry,s])=>M.compose(v3(x,y-.01,z),Qq.setFromEuler(E.set(0,ry,0)),v3(s*1.2,s,s*1.2)).clone());
    {const q=pridej(new T.InstancedMesh(g,std({map:tx.travy,alphaTest:.4,side:T.DoubleSide,color:0xd8d2b8},{kyv:'trava',venku:okoli('.22'),propust:.4,uni:{jm:'tr'}}),vn.length));vn.forEach((m,i)=>q.setMatrixAt(i,m));q.computeBoundingSphere();q.customDepthMaterial=hloubkovy(tx.travy,'trava',false);hala.add(q)}}
-  mesto=vytvorMesto({r,svet,Q,tx,std,hloubkovy,okoli},mestoData);domy=vytvorDomy({svet,mesto,data:mesto.data,Q,poz});domy.nastav(mesto.materialKusy);domy.zmena=()=>{stinZnovu=true};
+  mesto=vytvorMesto({r,svet,Q,tx,std,hloubkovy,okoli},mestoData);domy=vytvorDomy({svet,mesto,data:mesto.data,Q,poz});domy.nastav(mesto.materialKusy);domy.zmena=()=>{stinZnovu=true};ptaci=vytvorPtaky({mesto,svet,Q,zvuk,hluk:(x,z)=>hra.preziti&&hra.boj?.nep.hluk(24,x,z)});
   // obloha
-  oblohaM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{...obl,sum1:spolecne.sum1},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',
-    fragmentShader:`varying vec3 d;uniform vec3 sl,sj,zen,hor,mesic;uniform float noc,cas;uniform sampler2D sum1;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+  oblohaM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{...obl,sum1:spolecne.sum1,mr:{value:0},ml:post.opar.hust,op:post.opar.mlha},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}',
+    fragmentShader:`varying vec3 d;uniform vec3 sl,sj,zen,hor,mesic,op;uniform float noc,cas,mr,ml;uniform sampler2D sum1;float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
       float mrak(vec2 q){return texture2D(sum1,q*.045+cas*.00035).g*.56+texture2D(sum1,q*.13-cas*.0005+.3).g*.25+texture2D(sum1,q*.41+.7).g*.12+texture2D(sum1,q*1.3).b*.07;}
       void main(){vec3 v=normalize(d);float y=max(v.y,0.),c=dot(v,sl);vec3 b=mix(hor,zen,pow(smoothstep(0.,.75,y),.55));{float k=.5+.5*c;b*=mix(vec3(.66,.90,1.20),vec3(1.),smoothstep(.25,.95,k));b=mix(b,hor*mix(vec3(.80,.96,1.20),sj/max(1e-3,max(sj.r,max(sj.g,sj.b)))*1.05+.12,k*k)*1.2,exp(-y*7.)*(.42+.35*max(0.,c)));}
       b+=sj*(.045*pow(max(c,0.),9.)+.16*pow(max(c,0.),120.)+42.*smoothstep(.99988,.99996,c));
       if(v.y>.012){ // vysoké řasy a pod nimi kupy: osvětlená strana ke slunci, spodek ve stínu
         vec2 qr=v.xz/(v.y+.10);float ci=smoothstep(.42,.85,texture2D(sum1,vec2(dot(qr,vec2(.8,.6))*.022,dot(qr,vec2(-.6,.8))*.10)+cas*.0002).g*.65+texture2D(sum1,qr*.21).r*.35)*smoothstep(.03,.35,v.y);
         b=mix(b,hor*.62+zen*.45+sj*(.030+.05*pow(max(0.,c),5.)),ci*.42);
-        vec2 q=v.xz/(v.y+.13)*.62;float n=mrak(q),m=smoothstep(.505,.60,n)*smoothstep(.012,.13,v.y);
+        vec2 q=v.xz/(v.y+.13)*.62;float n=mrak(q),m=smoothstep(.505-.42*mr,.60-.26*mr,n)*smoothstep(.012,.13,v.y);
         if(m>.004){vec2 ks=normalize(sl.xz-v.xz*.6+1e-3)*.16;float hu=smoothstep(.505,.74,n),sv=clamp(.5+(n-mrak(q+ks))*4.2,0.,1.)*mix(1.,.55,hu);
           vec3 lic=hor*.50+zen*.30+sj*(.052+.10*pow(max(0.,c),8.)),st=(hor*.34+zen*.42)*.86;b=mix(b,mix(st,lic,sv)+sj*.16*pow(max(0.,c),18.)*(1.-hu),m*.93);}
         float n0=m;if(noc>0.){vec3 g=floor(v*210.);float s=h3(g);b+=vec3(.9,.95,1.1)*step(.9975,s)*noc*(1.-n0)*.05*fract(s*913.)*smoothstep(.1,.4,v.y);}}
       float me=dot(v,mesic);b+=noc*(vec3(.75,.85,1.)*(.9*smoothstep(.99990,.99994,me)*(.7+.5*texture2D(sum1,v.xy*9.).g)+.012*pow(max(me,0.),300.)));
-      if(v.y<0.)b=mix(b,hor*.6,smoothstep(0.,-.1,v.y));gl_FragColor=vec4(b,1.);}`});
+      if(ml>0.)b=mix(b,op*mix(vec3(.72,.92,1.22),vec3(1.05,1.,.93),pow(.5+.5*c,1.5)),ml*(.12+.88*exp(-y*2.4)));
+      if(v.y<0.)b=mix(b,ml>.3?op:hor*.6,smoothstep(0.,-.1,v.y));gl_FragColor=vec4(b,1.);}`});
   const ob=new T.Mesh(new T.SphereGeometry(1,32,20),oblohaM);ob.frustumCulled=false;ob.renderOrder=7;svet.add(ob);hala.add(ob);
   // plovoucí listí
   {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,.12,-1,1,.05,-1,1,.12,1,-1,.03,1],3));g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,.31,0,.31,.31,0,.31],2));g.setAttribute('b',new T.InstancedBufferAttribute(new Float32Array(H.plov.map(p=>p[4])),1));g.setIndex([0,2,1,0,3,2]);
@@ -257,7 +264,7 @@ function volno(x,z){
 const MISTA={hala:[4.4,10.6,.53,-.10],bazen:[1.6,1.2,-.28,.06],voda:[-3.6,-2.6,-.62,.02],dira:[5.9,2.9,-2.98,.18],vez:[0,-8.6,PI,-.26],chodba:[10.1,8.4,.02,-.04],t101:[13.0,5.7,-2.35,-.10],t102:[13.1,-5.3,-1.05,-.20],klavir:[10.2,-9.6,.75,-.18]};
 function naMisto(j){prohl=null;strecha=null;domy.vyjdi();poloha=0;if(MISTA_MESTA[j]){naMistoVen(j);return}const [x,z,u,s]=MISTA[j];vez=j==='vez';poz.set(x,0,z);poz.y=vyska(x,z);uhel=cilU=u;sklon=cilS=s;rych.set(0,0,0);post?.hned()}
 const stisk=(...a)=>Number(a.some(k=>kl.has(k)));
-function povrchPod(){const x=poz.x,z=poz.z;if(domy.D){const m=domy.mistnostZ();return skok.plosina>0||/obyvak|loznice|trida|kabinet|hotelovy|kinosal|sal/.test(m?.typ)?'drevo':'beton'}if(strecha)return 'beton';if(!vSkole(x,z))return mesto.povrch(x,z);if(vez)return 'beton';const p=skok.plosina;if(p)return abs(p-.55)<.02?'beton':'drevo';if(x<8.2)return !sucho&&poz.y<H.hladina-.01?'voda':'beton';return x<12?'beton':'drevo'}
+function povrchPod(){const x=poz.x,z=poz.z;if(skok.naBloku)return stavbaU()?.povrch?.(x,z,poz.y)||'drevo';if(domy.D){const m=domy.mistnostZ();return skok.plosina>0||/obyvak|loznice|trida|kabinet|hotelovy|kinosal|sal/.test(m?.typ)?'drevo':'beton'}if(strecha)return 'beton';if(!vSkole(x,z))return mesto.povrch(x,z);if(vez)return 'beton';const p=skok.plosina;if(p)return abs(p-.55)<.02?'beton':'drevo';if(x<8.2)return !sucho&&poz.y<H.hladina-.01?'voda':'beton';return x<12?'beton':'drevo'}
 const CESTA_P=[[4.4,10.6,1.66,-.5,2.2,-4,15.6],[1.8,10.2,1.66,-3,1.2,-3,15.8],[0,7.2,.8,-.5,-.6,-4,16],[.3,3.4,.45,-3,.2,-6,16.2],[2.2,-1.2,-.2,-2,-1.6,-8,16.6],[-1.2,-2.2,-.5,2,1,-9,17],[2.6,2.5,.4,6.8,3,6.5,14.2],[0,7.4,.9,7,2.4,6.4,13.6],[2.4,10.3,1.66,7,1.6,5,13.2],[5.7,3.6,1.7,6.8,1,7.4,12.9],[6.3,.2,1.66,10,1.5,0,13],[9.9,.2,1.66,10,1.3,8,12],[9.9,3.8,1.62,11.9,1.4,6.2,10.8],[11.2,6,1.62,17,1.1,7.5,9.4],[13,6,1.62,18.5,1.2,3.5,8.8],[11.2,6,1.62,10,1.4,0,8.6],[9.9,.2,1.62,10.3,1.2,-8,8.8],[10.2,-5.8,1.6,14,1,-6,9.2],[12.9,-5.9,1.6,17.4,.2,-7.3,9.6]];
 function prohlidka(dt){
   prohl.t+=dt*.19;const n=CESTA_P.length,i=min(n-1,prohl.t|0),f=min(1,prohl.t-i);if(prohl.t>=n-1){prohl=null;return}
@@ -266,35 +273,45 @@ function prohlidka(dt){
 function krokVen(x,z){
   if(hra.preziti&&vSkole(x,z)){hra.ui.hlaska('Škola je zatlučená zevnitř. Tudy ne.',3);if(!vSkole(x,poz.z))poz.x=x;else if(!vSkole(poz.x,z))poz.z=z;return}
   if(strecha){const ok=(a,b)=>naStrese(strecha,a,b,.4);if(ok(x,poz.z))poz.x=x;if(ok(poz.x,z))poz.z=z;return}
-  const a=poz.x,b=poz.z;poz.x=x;poz.z=z;mesto.vytlac(poz);if(!mesto.smiVen(poz.x,poz.z)){poz.x=a;poz.z=b;hra.ui.hlaska(mesto.vodaV(x,z)<0?'Do vody ne. Bůhví, co leží na dně.':'Dál už jsou jen lesy zóny. Vrať se do města.',3)}
+  const a=poz.x,b=poz.z,sb=stavbaU();
+  if(sb&&(sb.blizko(a,b)||skok.ridi)){ // u postavených bloků po osách, ať se dá klouzat podél zdi a chodit po schodech
+    if(uvazl())sb.vytlac(poz,poz.y,.26,TELA_V[telo]);if(skok.smi(poz.x+x-a,poz.z))poz.x+=x-a;else rych.x*=.3;if(skok.smi(poz.x,poz.z+z-b))poz.z+=z-b;else rych.z*=.3;const e=poz.x,f=poz.z;mesto.vytlac(poz,.3,poz.y>.6);if((poz.x!==e||poz.z!==f)&&!skok.smi(poz.x,poz.z)&&!uvazl(e,f)){poz.x=a;poz.z=b}}
+  else{poz.x=x;poz.z=z;mesto.vytlac(poz)}
+  if(!mesto.smiVen(poz.x,poz.z)){poz.x=a;poz.z=b;hra.ui.hlaska(mesto.vodaV(x,z)<0?'Do vody ne. Bůhví, co leží na dně.':'Dál už jsou jen lesy zóny. Vrať se do města.',3)}
   else if(vSkole(poz.x,poz.z)&&!vSkole(a,b)&&!(poz.x>10&&poz.x<11.6&&poz.z<-11.8)){poz.x=a;poz.z=b}}
 // Postoj: 0 stoj, 1 dřep, 2 leh. telo = skutečný postoj, dokud nad hlavou není místo, zůstává nižší.
 const TELA_V=[VYSKA_TELA.stoj,VYSKA_TELA.drep,VYSKA_TELA.leh],TELA_O=[1.66,.95,.34];
-const kusyV=(x,z)=>{if(domy.D)return domy.kusy(x,z,TELA_V[telo]);const o=[];for(const p of H.prekazky)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])o.push(p[4]);return o};
-const skok=vytvorSkok({poz,rych,vyska,pod:podHaly,kusy:kusyV,uvnitr:(x,z)=>!strecha&&(!!domy.D||vSkole(x,z)),naVezi:()=>vez,slez(){vez=false},vDome:()=>!!domy.D,pristup:(x,z)=>!domy.D||domy.vidi(poz.x,poz.z,x,z),strop:(x,z)=>domy.D?domy.strop(x,z):0});
+const stavbaU=()=>domy.D||strecha?null:hra.preziti?.stavba||null,uvazl=(x=poz.x,z=poz.z)=>stavbaU().plochy(x,z,poz.y,TELA_V[telo]).some(t=>t===undefined),
+  // vejde se tělo v daném postoji pod strop nebo blok?
+  volnoTelo=t=>{if(domy.D)return domy.volnoTelo(TELA_V[t]);const sb=stavbaU();return !sb||!sb.blizko(poz.x,poz.z)||!sb.plochy(poz.x,poz.z,poz.y,TELA_V[t]).some(q=>q===undefined||q>poz.y+.26)};
+const kusyV=(x,z)=>{if(domy.D)return domy.kusy(x,z,TELA_V[telo]);const sb=stavbaU();if(sb&&sb.blizko(x,z))return sb.plochy(x,z,poz.y,TELA_V[telo]);const o=[];for(const p of H.prekazky)if(x>p[0]&&x<p[1]&&z>p[2]&&z<p[3])o.push(p[4]);return o};
+const skok=vytvorSkok({poz,rych,vyska,pod:podHaly,kusy:kusyV,uvnitr:(x,z)=>!strecha&&(!!domy.D||vSkole(x,z)||!!stavbaU()?.blizko(x,z)),venku:()=>!!stavbaU(),naVezi:()=>vez,slez(){vez=false},vDome:()=>!!domy.D,pristup:(x,z)=>!domy.D||domy.vidi(poz.x,poz.z,x,z),strop:(x,z)=>domy.D?domy.strop(x,z):stavbaU()?.strop(x,z,poz.y)||0});
 function postoj(p){if(p===poloha&&p)p=0;poloha=p}
 const smiDum=(x,z)=>abs(vyska(x,z)-poz.y)<=.27&&(domy.volnoTelo(TELA_V[telo],x,z)||!domy.volnoTelo(TELA_V[telo]));
 function krokDum(ex,ez){const D=domy.D,a=ex*D.c+ez*D.s,b=ez*D.c-ex*D.s,x0=poz.x,z0=poz.z;for(const [p,q] of [[a*D.c,a*D.s],[-b*D.s,b*D.c]])if(skok.ridi?skok.smi(poz.x+p,poz.z+q):smiDum(poz.x+p,poz.z+q)){poz.x+=p;poz.z+=q}
   if(domy.vytlac()&&!skok.ridi&&!domy.volnoTelo(TELA_V[telo])&&domy.volnoTelo(TELA_V[telo],x0,z0)){poz.x=x0;poz.z=z0}}
-let kulham=0,skokTxt='';
-function skoc(){if(!hraje||hra.blokuje())return;prohl=null;if(poloha===2){postoj(0);return}if(telo&&domy.D&&!domy.volnoTelo(TELA_V[0]))return;const voda=!skok.vzduch&&povrchPod()==='voda',v=skok.skoc(uhel,{voda});if(!v)return;poloha=0;
+let kulham=0,skokTxt='',krokZ=0;
+function skoc(){if(!hraje||hra.blokuje())return;prohl=null;if(poloha===2){postoj(0);return}if(telo&&!volnoTelo(0))return;const voda=!skok.vzduch&&povrchPod()==='voda',v=skok.skoc(uhel,{voda});if(!v)return;poloha=0;
   if(v==='vysoko')hra.ui.hlaska('Tady je stěna moc vysoká. Nahoru to půjde z mělčiny.',4);zvuk.odraz(povrchPod(),v==='leze');if(voda)cvak(poz.x,poz.z,2)}
-function dopadl(v){const p=povrchPod();zvuk.dopad(p,min(1,v/9));delkaKroku=0;if(p==='voda')for(const [a,b,s] of [[0,0,4],[.25,.1,2.5],[-.2,.2,2.5],[.05,-.28,2]])cvak(poz.x+a,poz.z+b,s*min(1.4,.4+v/7));
+function dopadl(v){hra.preziti?.pad(v);const p=povrchPod();zvuk.dopad(p,min(1,v/9));delkaKroku=0;if(p==='voda')for(const [a,b,s] of [[0,0,4],[.25,.1,2.5],[-.2,.2,2.5],[.05,-.28,2]])cvak(poz.x+a,poz.z+b,s*min(1.4,.4+v/7));
   if(v>9.4){kulham=6;hra.ui.hlaska('To bolelo. Chvíli budeš kulhat.',5)}}
 function krok(dt){
   const zmenaM=()=>{const m=domy.D?domy.NAZVY[domy.mistnostZ()?.typ]||domy.popisDomu():strecha||!vSkole(poz.x,poz.z)?jmenoMista():vez?'Skokanská věž':poz.x<8.1?(poz.y<-1?'Dno bazénu':'Plavecká hala'):poz.x<12.1?'Chodba':poz.z>0?'Třída 101':'Třída 102';if(m!==mistnost){mistnost=m;$('#mistnost').textContent=m}};
   if(prohl&&prohlidka(dt)){skok.nul();$('#skok').classList.remove('je');zmenaM();$('#akce').hidden=true;return}
   ovladac(dt);skok.presun();const stoji=hra.blokuje();if(stoji&&document.pointerLockElement)document.exitPointerLock();
-  const a=stoji?0:dx+pad.x+stisk('KeyD','ArrowRight')-stisk('KeyA','ArrowLeft'),b=stoji?0:dz+pad.y+stisk('KeyS','ArrowDown')-stisk('KeyW','ArrowUp'),d=max(1,hypot(a,b)),be=!telo&&(stisk('ShiftLeft','ShiftRight')||pad.beh)&&hra.smiBezet(),ma=(telo===2?.85:telo?1.25:be?(venku?6.2:4.6):venku?2.7:2.35)*(povrchPod()==='voda'?.6:1)*(kulham>0?.5:1);kulham-=dt;
+  const a=stoji?0:dx+pad.x+stisk('KeyD','ArrowRight')-stisk('KeyA','ArrowLeft'),b=stoji?0:dz+pad.y+stisk('KeyS','ArrowDown')-stisk('KeyW','ArrowUp'),d=max(1,hypot(a,b)),be=!telo&&(stisk('ShiftLeft','ShiftRight')||pad.beh)&&hra.smiBezet(),ma=(telo===2?.85:telo?1.25:be?(venku?6.2:4.6):venku?2.7:2.35)*(povrchPod()==='voda'?.6:1)*(kulham>0?.5:1)*hra.tempo();kulham-=dt;
   const cx=(a*cos(uhel)+b*sin(uhel))/d*ma,cz=(b*cos(uhel)-a*sin(uhel))/d*ma,t=skok.leze?0:skok.vzduch?(a||b?1-exp(-dt*2.2):0):1-exp(-dt*(a||b?9:12));rych.x+=(cx-rych.x)*t;rych.z+=(cz-rych.z)*t;
+  // žebřík: dopředu nahoru, s pohledem dolů nebo couváním dolů, jinak drží
+  {const zb=!vez&&stavbaU()?.zebrik(poz.x,poz.z,poz.y);if(zb&&!skok.leze&&!telo){const v=b<0?(sklon<-.45?-2:2):b>0?-2:0;if(v||poz.y>zb.dno+.05||skok.vzduch){skok.splhej(v>0&&poz.y>zb.vrch-.02?0:v);if(poz.y<zb.vrch-.05&&poz.y>zb.dno+.05){rych.x*=.55;rych.z*=.55}if(v&&(krokZ-=dt)<0){krokZ=.34;zvuk.krok('drevo',false,.7)}}}}
   const x0=poz.x,z0=poz.z,N=Math.ceil(hypot(rych.x,rych.z)*dt/.1)||1;for(let i=0;i<N;i++){const x=poz.x+rych.x*dt/N,z=poz.z+rych.z*dt/N;if(domy.D){krokDum(rych.x*dt/N,rych.z*dt/N);continue}if(strecha||!vSkole(poz.x,poz.z)){krokVen(x,z);continue}if(skok.ridi){skok.posun(rych.x*dt/N,rych.z*dt/N);continue}if(volno(x,poz.z))poz.x=x;else rych.x*=.3;if(volno(poz.x,z))poz.z=z;else rych.z*=.3}
-  telo=poloha>=telo||!domy.D?poloha:domy.volnoTelo(TELA_V[poloha])?poloha:poloha===0&&telo===2&&domy.volnoTelo(TELA_V[1])?1:telo;domy.krok(poz.x,poz.z);domy.animuj(dt);
+  telo=poloha>=telo||volnoTelo(poloha)?poloha:poloha===0&&telo===2&&volnoTelo(1)?1:telo;domy.krok(poz.x,poz.z);domy.animuj(dt);
   const v=hypot(poz.x-x0,poz.z-z0);if(!skok.vzduch&&!skok.leze){delkaKroku+=v;kym+=v}const narazil=skok.krok(dt);if(narazil>1.2)dopadl(narazil);
   if(delkaKroku>(be?1.05:telo===2?.6:.74)){delkaKroku=0;const p=povrchPod();zvuk.krok(p,be,[1,.45,.28][telo]);if(p==='voda')cvak(poz.x,poz.z,1.3)}
   const g=nast.hladce===false?1:1-exp(-dt*22);uhel+=(cilU-uhel)*g;sklon+=(cilS-sklon)*g;vyskaOci+=(TELA_O[telo]-vyskaOci)*(1-exp(-dt*(telo===2?6:9)));
   const sila=min(1,hypot(rych.x,rych.z)/2.4)*(nast.klid?0:1);kam.position.set(poz.x+cos(uhel)*sin(kym*4.25)*.012*sila,poz.y+vyskaOci+skok.oci*(nast.klid?.35:1)+abs(sin(kym*4.25))*.028*sila-.014*sila,poz.z-sin(uhel)*sin(kym*4.25)*.012*sila);kam.rotation.set(sklon,uhel,-sin(kym*4.25)*.0022*sila);
   zmenaM();const uV=!domy.D&&!vez&&abs(poz.x)<1.3&&poz.z<-8.9&&poz.z>-12&&poz.y>-.1||(!domy.D&&!vez&&abs(poz.x)<1.35&&poz.z<-9.2&&poz.y>-.1);const po=hra.popisek()||(!stoji&&!(vez||uV||strecha)&&dumAkce())||(!stoji&&(vez||uV||strecha)?strecha?'Sejít dolů':vez?'Slézt dolů':'Vylézt na věž':null);$('#akce').hidden=!po;if(po&&po!==popis)$('#akce span').textContent=popis=po;
   {const volny=!stoji&&!skok.vzduch&&!skok.leze,h=volny&&skok.hrana(uhel),s=volny&&!h?skok.sraz(uhel):0,t=h&&!h.vysoko?h.y-poz.y>.52?'Vylézt nahoru':'Vyskočit nahoru':s>.9?'Seskočit dolů':'';$('#skok').classList.toggle('je',!!t);if((t||'Skočit')!==skokTxt)$('#skok span').textContent=skokTxt=t||'Skočit'}
+  ptaci?.krok(dt,{x:poz.x,y:poz.y,z:poz.z,uhel,telo,rychlost:hypot(rych.x,rych.z),noc:den.v<-3,venku:venku&&!domy.D&&!strecha,rok:!!mesto.rok});
   hra.krok(dt,{drzi:kl.has('KeyE')||drziAkci||pad.akce,sviti,uroven:uroven(),rychlost:hypot(rych.x,rych.z),telo,beh:!!be});if(trhU||trhS){const k=1-exp(-dt*7);cilS-=trhS*k*.55;trhS-=trhS*k;trhU=0}}
 let trhU=0,trhS=0,zables=0,zar=null,jasB=1;
 let popis='',drziAkci=false;
@@ -305,7 +322,7 @@ function dumAkce(){ // co jde v domě nebo u domu použít; hledá se několikr�
   if(domy.D){const q=domy.dvereU(poz.x,poz.z,u);if(q&&q.stav==='zabedneno')dumCo={t:'Odtrhnout prkna',f:()=>hra.preziti?.odbedni({w:q})};
     else if(q&&q.stav==='zavrene')dumCo={t:'Otevřít dveře',f(){domy.otevri(q);zvuk.dvere();hra.hluk?.(6)}};
     else{const e=domy.vyjitU(poz.x,poz.z,u);if(e&&hra.preziti?.zabedneno(e))dumCo={t:'Odtrhnout prkna',f:()=>hra.preziti.odbedni({e})};else if(e)dumCo={t:'Vyjít ven',f:()=>vyjdiVen(e.ven,Math.atan2(-e.nx,-e.nz))};else{const o=sklon<.35&&telo<2&&domy.oknoU(poz.x,poz.z,u,true);if(o)dumCo={t:'Prolézt oknem ven',f:()=>vyjdiVen(o.ven,u,true)};else{const w=domy.kZavreni(poz.x,poz.z,u);if(w)dumCo={t:'Zavřít dveře',f(){if(hra.vPruchodu?.(w))return;domy.zavriDvere(w);zvuk.dvere();hra.hluk?.(5)}}}}}}
-  else if(!vSkole(poz.x,poz.z)){const v=domy.vchodU(poz.x,poz.z,u);if(v&&hra.preziti?.zavreno(v.D.bi,v.e))dumCo={t:'Zatlučeno zevnitř',f(){hra.ui.hlaska('Tenhle vchod drží tvoje prkna. Zkus okno v přízemí nebo jiný vchod.',4)}};else if(v)dumCo={t:'Vejít dovnitř',f:()=>vejdi(v.D,v.e)};else{const o=domy.oknoU(poz.x,poz.z,u,false);if(o)dumCo={t:'Prolézt oknem dovnitř',f:()=>vejdi(o.D,{dov:o.dov,okno:1})}}}
+  else if(!vSkole(poz.x,poz.z)){const v=domy.vchodU(poz.x,poz.z,u);if(v&&hra.preziti?.obchodZavreny(v.D.bi))dumCo={t:'Obchod má zavřeno',f(){hra.ui.hlaska('Hryhorij otevírá v šest ráno.',3)}};else if(v&&hra.preziti?.zavreno(v.D.bi,v.e))dumCo={t:'Zatlučeno zevnitř',f(){hra.ui.hlaska('Tenhle vchod drží tvoje prkna. Zkus okno v přízemí nebo jiný vchod.',4)}};else if(v)dumCo={t:'Vejít dovnitř',f:()=>vejdi(v.D,v.e)};else{const o=domy.oknoU(poz.x,poz.z,u,false);if(o&&!hra.preziti?.obchodZavreny(o.D.bi))dumCo={t:'Prolézt oknem dovnitř',f:()=>vejdi(o.D,{dov:o.dov,okno:1})}}}
   return dumCo?.t||null}
 let zatmi=false;function zatmeni(f){if(zatmi)return;zatmi=true;const e=$('#zatmeni');e.classList.add('je');setTimeout(()=>{try{f()}finally{post.hned();requestAnimationFrame(()=>requestAnimationFrame(()=>{e.classList.remove('je');zatmi=false}))}},170)}
 function vejdi(D,e){zatmeni(()=>{domy.vejdi(D.bi,e);const u=e.nx!=null?Math.atan2(e.nx,e.nz):cilU;uhel=cilU=u;cilS=sklon=-.03;rych.set(0,0,0);kl.clear();skok.nul();e.okno?zvuk.odraz('beton',true):zvuk.dvere();hra.vesel?.(D)})}
@@ -349,7 +366,7 @@ function svetloBaterky(dt,cas){
   bat.position.copy(kam.position).addScaledVector(R,.16);bat.position.y-=.17;bat.target.position.copy(kam.position).addScaledVector(smB,9);bat.target.updateMatrixWorld();bat.updateMatrixWorld();
   const na=hra.svetlo(),bl=sviti?na*(1-(na<.9?.35:.05)*(sin(cas*31)*sin(cas*7.3)>(na<.9?.8:.93))):0;jasB+=((hra.oslni?.()??1)-jasB)*(1-exp(-dt*9));bat.intensity=bl*20*jasB;const t=zasah(kam.position,smB);pr.copy(kam.position).addScaledVector(smB,max(.3,t-.9));odr.position.lerp(pr,1-exp(-dt*12));odr.intensity=bl*1.5/(1+t*t*.012);if(zables>.01){zables*=exp(-dt*22);odr.position.copy(kam.position).addScaledVector(smB,.8);odr.intensity+=zables*7}
   // odražené světlo baterky zastoupí i oheň poblízku; bez baterky je v noci v domě vidět aspoň na dosah ruky
-  odr.color.setHex(zar?0xff8a3a:!sviti&&domy.D&&den.noc>.2?0x9db4dc:0xffe8cc);if(zar){odr.position.set(zar.x,zar.y+.9,zar.z);odr.decay=1.6;odr.intensity=zar.j*(1.4+.2*sin(cas*19)+.16*sin(cas*31.7))}else if(!sviti&&domy.D&&zables<.02&&den.noc>.2){odr.position.copy(kam.position);odr.position.y+=.25;odr.decay=.7;odr.intensity=.02*den.noc}else odr.decay=2;bat.shadow.needsUpdate=sviti;
+  odr.color.setHex(zar?.barva?zar.barva:zar?.lampa?0xffdfbe:zar?0xff8a3a:!sviti&&domy.D&&den.noc>.2?0x9db4dc:0xffe8cc);if(zar?.lampa){odr.position.set(zar.x,zar.y,zar.z);odr.decay=1.35;odr.intensity=zar.j*(.92+.05*sin(cas*7.3)+.03*sin(cas*17.1))+bl*.5}else if(zar){odr.position.set(zar.x,zar.y+.9,zar.z);odr.decay=1.6;odr.intensity=zar.j*(1.4+.2*sin(cas*19)+.16*sin(cas*31.7))}else if(!sviti&&domy.D&&zables<.02&&den.noc>.2){odr.position.copy(kam.position);odr.position.y+=.25;odr.decay=.7;odr.intensity=.02*den.noc}else odr.decay=2;bat.shadow.needsUpdate=sviti;
   const fd=bat.target.position.clone().sub(bat.position).normalize(),j=bat.color.clone().multiplyScalar(bat.intensity);for(const u of [post.svetlo,prachB.material.uniforms,voda.material.uniforms]){u.fd.value.copy(fd);u.fj.value.copy(j)}post.svetlo.fp.value.copy(bat.position)}
 
 // ---------- dozimetr ----------
@@ -424,35 +441,36 @@ $('#vstoupit').onclick=()=>{vstup();if(!mobil)zamkni()};
 // ---------- hra ----------
 let bylZamek=false;document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===canvas)bylZamek=true;else if(!hra.blokuje())bylZamek=false;kl.clear()});
 const HLADINA=-2.52,kde=()=>({x:poz.x,z:poz.z,u:cilU,s:cilS,uhel,sklon,vez,strecha:strecha?.jmeno,...(domy?.D?{dum:domy.D.bi,y:poz.y}:{})});
-const hra=vytvorHru({T,svet,kam,poz,zvuk,vyska,vzorek,matTelesa,kde,HLADINA,DNO:-2.86,krokSvetla:Q<2?14:7,get H(){return H},presun:null,suche:()=>sucho,cas:()=>cas0,hladina,stin(){stinZnovu=true},naVezi:()=>vez,
+const hra=vytvorHru({T,svet,otisk:spolecne.uBloky.value,kam,poz,zvuk,vyska,vzorek,matTelesa,kde,HLADINA,DNO:-2.86,krokSvetla:Q<2?14:7,get H(){return H},presun:null,suche:()=>sucho,cas:()=>cas0,hladina,stin(){stinZnovu=true},naVezi:()=>vez,
   sirka:()=>canvas.clientWidth,vyskaOkna:()=>canvas.clientHeight,cas0:(h,plne)=>nastavCas(h,!plne&&!!hra.preziti),filtr(j){canvas.dataset.filtr=j},
   async obrazek(j){const t=new T.Texture(await img(j));t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t},
   postav:postavSe,get mesto(){return mesto},get domy(){return domy},Q,vSkole,strecha:()=>strecha?.jmeno||null,venku:()=>!!strecha||!vSkole(poz.x,poz.z),naStrechu(j,u){postavSe({strecha:j})},kElektrarne,vyfotMisto,
   blesk(){const b=$('#blesk');b.classList.remove('je');void b.offsetWidth;b.classList.add('je')},cekej(v){$('#vyvolavam').hidden=!v},prubeh(i,n){$('#vyvolavam i').style.width=100*i/n+'%'},
-  r,den:()=>den,miri:()=>priblizeni>.5,zaklad:()=>zakladFov,trhni(u,s){cilU+=u;cilS=min(1.5,cilS+s);trhS+=s},zablesk(s){zables=s},zar(o){zar=o},zasah:s=>domy.D||vSkole(poz.x,poz.z)?zasah(kam.position,s):30,tma(v){$('#zatmeni').classList.toggle('je',v)},
+  r,den:()=>den,vyplas:(r,x,z)=>ptaci?.vyplas(r,x,z),miri:()=>priblizeni>.5,zaklad:()=>zakladFov,trhni(u,s){cilU+=u;cilS=min(1.5,cilS+s);trhS+=s},zablesk(s){zables=s},zar(o){zar=o},zasah:s=>domy.D||vSkole(poz.x,poz.z)?zasah(kam.position,s):30,pocasi(o){Object.assign(poc,o)},hrom(j){bleskJ=j},hned:()=>post.hned(),tma(v){$('#zatmeni').classList.toggle('je',v)},
   async preloz(g){svet.add(g);g.position.copy(kam.position);r.setRenderTarget(post.cil);await r.compileAsync(svet,kam);r.setRenderTarget(null);svet.remove(g)},
   poZavreni(){kl.clear();if(bylZamek&&!mobil)zamkni()},nova:(o,kap)=>spustHru(o,false,kap),pokracuj:kap=>spustHru(null,true,kap),
-  poKonci(){document.body.classList.remove('veHre');menuHry();nastavCas(typeof nast.hodina==='number'?nast.hodina:15.6)}});
+  poKonci(){Object.assign(poc,{mrak:0,mlha:0,dest:0,krev:0});post.konec.ev.value=1;mokro=0;document.body.classList.remove('veHre');menuHry();nastavCas(typeof nast.hodina==='number'?nast.hodina:15.6)}});
 const obtiznost=()=>document.querySelector('[name=obtiznost]:checked')?.value||'vyprava';
 const kapitola=()=>+document.querySelector('[name=kapitola]:checked')?.value||1;
-function menuHry(){const u=hra.ulozena(kapitola()),b=hra.bezi;$('#hraDal').hidden=!u||b;$('#mHraDal').hidden=!hra.posledniUlozena()||b;$('#volbaText').textContent=kapitola()===4?'Mrtví vstali. Ve dne sháněj jídlo, vodu a prkna, v noci bráníš dům. Loď připluje po páté noci.':kapitola()===3?'Loď musela odplout. Prohledej domy, sežeň vysílačku a dostaň se z města. Nejsi tu bez společnosti.':kapitola()===2?'Olena nechala vyvolat Mykolův film. Najdi v celém městě šest míst a vyfoť je znovu.':'Mykola tu v dubnu 1986 něco schoval. Najdi to a dokonči, co už nestihl.';{const q=hra.rekord(),e=$('#rekordHry');e.hidden=kapitola()!==4||!q;if(q)e.querySelector('b').textContent=q.noci}document.querySelector('#vstup .volba').classList.toggle('prezit',kapitola()===4);$('#denik').hidden=$('#mKonec').hidden=!b;$('#hraNova').classList.toggle('vedlejsi',!!u)}
+function menuHry(){const u=hra.ulozena(kapitola()),b=hra.bezi;$('#hraDal').hidden=!u||b;$('#mHraDal').hidden=!hra.posledniUlozena()||b;$('#volbaText').textContent=kapitola()===4?'Mrtví vstali. Ve dne sháněj jídlo, vodu a prkna, v noci bráníš dům nebo vlastní pevnost. Loď připluje po sedmé noci.':kapitola()===3?'Loď musela odplout. Prohledej domy, sežeň vysílačku a dostaň se z města. Nejsi tu bez společnosti.':kapitola()===2?'Olena nechala vyvolat Mykolův film. Najdi v celém městě šest míst a vyfoť je znovu.':'Mykola tu v dubnu 1986 něco schoval. Najdi to a dokonči, co už nestihl.';{const q=hra.rekord(),e=$('#rekordHry');e.hidden=kapitola()!==4||!q;if(q)e.querySelector('b').textContent=q.noci}document.querySelector('#vstup .volba').classList.toggle('prezit',kapitola()===4);$('#denik').hidden=$('#mKonec').hidden=!b;$('#hraNova').classList.toggle('vedlejsi',!!u)}
 async function spustHru(o,dal,kap=1){try{vstup();prohl=null;strecha=null;rok(0);document.body.classList.add('veHre');menuHry();await hra.start(o,dal,kap);if(!hra.bezi)return;if(!doz&&hra.stav.obt!=='klid')$('#dozTl').click();if(!mobil)bylZamek=true;menuHry()}catch(e){console.error(e.stack||e);document.body.classList.remove('veHre');hra.konec(true);menuHry();Dialog.chyba('Hru se nepodařilo spustit. Zkus stránku obnovit.')}}
 // první vstup do domu by jinak na sekundu zamrzl překladem shaderů
 let domyPripraveny=false;async function pripravDomy(){if(domyPripraveny)return;domyPripraveny=true;const g=domy.vzorky();svet.add(g);g.position.copy(kam.position);try{const p=r.getRenderTarget();r.setRenderTarget(post.cil);const w=r.compileAsync(svet,kam);r.setRenderTarget(p);await w}catch(e){console.warn(e)}finally{svet.remove(g);g.traverse(q=>q.geometry?.dispose())}}
 async function novaHra(kap){zavriNabidky();if(hra.ulozena(kap)&&!await Dialog.potvrd('Začít novou hru? Rozehraná hra se přepíše.'))return;spustHru(obtiznost(),false,kap)}
 const pokracuj=kap=>{zavriNabidky();spustHru(null,true,kap);if(!mobil&&kap!==2)zamkni()};
-$('#hraNova').onclick=()=>novaHra(kapitola());$('#mHraNova').onclick=()=>novaHra(1);$('#mHraNova2').onclick=()=>novaHra(2);$('#mHraNova3').onclick=()=>novaHra(3);$('#mHraNova4').onclick=()=>novaHra(4);$('#zatluc').onclick=()=>{hra.preziti?.zatluc();$('#zatluc').blur()};$('#hraDal').onclick=()=>pokracuj(kapitola());$('#mHraDal').onclick=()=>pokracuj(hra.posledniUlozena());document.querySelectorAll('[name=kapitola]').forEach(q=>q.onchange=menuHry);
+$('#hraNova').onclick=()=>novaHra(kapitola());$('#mHraNova').onclick=()=>novaHra(1);$('#mHraNova2').onclick=()=>novaHra(2);$('#mHraNova3').onclick=()=>novaHra(3);$('#mHraNova4').onclick=()=>novaHra(4);for(const [j,f] of [['tvar',t=>t.dalsi(1)],['otoc',t=>t.otoc()],['konec',t=>t.vypni()]])$(`#stavim [data-${j}]`).onclick=()=>{const t=hra.preziti?.stavba;if(t)f(t)};$('#zatluc').onclick=()=>{hra.preziti?.zatluc();$('#zatluc').blur()};$('#hraDal').onclick=()=>pokracuj(kapitola());$('#mHraDal').onclick=()=>pokracuj(hra.posledniUlozena());document.querySelectorAll('[name=kapitola]').forEach(q=>q.onchange=menuHry);
 $('#rok86').onclick=()=>{rok(mesto.rok?0:1);$('#rok86').blur();if(vSkole(poz.x,poz.z)&&!strecha)hra.ui.hlaska('Změnilo se město za dveřmi. Škola zůstává dnešní.',5)};
 function mapa(){if(hra.bezi){hra.denik('mapa');return}if(!hraje)vstup();if(hra.ui.otevreno){hra.ui.zavri();return}prohl=null;hra.ui.mapa({domy,data:mesto.data,poz:kde(),mista:Object.keys(MISTA_MESTA),prejdi(j){hra.ui.zavri();naMisto(j)}})}
 $('#mapaTl').onclick=()=>{mapa();$('#mapaTl').blur()};$('#fotoKarta').onclick=()=>{hra.foto.duch();$('#fotoKarta').blur()};$('#fotoDalsi').onclick=()=>{hra.foto.dalsi();$('#fotoDalsi').blur()};
-for(const [j,f] of [['#tUtok',null],['#tZbran',()=>hra.boj?.dalsiZbran(1)],['#tLek',()=>hra.boj?.lec()],['#tHod',()=>hra.hod()],['#tLahev',()=>hra.preziti?.hodLahev()],['#tLeh',()=>postoj(poloha===2?0:poloha+1)]]){const e=$(j);e.onpointerdown=q=>{q.preventDefault();q.stopPropagation();if(f){if(!hra.blokuje()||j==='#tLeh')f()}else{e.setPointerCapture(q.pointerId);hra.utok(true)}};if(!f)e.onpointerup=e.onpointercancel=()=>hra.utok(false);e.onclick=q=>{if(q.detail===0){if(f)f();else{hra.utok(true);setTimeout(()=>hra.utok(false),60)}}}}
+for(const [j,f] of [['#tUtok',null],['#tZbran',()=>hra.boj?.dalsiZbran(1)],['#tLek',()=>hra.boj?.lec()],['#tHod',()=>hra.hod()],['#tLeh',()=>postoj(poloha===2?0:poloha+1)]]){const e=$(j);e.onpointerdown=q=>{q.preventDefault();q.stopPropagation();if(f){if(!hra.blokuje()||j==='#tLeh')f()}else{e.setPointerCapture(q.pointerId);hra.utok(true)}};if(!f)e.onpointerup=e.onpointercancel=()=>hra.utok(false);e.onclick=q=>{if(q.detail===0){if(f)f();else{hra.utok(true);setTimeout(()=>hra.utok(false),60)}}}}
 $('#denik').onclick=()=>{hra.denik();$('#denik').blur()};$('#mKonec').onclick=()=>{zavriNabidky();hra.konec()};addEventListener('pagehide',()=>hra.uloz());menuHry();
 
 // ---------- snímek ----------
 let bw=0,bh=0,sw=0,sh=0,zakladFov=72,priblizeni=0,mysZoom=false;
+addEventListener('wheel',e=>{if(!hraje||document.pointerLockElement!==canvas||!hra.boj||hra.blokuje())return;const t=performance.now();if(t-koloT<110)return;koloT=t;const s=e.deltaY>0?1:-1;if(!hra.preziti?.kolecko(s))hra.boj.dalsiZbran(s)},{passive:true});let koloT=0;
 canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('mousedown',e=>{if(e.button===2)mysZoom=true});addEventListener('mouseup',e=>{if(e.button===2)mysZoom=false;if(e.button===0)hra.utok(false)});
 function priblizuj(dt){const c=!hra.blokuje()&&(mysZoom||kl.has('KeyZ')||pad.zoom)?1:0;if(abs(c-priblizeni)<.002){if(priblizeni===c)return;priblizeni=c}else priblizeni+=(c-priblizeni)*(1-exp(-dt*10));kam.fov=zakladFov*(1-zoomSila()*priblizeni);kam.updateProjectionMatrix()}
-const zoomSila=()=>hra.boj?.ruka.drzi in {pistole:1,brokovnice:1}?.32:.62;
+const zoomSila=()=>hra.boj?.ruka.drzi in {pistole:1,brokovnice:1,kuse:1}?.32:hra.preziti?.nosic.dalekohled()?.84:.62;
 function rozmer(){const b=$('#scenaOpus').getBoundingClientRect();const w=max(1,b.width),h=max(1,b.height);const p=min(devicePixelRatio,K.dpr,Math.sqrt(K.mpx/(w*h)));kam.aspect=w/h;zakladFov=(nast.fov||72)+(w<h?12:0);kam.fov=zakladFov*(1-zoomSila()*priblizeni);kam.updateProjectionMatrix();r.setPixelRatio(1);const nw=max(2,Math.round(w*p)),nh=max(2,Math.round(h*p));if(nw!==bw||nh!==bh){bw=nw;bh=nh;r.setSize(bw,bh,false);if(zrc)zrc.setSize(max(2,bw*K.zrc|0),max(2,bh*K.zrc|0))}
   const m=max(.45,K.mer*meritko);sw=max(2,Math.round(bw*m));sh=max(2,Math.round(bh*m));post.rozmer(sw,sh,bw,bh);prachB.material.uniforms.px.value=sh;spolecne.uMip.value=Math.log2(m)-.35}
 function udelejSondu(){const v=voda.visible;voda.visible=prachB.visible=false;const i=bat.intensity,j=odr.intensity;bat.intensity=odr.intensity=0;spolecne.sonda.value=null;sondaKam.position.copy(spolecne.sondaPoz.value);const p=[...vse.filter(m=>m.visible&&!hala.has(m)),...drobne()];p.forEach(m=>m.visible=false);sondaKam.update(r,svet);p.forEach(m=>m.visible=true);spolecne.sonda.value=sonda.texture;voda.visible=v;prachB.visible=true;bat.intensity=i;odr.intensity=j}
@@ -468,6 +486,8 @@ function stredStinu(p){if(p)slunce.target.position.set(Math.round(p.x/2)*2,p.y>8
 function kresli(dt,cas){
   r.info.reset();if(zmenaSvetla)slozSvetlo();
   if(stinZnovu||(Q===3&&(snimku%3===0))){slunce.shadow.needsUpdate=true;stinZnovu=false}
+  mokro+=((poc.dest>.05?1:0)-mokro)*(1-exp(-dt*(poc.dest>.05?.06:.012)));spolecne.uMokro.value=mokro<.004?0:mokro;oblohaM.uniforms.mr.value=poc.mrak;post.opar.hust.value=poc.mlha;
+  if(bleskJ>0){bleskJ=bleskJ<.02?0:bleskJ*exp(-dt*7);const j=bleskJ*(.55+.45*sin(cas*70));obl.zen.value.copy(zaklB.zen).add({r:.9*j,g:1.05*j,b:1.4*j});obl.hor.value.copy(zaklB.hor).add({r:.7*j,g:.8*j,b:1.05*j});spolecne.okoli.value.copy(zaklB.okoli).add({r:.42*j,g:.48*j,b:.62*j})}
   svetloBaterky(dt,cas);r.shadowMap.autoUpdate=true;
   {const p=kam.position,v=!!strecha||!vSkole(p.x,p.z);if(v!==venku){venku=v;ramStinu(v);stredStinu(v?p:null);slunce.shadow.needsUpdate=true}
    else if(v&&hypot(p.x-slunce.target.position.x,p.z-slunce.target.position.z)>VENKU_R*.16){stredStinu(p);slunce.shadow.needsUpdate=true}
@@ -477,7 +497,7 @@ function kresli(dt,cas){
   const celyDum=slunce.shadow.needsUpdate&&!!domy.D;if(celyDum)domy.vse(true);
   zrcadlo();spolecne.uSnimek.value=(spolecne.uSnimek.value+1)%64;post.posun(kam);r.setRenderTarget(post.cil);r.clear();r.render(svet,kam);if(celyDum)domy.vse(false);
   const s=slunce.shadow,u=post.svetlo,pu=prachB.material.uniforms;for(const q of [u,pu]){q.stin.value=s.map?.texture;q.ms.value.copy(s.matrix);q.sl.value.copy(den.smer);q.sj.value.copy(slunce.color).multiplyScalar(slunce.intensity)}
-  {const D=domy.D;if(D){u.dm.value.set(D.ox,D.oz,D.c,D.s);u.dr.value.set(...D.rozsah)}else u.dr.value.set(1,0,1,0)}{const w=spolecne.uMrak.value,sm=den.smer,y=max(.12,sm.y);w.set(cas*3.6+410,cas*2.1+130,sm.x/y,sm.z/y);u.uMrak.value.copy(w);const pl=mesto.porost.padani.material.uniforms;pl.stin.value=s.map?.texture;pl.px.value=sh;pl.ms.value.copy(s.matrix);pl.sj.value.copy(slunce.color).multiplyScalar(slunce.intensity)}u.sum1.value=spolecne.sum1.value;u.amb.value.setRGB(...den.n);post.opar.mlha.value.copy(obl.hor.value).multiplyScalar(.36).add(obl.zen.value.clone().multiplyScalar(.20));post.opar.sl.value.copy(den.smer);post.opar.sj.value.copy(obl.sj.value);
+  {const D=domy.D;if(D){u.dm.value.set(D.ox,D.oz,D.c,D.s);u.dr.value.set(...D.rozsah)}else u.dr.value.set(1,0,1,0)}{const w=spolecne.uMrak.value,sm=den.smer,y=max(.12,sm.y);w.set(cas*3.6+410,cas*2.1+130,sm.x/y,sm.z/y);u.uMrak.value.copy(w);const pl=mesto.porost.padani.material.uniforms;pl.stin.value=s.map?.texture;pl.px.value=sh;pl.ms.value.copy(s.matrix);pl.sj.value.copy(slunce.color).multiplyScalar(slunce.intensity)}u.sum1.value=spolecne.sum1.value;u.amb.value.setRGB(...den.n);{const h=1+.75*poc.mlha;post.opar.mlha.value.copy(obl.hor.value).multiplyScalar(.36*h).add(obl.zen.value.clone().multiplyScalar(.20*h));const k=post.konec;k.des.value.set(poc.dest,cas%600);k.bl.value=spolecne.uBloky.value;if(hra.preziti)k.ev.value=1-.46*(den.mesic?poc.krev:0);k.desB.value.copy(obl.hor.value).multiplyScalar(.55).add(obl.zen.value.clone().multiplyScalar(.45))}post.opar.sl.value.copy(den.smer);post.opar.sj.value.copy(obl.sj.value);
   post.konec.mn.value+=((sviti?-4.2:-6.2)-post.konec.mn.value)*(1-exp(-dt*3));post.konec.mx.value=2.2;post.konec.ev.value+=((mesto.rok?1.5:domy.D?1.42:venku?1.22:1.12)-post.konec.ev.value)*(1-exp(-dt*4));post.proved(kam,cas%1000,dt);post.uvolni(kam);
 }
 const casy=[];let snimku=0,pred=performance.now(),cas0=0,odKdy=0,kapkaZa=2,bezi=true;
@@ -492,7 +512,7 @@ function snimek(t){
   if(!bezi)return;requestAnimationFrame(snimek);const dt0=(t-pred)/1000;pred=t;const dt=min(.05,max(.0005,dt0));if(dt0<.5)hlidej(dt0);merFps(dt0);snimku++;cas0+=dt;spolecne.uCas.value=cas0;obl.cas.value=cas0;
   if(hraje){krok(dt);priblizuj(dt)}else{const f=cas0*.05;kam.position.set(3.9+.5*sin(f*2),1.72,10.4);kam.rotation.set(-.09+.012*sin(f*3),.50+.10*sin(f*2.3),0)}
   if((kapkaZa-=dt)<0){kapkaZa=.7+Math.random()*3.6;const x=-4.5+Math.random()*9,z=-8.6+Math.random()*4.6;cvak(x,z,1);if(!venku&&poz.x<13){const d=hypot(x-poz.x,z-poz.z),q=Math.atan2(x-poz.x,-(z-poz.z))+uhel;zvuk.kapka(sin(q)*.8,1/(1+d*.12)*(poz.x>8.2?.35:1))}}
-  dozimetr(dt);if(hraje)zvuk.snimek(dt,{hala:!venku&&poz.x<8.2,venku:venku&&!domy.D,den:den.v>2?1:0,cas:cas0});kresli(dt,cas0);
+  dozimetr(dt);if(hraje)zvuk.snimek(dt,{hala:!venku&&poz.x<8.2,venku:venku&&!domy.D,den:den.v>2?1:0,cas:cas0,dest:poc.dest*(stavbaU()?.strop(poz.x,poz.z,poz.y)?.5:1)});kresli(dt,cas0);
   if(chciFoto){chciFoto=false;canvas.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pripjat.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')}
 }
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();bezi=false;chyba('Grafická karta přerušila vykreslování. Načti stránku znovu, případně zvol nižší kvalitu.')});
@@ -511,7 +531,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();bezi=false;chy
     svetloBaterky(.1,0);kresli(.02,0);udelejSondu();
     $('#nacitani').hidden=true;if(!hraje)$('#vstup').hidden=false;new ResizeObserver(()=>rozmer()).observe($('#scenaOpus'));
     pred=performance.now();requestAnimationFrame(snimek);
-    window.PRIPJAT={hra,get domy(){return domy},vejdi,postoj,get telo(){return telo},rok,vyfotMisto,postavSe,get strecha(){return strecha},spustHru,nast,pohled(u,s){uhel=cilU=u;sklon=cilS=s},akce,T,svet,kam,poz,r,post,H,den:()=>den,nastavCas,naMisto,volno,vyska,skok,skoc,vstup,get mesto(){return mesto},spolecne,gl,postav(x,z,u,s,h){if(!hraje)vstup();prohl=null;vez=false;strecha=null;domy.vyjdi();poz.set(x,0,z);poz.y=vyska(x,z);uhel=cilU=u;sklon=cilS=s;rych.set(0,0,0);if(h&&h!==hodina)nastavCas(h);post.hned()},stav:()=>({Q,meritko,bw,bh,sw,sh,snimku,info:{...r.info.render},mistnost,hodina}),
+    window.PRIPJAT={hra,get ptaci(){return ptaci},get domy(){return domy},vejdi,postoj,get telo(){return telo},rok,vyfotMisto,postavSe,get strecha(){return strecha},spustHru,nast,pohled(u,s){uhel=cilU=u;sklon=cilS=s},akce,T,svet,kam,poz,r,post,H,den:()=>den,nastavCas,naMisto,volno,vyska,skok,skoc,vstup,get mesto(){return mesto},spolecne,gl,postav(x,z,u,s,h){if(!hraje)vstup();prohl=null;vez=false;strecha=null;domy.vyjdi();poz.set(x,0,z);poz.y=vyska(x,z);uhel=cilU=u;sklon=cilS=s;rych.set(0,0,0);if(h&&h!==hodina)nastavCas(h);post.hned()},stav:()=>({Q,meritko,bw,bh,sw,sh,snimku,info:{...r.info.render},mistnost,hodina}),
       kresli:(n=1)=>{for(let k=0;k<n;k++)kresli(.05,cas0+=.05);gl.finish()},stop(){bezi=false},jed(){bezi=true;requestAnimationFrame(snimek)},krok};
     for(let k=0;k<10;k++)if(!svetla[k])await svetlo(k);
   }catch(e){console.error(e.stack||e);chyba('Verzi Opus 5.6 se nepodařilo načíst. Zkus stránku obnovit, nebo zvol verzi Astra v horním menu.')}

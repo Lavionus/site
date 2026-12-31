@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1256';
+const CACHE = PREFIX + 'v1288';
 const JADRO = [
   './',
   './index.html',
@@ -304,6 +304,7 @@ const MODELAR = [
   './obsah/modelar/jadro/drzak.js',
   './obsah/modelar/jadro/varianty.js',
   './obsah/modelar/jadro/naSiti.js',
+  './obsah/modelar/jadro/tvar.js',
   './obsah/modelar/jadro/postup.js',
   './obsah/modelar/jadro/struktura.js',
   './obsah/modelar/jadro/sablony.js',
@@ -340,6 +341,7 @@ const MODELAR = [
   './obsah/modelar/ui/magnet.js',
   './obsah/modelar/ui/varianty.js',
   './obsah/modelar/ui/naSiti.js',
+  './obsah/modelar/ui/odlehceni.js',
   './obsah/modelar/ui/vyztuha.js',
   './obsah/modelar/ui/postup.js',
   './obsah/modelar/ui/naPlose.js',
@@ -479,6 +481,22 @@ const POTRAVINY = [
 // Dotáhne do cache, co z dané sady ještě chybí (po jednom, chyby ignoruje – při
 // příštím otevření se zkusí znovu). Běží jen jednou naráz pro každou sadu.
 const dotahuje = new Map();
+// Když zhasne: režim „Právě nejde proud“ musí naběhnout i bez internetu
+const ZHASNE = [
+  './obsah/zhasne.html',
+  './obsah/zhasne/zhasne.css',
+  './obsah/zhasne/jadro.js',
+  './obsah/zhasne/dum.js',
+  './obsah/zhasne/tisk.js',
+  './obsah/zhasne/ui.js',
+  './obsah/zhasne/obr/dum.webp',
+  './obsah/zhasne/obr/dum_bez.webp',
+  './obsah/zhasne/obr/byt.webp',
+  './obsah/zhasne/obr/chata.webp',
+  './obsah/zhasne/obr/zima.webp',
+  './obsah/zhasne/obr/leto.webp',
+  './obsah/zhasne/obr/podzim.webp',
+];
 function dotahniSadu(nazev, seznam) {
   if (dotahuje.has(nazev)) return dotahuje.get(nazev);
   const p = caches.open(CACHE).then(async cache => {
@@ -540,6 +558,7 @@ self.addEventListener('message', e => {
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'modelar') e.waitUntil(dotahniSadu('modelar', MODELAR));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'sochar') e.waitUntil(dotahniSadu('sochar', SOCHAR));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'potraviny') e.waitUntil(dotahniSadu('potraviny', POTRAVINY));
+  if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'zhasne') e.waitUntil(dotahniSadu('zhasne', ZHASNE));
 });
 
 self.addEventListener('activate', e => {
@@ -569,6 +588,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/obsah/modelar.html')) e.waitUntil(dotahniSadu('modelar', MODELAR));
   if (url.pathname.endsWith('/obsah/sochar.html')) e.waitUntil(dotahniSadu('sochar', SOCHAR));
   if (url.pathname.endsWith('/obsah/potraviny.html')) e.waitUntil(dotahniSadu('potraviny', POTRAVINY));
+  if (url.pathname.endsWith('/obsah/zhasne.html')) e.waitUntil(dotahniSadu('zhasne', ZHASNE));
 
   // společné doplňky Deníku jídla: nejdřív ze sítě (po nahrání je uvidí všichni hned, bez zvyšování verze cache)
   if (url.pathname.endsWith('/obsah/potraviny/data/doplnky.json')) {

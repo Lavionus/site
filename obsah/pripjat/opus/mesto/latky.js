@@ -16,7 +16,7 @@ export const TEREN=`float teren(float v){return ${ZEM.toFixed(2)}-3.2*smoothstep
 export const teren=v=>{const t=Math.min(1,Math.max(0,(10-v)/24));return ZEM-3.2*t*t*(3-2*t)};
 
 const PARS=`
-uniform sampler2D sum1,sum2,maska,porost;uniform vec3 okoli,zemLom,uRam,zen,hor,uSlunce,uSlJas,uOko;uniform float uCas,uRok;
+uniform sampler2D sum1,sum2,maska,porost;uniform vec3 okoli,zemLom,uRam,zen,hor,uSlunce,uSlJas,uOko;uniform float uCas,uRok,uMokro;
 varying vec3 vSvet,vNorm;vec3 gN,gEm;float gAO;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 hash2(vec2 p){return vec2(hash(p),hash(p+37.7));}

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧼 Mýdla a svíčky</title>
+<meta name="description" content="Bezpečný výpočet louhu pro domácí mýdlo, kontrola receptu, postup s časovačem, dávky na svíčky, deník várek a etikety.">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../meze.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="mydla_svicky/data.js" defer></script>
+<script src="mydla_svicky/jadro.js" defer></script>
+<script src="mydla_svicky/postup.js" defer></script>
+<script src="mydla_svicky/priklady.js" defer></script>
+<script src="mydla_svicky/kresby.js" defer></script>
+<script src="mydla_svicky/dilna.js" defer></script>
+<script src="mydla_svicky/dilna_ui.js" defer></script>
+<script src="mydla_svicky/ui.js" defer></script>
+<style>
+*{box-sizing:border-box}
+body{background:var(--bg-deep);color:var(--text);font-family:var(--font);margin:0;min-height:100dvh}
+[hidden]{display:none !important}
+h2,h3,p{margin:0}
+a{color:var(--accent)}
+.lista{position:sticky;top:0;z-index:30}
+.tl,.btn{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.btn{padding:7px 12px}
+.tl:hover:not(:disabled),.btn:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.btn:focus-visible,summary:focus-visible,.ikona:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"],.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.btn.hlavni{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.btn.hlavni:hover:not(:disabled){background:var(--accent-hover)}
+.tl[aria-pressed="true"]:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.tl:disabled,.btn:disabled{opacity:.45;cursor:default}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:calc(100vw - 12px);max-height:calc(100vh - 80px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:7px 10px;white-space:normal}
+.nabidka .tl small{color:var(--text-muted);display:block}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-muted);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+@media (max-width:1180px){.lista .txt{display:none}}
+
+main{max-width:1360px;margin:0 auto;padding:12px 14px 60px}
+.dva{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+.karta{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.karta>h2,.karta>summary{font-size:1rem;font-weight:650;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.karta>h2 .vp{margin-left:auto;font-weight:400}
+details.karta>summary{cursor:pointer;margin:0;list-style:none}
+details.karta>summary::before{content:'▸';color:var(--text-muted);transition:transform .15s}
+details.karta[open]>summary::before{transform:rotate(90deg)}
+details.karta[open]>summary{margin-bottom:8px}
+summary .souhrn{margin-left:auto;font-weight:400;font-size:.84rem;color:var(--text-muted);text-align:right}
+label.p{display:block;min-width:0}
+label.p>span{display:block;font-size:.78rem;color:var(--text-muted);margin-bottom:3px;line-height:1.3}
+input,select,textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:6px 8px;font-size:.9rem;font-family:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input:not([type=checkbox]),select{min-height:34px}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex:none;margin:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+.pole{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px 10px;align-items:end}
+.pole+.pole,.seg+.pole,.pole+.seg{margin-top:9px}
+.siroke{grid-column:1/-1}
+.pozn+.pole{margin-top:9px}
+.pozn{font-size:.8rem;color:var(--text-muted);line-height:1.45;margin-top:7px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:.88rem;line-height:1.4;cursor:pointer;margin-top:9px}
+.seg{display:flex;border:1px solid var(--border-strong);border-radius:7px;overflow:hidden}
+.seg button{flex:1;background:var(--bg-control);border:0;border-left:1px solid var(--border);color:var(--text);padding:7px 6px;font:inherit;font-size:.85rem;cursor:pointer;min-width:0}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff);font-weight:600}
+.akce{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+
+/* tuky */
+.tuk{display:grid;grid-template-columns:minmax(0,1fr) 92px 74px 34px 34px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--border)}
+.tuk:first-child{border-top:0}
+.tuk.zahl{font-size:.74rem;color:var(--text-muted);padding:0 0 3px}
+.tuk small{grid-column:1/-1;font-size:.77rem;color:var(--text-muted);line-height:1.35;margin-top:-2px}
+.tuk .sap{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;background:var(--bg-elevated);border-radius:7px;padding:8px}
+.ikona{background:none;border:1px solid transparent;border-radius:6px;color:var(--text-muted);cursor:pointer;font-size:.95rem;height:32px;padding:0;font-family:inherit}
+.ikona:hover{background:var(--bg-hover);color:var(--text)}
+.ikona[aria-expanded=true]{background:var(--accent-soft);color:var(--text)}
+.soucet{display:grid;grid-template-columns:minmax(0,1fr) 92px 74px 74px;gap:6px;align-items:center;border-top:2px solid var(--border-strong);padding-top:8px;margin-top:3px;font-weight:600}
+
+/* výsledek */
+.verdikt{border-radius:10px;padding:12px 14px;margin-bottom:12px;border:1px solid;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
+#mVerdikt,#sVerdikt{position:sticky;top:calc(var(--lista,54px) + 6px);z-index:8;margin-bottom:12px}
+#mVerdikt .verdikt,#sVerdikt .verdikt{margin:0;box-shadow:var(--shadow)}
+.verdikt .zn{font-size:1.7rem;grid-row:1/3;line-height:1}
+.verdikt b{font-size:1.08rem;line-height:1.3}
+.verdikt span:last-child{font-size:.87rem;line-height:1.45}
+.verdikt.ok{background:color-mix(in srgb,var(--ok) 14%,var(--bg-panel));border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+.verdikt.pozor{background:color-mix(in srgb,var(--warn) 14%,var(--bg-panel));border-color:color-mix(in srgb,var(--warn) 65%,transparent)}
+.verdikt.stop{background:color-mix(in srgb,var(--danger) 18%,var(--bg-panel));border:2px solid var(--danger)}
+.vazeni{width:100%;border-collapse:collapse;font-size:.92rem}
+.vazeni td{padding:6px 4px;border-bottom:1px solid var(--border);vertical-align:baseline}
+.vazeni td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.vazeni tr:last-child td{border-bottom:0}
+.vazeni tr.louh td{background:color-mix(in srgb,var(--warn) 13%,transparent);font-weight:650}
+.vazeni tr.louh td:last-child{font-size:1.25rem}
+.vazeni tr.soucetR td{color:var(--text-muted);font-weight:400}
+.vazeni small{color:var(--text-muted);font-weight:400}
+.udaje{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px 12px;margin-top:8px}
+.udaje div{min-width:0}
+.udaje b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.udaje span{font-size:.76rem;color:var(--text-muted);line-height:1.3;display:block}
+.nalez{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:.9rem;line-height:1.4}
+.nalez:first-child{border-top:0}
+.nalez small{display:block;color:var(--text-muted);font-size:.83rem;line-height:1.45}
+.kresba svg{display:block;width:100%;height:auto}
+.kresba text{font-family:var(--font)}
+.vl{display:grid;grid-template-columns:104px minmax(0,1fr) 34px;gap:4px 9px;align-items:center;font-size:.85rem;padding:3px 0}
+.vl .dr{position:relative;height:14px;background:var(--bg-input);border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.vl .zona{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 32%,transparent)}
+.vl .bod{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--text);border-radius:2px}
+.vl b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* postup */
+.uzky{max-width:900px;margin:0 auto}
+.krok{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:8px;align-items:start}
+.krok.pozor{border-left:4px solid var(--warn)}
+.krok .c{width:30px;height:30px;border-radius:50%;border:2px solid var(--border-strong);background:none;color:var(--text);font:inherit;font-weight:700;cursor:pointer;font-size:.9rem;padding:0}
+.krok.hotov .c{background:var(--ok);border-color:var(--ok);color:var(--bg-panel)}
+.krok.hotov{opacity:.72}
+.krok.ted{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.krok h3{font-size:1rem;line-height:1.35;padding-top:4px}
+.krok p{grid-column:2/-1;font-size:.9rem;line-height:1.5;color:var(--text)}
+.krok .odv{grid-column:2/-1;display:grid;gap:4px;margin-top:4px}
+.krok .odv label{display:flex;gap:9px;align-items:center;font-size:.92rem;cursor:pointer;background:var(--bg-elevated);border-radius:6px;padding:6px 9px}
+.krok .odv b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cas{display:flex;align-items:center;gap:6px}
+.cas b{font-variant-numeric:tabular-nums;font-size:1.02rem}
+.cas.bezi b{color:var(--accent)}
+.cas.konec b{color:var(--warn)}
+.prubeh{height:7px;border-radius:4px;background:var(--bg-input);overflow:hidden;margin:8px 0 12px;border:1px solid var(--border)}
+.prubeh i{display:block;height:100%;background:var(--ok)}
+.zamek{border:2px solid var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--bg-panel));border-radius:10px;padding:16px}
+.zamek h2{font-size:1.15rem;margin-bottom:6px}
+
+/* bezpečnost */
+.sos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.sos .karta{margin:0;border-top:4px solid var(--danger)}
+.sos ol{margin:0;padding-left:20px;font-size:.93rem;line-height:1.5}
+.sos li{margin-bottom:5px}
+.telefony{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.telefony a{flex:1 1 170px;background:var(--danger);color:#fff;text-decoration:none;border-radius:8px;padding:9px 13px;font-size:.86rem;line-height:1.3}
+:root[data-theme="light"] .telefony a{background:#b3261e}
+:root:not([data-theme="light"]) .telefony a{background:#a8322b}
+.telefony b{display:block;font-size:1.22rem}
+.pravidla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px 18px;margin-bottom:6px}
+.pravidla div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;font-size:.9rem;line-height:1.45}
+.pravidla b{display:block}
+.nadpis{font-size:1.12rem;margin:20px 0 9px}
+.nadpis:first-child{margin-top:2px}
+.zdr{border-collapse:collapse;width:100%;font-size:.83rem;line-height:1.4}
+.zdr td{padding:5px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+.zdr td:first-child{font-weight:700;color:var(--text-muted)}
+.obal-t{overflow-x:auto}
+sup.z{font-size:.68rem;color:var(--text-muted);margin-left:2px}
+
+/* deník */
+.varky{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.varka{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.varka.hotova{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.varka h3{font-size:1rem;overflow-wrap:anywhere}
+.varka .meta{font-size:.82rem;color:var(--text-muted)}
+.varka .sl{font-size:.83rem;line-height:1.45;color:var(--text-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.varka .prubeh{margin:2px 0}
+.varka .malo{color:var(--danger);font-size:.84rem;font-weight:650;line-height:1.4}
+.varka .akce{margin-top:auto;padding-top:4px}
+.odkaz{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+.dil{font-style:normal;font-size:.76rem;font-weight:600;background:var(--accent-soft);border-radius:5px;padding:1px 6px;margin-right:4px;white-space:nowrap}
+.vazeni tr.dilNadpis td{font-weight:650;padding-top:12px;border-bottom:1px solid var(--border-strong)}
+.vazeni .vzorek,.dilek .vzorek{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--border-strong);vertical-align:-1px;margin-right:6px}
+.dilek{display:grid;grid-template-columns:44px minmax(0,1fr) 34px;gap:8px 10px;align-items:start;border-top:1px solid var(--border);padding:10px 0 4px}
+.dilek>input[type=color]{padding:2px;height:34px;margin-top:20px}
+.dilek>.ikona{margin-top:21px}
+.dilek .pole{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.dilek .pole+.pole{margin:0}
+.cenaR{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline;border-top:1px solid var(--border);margin-top:10px;padding-top:9px;font-size:.88rem}
+.cenaR b{font-variant-numeric:tabular-nums}
+.tab{width:100%;border-collapse:collapse;font-size:.88rem}
+.tab th,.tab td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.tab th{font-size:.76rem;color:var(--text-muted);font-weight:600}
+.tab .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab tr.oddil td{font-size:.76rem;color:var(--text-muted);font-weight:600;padding-top:14px}
+.tab .lepsi{font-weight:700}
+.tab .malo{color:var(--danger);font-weight:650}
+.tab .akceB{white-space:nowrap;text-align:right}
+.tab .akceB .ikona{width:34px}
+.porovn{table-layout:fixed;min-width:var(--sirka,0)}
+.porovn td:first-child,.porovn th:first-child{width:132px}
+.porovn th{overflow-wrap:anywhere;font-size:.88rem;color:var(--text)}
+.navrhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.navrhy .karta{margin:0;display:flex;flex-direction:column}
+.navrhy .akce{margin-top:auto;padding-top:10px}
+.volby{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:3px 12px}
+.volby .chk{margin-top:5px;font-size:.86rem}
+.cil{display:grid;grid-template-columns:104px 1fr 1fr;gap:6px 9px;align-items:center;font-size:.86rem;margin-top:6px}
+.cykl{border:1px solid var(--border);border-radius:8px;padding:9px 11px 11px;margin-top:9px;background:var(--bg-elevated)}
+.cykl .pole{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+#vahaTelo .tab td:first-child{white-space:nowrap}
+@media (max-width:480px){.tab th,.tab td{padding:7px 4px}#skladTab th:nth-child(4),#skladTab td:nth-child(4){display:none}#skladTab .n{white-space:normal}}
+#tisk .tab th,#tisk .tab td,#tisk .tab small{color:#000}
+#tisk .tab .malo{color:#a00}
+.cykl h3{font-size:.92rem;display:flex;align-items:center;margin-bottom:7px}
+.cykl h3 .ikona{margin-left:auto;width:34px}
+.zaver{border-radius:9px;border:1px solid var(--border-strong);padding:11px 13px;margin-top:12px;line-height:1.5}
+.zaver.stop{border:2px solid var(--danger);background:color-mix(in srgb,var(--danger) 14%,var(--bg-panel))}
+.zaver.ok{border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 12%,var(--bg-panel))}
+.zaver ul{margin:6px 0 0;padding-left:20px;font-size:.88rem}
+.stitekL{border:3px solid var(--danger);border-radius:8px;padding:10px 14px;margin-top:10px;background:#fff;color:#111;text-align:center;line-height:1.35}
+.stitekL b{display:block;font-size:1.2rem}
+.prazdno{text-align:center;padding:44px 16px;color:var(--text-muted);background:var(--bg-panel);border:1px dashed var(--border-strong);border-radius:10px}
+.nahled-et{background:#fff;border:1px solid var(--border);border-radius:6px;padding:14px;display:grid;place-items:center;overflow:auto}
+.nahled-et svg{max-width:100%;height:auto;box-shadow:0 1px 7px rgba(0,0,0,.28)}
+
+dialog.okno{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0;width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog.okno[open]{display:flex;flex-direction:column}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+.okno .hlava{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.okno .hlava h2{font-size:1.05rem;flex:1}
+.okno .telo{padding:12px 14px 18px;overflow:auto;font-size:.9rem;line-height:1.55}
+.okno .telo h3{font-size:.95rem;margin:14px 0 4px}
+.okno .telo p{margin-bottom:8px}
+.okno .pata{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--border)}
+.rec{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:7px;padding:4px 8px;margin-bottom:6px}
+.rec button.jm{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;padding:5px 0}
+.rec small{color:var(--text-muted);display:block}
+#tisk{display:none}
+
+@media (max-width:900px){.dva{display:flex;flex-direction:column;gap:0;align-items:stretch}#v_mydlo>div,#v_svicka>div{display:contents}#mVerdikt,#sVerdikt{order:-1}#mVerdikt .verdikt,#sVerdikt .verdikt{padding:8px 11px}.verdikt .zn{font-size:1.3rem}#mVerdikt .verdikt span:last-child,#sVerdikt .verdikt span:last-child{font-size:.78rem}}
+@media (max-width:700px){
+  .lista .skup-nazev{display:none}
+  .lista h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .lista .vpravo{order:-1;margin:0}
+  .kresba svg text{font-size:16.5px}
+  .lista .tl{padding:8px 10px}
+  main{padding:10px 8px 60px}
+  .karta{padding:11px 11px}
+  .tuk{grid-template-columns:minmax(0,1fr) 64px 36px 36px}
+  .tuk>select,.tuk>input[data-tuk=n]{grid-column:1/-1}
+  .tuk>.g{grid-column:1}
+  .tuk.zahl{display:none}
+  .soucet{grid-template-columns:minmax(0,1fr) 110px}
+  .soucet>:nth-child(n+3){display:none}
+  .krok{grid-template-columns:32px minmax(0,1fr)}
+  .krok .cas{grid-column:2}
+  input,select,textarea{font-size:16px}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  html{color-scheme:light !important}
+  html,body{background:#fff !important;color:#000 !important;min-height:0 !important;height:auto !important;padding:0 !important;margin:0 !important}
+  html::before,html::after,body::before,body::after{display:none !important}
+  body>*:not(#tisk){display:none !important}
+  #tisk{display:block;font-size:10.5pt;line-height:1.4;color:#000}
+  #tisk h1{font-size:17pt;margin:0 0 2mm}
+  #tisk h2{font-size:12pt;margin:4mm 0 1.5mm;border-bottom:.4mm solid #000;padding-bottom:.6mm}
+  #tisk table{border-collapse:collapse;width:100%}
+  #tisk td,#tisk th{border-bottom:.2mm solid #999;padding:1.2mm 1mm;text-align:left;vertical-align:top}
+  #tisk td.n{text-align:right;font-weight:700;white-space:nowrap}
+  #tisk .ct{display:inline-block;width:3.6mm;height:3.6mm;border:.35mm solid #000;vertical-align:-.5mm;margin-right:1.5mm}
+  #tisk .ram{border:.6mm solid #000;padding:2.5mm 3mm;margin:3mm 0;break-inside:avoid}
+  #tisk ol{margin:0;padding-left:7.5mm}#tisk.bezpecnost{font-size:9pt;line-height:1.32}#tisk.bezpecnost li{margin-bottom:.8mm}#tisk.recept{font-size:10pt;line-height:1.33}#tisk.recept li{margin-bottom:.8mm}#tisk.recept h2{margin:3mm 0 1mm}#tisk.recept td{padding:.8mm 1mm}#tisk.recept .ram{margin:2mm 0;padding:1.8mm 3mm}#tisk li{margin-bottom:1.6mm;break-inside:avoid}
+  #tisk .mal{font-size:8.5pt;color:#333}
+  #tisk .dv{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm}
+  #tisk .stitekL{border:1mm solid #000;padding:4mm;margin:5mm auto;width:90mm;text-align:center;break-inside:avoid}#tisk .stitekL b{font-size:16pt}
+  #tisk svg{max-width:100%}
+  #tisk .zakaz{border:1.5mm solid #000;padding:8mm;font-size:13pt}
+  #tisk .arch{display:flex;flex-wrap:wrap;gap:4mm;align-content:flex-start}
+  #tisk .arch svg{break-inside:avoid;display:block}
+}
+dialog, dialog * { scrollbar-color: var(--text-muted) transparent; }
+</style>
+</head>
+<body>
+<header class="lista zalomit" id="lista">
+  <div class="skup skup-projekt"><h1>🧼 Mýdla a svíčky</h1></div>
+  <div class="skup" role="group" aria-label="Co vyrábím"><span class="skup-nazev" aria-hidden="true">Co vyrábím</span><div class="skup-tl" id="pohledy">
+    <button class="tl" data-pohled="mydlo">🧼<span class="txt"> Mýdlo</span></button>
+    <button class="tl" data-pohled="svicka">🕯️<span class="txt"> Svíčka</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Práce"><span class="skup-nazev" aria-hidden="true">Práce</span><div class="skup-tl" id="pohledy2">
+    <button class="tl" data-pohled="postup" title="Postup krok za krokem">✅<span class="txt"> Postup</span></button>
+    <button class="tl" data-pohled="denik" title="Deník várek">📓<span class="txt"> Deník</span></button>
+    <button class="tl" data-pohled="etiketa" title="Etikety k tisku">🏷️<span class="txt"> Etiketa</span></button>
+    <button class="tl" data-nabidka="nabDilna" id="tlDilna" title="Návrh, porovnání, sklad, zásobní roztok, zkoušky">🧰<span class="txt"> Dílna</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Recept"><span class="skup-nazev" aria-hidden="true">Recept</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabRecept" title="Uložit, otevřít, sdílet">📁<span class="txt"> Recept</span> ▾</button>
+    <button class="tl" data-nabidka="nabPriklady" title="Hotové recepty">📚<span class="txt"> Příklady</span> ▾</button>
+    <button class="tl" data-prikaz="zpet" id="tlZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+    <button class="tl" data-prikaz="znovu" id="tlZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+    <button class="tl" data-prikaz="tisk" id="tlTisk" title="Vytisknout (Ctrl+P)">🖨️<span class="txt"> Tisk</span></button>
+  </div></div>
+  <span class="vpravo">
+    <button class="tl" data-pohled="bezpecnost" id="tlSos" title="První pomoc a bezpečnost">🛟<span class="txt"> První pomoc</span></button>
+    <button class="tl" data-prikaz="napoveda" title="Nápověda (F1)" aria-label="Nápověda">❓</button>
+  </span>
+</header>
+
+<div id="nabRecept" class="nabidka" hidden>
+  <button class="tl" data-prikaz="ulozit">💾 Uložit mezi moje recepty <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="moje">🗂 Moje recepty…</button>
+  <button class="tl" data-prikaz="novy">📄 Nový prázdný recept</button>
+  <button class="tl" data-prikaz="zkontrolovat">🔎 Zkontrolovat cizí recept…</button>
+  <hr>
+  <button class="tl" data-prikaz="kopirovat">📋 Zkopírovat recept jako text</button>
+  <button class="tl" data-prikaz="odkaz">🔗 Zkopírovat odkaz na recept</button>
+  <button class="tl" data-prikaz="csv">📊 Navážka jako CSV</button>
+  <button class="tl" data-prikaz="json">⬇ Uložit recept do souboru (JSON)</button>
+  <button class="tl" data-prikaz="otevrit">📂 Otevřít soubor…</button>
+</div>
+<div id="nabPriklady" class="nabidka" hidden></div>
+<div id="nabDilna" class="nabidka" hidden>
+  <button class="tl" data-pohled="navrh"><span aria-hidden="true">🎯</span><span>Navrhnout recept<small>podle toho, jaké mýdlo chcete</small></span></button>
+  <button class="tl" data-pohled="porovnani"><span aria-hidden="true">🆚</span><span>Porovnat recepty<small>vlastnosti, louh a cena vedle sebe</small></span></button>
+  <button class="tl" data-pohled="roztok"><span aria-hidden="true">🫙</span><span>Zásobní roztok louhu<small>namíchat jednou, použít víckrát</small></span></button>
+  <button class="tl" data-pohled="sklad"><span aria-hidden="true">📦</span><span>Sklad a ceny<small>zásoby surovin a cena kusu</small></span></button>
+  <button class="tl" data-pohled="zkousky"><span aria-hidden="true">🔥</span><span>Zkoušky hoření<small>protokol a další knot ke zkoušce</small></span></button>
+  <hr>
+  <button class="tl" data-prikaz="zalohaVse">⬇ Záloha všeho do souboru</button>
+  <button class="tl" data-prikaz="otevrit">📂 Načíst zálohu…</button>
+</div>
+<input type="file" id="soubor" accept=".json,application/json" hidden>
+
+<main>
+  <section id="v_mydlo" class="dva" hidden>
+    <div id="mVstupy">
+      <div class="karta">
+        <h2>🫒 Tuky a oleje <span class="vp"><select id="jednotka" aria-label="Jednotka" title="V čem zadáváte množství tuků"><option value="g">gramy</option><option value="dkg">dekagramy</option><option value="kg">kilogramy</option><option value="oz">unce</option><option value="lb">libry</option></select></span></h2>
+        <label class="p" style="margin-bottom:10px"><span>Název receptu</span><input type="text" data-p="m.nazev" maxlength="60"></label>
+        <div id="tuky"></div>
+        <div class="soucet"><span>Celkem tuků</span><input type="number" id="celkem" min="0" step="any" aria-label="Celkem tuků"><span id="celkemPct" style="text-align:right">100 %</span><span></span></div>
+        <div class="akce"><button class="btn" data-prikaz="pridejTuk">+ Přidat tuk</button><button class="btn" data-prikaz="prizpusob" data-kdyz="tvrde" title="Přepočítá celou dávku tak, aby vyplnila formu">🧊 Přizpůsobit formě</button><button class="btn" data-prikaz="podleZasob" data-kdyz="ma_sklad" title="Zvětší nebo zmenší várku tak, aby na ni stačil sklad">📦 Podle zásob</button></div>
+      </div>
+      <div class="karta">
+        <h2>⚗️ Louh a voda</h2>
+        <div class="seg" data-seg="m.rezim"><button data-h="pocitat">Spočítat louh</button><button data-h="zadany">Zkontrolovat cizí recept</button></div>
+        <div class="pole">
+          <label class="p"><span>Druh louhu</span><select data-p="m.louh"><option value="na">NaOH, tvrdé mýdlo</option><option value="k">KOH, tekuté mýdlo</option><option value="smes">Směs NaOH a KOH</option></select></label>
+          <label class="p" data-kdyz="na"><span>Čistota NaOH podle etikety (%)</span><input type="number" data-p="m.cistNa" min="80" max="100" step="0.5"></label>
+          <label class="p" data-kdyz="k"><span>Čistota KOH podle etikety (%)</span><input type="number" data-p="m.cistK" min="70" max="100" step="0.5"></label>
+          <label class="p" data-kdyz="smes"><span>Podíl zmýdelněný KOH (%)</span><input type="number" data-p="m.podilK" min="1" max="99" step="1"></label>
+          <label class="p" data-kdyz="pocitat"><span>Přetučnění (%)</span><input type="number" data-p="m.sf" min="0" max="30" step="0.5"></label>
+          <label class="p" data-kdyz="pocitat"><span>Počítat z čísla zmýdelnění</span><select data-p="m.zaklad"><option value="min">nejnižšího (bezpečné)</option><option value="typ">středního</option></select></label>
+          <label class="p" data-kdyz="zadanyNa"><span>NaOH v receptu (g)</span><input type="number" data-p="m.zadNa" min="0" step="any"></label>
+          <label class="p" data-kdyz="zadanyK"><span>KOH v receptu (g)</span><input type="number" data-p="m.zadK" min="0" step="any"></label>
+          <label class="p" data-kdyz="zadany"><span>Voda v receptu (g)</span><input type="number" data-p="m.voda.g" min="0" step="any"></label>
+        </div>
+        <div class="pole" data-kdyz="pocitat">
+          <label class="p"><span>Vodu zadat jako</span><select data-p="m.voda.typ"><option value="konc">koncentraci louhu</option><option value="pomer">poměr voda : louh</option><option value="proc">podíl z tuků</option><option value="g">gramy</option></select></label>
+          <label class="p" data-kdyz="v_konc"><span>Louh v roztoku (%)</span><input type="number" data-p="m.voda.konc" min="10" max="70" step="1"></label>
+          <label class="p" data-kdyz="v_pomer"><span>Díly vody na 1 díl louhu</span><input type="number" data-p="m.voda.pomer" min="0.5" max="6" step="0.1"></label>
+          <label class="p" data-kdyz="v_proc"><span>Voda (% z tuků)</span><input type="number" data-p="m.voda.proc" min="5" max="100" step="1"></label>
+          <label class="p" data-kdyz="v_g"><span>Voda (g)</span><input type="number" data-p="m.voda.g" min="0" step="any"></label>
+          <label class="p"><span>Způsob výroby</span><select data-p="m.postup"><option value="CP">za studena</option><option value="HP">za tepla (vařené)</option></select></label>
+          <label class="p" data-kdyz="reden"><span>Mýdla v hotovém tekutém mýdle (%)</span><input type="number" data-p="m.reden" min="10" max="50" step="1"></label>
+        </div>
+        <div class="pole" data-kdyz="pocitat">
+          <label class="p"><span>Louh vážím jako</span><select data-p="m.zasoba.typ"><option value="ne">suchý hydroxid</option><option value="ano">zásobní roztok</option></select></label>
+          <label class="p" data-kdyz="zasNa"><span>Síla roztoku NaOH (hmotnostní %)</span><input type="number" data-p="m.zasoba.na" min="10" max="50" step="any"></label>
+          <label class="p" data-kdyz="zasK"><span>Síla roztoku KOH (hmotnostní %)</span><input type="number" data-p="m.zasoba.k" min="10" max="50" step="any"></label>
+        </div>
+        <p class="pozn" data-kdyz="zas">Voda z roztoku se odečte sama. Čistota patří k hydroxidu, ze kterého jste ho míchali. <button class="odkaz" data-pohled="roztok">Jak ho namíchat</button></p>
+        <p class="pozn" id="cistPozn">Na obalu bývá „nejméně 98 %“. Skutečná čistota může být vyšší, proto kontrola počítá u NaOH i se 100 % a u KOH s hodnotou o 3 % vyšší.</p>
+      </div>
+      <details class="karta" data-karta="nadobi">
+        <summary>⚖️ Váha a nádobí <span class="souhrn" id="sNadobi"></span></summary>
+        <div class="pole">
+          <label class="p"><span>Dílek váhy</span><select data-p="m.vaha"><option value="0.01">0,01 g</option><option value="0.1">0,1 g</option><option value="1">1 g</option><option value="2">2 g</option><option value="5">5 g</option></select></label>
+          <label class="p"><span>Nádoba na louh (ml)</span><input type="number" data-p="m.dzban.ml" min="100" max="50000" step="50"></label>
+          <label class="p"><span>Její materiál</span><select data-p="m.dzban.mat" data-nadoby></select></label>
+          <label class="p"><span>Hrnec na mýdlo (ml)</span><input type="number" data-p="m.hrnec.ml" min="200" max="100000" step="100"></label>
+          <label class="p"><span>Jeho materiál</span><select data-p="m.hrnec.mat" data-nadoby></select></label>
+        </div>
+      </details>
+      <details class="karta" data-karta="vune">
+        <summary>🌿 Vůně a přísady <span class="souhrn" id="sVune"></span></summary>
+        <div class="pole">
+          <label class="p"><span>Vůně</span><select data-p="m.vune.typ"><option value="zadna">bez vůně</option><option value="cert">mám certifikát IFRA</option><option value="latka">hlídat jednu látku v silici</option><option value="nevim">mez neznám</option></select></label>
+          <label class="p" data-kdyz="vune"><span>Název vůně</span><input type="text" data-p="m.vune.nazev" maxlength="60"></label>
+          <label class="p" data-kdyz="vune"><span>Dávka (% z tuků)</span><input type="number" data-p="m.vune.proc" min="0" max="10" step="0.1"></label>
+          <label class="p" data-kdyz="vune_cert"><span>Mez z certifikátu, kategorie 9 (%)</span><input type="number" data-p="m.vune.limit" min="0" max="100" step="any"></label>
+          <label class="p" data-kdyz="vune_latka"><span>Hlídaná látka</span><select data-p="m.vune.latka" id="latky"></select></label>
+          <label class="p" data-kdyz="vune_latka"><span>Její podíl v silici (%)</span><input type="number" data-p="m.vune.obsah" min="0.001" max="100" step="any"></label>
+        </div>
+        <p class="pozn" data-kdyz="vune_latka">Podíl látky najdete v analýze šarže od prodejce. Meze platí pro hotové mýdlo podle 51. dodatku IFRA z 30. 6. 2023.</p>
+        <div class="pole">
+          <label class="p"><span>Kyselina citronová</span><select data-p="m.kys.typ"><option value="zadna">nepřidávat</option><option value="mono">monohydrát</option><option value="bezv">bezvodá</option></select></label>
+          <label class="p" data-kdyz="kys"><span>Dávka (% z tuků)</span><input type="number" data-p="m.kys.proc" min="0" max="3" step="0.1"></label>
+        </div>
+        <div id="prisady"></div>
+        <div class="akce"><button class="btn" data-prikaz="pridejPrisadu">+ Přidat přísadu</button></div>
+        <label class="chk"><input type="checkbox" data-p="m.cukr"><span>V receptu je mléko, med, pivo nebo cukr</span></label>
+      </details>
+      <details class="karta" data-karta="dily" data-kdyz="lze_dily">
+        <summary>🎨 Barvy a vrstvy <span class="souhrn" id="sDily"></span></summary>
+        <div class="pole">
+          <label class="p"><span>Rozdělit várku</span><select data-p="m.faze.typ"><option value="ne">ne, jedna barva</option><option value="stopa">až po smíchání s louhem</option><option value="zvlast">na díly s vlastním louhem</option></select></label>
+          <label class="p" data-kdyz="dily"><span>Vzor</span><select data-p="m.faze.vzor"><option value="vrstvy">vrstvy</option><option value="mramor">mramor</option></select></label>
+        </div>
+        <p class="pozn" data-kdyz="dily_stopa">Nejjednodušší cesta: jedna směs, jeden louh. Barvy musíte stihnout, než zhoustne.</p>
+        <p class="pozn" data-kdyz="dily_zvlast">Na ostré vrstvy bez spěchu. Každý díl má svoje tuky i louh a kontroluje se jako samostatný recept.</p>
+        <div id="dily" data-kdyz="dily"></div>
+        <div class="akce" data-kdyz="dily"><button class="btn" data-prikaz="pridejDil">+ Přidat díl</button></div>
+      </details>
+      <div class="karta" data-kdyz="tvrde">
+        <h2>🧊 Forma</h2>
+        <div class="pole">
+          <label class="p"><span>Tvar</span><select data-p="m.forma.tvar"><option value="kvadr">hranol</option><option value="valec">válec (trubka)</option><option value="pulvalec">půlválec (žlab)</option><option value="ml">podle objemu</option></select></label>
+          <label class="p" data-kdyz="f_a"><span>Délka (mm)</span><input type="number" data-p="m.forma.a" min="10" max="2000" step="1"></label>
+          <label class="p" data-kdyz="f_b"><span>Šířka (mm)</span><input type="number" data-p="m.forma.b" min="10" max="2000" step="1"></label>
+          <label class="p" data-kdyz="f_d"><span>Průměr (mm)</span><input type="number" data-p="m.forma.d" min="10" max="1000" step="1"></label>
+          <label class="p" data-kdyz="f_h"><span>Výška náplně (mm)</span><input type="number" data-p="m.forma.h" min="5" max="1000" step="1"></label>
+          <label class="p" data-kdyz="f_ml"><span>Objem jedné formičky (ml)</span><input type="number" data-p="m.forma.ml" min="1" max="50000" step="1"></label>
+          <label class="p"><span>Počet forem</span><input type="number" data-p="m.forma.ks" min="1" max="500" step="1"></label>
+          <label class="p" data-kdyz="f_plat"><span>Tloušťka kusu (mm)</span><input type="number" data-p="m.forma.platek" min="8" max="200" step="1"></label>
+        </div>
+        <p class="pozn">Vlastní tvar? Vymodelujte ho ve <a href="formy.html">Formách na odlévání</a> a přepište sem objem dutiny. Do tištěné formy z PLA nebo PETG louhové mýdlo nelijte přímo, louh i teplo plast naruší. Vytiskněte předlohu a odlijte formu ze silikonu.</p>
+      </div>
+    </div>
+    <div id="mVysledky" aria-live="off">
+      <div id="mVerdikt"></div>
+      <div class="karta" id="mVazeni"></div>
+      <div class="karta"><h2>🛡️ Kontrola receptu</h2><div class="kresba" id="mSf"></div><div id="mNalezy"></div></div>
+      <div class="karta" data-kdyz="tvrde"><h2>🧊 Ve formě</h2><div class="kresba" id="mForma"></div><div class="kresba" id="mRez"></div><div class="udaje" id="mFormaU"></div></div>
+      <div class="karta"><h2>🫧 Jaké mýdlo bude</h2><div id="mVlastnosti"></div></div>
+    </div>
+  </section>
+
+  <section id="v_svicka" class="dva" hidden>
+    <div>
+      <div class="karta">
+        <h2>🕯️ Tvar</h2>
+        <label class="p" style="margin-bottom:10px"><span>Název</span><input type="text" data-p="s.nazev" maxlength="60"></label>
+        <div class="seg" data-seg="s.typ"><button data-h="nadoba">V nádobě</button><button data-h="forma">Z formy, bez nádoby</button></div>
+        <div class="pole">
+          <label class="p"><span>Tvar</span><select data-p="s.tvar"><option value="valec">válec</option><option value="kvadr">hranol</option><option value="kuzel">kužel</option><option value="koule">koule</option><option value="ml">podle objemu</option></select></label>
+          <label class="p" data-kdyz="s_d"><span>Vnitřní průměr (mm)</span><input type="number" data-p="s.d" min="10" max="400" step="1"></label>
+          <label class="p" data-kdyz="s_a"><span>Délka (mm)</span><input type="number" data-p="s.a" min="10" max="400" step="1"></label>
+          <label class="p" data-kdyz="s_a"><span>Šířka (mm)</span><input type="number" data-p="s.b" min="10" max="400" step="1"></label>
+          <label class="p" data-kdyz="s_h"><span>Výška vosku (mm)</span><input type="number" data-p="s.h" min="10" max="800" step="1"></label>
+          <label class="p" data-kdyz="s_ml"><span>Objem jednoho kusu (ml)</span><input type="number" data-p="s.ml" min="1" max="50000" step="1"></label>
+          <label class="p"><span>Počet kusů</span><input type="number" data-p="s.ks" min="1" max="500" step="1"></label>
+          <label class="p"><span>Rezerva na ztráty (%)</span><input type="number" data-p="s.ztraty" min="0" max="30" step="1"></label>
+          <label class="p" data-kdyz="s_nadoba"><span>Nádoba</span><select data-p="s.nadobaMat"><option value="sklo">sklo určené na svíčky</option><option value="plech">plechovka</option><option value="keramika">glazovaná keramika</option><option value="jineSklo">jiná sklenice</option><option value="plast">plast</option><option value="drevo">dřevo</option></select></label>
+          <label class="p"><span>Ozdoby</span><select data-p="s.ozdoby"><option value="zadne">žádné</option><option value="horlave">květy, listí, papír…</option></select></label>
+        </div>
+        <p class="pozn">Vlastní tvar? Formu navrhnete ve <a href="formy.html">Formách na odlévání</a>, objem dutiny přepište sem.</p>
+      </div>
+      <div class="karta">
+        <h2>🫙 Vosk</h2>
+        <div class="pole">
+          <label class="p siroke"><span>Druh vosku</span><select data-p="s.vosk" id="vosky"></select></label>
+          <label class="p" data-kdyz="s_vlastni"><span>Hustota (g/cm³)</span><input type="number" data-p="s.vl.ro" min="0.6" max="1.3" step="0.01"></label>
+          <label class="p" data-kdyz="s_vlastni"><span>Bod tání (°C)</span><input type="number" data-p="s.vl.tani" min="20" max="120" step="1"></label>
+          <label class="p" data-kdyz="s_vlastni"><span>Bod vzplanutí (°C)</span><input type="number" data-p="s.vl.vzpl" min="60" max="400" step="1"></label>
+          <label class="p" data-kdyz="s_vlastni"><span>Největší podíl vůně (%)</span><input type="number" data-p="s.vl.vuneMax" min="0" max="20" step="0.5"></label>
+          <label class="p" data-kdyz="s_vlastni"><span>Vůni přidat při (°C)</span><input type="number" data-p="s.vl.tVune" min="30" max="120" step="1"></label>
+          <label class="p" data-kdyz="s_vlastni"><span>Nalévat při (°C)</span><input type="number" data-p="s.vl.tLiti" min="30" max="120" step="1"></label>
+          <label class="p"><span>Přidat stearin (%)</span><input type="number" data-p="s.stearin" min="0" max="50" step="1"></label>
+          <label class="p"><span>Barvivo (% z vosku)</span><input type="number" data-p="s.barvivo" min="0" max="2" step="0.01"></label>
+        </div>
+      </div>
+      <div class="karta">
+        <h2>🌿 Vůně</h2>
+        <div class="pole">
+          <label class="p"><span>Název</span><input type="text" data-p="s.vune.nazev" maxlength="60"></label>
+          <label class="p"><span>Dávka (% z vosku)</span><input type="number" data-p="s.vune.proc" min="0" max="20" step="0.5"></label>
+          <label class="p"><span>Mez podle výrobce (%, 0 = neznám)</span><input type="number" data-p="s.vune.max" min="0" max="20" step="0.5"></label>
+          <label class="p"><span>Bod vzplanutí vůně (°C, 0 = neznám)</span><input type="number" data-p="s.vune.vzpl" min="0" max="300" step="1"></label>
+        </div>
+      </div>
+      <details class="karta" data-karta="vrstvy">
+        <summary>🎨 Barevné vrstvy <span class="souhrn" id="sVrstvy"></span></summary>
+        <div class="pole"><label class="p"><span>Vrstvy</span><select data-p="s.vrstvy.typ"><option value="ne">jedna barva</option><option value="ano">víc vrstev</option></select></label></div>
+        <p class="pozn" data-kdyz="s_vrstvy">Vrstvy píšete odspodu hotové svíčky. Mez vůně platí pro každou zvlášť.</p>
+        <div id="vrstvy" data-kdyz="s_vrstvy"></div>
+        <div class="akce" data-kdyz="s_vrstvy"><button class="btn" data-prikaz="pridejVrstvu">+ Přidat vrstvu</button></div>
+      </details>
+      <div class="karta">
+        <h2>♨️ Tavení</h2>
+        <div class="pole">
+          <label class="p"><span>Čím hřeji</span><select data-p="s.ohrev"><option value="lazen">vodní lázeň</option><option value="tavic">tavicí hrnec s termostatem</option><option value="plotna">přímo na plotně</option></select></label>
+          <label class="p"><span>Nejvyšší teplota vosku (°C)</span><input type="number" data-p="s.tOhrev" min="40" max="250" step="1"></label>
+          <label class="p"><span>Nádoba na tavení (ml)</span><input type="number" data-p="s.hrnec" min="100" max="50000" step="50"></label>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div id="sVerdikt"></div>
+      <div class="karta" id="sVazeni"></div>
+      <div class="karta"><h2>🔥 Knot a tvar</h2><div class="kresba" id="sKresba"></div><div id="sKnoty"></div></div>
+      <div class="karta"><h2>🛡️ Kontrola</h2><div id="sNalezy"></div></div>
+    </div>
+  </section>
+
+  <section id="v_postup" class="uzky" hidden></section>
+  <section id="v_denik" hidden></section>
+  <section id="v_etiketa" class="dva" hidden>
+    <div class="karta">
+      <h2>🏷️ Co má být na etiketě</h2>
+      <div class="pole">
+        <label class="p siroke"><span>Název</span><input type="text" data-e="nazev" maxlength="60"></label>
+        <label class="p siroke"><span>Podtitul</span><input type="text" data-e="pod" maxlength="80"></label>
+        <label class="p"><span>Tvar</span><select data-e="tvar"><option value="obd">obdélník</option><option value="kruh">kruh</option></select></label>
+        <label class="p"><span id="eSirkaP">Šířka (mm)</span><input type="number" data-e="w" min="30" max="180" step="1"></label>
+        <label class="p" id="eVyskaP"><span>Výška (mm)</span><input type="number" data-e="h" min="25" max="250" step="1"></label>
+        <label class="p"><span>Vzhled</span><select data-e="styl"><option value="cista">čistý</option><option value="ramec">rámeček</option><option value="bylinky">bylinky</option></select></label>
+        <label class="p"><span>Barva</span><input type="color" data-e="barva" style="padding:2px;height:34px"></label>
+        <label class="p" id="eInciP"><span>Názvy surovin</span><select data-e="inci"><option value="cs">česky</option><option value="inci">INCI (mezinárodně)</option></select></label>
+        <label class="p"><span>Hmotnost kusu (g)</span><input type="number" data-e="g" min="0" max="20000" step="1"></label>
+        <label class="p"><span>Šarže</span><input type="text" data-e="sarze" maxlength="20"></label>
+        <label class="p"><span>Vyrobeno</span><input type="date" data-e="datum"></label>
+        <label class="p"><span>Kusů na archu</span><input type="number" data-e="ks" min="1" max="120" step="1"></label>
+        <label class="p siroke"><span>Složení</span><textarea data-e="slozeni" rows="4" maxlength="900"></textarea></label>
+        <label class="p siroke"><span>Upozornění</span><textarea data-e="pozn" rows="3" maxlength="400"></textarea></label>
+      </div>
+      <div class="akce"><button class="btn" data-prikaz="etZReceptu">↻ Vzít z receptu</button><button class="btn hlavni" data-prikaz="tisk">🖨️ Vytisknout arch</button><button class="btn" data-prikaz="etSvg">⬇ SVG</button><button class="btn" data-prikaz="etPng">⬇ PNG</button></div>
+      <p class="pozn" id="ePozn"></p>
+    </div>
+    <div>
+      <div class="nahled-et" id="eNahled" data-i18n="ne"></div>
+      <div class="karta" style="margin-top:12px" id="ePravo"></div>
+    </div>
+  </section>
+  <section id="v_navrh" hidden></section>
+  <section id="v_porovnani" hidden></section>
+  <section id="v_roztok" hidden></section>
+  <section id="v_sklad" class="uzky" style="max-width:1080px" hidden></section>
+  <section id="v_zkousky" class="uzky" style="max-width:1080px" hidden></section>
+  <section id="v_bezpecnost" class="uzky" style="max-width:1080px" hidden></section>
+</main>
+
+<dialog class="okno" id="dMoje"><div class="hlava"><h2>🗂 Moje recepty</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo" id="mojeTelo"></div></dialog>
+<dialog class="okno" id="dVarka"><div class="hlava"><h2 id="dvNadpis">📓 Zápis várky</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo" id="dvTelo"></div><div class="pata"><button class="btn" data-zavri>Zrušit</button><button class="btn hlavni" id="dvUloz">Uložit</button></div></dialog>
+<dialog class="okno" id="dVaha"><div class="hlava"><h2>⚖️ Vážení a zrání</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo" id="vahaTelo"></div></dialog>
+<dialog class="okno" id="dNapoveda"><div class="hlava"><h2>❓ Nápověda</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Stránka spočítá dávku louhu na domácí mýdlo, zkontroluje, jestli je recept bezpečný, a provede vás výrobou. Umí i dávky na svíčky, deník várek a etikety.</p>
+  <h3>Mýdlo</h3>
+  <p>Zadejte tuky, formu a přetučnění. Vpravo je hned navážka a kontrola. Dokud kontrola svítí červeně, nejde recept vytisknout ani spustit jako postup.</p>
+  <p><b>Číslo zmýdelnění</b> říká, kolik louhu tuk spotřebuje. U každé šarže je trochu jiné, proto se počítá z nejnižší zveřejněné hodnoty. Mýdlo tak vyjde o něco mastnější, ale louh v něm nezbude. Máte-li od dodavatele analytický list, klepněte u tuku na ⚙ a zadejte jeho hodnotu v mg KOH na gram.</p>
+  <p><b>Přetučnění</b> je podíl tuku, který zůstane nezmýdelněný. Běžně se volí 5 až 8 %. Ukazatel v kontrole ukazuje rozsah od nejhoršího po nejlepší případ.</p>
+  <p><b>Cizí recept</b> ověříte přepínačem „Zkontrolovat cizí recept“: opište tuky, louh i vodu a stránka ukáže, kolik tuku v mýdle opravdu zbude.</p>
+  <h3>Svíčka</h3>
+  <p>Z rozměrů vyjde hmotnost vosku, vůně a barviva. Knoty a teploty jsou orientační, rozhoduje list výrobce a zkušební svíčka spálená pod dohledem.</p>
+  <h3>Postup a deník</h3>
+  <p>Kroky si odškrtávejte přímo u práce, časovače běží dál i po zavření stránky, zazvoní ale jen na otevřené. Várku pak jedním klepnutím zapíšete do deníku a termín zrání si uložíte do kalendáře.</p>
+  <h3>Barvy, vrstvy a zásobní roztok</h3>
+  <p>Várku rozdělíte v kartě „Barvy a vrstvy“. Díly s vlastním louhem se kontrolují každý zvlášť, protože malý díl snese menší chybu vážení. U zásobního roztoku stránka odečte vodu, kterou už obsahuje, a navážku ukáže v gramech roztoku.</p>
+  <h3>Dílna</h3>
+  <p><b>Navrhnout recept</b> vybere podíly tuků podle zvolených vlastností. <b>Sklad a ceny</b> počítá cenu kusu z vašich nákupů; várku odečte jednou a jde vrátit. <b>Zkoušky hoření</b> vedou protokol a poradí, který knot zkusit příště. U mýdla v deníku najdete graf úbytku při zrání, předpověď je odhad z vašich vážení.</p>
+  <h3>Klávesy</h3>
+  <p>Ctrl+S uloží recept, Ctrl+P tiskne, Ctrl+Z a Ctrl+Y vrací změny, F1 otevře nápovědu.</p>
+  <p>Všechno zůstává ve vašem prohlížeči. Zdroje údajů s daty jsou pod tlačítkem 🛟.</p>
+</div></dialog>
+<div id="tisk"></div>
+</body>
+</html>

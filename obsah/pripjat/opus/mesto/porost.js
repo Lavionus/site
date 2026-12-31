@@ -68,22 +68,33 @@ export function postavPorost({Q,foto,tx,plne,seznam}){
     if(!pevne&&rok===r1986&&Math.hypot(x-kde[0],z-kde[1])<(Q>1?3:4))return false;kde=[x,z];rok=r1986;kmeny=[];
     const bl=seznam.bunky.map(b=>[Math.hypot(b.x-x,b.z-z),b]).filter(q=>q[0]<DAL+46).sort((a,b)=>a[0]-b[0]);let n=0;const poc=plneM.map(()=>0),bliz=[];
     for(const [d,b] of bl){if(n>=MAX)break;const l=b.l,krok=d<190?1:d<420?2:d<800?4:7,zv=krok===1?1:krok===2?1.18:krok===4?1.45:1.8;
-      for(let i=0;i<l.length&&n<MAX;i+=6){if(r1986&&!l[i+5])continue;if(krok>1&&!r1986&&(i/6|0)%krok)continue;const e=l[i],f=l[i+1],q=Math.hypot(e-x,f-z);if(q<BL+4)bliz.push([q,l,i]);
+      for(let i=0;i<l.length&&n<MAX;i+=6){if(!l[i+2]||r1986&&!l[i+5])continue;if(krok>1&&!r1986&&(i/6|0)%krok)continue;const e=l[i],f=l[i+1],q=Math.hypot(e-x,f-z);if(q<BL+4)bliz.push([q,l,i]);
         if(q<BL)continue;D[n*4]=e;D[n*4+1]=f;D[n*4+2]=l[i+2]*zv;D[n*4+3]=l[i+3];E[n*2]=l[i+4];E[n*2+1]=teren(vodaV(e,f))-.12;n++}}
-    bliz.sort((a,b)=>a[0]-b[0]);for(const [q,l,i] of bliz){if(q>=BL)break;const k=l[i+3],p=plneM[k],c=poc[k];kmeny.push([l[i],l[i+1],.10+.12*l[i+2]]);
+    bliz.sort((a,b)=>a[0]-b[0]);for(const [q,l,i] of bliz){if(q>=BL)break;const k=l[i+3],p=plneM[k],c=poc[k];{const u=[l[i],l[i+1],.10+.12*l[i+2]];u.v=l[i+2];u.l=l;u.i=i;kmeny.push(u)}
         if(c>=MB){if(n<MAX){D[n*4]=l[i];D[n*4+1]=l[i+1];D[n*4+2]=l[i+2];D[n*4+3]=k;E[n*2]=l[i+4];E[n*2+1]=ZEM-.12;n++}continue}
         poc[k]++;const v=l[i+2]*(r1986?.62:1);M.compose(V.set(l[i],teren(vodaV(l[i],l[i+1]))-.06,l[i+1]),Qa.setFromAxisAngle(Os,l[i+4]*6.28),S.set(v,v,v));const od=BOR(k)?BOR_OD:r1986?[.44,.92,.42]:odstin(l[i+4]),jas=.82+.36*(l[i+4]*13%1);BI.setRGB(od[0]*jas,od[1]*jas,od[2]*jas);for(const m of p){m.setMatrixAt(c,M);if(m.instanceColor)m.setColorAt(c,BI)}}
     plneM.forEach((p,k)=>p.forEach(m=>{m.count=poc[k];m.visible=poc[k]>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}));
     g.instanceCount=n;aD.needsUpdate=aE.needsUpdate=true;return true}
+  // ---------- kácení (Přežití) ---------- skácený strom má velikost 0; původní se pamatuje, ať jde vrátit
+  const skacene=new Map(),idS=(l,i)=>`t_${Math.round(l[i]*10)}_${Math.round(l[i+1]*10)}`,hned=()=>{kde=[1e9,1e9]};
+  const porazit=(l,i)=>{skacene.set(idS(l,i),[l,i,l[i+2]]);l[i+2]=0};
+  // množina ids = co ve městě nestojí; ostatní stromy se vrátí
+  function vykacet(ids){let zm=false;for(const [id,[l,i,v]] of skacene)if(!ids.has(id)){l[i+2]=v;skacene.delete(id);zm=true}
+    for(const id of ids){if(skacene.has(id))continue;const m=/^t_(-?\d+)_(-?\d+)$/.exec(id);if(!m)continue;const x=m[1]/10,z=m[2]/10;for(const b of seznam.bunky){if(Math.abs(b.x-x)>BUNKA/2+.2||Math.abs(b.z-z)>BUNKA/2+.2)continue;for(let i=0;i<b.l.length;i+=6)if(b.l[i+2]&&idS(b.l,i)===id){porazit(b.l,i);zm=true}}}
+    if(zm)hned();return zm}
+  // jeden strom z blízka: zmizí ze skupiny a vrátí se jako samostatné sítě, které spadnou
+  function skacej(q){const {l,i}=q,v=l[i+2];if(!v)return null;const k=l[i+3],M0=new T.Matrix4().compose(new T.Vector3(),new T.Quaternion().setFromAxisAngle(Os,l[i+4]*6.28),new T.Vector3(v,v,v)),y=teren(40)-.06,od=BOR(k)?BOR_OD:odstin(l[i+4]),jas=.82+.36*(l[i+4]*13%1);
+    const site=plneM[k].map(m=>{const s=new T.InstancedMesh(m.geometry,m.material,1);s.frustumCulled=false;s.castShadow=s.receiveShadow=true;s.customDepthMaterial=m.customDepthMaterial;s.renderOrder=3.4;s.name='padly';s.setMatrixAt(0,new T.Matrix4().makeTranslation(l[i],y,l[i+1]).multiply(M0));if(m.instanceColor)s.setColorAt(0,new T.Color(od[0]*jas,od[1]*jas,od[2]*jas));plneG.add(s);return s});
+    porazit(l,i);hned();return {x:l[i],y,z:l[i+1],M:M0,site}}
   // tráva a podrost kolem chodce: mřížka se posouvá s kamerou přímo ve vrcholech
   const pas=(jm,pocet,L,vyska,map,uvw,husta)=>{
     const P=[],N=[],U=[],I=[],K=3;for(let k=0;k<K;k++){const a=k*Math.PI/K,x=Math.cos(a)*.5,z=Math.sin(a)*.5;P.push(-x,0,-z,x,0,z,x,1,z,-x,1,-z);for(let i=0;i<4;i++)N.push(0,1,0);const [a0,a1,b0,b1]=uvw;U.push(a0,b1,a1,b1,a1,b0,a0,b0);I.push(...[0,1,2,0,2,3].map(i=>i+k*4))}
     const q=new T.InstancedBufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));q.setIndex(I);
     let s=jm.length*7919;const nh=()=>(s=s*16807%2147483647)/2147483647,O=new Float32Array(pocet*4);for(let i=0;i<O.length;i++)O[i]=nh();q.setAttribute('aO',new T.InstancedBufferAttribute(O,4));q.instanceCount=pocet;
-    const mt=latka(jm,{kvalita:Q,levny:!husta||Q<2,propust:.45,okoliK:husta?.72:.6,dvoj:true,uni:{mp:{value:map},L:{value:L}},vPars:`attribute vec4 aO;uniform vec3 uOko,uRam;uniform float L;uniform sampler2D maska,porost;varying vec4 vT;varying vec2 vQ;varying vec3 vK;${TEREN}`,
+    const mt=latka(jm,{kvalita:Q,levny:!husta||Q<2,propust:.45,okoliK:husta?.72:.6,dvoj:true,uni:{mp:{value:map},L:{value:L},bloky:spolecne.uBloky},vPars:`attribute vec4 aO;uniform vec3 uOko,uRam;uniform float L;uniform sampler2D maska,porost,bloky;varying vec4 vT;varying vec2 vQ;varying vec3 vK;${TEREN}`,
       vTelo:`vec2 c=uOko.xz+mod(aO.xy*L-uOko.xz,vec2(L))-L*.5;vec2 mk=(c-uRam.xy)/(2.*uRam.z)+.5;vec4 M=textureLod(maska,mk,0.),Ps=textureLod(porost,mk,0.);float a=(M.r-.502)*15.94,s=(M.g-.502)*15.94,dd=M.b*15.94,cs=(M.a-.502)*15.94,vo=(Ps.b-.502)*63.75;float d=length(c-uOko.xz)/(L*.5);
         float skv=smoothstep(${husta?'-.6,.7':'.8,2.'},min(min(a,s),cs+.3));${husta?'skv=max(skv,step(.90,aO.w)*.55*step(uRok,.5));':''}skv*=step(${husta?'.12':'1.0'},dd)*smoothstep(${husta?'1.5,4.':'2.,6.'},vo)*mix(1.,${husta?'.28':'0.'},uRok);
-        ${husta?'':'skv*=smoothstep(1.2,3.,length(c-uOko.xz));'}float v=(.45+.9*aO.z)*${vyska.toFixed(2)}*skv*smoothstep(1.,.72,d);if(c.x>-8.7&&c.x<20.6&&abs(c.y)<12.7)v=0.;vec3 kp=vec3(cos(aO.w*6.28)*position.x-sin(aO.w*6.28)*position.z,position.y,sin(aO.w*6.28)*position.x+cos(aO.w*6.28)*position.z)*v*vec3(${husta?'1.45,1.,1.45':'1.33,1.,1.33'});
+        ${husta?'':'skv*=smoothstep(1.2,3.,length(c-uOko.xz));'}float v=(.45+.9*aO.z)*${vyska.toFixed(2)}*skv*smoothstep(1.,.72,d);if(c.x>-8.7&&c.x<20.6&&abs(c.y)<12.7)v=0.;v*=1.-step(.5,textureLod(bloky,c/96.,0.).r);vec3 kp=vec3(cos(aO.w*6.28)*position.x-sin(aO.w*6.28)*position.z,position.y,sin(aO.w*6.28)*position.x+cos(aO.w*6.28)*position.z)*v*vec3(${husta?'1.45,1.,1.45':'1.33,1.,1.33'});
         kp.x+=position.y*position.y*.10*v*sin(uCas*1.7+c.x*2.+c.y);transformed=v<.03?vec3(0.,-99.,0.):vec3(c.x,teren(vo)-.03,c.y)+kp;vT=vec4(aO.zw,position.y,Ps.g);vQ=uv+vec2(floor(fract(aO.w*7.3)*4.)*.25,0.);vK=vec3(kp.x,kp.y*.8+.22*v,kp.z);`,
       pars:'uniform sampler2D mp;varying vec4 vT;varying vec2 vQ;varying vec3 vK;',telo:`vec4 t=texture2D(mp,vQ);vec2 fw=fwidth(vQ)*vec2(2048.,390.);if(t.a*(1.+.3*max(0.,log2(max(fw.x,fw.y))))<.42)discard;vec3 b=t.rgb;b*=mix(${husta?'mix(vec3(.80,.84,.74),vec3(.98,.88,.78),vT.y)':'vec3(1.)'},vec3(.5,.8,.35),uRok);diffuseColor.rgb=b*(.72+.42*vT.x);gN=${husta?'vec3(0.,1.,0.)':'normalize(vK)'};gAO=mix(.48,1.,vT.z)*(1.-.35*vT.w*(1.-uRok));`});
     const h=new T.Mesh(q,mt);h.frustumCulled=false;h.receiveShadow=true;h.name=jm;return h};
@@ -102,5 +113,5 @@ export function postavPorost({Q,foto,tx,plne,seznam}){
         if(s>Ps.g*1.4+.14||dd<.4||D<.5||r<.8)gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader:'varying vec3 c;varying vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;p=vec2(p.x*o.x-p.y*o.y,p.x*o.y+p.y*o.x);p.y/=o.z;float w=.62*(1.-p.x*p.x)*(1.-.25*p.x);if(abs(p.y)>w)discard;gl_FragColor=vec4(c*(1.-.35*smoothstep(.12,.0,abs(p.y))),1.);}'}));
   padani.frustumCulled=false;padani.renderOrder=3.7;padani.name='padani';
-  return {sit,dalSit,plneG,trava,kere,padani,aktualizuj,get kmeny(){return kmeny},get pocet(){return g.instanceCount},hned(){kde=[1e9,1e9]}}
+  return {sit,dalSit,plneG,trava,kere,padani,aktualizuj,get kmeny(){return kmeny},get pocet(){return g.instanceCount},hned,vykacet,skacej}
 }

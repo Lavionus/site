@@ -1,0 +1,23 @@
+/* mechanicke_hracky/predvolby.js – hotové hračky. Každá mění počet, stanice s1–s4 a podle potřeby krabičku; zbytek jsou výchozí hodnoty. */
+(function () {
+  'use strict';
+  const uzel = typeof module !== 'undefined' && module.exports, J = uzel ? require('./jadro.js') : window.MECHHRA;
+  const s = o => Object.assign({}, J.STAN, o), sada = (nazev, popis, S, z) => ({ nazev, popis, z: Object.assign({ pocet: S.length, kulisa: 'zadna', kulisaVyska: 22, kulisaBarva: '#6fa8c9', tk: 6, tv: 6, tf: 4, tyc: 10, hridel: 8, hridelTvar: 'ctverec', hloubka: 0, rozestup: 0, s1: J.STAN, s2: J.STAN, s3: J.STAN, s4: J.STAN }, Object.fromEntries(S.map((x, i) => ['s' + (i + 1), s(x)])), z) });
+  const P = [
+    sada('Lesní schůze', 'zajíc, liška a medvěd vykukují za trávou', [{ figura: 'zajic', barva: '#c98b52', zakon: 'vydrz' }, { figura: 'liska', faze: 120, barva: '#d9682f' }, { figura: 'medved', faze: 240, barva: '#7d5a3c', vel: 62 }], { kulisa: 'trava', kulisaBarva: '#6f9a4d' }),
+    sada('Loď na vlnách', 'kolébání a vyskakující ryba', [{ pohyb: 'kolebka', figura: 'lod', vel: 95, zdvih: 14, vykyv: 14, barva: '#e9e2cf' }, { figura: 'ryba', zakon: 'kyvnuti', zdvih: 18, faze: 40, vel: 34, barva: '#e08a3c' }], { kulisa: 'vlny', kulisaVyska: 26, kulisaBarva: '#4b8fb5' }),
+    sada('Tlukoucí srdce', 'dvojitý úder jako doopravdy', [{ figura: 'srdce', zakon: 'uder', zdvih: 9, vel: 70, barva: '#c62f3b' }]),
+    sada('Kolotoč', 'jednorožci jezdí dokola a nahoru', [{ pohyb: 'oboji', figura: 'jednorozec', zdvih: 14, talir: 110, kusu: 4, vel: 50, barva: '#e6d3ee' }]),
+    sada('Cválající kůň', 'houpání vpřed a vzad, dívejte se z boku', [{ pohyb: 'houpani', figura: 'kun', vykyv: 13, vel: 90, barva: '#8a5a34' }]),
+    sada('Slunce a mrak', 'slunce se točí, mrak se kolébá', [{ pohyb: 'otaceni', figura: 'slunce', prevod: 1, vel: 60, barva: '#f0b429' }, { pohyb: 'kolebka', figura: 'mrak', zdvih: 10, vykyv: 9, vel: 40, barva: '#f4f7fa' }], { kulisa: 'kopce', kulisaBarva: '#7ba05b' }),
+    sada('Tučňáci na kře', 'vlna projde celou řadou', [0, 70, 140, 210].map((f, i) => ({ figura: 'tucnak', faze: f, zdvih: 15, vel: 52 + (i % 2) * 8, barva: '#2f3b4a', zrcadlo: i > 1 })), { kulisa: 'vlny', kulisaVyska: 16, kulisaBarva: '#cfe6ef' }),
+    sada('Skákající ryba', 'pomalu nahoru a šup dolů', [{ figura: 'ryba', zakon: 'spad', zdvih: 22, vel: 45, barva: '#3f8f8a' }], { kulisa: 'vlny', kulisaVyska: 30, kulisaBarva: '#4b8fb5' }),
+    sada('Start rakety', 'odpočet, start a návrat, obláčky se rozestoupí', [{ pohyb: 'kolebka', figura: 'mrak', zdvih: 8, vykyv: 8, vel: 26, barva: '#eef1f4' }, { figura: 'raketa', zakon: 'vlastni', zdvih: 30, vel: 85, barva: '#d0503f', body: [0, 0, 5, 20, 50, 85, 100, 100, 80, 50, 20, 5] }, { pohyb: 'kolebka', figura: 'mrak', zdvih: 8, vykyv: 8, faze: 180, vel: 26, zrcadlo: true, barva: '#eef1f4' }], { kulisa: 'mraky', kulisaVyska: 24, kulisaBarva: '#dfe6ec' }),
+    sada('Rozkvetlá louka', 'květiny rostou, uprostřed se točí', [{ figura: 'kvetina', zakon: 'dva', zdvih: 14, vel: 70, barva: '#d9536f' }, { pohyb: 'oboji', figura: 'kvetina', zdvih: 12, vel: 85, barva: '#e8b93a' }, { figura: 'kvetina', zakon: 'dva', faze: 90, zdvih: 14, vel: 64, barva: '#8a63b8' }], { kulisa: 'trava', kulisaVyska: 26, kulisaBarva: '#6f9a4d' }),
+    sada('Sova mává křídly', 'tělo jde nahoru, když křídla dolů', [{ pohyb: 'kridla', figura: 'sova', zdvih: 14, vykyv: 16, kridlo: 72, vel: 70, barva: '#a9824f' }]),
+    sada('Motýl nad loukou', 'motýl mává, květiny se pohupují', [{ pohyb: 'kolebka', figura: 'kvetina', zdvih: 9, vykyv: 9, vel: 48, barva: '#d9536f' }, { pohyb: 'kridla', figura: 'motyltelo', kridloTvar: 'motyli', zakon: 'dva', zdvih: 12, vykyv: 16, kridlo: 58, vel: 62, barva: '#e08a3c' }, { pohyb: 'kolebka', figura: 'kvetina', zdvih: 9, vykyv: 9, faze: 180, vel: 44, zrcadlo: true, barva: '#8a63b8' }], { kulisa: 'trava', kulisaVyska: 22, kulisaBarva: '#6f9a4d' }),
+    sada('Anděl a hvězdy', 'každá hvězda se točí jinak rychle, anděl mává', [{ pohyb: 'otaceni', figura: 'hvezda', prevod: 0.7, zuby: 10, pohon: 'koliky', vel: 34, barva: '#f0b429' }, { pohyb: 'kridla', figura: 'andel', kridloTvar: 'andelska', zdvih: 12, vykyv: 16, kridlo: 42, vel: 74, barva: '#f1eadb' }, { pohyb: 'otaceni', figura: 'hvezda', prevod: 1, zuby: 8, pohon: 'koliky', vel: 34, barva: '#f0b429' }], { kulisa: 'mraky', kulisaVyska: 20, kulisaBarva: '#dfe6ec' }),
+    sada('Průvod na věži', 'talíř se pootočí o figurku a počká', [{ pohyb: 'otaceni', pohon: 'krok', prevod: 0.25, zuby: 12, figura: 'andel', talir: 100, kusu: 4, vel: 52, barva: '#4d7fb8' }]),
+  ];
+  if (uzel) module.exports = P; else window.MECHHRA_PREDVOLBY = P;
+})();

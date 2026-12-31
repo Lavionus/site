@@ -19,7 +19,16 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const nikdoNechce = c => !!c.potreba && !c.potreba();
     const ODKLAD = 100;
     let fronta = [], bezi = null;    // čekající id, právě počítané id
-    function zarad(id) { fronta.push(id); dalsi(); }
+    function zarad(id) { fronta.push(id); zrusDlouhy(); dalsi(); }
+    /** Rozběhlé odlehčení tvaru (až desítky sekund), které už nikdo nechce, nenechat blokovat další práci: nový worker. */
+    const maTvar = u => u.druh === 'skupina' && ((!!u.sitUprava && u.sitUprava.typ === 'tvar') || u.deti.some(maTvar));
+    function zrusDlouhy() {
+      const c = worker && bezi !== null && cekajici.get(bezi);
+      if (!c || !nikdoNechce(c) || !maTvar(c.uzel) || performance.now() - c.zacatek < 400) return;
+      cekajici.delete(bezi);
+      c.reject(zastarale());
+      restartujWorker('zastaralé odlehčení tvaru', true);
+    }
     function hotov(id) { if (bezi === id) bezi = null; }
     function dalsi() {
       while (bezi === null && fronta.length) {
@@ -28,6 +37,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (nikdoNechce(c)) { cekajici.delete(id); c.reject(zastarale()); continue; }
         bezi = id;
         if (worker) {
+          c.zacatek = performance.now();
           try { c.odeslat(); } catch (e) { bezi = null; cekajici.delete(id); c.reject(e); }
           continue;
         }
@@ -91,7 +101,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (typ === 'uprava') return B.upravaNaSiti(uzel, volby);
       if (typ === 'barvy') return { casti: B.vysledekPodleBarev(uzel).map(c => ({ barva: c.barva, poz: c.sit.poz, idx: c.sit.idx, objem: c.objem })) };
       const r = B.vysledekSkupiny(uzel);
-      if (typ === 'sit') return { poz: r.sit.poz, idx: r.sit.idx, barvyTroj: r.barvyTroj, paleta: r.paleta, objem: r.objem };
+      if (typ === 'sit') return { poz: r.sit.poz, idx: r.sit.idx, barvyTroj: r.barvyTroj, paleta: r.paleta, objem: r.objem, odhad: r.odhad };
       const z = M.zobrazovaciData(r.sit, 30, uzel.barevne ? r.barvyTroj : null, r.paleta);
       return Object.assign(z, { trojuhelniku: r.sit.idx.length / 3, objem: r.objem });
     }
@@ -114,6 +124,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         worker.onmessage = e => {
           const c = cekajici.get(e.data.id);
           if (!c) return;
+          if (e.data.prubeh != null) { M.vysli('prubeh', { uzel: c.uzel, podil: e.data.prubeh }); return; }
           // worker se nerozběhl (manifold nejde načíst): všechno rozdělané i další spočítá hlavní vlákno
           if (e.data.start) { prepniNaZalohu(e.data.chyba); return; }
           cekajici.delete(e.data.id);
@@ -131,8 +142,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         worker.onerror = e => { e.preventDefault(); prepniNaZalohu(e.message || 'chyba workeru'); };
       } catch (e) { worker = null; }
     }
-    function restartujWorker(duvod) {
-      console.warn('Modelář: worker výpočtů spadl (' + duvod + '), spouštím nový.');
+    function restartujWorker(duvod, zamerne = false) {
+      if (!zamerne) console.warn('Modelář: worker výpočtů spadl (' + duvod + '), spouštím nový.');
       try { worker.terminate(); } catch (e) { /* už neběží */ }
       poslaneZdroje.clear();                              // nový worker nemá nic
       zalozWorker();
@@ -466,7 +477,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };
 
     /** Indexovaná síť skupiny v přirozených souřadnicích (pro export). */
-    M.sitSkupiny = uzel => pozadejSOcct(uzel, 'sit');
+    M.sitSkupiny = (uzel, potreba = null) => pozadejSOcct(uzel, 'sit', null, potreba);
     /** Lůžko držáku kolem předmětu {sit, urovne, obalka…} (jadro/drzak.js). */
     M.spocitejLuzko = (uzel, volby) => pozadejSOcct(uzel, 'luzko', volby).then(r => r.luzko);
     /** Barevná skupina rozdělená na uzavřená tělesa podle barev (přirozené souřadnice). */

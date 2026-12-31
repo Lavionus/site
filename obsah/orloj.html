@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕰️ Pražský orloj</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="orloj/orloj.css">
+</head>
+<body>
+<header class="lista zalomit">
+  <h1>🕰️ Pražský orloj</h1>
+  <div class="skup"><span class="skup-nazev">Zobrazit</span><div class="skup-tl" id="pohledy">
+    <button class="tl" data-pohled="orloj" title="Astronomický číselník a co ukazuje">🕰️ <span class="txt">Orloj</span></button>
+    <button class="tl" data-pohled="kalendar" title="Kalendářní deska s měsíci a svátky">📅 <span class="txt">Kalendář</span></button>
+    <button class="tl" data-pohled="rozlozit" title="Rozložit číselník na vrstvy a kola">🧩 <span class="txt">Rozložit</span></button>
+    <button class="tl" data-pohled="kviz" title="Umíte orloj přečíst?">❓ <span class="txt">Kvíz</span></button>
+    <button class="tl" data-pohled="clanek" title="Historie, stroj a odkud co je">📖 <span class="txt">O orloji</span></button>
+  </div></div>
+  <div class="skup" id="skCas"><span class="skup-nazev">Čas v Praze</span><div class="skup-tl">
+    <button class="tl" id="tlTed" title="Vrátit se k právě běžícímu času">⏺ <span class="txt">Teď</span></button>
+    <button class="tl" id="tlPustit" aria-haspopup="true" aria-expanded="false" title="Pustit čas rychleji">⏩ <span class="txt">Pustit</span> ▾</button>
+    <input type="datetime-local" id="cas" class="vstup" min="1000-01-01T00:00" max="2999-12-31T23:59" aria-label="Datum a čas v Praze">
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Okamžik</span><div class="skup-tl">
+    <button class="tl" id="tlOkamziky" aria-haspopup="true" aria-expanded="false" title="Uložené a zajímavé okamžiky">⭐ <span class="txt">Okamžiky</span> ▾</button>
+    <button class="tl" id="tlPlakat" title="Plakát orloje v tomto okamžiku, třeba narození">🖼️ <span class="txt">Plakát</span></button>
+  </div></div>
+  <div class="vpravo">
+    <button class="tl" id="tlApostolove" title="Spustit představení s apoštoly">🐓 <span class="txt">Apoštolové</span></button>
+    <button class="tl" id="tlNastavit" aria-haspopup="true" aria-expanded="false" title="Zvuk, chod a místo" aria-label="Nastavení">⚙️ ▾</button>
+  </div>
+</header>
+<div class="nabidka" id="nabidka" hidden></div>
+
+<main id="hlavni" data-pohled="orloj">
+  <section id="jeviste" aria-label="Orloj">
+    <div id="orloj">
+      <canvas id="plPruceli" aria-hidden="true"></canvas>
+      <div class="okenko" data-okno="0"><div class="svetlo"></div></div>
+      <div class="okenko" data-okno="1"><div class="svetlo"></div></div>
+      <div id="kohout"></div>
+      <div class="postava" data-kdo="marnivec" title="Marnivec se zrcadlem"></div>
+      <div class="postava" data-kdo="lakomec" title="Lakomec s měšcem"></div>
+      <div class="postava" data-kdo="smrt" title="Smrtka zvoní umíráčkem a drží přesýpací hodiny"></div>
+      <div class="postava" data-kdo="turek" title="Turek s loutnou"></div>
+      <div id="scena" tabindex="0" role="img">
+        <div class="vrstva kolo" data-v="kola" data-kolo="zverokruh"><canvas></canvas></div>
+        <div class="vrstva kolo" data-v="kola" data-kolo="slunce"><canvas></canvas></div>
+        <div class="vrstva kolo" data-v="kola" data-kolo="mesic"><canvas></canvas></div>
+        <div class="vrstva" data-v="deska"><canvas></canvas></div>
+        <div class="vrstva" data-v="cesky"><canvas></canvas></div>
+        <div class="vrstva" data-v="zverokruh"><canvas></canvas><svg id="uchytZv" viewBox="-2.2 -2.2 4.4 4.4" aria-hidden="true"><path fill="transparent" fill-rule="evenodd"/></svg></div>
+        <div class="vrstva" data-v="mesic"><canvas></canvas><canvas class="kotouc" id="mesicKoule"></canvas></div>
+        <div class="vrstva" data-v="slunce"><canvas></canvas><canvas class="kotouc" id="slunceZnak"></canvas><div id="uchytSl"></div></div>
+      </div>
+      <p id="titulek" aria-live="polite" hidden></p>
+    </div>
+    <div id="kalObal" hidden><canvas id="kal"></canvas><div class="ukazatel" aria-hidden="true"></div></div>
+  </section>
+
+  <aside id="panel">
+    <div class="karta" id="hodiny">
+      <div class="cas" id="velkyCas">–</div>
+      <div class="datum" id="velkeDatum"></div>
+      <div class="tlumeny" id="podDatem"></div>
+    </div>
+
+    <div id="paOrloj">
+      <div class="hlavicka"><h2>Co orloj ukazuje</h2><button class="tl" id="tlPruvodce">🧭 <span>Provést číselníkem</span></button></div>
+      <div id="radky"></div>
+      <div class="tlacitka stred" id="krokovani" hidden><button class="tl" id="kZpet">◀ <span>Zpět</span></button><span id="kolikaty"></span><button class="tl hlavni-tl" id="kDal"><span>Další</span> ▶</button></div>
+      <p class="tlumeny" id="tahni">Chyťte zlatou ruku a otočte den, nebo chyťte zvěrokruh a projděte celý rok.</p>
+      <details id="srovnani"><summary>Porovnat se skutečnou oblohou</summary>
+        <table><thead><tr><th></th><th>Orloj</th><th>Výpočet</th></tr></thead><tbody id="srovTelo"></tbody></table>
+        <p class="tlumeny">Ručky se točí rovnoměrně, skutečné Slunce a Měsíc ne. Orloj se proto rozchází s oblohou až o čtvrt hodiny a Měsíc až o deset stupňů. Výpočet platí pro Prahu a zvolenou zeměpisnou šířku.</p>
+      </details>
+    </div>
+
+    <div id="paKalendar" hidden>
+      <div class="karta">
+        <h2>Den na desce</h2>
+        <div id="kalUdaje"></div>
+        <div class="tlacitka"><button class="tl" data-dny="-30" aria-label="O 30 dní zpět">⏪ 30</button><button class="tl" data-dny="-1" aria-label="O den zpět">◀ 1</button><button class="tl" data-dny="1" aria-label="O den dál">1 ▶</button><button class="tl" data-dny="30" aria-label="O 30 dní dál">30 ⏩</button></div>
+      </div>
+      <p class="tlumeny">Kalendářní deska se otočí jednou za rok a dnešní den je nahoře pod ukazatelem. Otáčejte jí tažením. Neděle jsou červené.</p>
+      <p class="tlumeny">Skutečnou desku namaloval Josef Mánes v roce 1865. Tahle je volně nakreslená, s vlastními obrázky měsíců.</p>
+    </div>
+
+    <div id="paRozlozit" hidden>
+      <h2>Z čeho se orloj skládá</h2>
+      <p class="tlumeny">Tažením model otáčíte. Klepnutím na vrstvu ji zvýrazníte.</p>
+      <div id="seznamVrstev"></div>
+      <label class="posuvnik"><span>Rozestup vrstev</span><input type="range" id="rozestup" min="0" max="100" value="60"></label>
+      <div class="karta">
+        <h2>Tři kola na jedné ose</h2>
+        <p>Všechna tři pohání stejný pastorek s 24 zuby. Kolo s méně zuby se proto točí o trochu rychleji.</p>
+        <table id="tabKola"><thead><tr><th></th><th>Zubů</th><th>Jedna otáčka</th></tr></thead><tbody></tbody></table>
+        <p class="tlumeny">Zvěrokruh za 365 dní předběhne Slunce přesně o jednu otáčku. Měsíc by podle zubů měl od novu k novu jen 29,15 dne místo 29,53, proto dostal v roce 1865 opravný mechanismus.</p>
+      </div>
+    </div>
+
+    <div id="paKviz" hidden><div class="karta" id="kviz"></div></div>
+  </aside>
+
+  <article id="clanek" hidden>
+    <h2>Hodiny, které ukazují celé nebe</h2>
+    <p>Staroměstský orloj je astroláb s hodinovým strojem. Ukazuje, kde právě stojí Slunce, Měsíc a hvězdy nad Prahou, a k tomu čtyři různé časy najednou. Zem je podle tehdejších představ uprostřed a vše obíhá kolem ní.</p>
+    <h2>Proč je zvěrokruh posunutý</h2>
+    <p>Číselník je obraz oblohy promítnutý ze severního pólu na rovinu rovníku. Tomuto způsobu se říká stereografický průmět a má pěknou vlastnost: každá kružnice na obloze zůstane kružnicí i na desce. Sluneční dráha je k rovníku skloněná, a proto vyjde jako kružnice mimo střed. V létě je Slunce na jejím vzdáleném konci a opisuje velký oblouk, v zimě na blízkém a nad obzorem se jen mihne.</p>
+    <h2>Z historie</h2>
+    <ul>
+      <li><b>1410:</b> <span>hodinář Mikuláš z Kadaně postavil stroj a astronomický číselník. Výpočty se připisují Janu Šindelovi. Z 9. října téhož roku pochází první písemná zmínka.</span></li>
+      <li><b>1490:</b> <span>orloj upravil mistr Hanuš. Dlouho se mu připisoval celý, a pověst o jeho oslepení je jen legenda.</span></li>
+      <li><b>1865:</b> <span>velká oprava, kalendářní deska od Josefa Mánesa a oprava chodu Měsíce.</span></li>
+      <li><b>1912:</b> <span>orloj přešel z pražského místního času na středoevropský.</span></li>
+      <li><b>1945:</b> <span>8. května vyhořel spolu s radnicí. Apoštolové museli vzniknout znovu.</span></li>
+      <li><b>2018:</b> <span>po rozsáhlé opravě se znovu rozběhl 28. září.</span></li>
+    </ul>
+    <h2>Postavy</h2>
+    <p>V okénkách se střídají apoštolové, vždy dva najednou, a poznáte je podle předmětu v ruce. Po stranách číselníku stojí Marnivec se zrcadlem, Lakomec s měšcem, Smrtka s přesýpacími hodinami a Turek. Smrtka zatahá za provaz umíráčku, ostatní vrtí hlavou, že se jim ještě nechce. Nakonec zakokrhá kohout a odbije hodina.</p>
+    <div class="galerie" id="galerie"></div>
+    <h2>Co je na této stránce jinak</h2>
+    <ul>
+      <li><span>Polohy jsou skutečně spočítané, ne nakreslené od oka. V nastavení si vyberete chod jako u orloje, nebo podle skutečné oblohy.</span></li>
+      <li><span>Vzhled je volná kresba podle orloje, ne přesná kopie. Postavy, znamení i obrázky měsíců jsou vlastní.</span></li>
+      <li><span>Pro data před zavedením gregoriánského kalendáře (v Čechách 1584) se počítá, jako by už platil.</span></li>
+      <li><span>V nastavení jde změnit zeměpisná šířka. Uvidíte, že orloj vyrobený pro Prahu by v Káhiře ukazoval obzor špatně.</span></li>
+    </ul>
+    <p class="tlumeny"><span>Údaje o stroji a historii:</span> <a href="https://cs.wikipedia.org/wiki/Staroměstský_orloj" target="_blank" rel="noopener">Wikipedie: Staroměstský orloj</a>, <a href="https://www.orloj.eu/cs/orloj_jici.htm" target="_blank" rel="noopener">orloj.eu</a>. <span>Jmenný kalendář: přispěvatelé české Wikipedie, CC BY-SA 4.0.</span></p>
+  </article>
+</main>
+
+<dialog id="plakatDlg" aria-labelledby="plNadpis">
+  <div class="dlg-hlava"><h2 id="plNadpis">Plakát okamžiku</h2><button class="tl" id="plZavrit" aria-label="Zavřít">✕</button></div>
+  <div class="plakat-telo">
+    <canvas id="plNahled"></canvas>
+    <div class="plakat-volby">
+      <label><span>Nadpis</span><input type="text" id="plNazev" class="vstup" maxlength="60" placeholder="Když se narodila Anička"></label>
+      <label><span>Datum a čas v Praze</span><input type="datetime-local" id="plCas" class="vstup" min="1000-01-01T00:00" max="2999-12-31T23:59"></label>
+      <label><span>Vzhled</span><select id="plVzhled" class="vstup"><option value="noc">Noční obloha</option><option value="pergamen">Pergamen</option></select></label>
+      <button class="tl hlavni-tl" id="plPng">💾 <span>Uložit PNG (A4)</span></button>
+      <button class="tl" id="plTisk">🖨️ <span>Vytisknout</span></button>
+      <button class="tl" id="plUlozit">⭐ <span>Přidat k okamžikům</span></button>
+      <button class="tl" id="plOdkaz">🔗 <span>Kopírovat odkaz</span></button>
+      <p class="tlumeny">Nic se nikam neodesílá, plakát vzniká přímo v prohlížeči.</p>
+    </div>
+  </div>
+</dialog>
+<script src="orloj/jadro.js"></script>
+<script src="orloj/data.js"></script>
+<script src="orloj/kresba.js"></script>
+<script src="orloj/figury.js"></script>
+<script src="orloj/zvuk.js"></script>
+<script src="orloj/plakat.js"></script>
+<script src="orloj/ui.js"></script>
+</body>
+</html>

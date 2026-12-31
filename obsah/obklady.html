@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🟦 Kladečský plán obkladů a dlažby</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../meze.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="lib/clipper.min.js" defer></script>
+<script src="papir2d/vystup.js" defer></script>
+<script src="obklady/jadro.js" defer></script>
+<script src="obklady/mistnost.js" defer></script>
+<script src="obklady/ukazky.js" defer></script>
+<script src="obklady/vykres.js" defer></script>
+<script src="obklady/import.js" defer></script>
+<script src="obklady/prostor.js" defer></script>
+<script src="obklady/ui.js" defer></script>
+<script src="obklady/profi.js" defer></script>
+<style>
+*{box-sizing:border-box}
+html{height:100%}
+body{box-sizing:border-box;background:var(--bg-deep);color:var(--text);font-family:var(--font);margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none !important}
+h2,h3,p{margin:0}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.cip:focus-visible,.karta:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.nebezpeci{color:var(--danger)}
+@media (max-width:1340px){.lista h1 .dlouhy{display:none}}
+@media (max-width:1180px){.lista .txt{display:none}}
+@media (max-width:700px){.lista .skup-nazev{display:none}.lista h1 .dlouhy{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+.nabidka .prep::before{content:'';display:inline-block;width:1em;color:var(--accent);font-weight:700;flex:none}
+.nabidka .prep[aria-pressed="true"]{background:none;border-color:transparent}
+.nabidka .prep[aria-pressed="true"]::before{content:'✓'}
+
+.plochy{display:flex;gap:5px;padding:5px 10px;background:var(--bg-panel);border-bottom:1px solid var(--border);overflow-x:auto;flex:none;scrollbar-width:thin}
+.cip{background:var(--bg-control);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:3px 11px;font-size:.82rem;font-family:inherit;cursor:pointer;white-space:nowrap;flex:none}
+.cip:hover{background:var(--bg-hover)}
+.cip[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.cip .var{color:var(--warn);margin-left:4px}
+
+.prac{flex:1;min-height:0;display:grid;grid-template-columns:286px minmax(0,1fr) 326px}
+.panel{background:var(--bg-panel);overflow:auto;min-height:0;padding:8px 10px 40px}
+.levy{border-right:1px solid var(--border)} .pravy{border-left:1px solid var(--border)}
+.platno{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg-deep)}
+.platno svg#plan{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.platno svg#plan:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ukazatel{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:4px 6px;max-width:calc(100% - 172px);pointer-events:none}
+.prepinac{position:absolute;right:48px;top:8px;display:flex;z-index:3}
+.prepinac .tl[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}.prepinac .tl{height:32px;border-radius:0;padding:0 10px}.prepinac .tl:first-child{border-radius:6px 0 0 6px;border-right:0}.prepinac .tl:last-child{border-radius:0 6px 6px 0}
+#p3d{position:absolute;inset:0;background:var(--bg-deep);z-index:1}
+.platno.je3d .ukazatel,.platno.je3d .rada{display:none}
+.platno3d{display:block;touch-action:none;outline:none;cursor:grab}.platno3d:active{cursor:grabbing}.platno3d:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#p3dPopisky b{position:absolute;transform:translate(-50%,-50%);background:var(--bg-panel);color:var(--text);border:1px solid var(--border-strong);border-radius:11px;min-width:22px;padding:1px 6px;font-size:.8rem;text-align:center;pointer-events:none}
+#p3dPopisky b.akt{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent)}
+.p3dNahore{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 172px)}
+.p3dDole{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--bg-panel) 90%,transparent);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:.78rem;color:var(--text-muted)}
+.p3dDole input{flex:1;min-width:60px;padding:0;accent-color:var(--accent)}.p3dDole output{min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+.zoom{z-index:3}
+.ukazatel span{background:color-mix(in srgb,var(--bg-panel) 90%,transparent);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:.78rem;font-variant-numeric:tabular-nums}
+.ukazatel .spatne{color:var(--warn);border-color:var(--warn)}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.zoom .tl{width:32px;height:32px;padding:0;font-size:1rem}
+.rada{position:absolute;left:8px;right:8px;bottom:8px;font-size:.78rem;color:var(--text-muted);pointer-events:none;text-align:center}
+.rada span{background:color-mix(in srgb,var(--bg-panel) 90%,transparent);border-radius:6px;padding:2px 8px;display:inline-block}
+
+details.sk{border-bottom:1px solid var(--border)}
+details.sk>summary{cursor:pointer;font-size:.88rem;font-weight:600;padding:8px 2px;list-style-position:inside}
+details.sk>.vn{padding:0 2px 12px}
+label{display:block;font-size:.76rem;color:var(--text-muted);margin:7px 0 2px}
+input,select{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:5px 7px;font-size:.86rem;font-family:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=color]{padding:2px;height:30px;cursor:pointer}
+input[type=checkbox]{width:auto;accent-color:var(--accent);flex:none;margin:2px 0 0}
+label.chk{display:flex;gap:7px;color:var(--text);font-size:.84rem;margin:8px 0 2px;cursor:pointer;line-height:1.35}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px;align-items:end}
+.tlacitka{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pozn{font-size:.76rem;color:var(--text-faint);line-height:1.45;margin-top:6px}
+.sbody{display:grid;grid-template-columns:1.6em 1fr 1fr 28px;gap:3px 5px;align-items:center;font-size:.78rem;color:var(--text-faint)}
+.sbody input{padding:3px 5px;font-size:.8rem}
+.sbody .x,.otv .x{background:none;border:0;color:var(--text-faint);cursor:pointer;font-size:.95rem;padding:2px}
+.sbody .x:hover,.otv .x:hover{color:var(--danger)}
+.otv{display:flex;gap:4px;align-items:center;border:1px solid var(--border);border-radius:6px;padding:2px 4px 2px 8px;margin-top:4px;font-size:.83rem}
+.otv button.jm{flex:1;min-width:0;background:none;border:0;color:var(--text);text-align:left;font:inherit;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+.otv.vybrany{border-color:var(--accent);background:var(--accent-soft)}
+
+.zalozky{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:-2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.zalozky button{background:none;border:0;border-bottom:2px solid transparent;color:var(--text-muted);padding:7px 6px;cursor:pointer;font-size:.82rem;font-family:inherit;white-space:nowrap}
+.zalozky button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi div{background:var(--bg-input);border:1px solid var(--border);border-radius:6px;padding:6px 9px}
+.kpi b{display:block;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.73rem;color:var(--text-muted)}
+.kpi .spatne b{color:var(--warn)}
+h3.nad{font-size:.84rem;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+td,th{padding:4px 3px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--text-faint);font-weight:500;font-size:.74rem}
+tr.souc td{font-weight:700;border-bottom:0}
+.karty{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.karta{background:#fff;color:#222;border:2px solid transparent;border-radius:6px;padding:3px;cursor:pointer;font-family:inherit;text-align:left;min-width:0}
+.karta[aria-pressed="true"]{border-color:var(--accent)}
+.karta svg{display:block;width:100%;height:auto}
+.karta .hl{display:flex;justify-content:space-between;font-size:.8rem;padding:0 3px}
+.karta .hl b{font-size:.92rem}
+.nalez{display:flex;gap:8px;font-size:.84rem;line-height:1.45;padding:7px 9px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;margin-bottom:6px;background:var(--bg-input)}
+.nalez.var{border-left-color:var(--warn)} .nalez.chyba{border-left-color:var(--danger)} .nalez.ok{border-left-color:var(--ok)}
+.prubeh{height:6px;background:var(--bg-input);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-top:10px}
+.prubeh i{display:block;height:100%;width:0;background:var(--accent)}
+
+dialog.okno{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0;width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog.okno[open]{display:flex;flex-direction:column}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+.okno .hlava{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg-panel)}
+.okno .hlava h2{font-size:1.02rem;flex:1}
+.okno .telo{padding:12px 14px 18px;overflow:auto;font-size:.88rem;line-height:1.55}
+.okno .telo p{margin:0 0 9px} .okno .telo ul{margin:0 0 10px;padding-left:20px} .okno .telo h3{font-size:.92rem;margin:14px 0 4px}
+.okno kbd{font-family:inherit;font-size:.78rem;border:1px solid var(--border-strong);border-radius:4px;padding:0 5px;background:var(--bg-control)}
+.okno a{color:var(--accent)}
+.mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.volba{background:var(--bg-control);border:1px solid var(--border);border-radius:8px;padding:6px;color:var(--text);font-family:inherit;cursor:pointer;text-align:left;font-size:.8rem;min-width:0;line-height:1.4}
+.volba:hover{border-color:var(--accent)}
+.volba svg{display:block;width:100%;height:104px;background:var(--bg-deep);border-radius:5px;margin-bottom:5px}
+.volba b{display:block;font-size:.86rem} .volba small{color:var(--text-muted)}
+.volba.akt{border-color:var(--accent);background:var(--accent-soft)}
+.volba .tlacitka{margin-top:4px}
+
+.kroky{margin:0;padding:0;list-style:none;counter-reset:k}
+.kroky>li{counter-increment:k;border-bottom:1px solid var(--border);padding:9px 0 9px 30px;position:relative;font-size:.84rem;line-height:1.5}
+.kroky>li::before{content:counter(k);position:absolute;left:0;top:9px;width:21px;height:21px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);text-align:center;font-size:.76rem;font-weight:700;line-height:21px}
+.kroky b{display:block;font-size:.88rem} .kroky p{margin:3px 0 0;color:var(--text-muted)}
+.volby{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.volby label{display:inline-flex;gap:5px;align-items:center;margin:0;font-size:.82rem;color:var(--text);border:1px solid var(--border);border-radius:14px;padding:3px 10px;cursor:pointer}
+.volby label:has(input:checked){background:var(--accent-soft);border-color:var(--accent)} .volby input{margin:0}
+.volba .nejl{float:right;background:var(--ok);color:var(--bg);border-radius:8px;padding:0 7px;font-size:.72rem;font-weight:700}
+dialog.okno.cely{width:min(980px,100vw);height:100dvh;max-height:100dvh;border-radius:0;max-width:none}
+@media (min-width:1020px){dialog.okno.cely{height:calc(100dvh - 24px);border-radius:10px}}
+.prRada{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.prRada label.chk{margin:0}
+.prKarty{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:9px;align-items:start}
+.prK{border:1px solid var(--border);border-radius:9px;background:var(--bg-input);padding:9px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 11px;align-items:start}
+.prK.hotovo{border-color:var(--ok);opacity:.62}
+.prK .obr{background:#fff;border:0;border-radius:6px;padding:4px;cursor:pointer;color:#222}.prK .obr svg{display:block;width:100%;height:auto}
+.prK .kusy{font-size:.92rem;line-height:1.5;font-variant-numeric:tabular-nums}.prK .kusy b{font-size:1.05rem}
+.prK .ovl{grid-column:1/-1;display:flex;gap:7px;align-items:center;margin-top:4px}.prK .ovl .tl{min-height:42px;font-size:1rem}.prK .ovl .plus{flex:1}
+.prK .detail{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.prK .detail figure{margin:0;background:#fff;color:#222;border-radius:6px;padding:4px}.prK .detail svg{display:block;width:100%;height:auto}.prK .detail figcaption{font-weight:700;font-size:.95rem;padding:0 4px}
+
+@media (max-width:1000px){
+  body{height:auto;min-height:100dvh;overflow:auto;display:block}
+  .lista{position:sticky;top:0;z-index:30}
+  .prac{display:flex;flex-direction:column}
+  .platno{height:56vh;height:56dvh;min-height:300px;border-bottom:1px solid var(--border)}
+  .platno{order:0}.pravy{order:1;border-left:0;border-bottom:1px solid var(--border);padding-bottom:12px}.levy{order:2;border-right:0}
+  .panel{overflow:visible}
+}
+@media (min-width:700px) and (max-width:1000px){.kpi{grid-template-columns:repeat(4,1fr)}.karty{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:1000px){.lista .tl{padding:7px 9px}}
+@media (max-width:420px){.p3dNahore .txt3{display:none}.p3dDole output{min-width:3.6em}}
+</style>
+</head>
+<body>
+<header class="lista zalomit" id="lista">
+  <div class="skup skup-projekt"><h1>🟦 Kladečský plán<span class="dlouhy"> obkladů</span></h1></div>
+  <div class="skup" role="group" aria-label="Projekt"><span class="skup-nazev" aria-hidden="true">Projekt</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabProjekt" title="Nový, moje projekty, ukázky, soubor">📁<span class="txt"> Projekt</span> ▾</button>
+    <button class="tl" data-prikaz="zpet" id="tlZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+    <button class="tl" data-prikaz="znovu" id="tlZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Přidat"><span class="skup-nazev" aria-hidden="true">Přidat</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabPlocha" title="Přidat stěnu nebo podlahu">➕<span class="txt"> Plocha</span> ▾</button>
+    <button class="tl" data-nabidka="nabOtvor" title="Přidat okno, dveře, zásuvku, pás, zónu, dilatační spáru">🔳<span class="txt"> Prvek</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Nástroj"><span class="skup-nazev" aria-hidden="true">Nástroj</span><div class="skup-tl" id="nastroje">
+    <button class="tl" data-nastroj="vzor" aria-pressed="true" title="Posouvat vzor tažením (1)">✥<span class="txt"> Vzor</span></button>
+    <button class="tl" data-nastroj="tvar" aria-pressed="false" title="Upravit obrys a otvory (2)">⬠<span class="txt"> Tvar</span></button>
+    <button class="tl" data-nastroj="dekor" aria-pressed="false" title="Klepnutím vyměnit dlaždici za jinou (3)">🎨<span class="txt"> Dekor</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Umístění vzoru"><span class="skup-nazev" aria-hidden="true">Umístění</span><div class="skup-tl">
+    <button class="tl hlavni-tl" data-prikaz="nejlepsi" id="tlNejlepsi" title="Najít polohu s nejméně úzkými dořezy (N)">✨<span class="txt"> Nejlepší</span></button>
+    <button class="tl" data-nabidka="nabZarovnat" title="Zarovnat vzor ke krajům nebo na střed">⌖<span class="txt"> Zarovnat</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Výstup"><span class="skup-nazev" aria-hidden="true">Výstup</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabZobrazit" title="Co se kreslí v plánu">👁<span class="txt"> Zobrazit</span> ▾</button>
+    <button class="tl" data-nabidka="nabVystup" title="Tisk, PDF, SVG, DXF, CSV">🖨️<span class="txt"> Výstup</span> ▾</button>
+  </div></div>
+  <span class="vpravo"><button class="tl" data-prikaz="napoveda" title="Nápověda (F1)" aria-label="Nápověda">❓</button></span>
+</header>
+
+<div id="nabProjekt" class="nabidka" hidden>
+  <button class="tl" data-prikaz="novy">📄 Nový projekt a ukázky…</button>
+  <button class="tl" data-prikaz="moje">🗂 Moje projekty…</button>
+  <button class="tl" data-prikaz="prejmenovat">✎ Přejmenovat projekt…</button>
+  <button class="tl" data-prikaz="kopie">⧉ Uložit jako kopii</button>
+  <hr>
+  <button class="tl" data-prikaz="pudorys">🏠 Převzít místnost z Půdorysu…</button>
+  <hr>
+  <button class="tl" data-prikaz="sdilet">🔗 Sdílet odkazem</button>
+  <button class="tl" data-prikaz="json">💾 Uložit do souboru (JSON) <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="otevrit">📂 Otevřít soubor… <kbd>Ctrl+O</kbd></button>
+</div>
+<div id="nabPlocha" class="nabidka" hidden>
+  <button class="tl" data-prikaz="mistnost">🏠 Celá místnost…</button>
+  <hr>
+  <button class="tl" data-prikaz="plStena">🧱 Stěna (obdélník)</button>
+  <button class="tl" data-prikaz="plPodlaha">⬛ Podlaha (obdélník)</button>
+  <button class="tl" data-prikaz="plL">📐 Plocha do L</button>
+  <hr>
+  <button class="tl" data-prikaz="plKopie">⧉ Zkopírovat tuto plochu</button>
+  <button class="tl" data-prikaz="plZrcadlo">⇋ Převrátit zleva doprava</button>
+  <button class="tl" data-prikaz="plVlevo">← Posunout v pořadí doleva</button>
+  <button class="tl" data-prikaz="plVpravo">→ Posunout v pořadí doprava</button>
+  <hr>
+  <button class="tl nebezpeci" data-prikaz="plSmazat">🗑 Smazat tuto plochu</button>
+</div>
+<div id="nabOtvor" class="nabidka" hidden></div>
+<div id="nabZarovnat" class="nabidka" hidden>
+  <div class="titulek">Vodorovně</div>
+  <button class="tl" data-prikaz="zx-vlevo">⇤ Celá dlaždice od levého kraje</button>
+  <button class="tl" data-prikaz="zx-spara">┃ Spára uprostřed</button>
+  <button class="tl" data-prikaz="zx-dlazdice">▣ Dlaždice uprostřed</button>
+  <button class="tl" data-prikaz="zx-vpravo">⇥ Celá dlaždice od pravého kraje</button>
+  <div class="titulek">Svisle</div>
+  <button class="tl" data-prikaz="zy-nahore">⤒ Celá dlaždice nahoře</button>
+  <button class="tl" data-prikaz="zy-spara">━ Spára uprostřed</button>
+  <button class="tl" data-prikaz="zy-dlazdice">▣ Dlaždice uprostřed</button>
+  <button class="tl" data-prikaz="zy-dole">⤓ Celá dlaždice dole</button>
+  <hr>
+  <button class="tl" data-prikaz="navazat">↪ Pokračovat za rohem předchozí stěny</button>
+  <button class="tl" data-prikaz="dokola">🔄 Vést vzor od této stěny dokola</button>
+  <button class="tl" data-prikaz="zPodlahy">⤴ Vzor z podlahy nahoru na stěnu</button>
+  <button class="tl" data-prikaz="podlePodlahy">┋ Svislé spáry podle podlahy</button>
+  <button class="tl" data-prikaz="vyska">☰ Stejná výška spár na všech stěnách</button>
+  <button class="tl prep" data-prikaz="magnet" aria-pressed="true">Přichytávat při tažení <kbd>M</kbd></button>
+</div>
+<div id="nabZobrazit" class="nabidka" hidden>
+  <button class="tl" data-prikaz="p3d">🧊 Místnost ve 3D <kbd>V</kbd></button>
+  <hr>
+  <button class="tl prep" data-prikaz="z-cisla" aria-pressed="true">Čísla řezaných kusů</button>
+  <button class="tl prep" data-prikaz="z-rezane" aria-pressed="true">Zvýraznit řezané kusy</button>
+  <button class="tl prep" data-prikaz="z-koty" aria-pressed="true">Kóty</button>
+  <button class="tl prep" data-prikaz="z-osy" aria-pressed="false">Osy plochy</button>
+  <button class="tl prep" data-prikaz="z-linka" aria-pressed="true">Zakládací linka</button>
+  <button class="tl prep" data-prikaz="z-listy" aria-pressed="true">Lišty</button>
+  <button class="tl prep" data-prikaz="z-poradi" aria-pressed="false">Pořadí kladení místo čísel kusů</button>
+  <hr>
+  <button class="tl" data-prikaz="prizpusobit">⛶ Přizpůsobit plánu <kbd>0</kbd></button>
+</div>
+<div id="nabVystup" class="nabidka" hidden>
+  <div class="titulek">Kladečský plán</div>
+  <button class="tl" data-prikaz="tisk">🖨️ Tisk a PDF… <kbd>Ctrl+P</kbd></button>
+  <button class="tl" data-prikaz="protokol">📱 Řezání na stavbě (odškrtávání)</button>
+  <button class="tl" data-prikaz="varianty">⚖️ Porovnat formáty a vzory…</button>
+  <hr>
+  <div class="titulek">Tato plocha</div>
+  <button class="tl" data-prikaz="svg">⬇️ Výkres SVG (list v měřítku)</button>
+  <button class="tl" data-prikaz="png">🖼 Obrázek PNG</button>
+  <button class="tl" data-prikaz="svg1">⬇️ SVG ve skutečné velikosti</button>
+  <button class="tl" data-prikaz="dxf">⬇️ DXF ve skutečné velikosti</button>
+  <hr>
+  <button class="tl" data-prikaz="csv">📊 Seznam řezů (CSV)</button>
+  <button class="tl" data-prikaz="png3d">🧊 Obrázek místnosti ve 3D (PNG)</button>
+</div>
+
+<div class="plochy" id="plochy" role="tablist" aria-label="Plochy projektu"></div>
+
+<div class="prac">
+  <aside class="panel levy" aria-label="Zadání">
+    <details class="sk" open><summary>🔲 Dlaždice</summary><div class="vn">
+      <label for="fMat">Dlaždice na této ploše</label><select id="fMat" data-i18n="ne"></select>
+      <div id="obMat2"><label for="fMat2">Druhý formát</label><select id="fMat2" data-i18n="ne"></select></div>
+      <div class="tlacitka"><button class="tl" data-prikaz="matNovy">➕ Další dlaždice</button><button class="tl" data-prikaz="matSmazat" id="tlMatSmazat">🗑 Smazat</button></div>
+      <label for="mNazev">Název</label><input id="mNazev" type="text" maxlength="80">
+      <label for="mFormat">Formát</label><select id="mFormat"></select>
+      <div class="m3">
+        <div><label for="mA" id="popA">Šířka mm</label><input id="mA" type="number" min="10" max="4000" step="0.5"></div>
+        <div id="obB"><label for="mB">Výška mm</label><input id="mB" type="number" min="10" max="4000" step="0.5"></div>
+        <div><label for="mTl">Tloušťka mm</label><input id="mTl" type="number" min="1" max="60" step="0.5"></div>
+      </div>
+      <div class="m3">
+        <div><label for="mBal">Kusů v balení</label><input id="mBal" type="number" min="0" max="5000" step="1"></div>
+        <div><label for="mCena">Cena Kč/m²</label><input id="mCena" type="number" min="0" max="1000000" step="1"></div>
+        <div><label for="mBarva">Barva</label><input id="mBarva" type="color"></div>
+      </div>
+      <label class="chk"><input id="mSmer" type="checkbox"> <span>Kresba má směr, kusy při řezání neotáčet</span></label>
+      <p class="pozn">Zadejte skutečný rozměr z krabice. Jmenovitých 60 × 60 cm bývá třeba 598 × 598 mm.</p>
+    </div></details>
+    <details class="sk" open><summary>🧩 Vzor a spáry</summary><div class="vn">
+      <label for="fVzor">Vzor</label><select id="fVzor"></select>
+      <p class="pozn" id="poznVzor" hidden>Tento vzor potřebuje obdélníkovou dlaždici. Čtvercová vyjde na střih.</p>
+      <div id="obPosun"><label for="fPosun" id="popPosun">Posun řad v %</label><div class="m2"><input id="fPosun" type="number" min="0" max="100" step="any"><select id="fPosunRychle" aria-label="Posun řad"><option value="">vlastní</option><option value="50">polovina</option><option value="33.3333">třetina</option><option value="25">čtvrtina</option><option value="20">pětina</option></select></div>
+        <label class="chk" id="obStridat"><input id="fStridat" type="checkbox"> <span>Každá druhá řada zpět (jinak po schodech)</span></label></div>
+      <div class="m2" id="obRady"><div><label for="fN1">Řad prvního</label><input id="fN1" type="number" min="1" max="50" step="1"></div><div><label for="fN2">Řad druhého</label><input id="fN2" type="number" min="1" max="50" step="1"></div></div>
+      <div id="obSeed" class="tlacitka"><button class="tl" data-prikaz="seed">🎲 Jiné rozházení</button></div>
+      <div class="m2">
+        <div><label for="fUhel">Pootočení °</label><input id="fUhel" type="number" min="-360" max="360" step="any"></div>
+        <div><label for="fUhelRychle">&nbsp;</label><select id="fUhelRychle" aria-label="Pootočení"><option value="0">rovně</option><option value="45">diagonálně 45°</option><option value="90">otočit o 90°</option><option value="">vlastní</option></select></div>
+      </div>
+      <label class="chk" id="obOtocit"><input id="fOtocit" type="checkbox"> <span>Prohodit šířku a výšku dlaždice</span></label>
+      <div class="m3">
+        <div><label for="fSpara">Spára mm</label><input id="fSpara" type="number" min="0" max="50" step="0.5"></div>
+        <div><label for="fOkraj" title="Mezera mezi dlažbou a stěnou, do které přijde pružný tmel">Obvod mm</label><input id="fOkraj" type="number" min="0" max="100" step="0.5"></div>
+        <div><label for="fBarvaSpary">Barva spáry</label><input id="fBarvaSpary" type="color"></div>
+      </div>
+      <label for="fMez">Úzký dořez je pod mm</label><input id="fMez" type="number" min="0" max="1000" step="5">
+      <p class="pozn">U malých dlaždic platí nejvýš polovina jejich strany.</p>
+      <div class="m2">
+        <div><label for="fOx">Počátek X mm</label><input id="fOx" type="number" step="any"></div>
+        <div><label for="fOy">Počátek Y mm</label><input id="fOy" type="number" step="any"></div>
+      </div>
+    </div></details>
+    <details class="sk" open><summary>⬠ Plocha</summary><div class="vn">
+      <label for="fNazev">Název</label><input id="fNazev" type="text" maxlength="80">
+      <div class="m3">
+        <div><label for="fTyp">Druh</label><select id="fTyp"><option value="stena">stěna</option><option value="podlaha">podlaha</option></select></div>
+        <div><label for="fW">Šířka mm</label><input id="fW" type="number" min="20" max="40000" step="1"></div>
+        <div><label for="fH" id="popH">Výška mm</label><input id="fH" type="number" min="20" max="40000" step="1"></div>
+      </div>
+      <label class="chk" id="obTopeni"><input id="fTopeni" type="checkbox"> <span>Podlahové topení</span></label>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.82rem;color:var(--accent)">Body obrysu</summary><div class="sbody" id="body" style="margin-top:6px"></div>
+        <div class="tlacitka"><button class="tl" data-prikaz="bodPridat">➕ Přidat bod</button><button class="tl" data-prikaz="obrysObd">▭ Udělat obdélník</button></div></details>
+      <p class="pozn">Nástrojem ⬠ Tvar se rohy i otvory tahají přímo v plánu.</p>
+    </div></details>
+    <details class="sk" id="skCasti"><summary>🎀 Pásy, zóny, dilatace</summary><div class="vn">
+      <div id="casti"></div>
+      <div id="castDetail" hidden>
+        <label for="cNazev">Název</label><input id="cNazev" type="text" maxlength="60">
+        <div id="obCMat"><label for="cMat">Dlaždice</label><select id="cMat" data-i18n="ne"></select></div>
+        <div class="m2"><div id="obCX"><label for="cX">Zleva mm</label><input id="cX" type="number" step="1"></div><div id="obCY"><label for="cY">Odspodu mm</label><input id="cY" type="number" step="1"></div></div>
+        <div class="m2"><div id="obCW"><label for="cW">Šířka mm</label><input id="cW" type="number" min="1" max="50000" step="1"></div><div id="obCH"><label for="cH">Výška mm</label><input id="cH" type="number" min="1" max="50000" step="1"></div></div>
+        <div class="m2" id="obCVzor"><div><label for="cVzor">Vzor</label><select id="cVzor"></select></div><div><label for="cUhel">Pootočení °</label><input id="cUhel" type="number" min="-360" max="360" step="any"></div></div>
+        <div id="obCZarov"><label for="cZarov">Svislé spáry</label><select id="cZarov"></select></div>
+        <label class="chk" id="obCOtocit"><input id="cOtocit" type="checkbox"> <span>Prohodit šířku a výšku dlaždice</span></label>
+        <label class="chk" id="obCSpara"><input id="cNaSpare" type="checkbox"> <span id="popCSpara">Držet na spárách okolního vzoru</span></label>
+        <div class="m2" id="obCDil"><div><label for="cOsa">Směr</label><select id="cOsa"><option value="x">svisle v plánu</option><option value="y">vodorovně v plánu</option></select></div><div><label for="cSirka">Šířka spáry mm</label><input id="cSirka" type="number" min="1" max="50" step="0.5"></div></div>
+      </div>
+      <div class="tlacitka"><button class="tl" data-prikaz="pas">➕ Pás</button><button class="tl" data-prikaz="zona">➕ Zóna</button><button class="tl" data-prikaz="dilatace">➕ Dilatace</button><button class="tl" data-prikaz="dilNavrh">Navrhnout dilatace</button></div>
+      <p class="pozn">Pás na spáře posune obklad nad sebou, takže se kvůli němu nic neřeže. Nástrojem ⬠ Tvar ho posunete myší.</p>
+    </div></details>
+    <details class="sk" id="skMistnost"><summary>🏠 Místnost, lišty, hydroizolace</summary><div class="vn">
+      <div id="obStena">
+        <label for="fVyska0">Spodní hrana nad podlahou mm</label><input id="fVyska0" type="number" min="0" max="20000" step="1">
+        <div id="obHrana"><label for="fHrana">Stojí u hrany podlahy</label><select id="fHrana"></select></div>
+        <div id="obHranaOd"><label for="fHranaOd">Od levého rohu mm</label><input id="fHranaOd" type="number" min="0" max="50000" step="1"></div>
+        <div id="obRoh"><label for="fRoh">Roh s předchozí stěnou</label><select id="fRoh"><option value="vnitrni">kout</option><option value="vnejsi">vnější roh</option><option value="nic">nenavazuje</option></select></div>
+        <h3 class="nad">Ukončovací lišta</h3>
+        <div class="volby" id="listy"><label><input type="checkbox" data-lista="nahore"> <span>nahoře</span></label><label><input type="checkbox" data-lista="vlevo"> <span>vlevo</span></label><label><input type="checkbox" data-lista="vpravo"> <span>vpravo</span></label><label><input type="checkbox" data-lista="otvory"> <span>kolem oken a dveří</span></label></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="fHydro"> <span>Hydroizolace pod obkladem</span></label>
+      <div class="m3" id="obHydro"><div><label for="fHydroVys">Do výšky mm</label><input id="fHydroVys" type="number" min="1" max="50000" step="10"></div><div><label for="fHydroOd">Zleva od mm</label><input id="fHydroOd" type="number" min="0" max="50000" step="10" placeholder="0"></div><div><label for="fHydroDo">do mm</label><input id="fHydroDo" type="number" min="0" max="50000" step="10" placeholder="celá"></div></div>
+      <div id="obSokl">
+        <label class="chk"><input type="checkbox" id="fSokl"> <span>Sokl nařezaný z téže dlažby</span></label>
+        <div class="m2" id="obSoklPole"><div><label for="fSoklVys">Výška soklu mm</label><input id="fSoklVys" type="number" min="10" max="1000" step="1"></div><div><label for="fSoklDvere">Odečíst dveře mm</label><input id="fSoklDvere" type="number" min="0" max="50000" step="10"></div></div>
+        <p class="pozn">Sokl jde podél stěn, které obložené nejsou. Nahoře má tovární hranu.</p>
+      </div>
+      <p class="pozn" id="poznMistnost"></p>
+    </div></details>
+    <details class="sk" open id="skOtvory"><summary>🔳 Otvory</summary><div class="vn">
+      <div id="otvory"></div>
+      <div id="otvorDetail" hidden>
+        <label for="oNazev">Název</label><input id="oNazev" type="text" maxlength="60">
+        <div class="m2"><div><label for="oX" id="popOX">Zleva mm</label><input id="oX" type="number" step="1"></div><div><label for="oY" id="popOY">Odspodu mm</label><input id="oY" type="number" step="1"></div></div>
+        <div class="m2" id="obWH"><div><label for="oW">Šířka mm</label><input id="oW" type="number" min="1" max="50000" step="1"></div><div><label for="oH">Výška mm</label><input id="oH" type="number" min="1" max="50000" step="1"></div></div>
+        <div id="obR"><label for="oD">Průměr mm</label><input id="oD" type="number" min="2" max="10000" step="1"></div>
+      </div>
+      <p class="pozn">Průměry děr pro zásuvky a trubky jsou orientační. Změřte krabici, rozetu nebo trubku, kterou opravdu máte.</p>
+    </div></details>
+  </aside>
+
+  <main class="platno" id="platno">
+    <svg id="plan" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="application" aria-label="Kladečský plán, vzor se posouvá tažením nebo šipkami" data-i18n="ne"></svg>
+    <div id="p3d" hidden><div id="p3dPopisky" data-i18n="ne"></div>
+      <div class="p3dNahore"><button class="tl" data-pohled="venku" title="Pohled zvenku">🏠<span class="txt3"> Zvenku</span></button><button class="tl" data-pohled="uvnitr" title="Pohled zevnitř">🧍<span class="txt3"> Zevnitř</span></button><button class="tl" data-pohled="shora" title="Pohled shora">⬇<span class="txt3"> Shora</span></button></div>
+      <div class="p3dDole"><button class="tl" id="p3dHraj" title="Přehrát kladení" aria-label="Přehrát kladení">▶</button><label for="p3dPostup" style="margin:0">Postup</label><input type="range" id="p3dPostup" min="0" max="1" step="1" value="1"><output id="p3dPocet" data-i18n="ne"></output></div>
+    </div>
+    <div class="ukazatel" id="ukazatel"></div>
+    <div class="prepinac" role="group" aria-label="Pohled"><button class="tl" id="tl2d" aria-pressed="true">Plán</button><button class="tl" id="tl3d" aria-pressed="false" title="Místnost ve 3D (V)">3D</button></div>
+    <div class="zoom"><button class="tl" data-prikaz="plus" title="Přiblížit" aria-label="Přiblížit">+</button><button class="tl" data-prikaz="minus" title="Oddálit" aria-label="Oddálit">−</button><button class="tl" data-prikaz="prizpusobit" title="Přizpůsobit plánu (0)" aria-label="Přizpůsobit plánu">⛶</button></div>
+    <div class="rada"><span id="rada"></span></div>
+  </main>
+
+  <aside class="panel pravy" aria-label="Výsledky">
+    <div class="zalozky" role="tablist" id="zalozky">
+      <button role="tab" data-zal="souhrn" aria-selected="true">Souhrn</button><button role="tab" data-zal="rezy" aria-selected="false">Řezy</button><button role="tab" data-zal="nakup" aria-selected="false">Nákup</button><button role="tab" data-zal="postup" aria-selected="false">Postup</button><button role="tab" data-zal="kontrola" aria-selected="false">Kontrola</button>
+    </div>
+    <div id="zSouhrn"></div>
+    <div id="zRezy" hidden></div>
+    <div id="zNakup" hidden>
+      <div id="nakupTab"></div>
+      <h3 class="nad">Dlaždice</h3>
+      <label class="chk"><input type="checkbox" id="nOdrezky"> <span>Využít odřezky na další kusy</span></label>
+      <label class="chk"><input type="checkbox" id="nVolne"> <span>Řezaná hrana smí být i u spáry</span></label>
+      <label class="chk"><input type="checkbox" id="nPary"> <span>Kusy kolem rohu z jedné dlaždice, když vzor pokračuje</span></label>
+      <div class="m2"><div><label for="nRez">Šířka řezu mm</label><input id="nRez" type="number" min="0" max="20" step="0.5"></div><div><label for="nRezerva">Rezerva %</label><input id="nRezerva" type="number" min="0" max="100" step="1" placeholder="podle vzoru"></div></div>
+      <p class="pozn">Lámací řezačka 0 mm, kotouč podle své tloušťky. Prázdná rezerva znamená 10 %, u diagonály a složitých vzorů 15 %.</p>
+      <h3 class="nad">Lepidlo</h3>
+      <div class="m2"><div><label for="nZub">Zub hladítka</label><select id="nZub"><option value="6">6 mm</option><option value="8">8 mm</option><option value="10">10 mm</option><option value="0">vlastní spotřeba</option></select></div><div><label for="nLep">Spotřeba kg/m²</label><input id="nLep" type="number" min="0" max="50" step="0.1"></div></div>
+      <div class="m2"><div><label for="nLepBal">Pytel kg</label><input id="nLepBal" type="number" min="0.1" max="5000" step="any"></div><div><label for="nLepCena">Cena pytle Kč</label><input id="nLepCena" type="number" min="0" max="1000000" step="1"></div></div>
+      <h3 class="nad">Spárovací hmota</h3>
+      <div class="m3"><div><label for="nSpBal">Balení kg</label><input id="nSpBal" type="number" min="0.1" max="5000" step="any"></div><div><label for="nSpCena">Cena Kč</label><input id="nSpCena" type="number" min="0" max="1000000" step="1"></div><div><label for="nRezMat">Navíc %</label><input id="nRezMat" type="number" min="0" max="100" step="1"></div></div>
+      <details class="sk" id="skLista"><summary>Lišty</summary><div class="vn">
+        <div class="m2"><div><label for="nLista">Délka tyče mm</label><input id="nLista" type="number" min="100" max="20000" step="10"></div><div><label for="nListaCena">Cena tyče Kč</label><input id="nListaCena" type="number" min="0" max="1000000" step="1"></div></div>
+        <label class="chk"><input type="checkbox" id="nListyRohy"> <span>Rohová lišta na vnějších rozích</span></label>
+        <label class="chk"><input type="checkbox" id="nPrahy"> <span>Přechodová lišta ve dveřích</span></label>
+        <p class="pozn">Ukončovací lišty se zapínají u každé stěny vlevo v části Místnost. Výšku profilu vyberte podle tloušťky dlaždice.</p></div></details>
+      <details class="sk" id="skHydro"><summary>Hydroizolace</summary><div class="vn">
+        <div class="m2"><div><label for="nHydroStena">Stěny kg/m²</label><input id="nHydroStena" type="number" min="0" max="50" step="0.1"></div><div><label for="nHydroPodlaha">Podlaha kg/m²</label><input id="nHydroPodlaha" type="number" min="0" max="50" step="0.1"></div></div>
+        <div class="m2"><div><label for="nHydroBal">Balení kg</label><input id="nHydroBal" type="number" min="0.1" max="5000" step="any"></div><div><label for="nHydroCena">Cena balení Kč</label><input id="nHydroCena" type="number" min="0" max="1000000" step="1"></div></div>
+        <div class="m3"><div><label for="nPaskaBal">Páska v roli m</label><input id="nPaskaBal" type="number" min="0.1" max="5000" step="any"></div><div><label for="nPaskaCena">Cena role Kč</label><input id="nPaskaCena" type="number" min="0" max="1000000" step="1"></div><div><label for="nManzetaCena">Manžeta Kč</label><input id="nManzetaCena" type="number" min="0" max="1000000" step="1"></div></div>
+        <p class="pozn">Předvyplněno pro nátěr ve dvou vrstvách, cementové stěrky mívají spotřebu několikrát vyšší. Rozhoduje technický list.</p></div></details>
+      <p class="pozn">Procenta navíc platí pro lepidlo, spárovačku i hydroizolaci. Spotřeba je orientační, rozhoduje technický list výrobku a rovnost podkladu.</p>
+    </div>
+    <div id="zPostup" hidden></div>
+    <div id="zKontrola" hidden></div>
+  </aside>
+</div>
+
+<dialog class="okno" id="dlgNejlepsi" aria-label="Nejlepší umístění"><div class="hlava"><h2>✨ Nejlepší umístění</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="m2"><div><label for="hPriorita">Na čem záleží</label><select id="hPriorita"><option value="vyvazene">vyváženě</option><option value="vzhled">souměrnost</option><option value="uspora">co nejméně řezání</option></select></div>
+  <div><label for="hRozsah">Kde</label><select id="hRozsah"><option value="tato">jen tato plocha</option><option value="vse">všechny plochy, stěny se spárami ve stejné výšce</option></select></div></div>
+  <label class="chk"><input type="checkbox" id="hPevne"> <span>Výšku spár neměnit, posouvat jen do stran</span></label>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="hHledat">Hledat</button></div>
+  <div class="prubeh" id="hPrubeh" hidden><i></i></div>
+  <div id="hVysledky" class="mriz" style="margin-top:12px"></div>
+</div></dialog>
+
+<dialog class="okno" id="dlgNovy" aria-label="Nový projekt"><div class="hlava"><h2>📄 Nový projekt a ukázky</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo"><p>Dosavadní projekt zůstane v Moje projekty. Rozměry v ukázkách jsou smyšlené.</p><div class="mriz" id="ukazky"></div></div></dialog>
+<dialog class="okno" id="dlgMoje" aria-label="Moje projekty"><div class="hlava"><h2>🗂 Moje projekty</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo"><p>Projekty jsou uložené jen v tomto prohlížeči. Zálohu do souboru najdete v nabídce Projekt.</p><div class="mriz" id="moje"></div></div></dialog>
+<dialog class="okno" id="dlgPudorys" aria-label="Převzít z Půdorysu"><div class="hlava"><h2>🏠 Převzít místnost z Půdorysu</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo" id="pudTelo">
+  <div class="m2"><div><label for="pProjekt">Projekt</label><select id="pProjekt" data-i18n="ne"></select></div><div><label for="pMistnost">Místnost</label><select id="pMistnost" data-i18n="ne"></select></div></div>
+  <div id="pSteny" style="margin-top:6px"></div>
+  <div class="m2"><div><label for="pVyska">Výška obkladu mm</label><input id="pVyska" type="number" min="50" max="20000" step="10" value="2000"></div></div>
+  <label class="chk"><input type="checkbox" id="pPrvky" checked> <span>Zásuvky, vypínače a vývody vody jako otvory</span></label>
+  <label class="chk"><input type="checkbox" id="pVany" checked> <span>Vynechat obklad za vanou</span></label>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="pPridat">Přidat do projektu</button><button class="tl" id="pNovy">Založit nový projekt</button></div>
+</div></dialog>
+<dialog class="okno" id="dlgMistnost" aria-label="Celá místnost"><div class="hlava"><h2>🏠 Celá místnost</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Založí podlahu a stěny kolem ní. Měřte od hotového povrchu k hotovému povrchu.</p>
+  <label for="kTvar">Tvar</label><select id="kTvar"><option value="obd">obdélník</option><option value="L">do L</option><option value="podlaha">podle podlahy, která už v projektu je</option></select>
+  <div class="m3" id="obKRozmer"><div><label for="kS">Šířka mm</label><input id="kS" type="number" min="200" max="40000" step="10" value="2600"></div><div><label for="kD">Hloubka mm</label><input id="kD" type="number" min="200" max="40000" step="10" value="1900"></div><div><label for="kV">Výška obkladu mm</label><input id="kV" type="number" min="50" max="20000" step="10" value="2100"></div></div>
+  <div class="m2" id="obKL"><div><label for="kS2">Šířka výřezu mm</label><input id="kS2" type="number" min="50" max="39000" step="10" value="900"></div><div><label for="kD2">Hloubka výřezu mm</label><input id="kD2" type="number" min="50" max="39000" step="10" value="700"></div></div>
+  <label class="chk"><input type="checkbox" id="kDokola" checked> <span>Vzor vést dokola přes rohy</span></label>
+  <label class="chk"><input type="checkbox" id="kPodlaha"> <span>Bez obkladu stěn, jen podlaha se soklem</span></label>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="kNovy">Založit nový projekt</button><button class="tl" id="kPridat">Přidat do projektu</button></div>
+</div></dialog>
+<dialog class="okno" id="dlgVarianty" aria-label="Porovnat formáty a vzory"><div class="hlava"><h2>⚖️ Porovnat formáty a vzory</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <label>Formáty</label><div class="volby" id="aFormaty" data-i18n="ne"></div>
+  <label>Vzory</label><div class="volby" id="aVzory"></div>
+  <div class="m3"><div><label for="aCena">Cena ostatních formátů Kč/m²</label><input id="aCena" type="number" min="0" max="1000000" step="1"></div><div><label for="aRozsah">Kde</label><select id="aRozsah"><option value="tato">jen tato plocha</option><option value="vse">všechny plochy s touto dlaždicí</option></select></div><div><label for="aRadit">Seřadit podle</label><select id="aRadit"><option value="cena">ceny</option><option value="rezanych">počtu řezaných</option><option value="odpad">odpadu</option><option value="nejmensi">nejužšího dořezu</option></select></div></div>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="aSpocitat">Porovnat</button></div>
+  <div class="prubeh" id="aPrubeh" hidden><i></i></div>
+  <div class="mriz" id="aVysledky" style="margin-top:12px"></div>
+  <p class="pozn">U každé varianty se hledá nejlepší umístění. Cena je jen za dlaždice i s rezervou; balení se počítá u dlaždic z projektu.</p>
+</div></dialog>
+<dialog class="okno cely" id="dlgProtokol" aria-label="Řezání na stavbě"><div class="hlava"><h2>📱 Řezání <span id="rPostup" data-i18n="ne"></span></h2><button class="tl" data-prikaz="sdiletRezy" title="Poslat do telefonu odkazem" aria-label="Poslat do telefonu odkazem">🔗</button><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="prRada"><select id="rPodle" style="width:auto" aria-label="Uspořádání"><option value="dlazdice">podle dlaždic, jak se řežou</option><option value="plochy">podle ploch</option></select><label class="chk"><input type="checkbox" id="rZbyva"> <span>Jen zbývající</span></label><button class="tl" id="rNulovat">Začít znovu</button></div>
+  <div class="prubeh" style="margin:0 0 12px"><i id="rPruh"></i></div>
+  <div class="prKarty" id="rKarty"></div>
+</div></dialog>
+<dialog class="okno" id="dlgTisk" aria-label="Tisk a PDF"><div class="hlava"><h2>🖨️ Tisk a PDF</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="m3"><div><label for="tFormat">Papír</label><select id="tFormat"><option>A4</option><option>A3</option></select></div><div><label for="tSmer">Otočení</label><select id="tSmer"><option value="1">na šířku</option><option value="0">na výšku</option></select></div><div><label for="tCo">Plochy</label><select id="tCo"><option value="vse">celý projekt</option><option value="tato">jen tato plocha</option></select></div></div>
+  <div class="m2"><label class="chk"><input type="checkbox" id="tPlan" checked> <span>Kladečský plán s kótami</span></label><label class="chk"><input type="checkbox" id="tKusy" checked> <span>Řezané kusy s rozměry</span></label><label class="chk"><input type="checkbox" id="tRezani" checked> <span>Nařezání dlaždic</span></label><label class="chk"><input type="checkbox" id="tNakup" checked> <span>Materiál a nákup</span></label><label class="chk"><input type="checkbox" id="tPostup" checked> <span>Postup kladení</span></label></div>
+  <p class="pozn" id="tPocet"></p>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="tTisk">🖨️ Vytisknout</button><button class="tl" id="tPdf">⬇️ PDF</button></div>
+  <div id="tNahled" style="margin-top:12px;background:#777;border-radius:6px;padding:8px;display:grid;gap:8px" data-i18n="ne"></div>
+</div></dialog>
+<dialog class="okno" id="dlgNapoveda" aria-label="Nápověda"><div class="hlava"><h2>❓ Kladečský plán</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Zadejte plochu, otvory a dlaždici. Stránka rozkreslí vzor, spočítá řezané kusy a řekne, kolik toho koupit.</p>
+  <h3>Postup</h3>
+  <ul>
+    <li>➕ Plocha přidá stěnu nebo podlahu. Koupelna bývá čtyři stěny a podlaha v jednom projektu, pak se odřezky počítají dohromady.</li>
+    <li>Vzor posouvejte tažením. ✨ Nejlepší najde polohu s nejméně úzkými dořezy a nabídne varianty.</li>
+    <li>⬠ Tvar tahá rohy, otvory a jejich velikost. Kolečko uprostřed hrany přidá nový roh.</li>
+    <li>🎀 Pás je listela nebo mozaika přes celou šířku, zóna obdélník s jiným obkladem. Najdete je v nabídce 🔳 Prvek.</li>
+    <li>🧊 3D ukáže místnost pohromadě. Stěny patří v pořadí zleva doprava při pohledu zevnitř, k hranám podlahy se přiřadí podle délky.</li>
+    <li>⌖ Zarovnat umí vést vzor dokola přes rohy a z podlahy nahoru na stěnu.</li>
+    <li>🎨 Dekor vymění klepnutou dlaždici za jinou, třeba za barevný pruh.</li>
+    <li>Kusy se stejným číslem mají stejný tvar, v plánu může být kus otočený. Rozměry jsou v záložce Řezy a v tisku.</li>
+  </ul>
+  <h3>Jak se počítají odřezky</h3>
+  <p>Odřezek se může použít i na jiné ploše projektu. Dva kusy se vyříznou z jedné dlaždice jen tehdy, když jejich tovární hrany zůstanou u spár a řezané hrany skončí v rohu nebo u otvoru. Mezi kusy zbývá šířka řezu. Je to dobrý plán, ne nutně úplně nejúspornější.</p>
+  <h3>Odkud jsou doporučení</h3>
+  <ul>
+    <li>Souměrné rozvržení bez úzkých dořezů, nejmenší spáry 2 a 3 mm, dilatační spáry a oboustranné lepení velkých formátů: <a href="https://www.sps.cz/userfiles/pruvodce-obkladanim-2025-11-21_17688130949292.pdf" target="_blank" rel="noopener">Průvodce obkládáním, Svaz podnikatelů ve stavebnictví</a> (listopad 2025).</li>
+    <li>Posun nejvýš o třetinu u stran přes 38 cm: americké pravidlo ANSI A108.02 podle <a href="https://www.ceramictilefoundation.org/blog/offsets-grout-joints-customer-expectations" target="_blank" rel="noopener">Ceramic Tile Education Foundation</a>.</li>
+    <li>Rezerva 10 a 15 %: <a href="https://www.bauhaus.cz/blog/jak-vypocitat-m2-obkladu" target="_blank" rel="noopener">Bauhaus, výpočet obkladu</a>.</li>
+    <li>Spárovačka: objem spár × 1,6 kg/dm³, koeficient ze vzorce v <a href="https://www.klinkercentrum.cz/media/cache/file/6a/Technicky_list_MSMA00077_ultracolor.plus_100.pdf" target="_blank" rel="noopener">technickém listu Mapei Ultracolor Plus</a>.</li>
+    <li>Dilatační pole: stěny po 3 až 4,5 m, podlahy po 8 až 10 m, vytápěné do 3 až 4 m a nejvýš 12 m² s obvodovou spárou 6 mm. Začátek od nejnižšího místa a pružný tmel v koutech. Vše z téhož průvodce Svazu podnikatelů. Šířka dilatační spáry 5 mm je jen předvolba, určete ji podle projektu nebo výrobce.</li>
+    <li>Spodní řada stěn až po dlažbě: <a href="https://www.asb-portal.cz/stavebnictvi/strop-a-podlaha/dlazba/lepeni-obkladu-a-dlazeb-v-koupelne" target="_blank" rel="noopener">ASB portál, lepení obkladů a dlažeb v koupelně</a>.</li>
+    <li>Hydroizolace 2 × 0,4 kg/m² na stěnách a 2 × 0,6 kg/m² na podlaze, páska do první vrstvy: <a href="https://cdn1.idek.cz/stachema_cz/document/269883796-tl-hs100" target="_blank" rel="noopener">technický list Stachema HS100</a>. Délka pásky má navíc 10 % na přesahy, to je odhad.</li>
+    <li>Lepidlo podle zubu hladítka: horní mez z technického listu HASIT AG 650 FLEX S1 (2,3 / 3,2 / 4 kg/m²).</li>
+  </ul>
+  <p>Ověřeno 30. prosince 2026. Mez úzkého dořezu je na vás, 60 mm je jen rozumný začátek. Ceny jsou příklad, přepište je svými. Plochu před nákupem i řezáním přeměřte na místě, stěny nebývají přesně kolmé.</p>
+  <h3>Klávesy</h3>
+  <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> nástroje, šipky posun o 1 mm (se <kbd>Shift</kbd> o 10), <kbd>N</kbd> nejlepší umístění, <kbd>V</kbd> plán nebo 3D, <kbd>M</kbd> přichytávání, <kbd>0</kbd> přizpůsobit, <kbd>Del</kbd> smazat vybraný otvor nebo roh, <kbd>Page Up</kbd> <kbd>Page Down</kbd> další plocha, <kbd>Ctrl+Z</kbd> <kbd>Ctrl+Y</kbd> zpět a znovu. Kolečko přibližuje, pravé tlačítko posouvá, na dotyku dva prsty.</p>
+</div></dialog>
+<input type="file" id="soubor" accept=".json,application/json" hidden>
+</body>
+</html>

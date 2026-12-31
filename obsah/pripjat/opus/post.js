@@ -11,7 +11,7 @@ export function vytvorPost(r, K){
   const mat=(f,uni,o={})=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:HL+f,uniforms:uni,depthTest:false,depthWrite:false,toneMapped:false,...o});
   const rt=(w,h,o={})=>new T.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});
   const U=k=>Object.fromEntries(Object.entries(k).map(([a,b])=>[a,{value:b}]));
-  let hlavni,sloz,slozP,hist=[],vol,vol2,ao,ao2,mip=[],lum,oko=[rt(1,1),rt(1,1)],W=0,H=0,MW=0,MH=0,faze=0;const J=new T.Vector2,JP=new T.Vector2,vpMin=new T.Matrix4,vp=new T.Matrix4,ipk=new T.Matrix4;
+  let hlavni,sloz,slozP,hist=[],vol,vol2,ao,ao2,mip=[],lum,oko=[rt(1,1),rt(1,1)],W=0,H=0,MW=0,MH=0,faze=0;const J=new T.Vector2,JP=new T.Vector2,vpMin=new T.Matrix4,vp=new T.Matrix4,ipk=new T.Matrix4,ipkI=new T.Matrix4;
   const mVol=mat(NAH+`#include <packing>
     uniform sampler2D hloubka,stin,sum1;uniform mat4 inv,ms;uniform vec3 oko,sl,sj,fp,fd,fj,amb;uniform float cas,snimek;uniform vec4 dm,dr,uMrak;
     void main(){float z=texture2D(hloubka,u).r;vec4 p=inv*vec4(u*2.-1.,z*2.-1.,1.);p.xyz/=p.w;vec3 d=p.xyz-oko;float L=length(d);d/=L;float M=min(L,34.),j=ign(gl_FragCoord.xy+snimek*5.588),k=M/float(KROKU);
@@ -47,7 +47,7 @@ export function vytvorPost(r, K){
       gl_FragColor=vec4(log(max(1e-5,dot(c,vec3(.25,.6,.15))))*w,w,0.,1.);}`,U({t:null}));
   const mOko=mat(`uniform sampler2D t,s;uniform float k;void main(){vec2 l=textureLod(t,vec2(.5),9.).rg;float a=l.x/l.y,b=texture2D(s,vec2(.5)).r;if(!(b>-30.&&b<30.))b=a;gl_FragColor=vec4(mix(b,a,k),0.,0.,1.);}`,U({t:null,s:null,k:1}));
   // složení v malém rozlišení: zastínění koutů, opar, světlo v prachu
-  const mSloz=mat(`uniform sampler2D t,v,o,h,ka;uniform vec2 px;uniform float mn,mx;uniform vec3 mlha,oko,sl,sj;uniform mat4 inv,ip;
+  const mSloz=mat(`uniform sampler2D t,v,o,h,ka;uniform vec2 px;uniform float mn,mx;uniform vec3 mlha,oko,sl,sj;uniform mat4 inv,ip;uniform float hust;uniform vec4 dm,dr;
       void main(){vec4 c4=texture2D(t,u);vec3 c=c4.rgb;vec4 vv=texture2D(v,u);
         float z=texture2D(h,u).r;vec4 p=inv*vec4(u*2.-1.,z*2.-1.,1.);p.xyz/=p.w;vec3 dv=p.xyz-oko;float D=length(dv);dv/=D;
         #ifdef KOUTY
@@ -58,11 +58,13 @@ export function vytvorPost(r, K){
         #endif
         if(z<1.){bool ven=p.x<-8.45||p.x>20.4||abs(p.z)>12.45||p.y>8.4;if(ven){ // opar: u země hustší, proti slunci teplý a jasný, od slunce modravý
           float vy=clamp((p.y+oko.y)*.5,0.,60.),hu=exp(-vy*.030),cs=max(0.,dot(dv,sl));vec3 mb=mlha*mix(vec3(.72,.92,1.22),vec3(1.05,1.,.93),pow(.5+.5*dot(dv,sl),1.5))+sj*(.030*cs*cs+.10*pow(cs,14.));
-          c=mix(c,mb,min(.90,(1.-exp(-max(0.,D-22.)*.00135*hu))+.22*(1.-exp(-D*.0007))));}}
+          float za=min(.90,(1.-exp(-max(0.,D-22.)*.00135*hu))+.22*(1.-exp(-D*.0007)));
+          if(hust>0.){vec2 lo=vec2(dot(p.xz-dm.xy,dm.zw),dot(p.xz-dm.xy,vec2(-dm.w,dm.z)));bool vd=lo.x>dr.x&&lo.x<dr.y&&lo.y>dr.z&&lo.y<dr.w;if(!vd)za=1.-(1.-za)*exp(-max(0.,D-3.)*.036*hust*exp(-vy*.010));}   // mlha a dešťová clona; v domě, kde hráč je, není
+          c=mix(c,mb,za);}}
         // značky z materiálů (latka, znak): pohyblivé postavy mají zápornou vzdálenost, ruka hráče vzdálenost .02; vyhlazení je drží jen chvilku
         bool ruk=c4.a>.4&&c4.a<.6;float zn=c4.a>.2&&c4.a<.3?-1.:1.;
         c+=vv.rgb;c/=1.+max(c.r,max(c.g,c.b));gl_FragColor=vec4(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)),ruk?.02:min(-(ip*vec4(u*2.-1.,z*2.-1.,1.)).z/(ip*vec4(u*2.-1.,z*2.-1.,1.)).w,60000.)*zn);}`,
-      U({t:null,v:null,o:null,h:null,px:new T.Vector2,mn:-9,mx:3,mlha:new T.Color,oko:new T.Vector3,inv:new T.Matrix4,ip:new T.Matrix4,ka:null,sl:new T.Vector3,sj:new T.Color}),{defines:{...(K.ao?{KOUTY:1}:{})}});
+      U({t:null,v:null,o:null,h:null,px:new T.Vector2,mn:-9,mx:3,mlha:new T.Color,oko:new T.Vector3,inv:new T.Matrix4,ip:new T.Matrix4,ka:null,sl:new T.Vector3,sj:new T.Color,hust:0}),{defines:{...(K.ao?{KOUTY:1}:{})}});
   // časové vyhlazení s dopočtem rozlišení: každý snímek je posunutý o zlomek pixelu a detail se skládá z několika po sobě.
   // Minulost se hledá podle hloubky a pohybu kamery a ořezává se rozsahem barev v okolí, ať za věcmi nezůstávají stopy.
   // Výsledek je ve stlačených barvách (kr), v alfě je nasbíraná váha.
@@ -99,17 +101,29 @@ export function vytvorPost(r, K){
       const l=lum3(c);c=c.map(v=>v**1.49);c=c.map(v=>l+(v-l)*1.20);{const t=hl(.08,.62,l),k=[[.965,1.025],[1,1],[1.055,.965]];c=c.map((v,q)=>v*(k[q][0]*(1-t)+k[q][1]*t))}
       c=mu3(Z,mu3(I,c).map(v=>Math.max(0,v)**2.2)).map((v,q)=>v*[1.025,.985,1.01][q]);for(const v of c)D[i++]=Math.round(255*Math.min(1,Math.max(0,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)));D[i++]=255}
     const t=new T.Data3DTexture(D,TN,TN,TN);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t})();
-  const mKonec=mat(NAH+`uniform sampler2D t,b;uniform mediump sampler3D tab;uniform vec2 px;uniform float cas,zare;varying float ex;
+  for(const j of ['dm','dr'])mSloz.uniforms[j]=mVol.uniforms[j];
+  // déšť: tři válce kapek kolem oka. Kreslí se až po časovém vyhlazení, které by čáry rozmazalo; zakryje ho všechno, co je blíž než jeho vrstva, a uvnitř domů neprší.
+  const DEST=`uniform sampler2D vz,bl;uniform vec2 des;uniform vec3 desB,oko,sm,fd,fj;uniform mat4 invK;uniform vec4 dm,dr;uniform float uhPx;
+      float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+      void prsi(inout vec3 c,vec2 u,float ex){vec4 p4=invK*vec4(u*2.-1.,.5,1.);vec3 d=normalize(p4.xyz/p4.w-oko);float hz=max(length(d.xz),.12),z=abs(texture2D(vz,u).a),co=dot(d,sm),a=atan(d.x,d.z)/6.2831853+.5,S=0.,B=0.,bk=smoothstep(.90,.985,dot(d,fd));
+        for(int i=0;i<3;i++){float f=float(i),r=i==0?1.6:i==1?4.:9.5,l=r/hz;if(l*co>z)continue;vec3 w=oko+d*l;if(w.x>-8.3&&w.x<20.3&&abs(w.z)<12.3&&w.y<9.||w.y<-.86+texture2D(bl,w.xz/96.).g*12.75)continue;   // střecha z bloků (Přežití)
+          vec2 lo=vec2(dot(w.xz-dm.xy,dm.zw),dot(w.xz-dm.xy,vec2(-dm.w,dm.z)));if(lo.x>dr.x&&lo.x<dr.y&&lo.y>dr.z&&lo.y<dr.w)continue;
+          float bu=.05+.035*f,n=floor(6.2831853*r/bu),q=a*n+w.y*.07/bu,id=floor(q),h=hs(vec2(id,f*7.+1.)),de=1.1+.7*h,y=(w.y+des.y*(8.+2.5*h))/de+h*19.,h2=hs(vec2(id+f*131.,floor(y)));if(h2>des.x*.62)continue;
+          float hw=max(.0016+.0006*f,uhPx*l*.75),x=abs(fract(q)-.5-(hs(vec2(id,floor(y)+.5))-.5)*.7)*bu,fy=fract(y),s=smoothstep(hw,hw*.25,x)*smoothstep(0.,.05,fy)*smoothstep(.34,.12,fy)*(.0016+.0006*f)/hw;S+=s*(1.-.12*f);B+=s*bk/(1.+l*l*.10);}
+        c=mix(c,desB*.62+c*.35,min(.55,S*.62))+fj*min(1.,B)*.012;}
+      `;
+  const mKonec=mat(NAH+DEST+`uniform sampler2D t,b;uniform mediump sampler3D tab;uniform vec2 px;uniform float cas,zare;varying float ex;
       vec3 cy(vec3 c){float a=c.x-c.z;return vec3(a+c.y,c.x+c.z,a-c.y);}
       void main(){vec3 s=texture2D(t,u).rgb;
         {vec3 a=texture2D(t,u+vec2(px.x,0.)).rgb,b1=texture2D(t,u-vec2(px.x,0.)).rgb,d=texture2D(t,u+vec2(0.,px.y)).rgb,e1=texture2D(t,u-vec2(0.,px.y)).rgb;vec4 q=vec4(a.x,b1.x,d.x,e1.x);
           float mi=min(s.x,min(min(q.x,q.y),min(q.z,q.w))),ma=max(s.x,max(max(q.x,q.y),max(q.z,q.w))),y=clamp(s.x+(s.x-dot(q,vec4(.25)))*OSTRE,mi*.88,min(ma*1.06,.995));s*=y/max(s.x,1e-4);}
-        vec3 c=max(cy(s),vec3(0.)),bl=texture2D(b,u).rgb;c/=max(.004,1.-max(c.r,max(c.g,c.b)));c=mix(c,bl,zare);
+        vec3 c=max(cy(s),vec3(0.)),bl=texture2D(b,u).rgb;c/=max(.004,1.-max(c.r,max(c.g,c.b)));c=mix(c,bl,zare);if(des.x>.01)prsi(c,u,ex);
         float l0=dot(c,vec3(.25,.65,.1))+1e-5,l1=dot(bl,vec3(.25,.65,.1))*.26+1e-5;c*=clamp(pow(l0/l1,.16),.72,1.30);   // místní kontrast proti rozmazanému okolí
         vec2 q=u-.5;c*=ex*(1.-.56*dot(q,q));
         c=texture(tab,clamp((log2(max(c,vec3(1e-6)))-(LO))/(HI-(LO)),0.,1.)*((TN-1.)/TN)+.5/TN).rgb;
         float g=ign(gl_FragCoord.xy+fract(cas)*61.)-.5,l=dot(c,vec3(.2,.7,.1));c+=g*(.014+.016*(1.-l*l));gl_FragColor=vec4(c,1.);}`.replace(/\bTN\b/g,TN.toFixed(1)).replace(/\bLO\b/g,LO.toFixed(2)).replace(/\bHI\b/g,HI.toFixed(2)),
-      U({t:null,b:null,o:null,tab,px:new T.Vector2,cas:0,ev:1,mn:-9,mx:3,zare:.036}),{vertexShader:'varying vec2 u;varying float ex;uniform sampler2D o;uniform float ev,mn,mx;void main(){u=uv;ex=exp(-clamp(texture2D(o,vec2(.5)).r,mn,mx))*.172*ev;gl_Position=vec4(position.xy,0.,1.);}',defines:{OSTRE:K.ostre.toFixed(2)}});
+      U({t:null,b:null,o:null,tab,vz:null,bl:null,des:new T.Vector2,desB:new T.Color,sm:new T.Vector3,invK:new T.Matrix4,uhPx:.001,px:new T.Vector2,cas:0,ev:1,mn:-9,mx:3,zare:.036}),{vertexShader:'varying vec2 u;varying float ex;uniform sampler2D o;uniform float ev,mn,mx;void main(){u=uv;ex=exp(-clamp(texture2D(o,vec2(.5)).r,mn,mx))*.172*ev;gl_Position=vec4(position.xy,0.,1.);}',defines:{OSTRE:K.ostre.toFixed(2)}});
+  for(const j of ['dm','dr','fd','fj','oko'])mKonec.uniforms[j]=mVol.uniforms[j];
   const kresli=(m,cil)=>{q.material=m;r.setRenderTarget(cil);r.render(sc,cam)};
   let prvni=true, n=0, nuluj=true;
   const halton=(i,b)=>{let f=1,v=0;while(i>0){f/=b;v+=f*(i%b);i=i/b|0}return v};
@@ -141,6 +155,7 @@ export function vytvorPost(r, K){
       mLum.uniforms.t.value=mip[Math.min(2,mip.length-1)].texture;kresli(mLum,lum);
       mOko.uniforms.t.value=lum.texture;mOko.uniforms.s.value=oko[0].texture;mOko.uniforms.k.value=prvni?1:1-Math.exp(-dt*2.2);kresli(mOko,oko[1]);oko.reverse();prvni=false;
       const ac=r.autoClear;r.autoClear=false;for(let i=mip.length-1;i>0;i--){mNahoru.uniforms.t.value=mip[i].texture;mNahoru.uniforms.s.value.set(1/mip[i].width,1/mip[i].height);kresli(mNahoru,mip[i-1])}r.autoClear=ac;
+      k.vz.value=slozP.texture;if(k.des.value.x>.01){k.invK.value.multiplyMatrices(kam.matrixWorld,ipkI.copy(ipk).invert());k.sm.value.set(0,0,-1).transformDirection(kam.matrixWorld);k.uhPx.value=2/ipk.elements[5]/MH}
       k.t.value=hist[0].texture;k.b.value=mip[0].texture;k.o.value=oko[0].texture;k.cas.value=cas;kresli(mKonec,cil);r.setRenderTarget(null);
     }
   };

@@ -76,6 +76,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       { id: 'skorepina', nazev: 'Skořepina – vyhloubit (přesně, plná tělesa)', klavesy: [], povoleno: () => M.vybraneVolne().length === 1 && M.lzeSkorepinu(M.vybraneVolne()[0]),
         akce: () => M.otevriUpravuHran('skorepina') },
       { id: 'ukos', nazev: 'Úkos stěn – naklonit svislé stěny o úhel (formy, odlitky)', klavesy: [], povoleno: () => M.vybraneVolne().length === 1, akce: () => M.otevriUkos() },
+      { id: 'odlehcit', nazev: 'Odlehčit díl – ladný tvar s méně materiálem, otvory zůstanou', klavesy: [], povoleno: () => M.vybraneVolne().length === 1, akce: () => M.otevriOdlehceni() },
       { id: 'vypln', nazev: 'Odlehčit vnitřek – plástev, mřížka nebo gyroid pod plným pláštěm', klavesy: [], povoleno: () => M.vybraneVolne().length === 1, akce: () => M.otevriVypln() },
       { id: 'vyztuha', nazev: 'Výztuha mezi stěny – žebro do koutu (klikni na dvě stěny)', klavesy: [], povoleno: () => true, akce: () => M.prepniVyztuhu() },
       { id: 'kapsaDil', nazev: 'Kapsa na díl – magnet, ložisko, matice, tyčka, baterie (klikni na plochu)', klavesy: [], povoleno: () => true, akce: () => M.otevriKapsu('kapsaDil') },

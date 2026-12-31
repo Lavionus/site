@@ -9,7 +9,7 @@ export const spolecne = {
   foto, uMip:{value:0}, uSnimek:{value:0}, uMrak:{value:new T.Vector4(0,0,0,0)}, // uMrak: posun mraků x, z a sklon slunce x/y, z/y
             // posun mipmap a číslo snímku pro časové vyhlazení
   sum1:{value:null}, sum2:{value:null}, svetloL:{value:null}, svetloV:{value:null}, sonda:{value:null},
-  sondaPoz:{value:new T.Vector3(0,2.2,1)}, sondaJas:{value:1}, uCas:{value:0}, okoli:{value:new T.Color()}, zemLom:{value:new T.Color()},
+  sondaPoz:{value:new T.Vector3(0,2.2,1)}, sondaJas:{value:1}, uCas:{value:0}, uMokro:{value:0}, uBloky:{value:(()=>{const t=new T.DataTexture(new Uint8Array(96*96*4),96,96);t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t})()}, okoli:{value:new T.Color()}, zemLom:{value:new T.Color()},
   uVoda:{value:new T.Color()}, hladina:{value:-2.52}
 };
 

@@ -10,7 +10,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 (function (M) {
   'use strict';
   const r6 = x => Math.round(x * 1e6) / 1e6;
-  const NAZVY = { zaobleni: 'Zaoblení hran', srazeni: 'Sražení hran', skorepina: 'Skořepina', odsazeni: 'Odsazení stěn', ukos: 'Úkos stěn', vypln: 'Odlehčení vnitřku' };
+  const NAZVY = { zaobleni: 'Zaoblení hran', srazeni: 'Sražení hran', skorepina: 'Skořepina', odsazeni: 'Odsazení stěn', ukos: 'Úkos stěn', vypln: 'Odlehčení vnitřku', tvar: 'Odlehčení tvaru' };
   const HODNOTA = { zaobleni: 'Poloměr', srazeni: 'Sražení', skorepina: 'Stěna', odsazeni: 'Odsazení' };
   const h = (klic, popis, hodnota, jednotka = 'mm', min = 0.01, max = 10000) => ({ klic, popis, hodnota, jednotka, min, max });
 
@@ -28,12 +28,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return z;
   }
   const popisOcct = o => o.operace === 'skorepina' ? (o.plochy.length ? `otevřené plochy: ${o.plochy.length}` : 'uzavřená') : o.operace === 'odsazeni' ? '' : `hrany: ${o.hrany.length}`;
-  const popisSit = s => s.typ === 'ukos' ? (s.plochy.length ? `vybrané stěny: ${s.plochy.length}` : 'všechny svislé stěny') : M.VZORY_VYPLNE[s.vzor];
+  const popisSit = s => s.typ === 'ukos' ? (s.plochy.length ? `vybrané stěny: ${s.plochy.length}` : 'všechny svislé stěny') : s.typ === 'tvar' ? (s.smer === 'boky' ? 'jen z boků' : 'ze všech stran') : M.VZORY_VYPLNE[s.vzor];
   const krokOcct = (u, o, uroven, vypnuto) => ({ klic: u.id + '.occt', typ: 'occt', id: u.id, uroven, nazev: NAZVY[o.operace], operace: o.operace, popis: popisOcct(o), vypnuto,
     hodnoty: [h('hodnota', HODNOTA[o.operace], o.hodnota, 'mm', o.operace === 'odsazeni' ? -100 : 0.01, o.operace === 'odsazeni' ? 100 : 1000)],
     ruzne: o.hrany.some(x => x.hodnota != null || x.hodnota2 != null), lzeVypnout: o.operace !== 'odsazeni', lzeOdebrat: true });
   const krokSit = (u, s, uroven, vypnuto) => ({ klic: u.id + '.sit', typ: 'sit', id: u.id, uroven, nazev: NAZVY[s.typ], operace: s.typ, popis: popisSit(s), vypnuto,
-    hodnoty: s.typ === 'ukos' ? [h('uhel', 'Úhel', s.uhel, '°', 0.1, 60)] : [h('bunka', 'Buňka', s.bunka, 'mm', 1, 200), h('stena', 'Stěna', s.stena, 'mm', 0.2, 100), h('plast', 'Plášť', s.plast, 'mm', 0, 100)],
+    hodnoty: s.typ === 'ukos' ? [h('uhel', 'Úhel', s.uhel, '°', 0.1, 60)]
+      : s.typ === 'tvar' ? [h('tuhost', 'Zachovaná tuhost', s.tuhost, '%', 40, 98), h('okraj', 'Stěna kolem otvorů', s.okraj, 'mm', 0.8, 50)] : [h('bunka', 'Buňka', s.bunka, 'mm', 1, 200), h('stena', 'Stěna', s.stena, 'mm', 0.2, 100), h('plast', 'Plášť', s.plast, 'mm', 0, 100)],
     lzeVypnout: true, lzeOdebrat: true });
 
   /** Kroky stavby tělesa od prvního k poslednímu. */

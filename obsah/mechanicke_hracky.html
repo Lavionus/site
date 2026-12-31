@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mechanické hračky na kliku</title>
+  <meta name="description" content="Navrhněte dřevěnou hračku na kliku: vačky, tyčky a figurky, které se zvedají, otáčejí a kolébají. 3D náhled v chodu, stavba po krocích, šablony 1 : 1 na překližku, DXF pro laser, STL, GIF a video.">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="gen3d/gui.css">
+  <link rel="stylesheet" href="papir2d/stranka.css">
+  <script src="../theme.js"></script>
+  <script src="../dialog.js"></script>
+  <script src="gen3d/gui.js"></script>
+  <script src="../podpis.js" defer></script>
+  <style>
+    .ov-hracky { right: 64px; flex-wrap: wrap; gap: 4px 12px; }
+    .ov-hracky label { display: flex; align-items: center; gap: 5px; }
+    .ov-hracky input[type="range"] { width: 84px; flex: none; }
+    .ov-hracky #posKlika { width: 120px; }
+    .ov-hracky .tl { padding: 4px 9px; font: inherit; }
+    .ov-hracky .tl[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    #pohled_chod { background: radial-gradient(ellipse at 50% 35%, var(--bg-elevated), var(--bg-input) 75%); }
+    #pohled_postup { background: #f4f0e6; }
+    .krok-stavby { position: absolute; left: 10px; right: 64px; bottom: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; max-width: 760px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .krok-stavby .tl { min-width: 40px; min-height: 40px; background: var(--bg-control, var(--bg-elevated)); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+    .krok-stavby .tl:disabled { opacity: 0.4; cursor: default; }
+    .krok-text { flex: 1; min-width: 0; font-size: 0.86rem; line-height: 1.4; color: var(--text); } .krok-text p { margin: 0; } .krok-text b { font-size: 0.74rem; color: var(--text-muted); }
+    .prubeh-filmu { margin: auto; } .prubeh-filmu::backdrop { background: color-mix(in srgb, var(--bg-deep) 40%, transparent); } .prubeh-filmu[open] { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-panel); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; font-size: 0.86rem; }
+    .prubeh-filmu .tl { padding: 5px 10px; background: var(--bg-control, var(--bg-elevated)); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+    #vsNahled svg { display: block; width: 100%; height: min(28vh, 260px); margin-top: 8px; background: var(--bg-input); border-radius: 6px; }
+    #dlgSilueta .tl { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; cursor: pointer; } #dlgSilueta .tl:disabled { opacity: 0.5; cursor: default; }
+    #dlgSilueta input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .podnadpis2 { font-size: 0.86rem; margin: 14px 0 0; }
+    .tabulka { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 6px; }
+    .tabulka th, .tabulka td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .tabulka th { color: var(--text-muted); font-weight: 600; }
+    .tabulka .c { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tabulka-obal { overflow-x: auto; }
+    .postup-hracky { padding-left: 22px; font-size: 0.84rem; line-height: 1.5; max-width: 78ch; }
+    .postup-hracky li { margin-bottom: 4px; }
+    #pohled_graf [tabindex]:focus { outline: none; } #pohled_graf [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 600px) { .rezimy button { padding: 4px 7px; } .krok-stavby { right: 10px; bottom: 6px; } #canvas-container:has(#pohled_postup:not([hidden])) .platno-tl { display: none; } .krok-text { font-size: 0.8rem; } .ov-hracky { right: 10px; bottom: 6px; } .ov-hracky input[type="range"], .ov-hracky #posKlika { width: 64px; } }
+    /* přepínač pohledů má dva řádky */
+    @media (max-width: 420px) { .pohled2d.posuvny > svg { top: 96px; height: calc(100% - 104px); } }
+  </style>
+</head>
+<body>
+<script src="lib/three.r128.min.js"></script>
+<script src="gen3d/zaklad.js"></script>
+<script src="gen3d/aplikace.js"></script>
+<script src="lib/clipper.min.js"></script>
+<script src="papir2d/plochy.js"></script>
+<script src="papir2d/archy.js"></script>
+<script src="papir2d/vystup.js"></script>
+<script src="papir2d/stranka.js"></script>
+<script src="../tvary.js"></script>
+<script src="papirove_zalozky/siluety_data.js"></script>
+<script src="mechanicke_hracky/figury.js"></script>
+<script src="mechanicke_hracky/jadro.js"></script>
+<script src="mechanicke_hracky/predvolby.js"></script>
+<script src="mechanicke_hracky/listy.js"></script>
+<script src="mechanicke_hracky/scena.js"></script>
+<script src="mechanicke_hracky/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* brasnarstvi/predvolby.js – hotové příklady; z = jen to, čím se liší od výchozích hodnot */
+(function () {
+  'use strict';
+  const V = [
+    { nazev: '👛 Peněženka na 6 karet', popis: 'dvě řady T-kapes a bankovky', z: { druh: 'penezenka' } },
+    { nazev: '👛 Tenká peněženka', popis: '2 + 2 karty, kůže 1,1 mm', z: { druh: 'penezenka', 'penezenka.nL': 2, 'penezenka.nP': 2, 'penezenka.t': 1.1, 'penezenka.ti': 0.6, 'penezenka.kusu': 4, 'penezenka.roztec': 3, 'penezenka.kraj': 3, barva: '#3b2a23', barvaVnitrni: '#8a5a3a', barvaNiti: '#e0b060' } },
+    { nazev: '💳 Pouzdro na karty', popis: '4 kapsy a prostředek', z: { druh: 'karty', barva: '#7a2f2a', barvaVnitrni: '#a8513f' } },
+    { nazev: '💳 Pouzdro na vizitky', popis: 'jen prostřední kapsa 90 × 50', z: { druh: 'karty', 'karty.n': 1, 'karty.kw': 90, 'karty.kh': 50, 'karty.stred': 8, 'karty.vyc': 15, barva: '#2f4a3a', barvaVnitrni: '#4f6f58' } },
+    { nazev: '👖 Opasek 35 mm', popis: 'sešitý přehyb, dvě poutka', z: { druh: 'opasek' } },
+    { nazev: '👖 Pracovní opasek 45 mm', popis: 'nýty, 7 dírek', z: { druh: 'opasek', 'opasek.sirka': 45, 'opasek.t': 4.5, 'opasek.ti': 2, 'opasek.spoj': 'nyty', 'opasek.direk': 7, 'opasek.konec': 'kulaty', 'opasek.obvod': 1050, 'opasek.tyc': 5, 'opasek.trn': 6, 'opasek.dirka': 6, 'opasek.kuzeS': 1500, barva: '#4a2c1a' } },
+    { nazev: '🐕 Obojek pro psa', popis: 'obvod 420 mm, bez kroužku na vodítko', z: { druh: 'opasek', 'opasek.sirka': 22, 'opasek.t': 2.8, 'opasek.ti': 1.6, 'opasek.obvod': 420, 'opasek.rozestup': 20, 'opasek.spicka': 60, 'opasek.prehyb': 60, 'opasek.poutek': 1, 'opasek.roztec': 4, 'opasek.kraj': 3.5, 'opasek.konec': 'kulaty', 'opasek.tyc': 3, 'opasek.trn': 3.5, 'opasek.dirka': 3.5, 'opasek.sirkaPoutka': 10, 'opasek.kuzeS': 700, barva: '#a0522d' } },
+    { nazev: '🔪 Pouzdro na lovecký nůž', popis: 'přeložené, klínek proti proříznutí', z: { druh: 'nuz' } },
+    { nazev: '🔪 Pouzdro na dýku', popis: 'dva díly, souměrná čepel', z: { druh: 'nuz', 'nuz.kon': 'dvoudilne', 'nuz.spicka': 'dyka', 'nuz.delka': 160, 'nuz.sirka': 28, 'nuz.tl': 5, 'nuz.zanoreni': 20, barva: '#2b2320', barvaVnitrni: '#4a3a30' } },
+    { nazev: '🔧 Pouzdro na kleště', popis: 'záda s poutkem na opasek', z: { druh: 'naradi' } },
+    { nazev: '✂️ Pouzdro na nůžky', popis: 'rukojeť zůstává venku', z: { druh: 'naradi', 'naradi.tvar': 'nuzky', 'naradi.delka': 200, 'naradi.sirka': 78, 'naradi.tl': 7, 'naradi.zanoreni': 125, 'naradi.t': 2.5, 'naradi.roztec': 4, 'naradi.kraj': 4 } },
+    { nazev: '📱 Pouzdro na telefon k opasku', popis: '78 × 165 × 10 mm', z: { druh: 'naradi', 'naradi.tvar': 'hranol', 'naradi.delka': 165, 'naradi.sirka': 78, 'naradi.tl': 10, 'naradi.zanoreni': 140, 'naradi.t': 2, 'naradi.ti': 1.6, 'naradi.roztec': 4, 'naradi.kraj': 4, 'naradi.zada': 0, 'naradi.kuzeS': 400, 'naradi.kuzeV': 300, barva: '#5b3a24' } },
+    { nazev: '📓 Obal na sešit A5', popis: 's poutkem na tužku', z: { druh: 'sesit' } },
+    { nazev: '📓 Zápisník A6', popis: 'tenký, bez poutka', z: { druh: 'sesit', 'sesit.format': 'A6', 'sesit.tl': 8, 'sesit.pero': false, 'sesit.t': 1.3, 'sesit.ti': 0.8, 'sesit.roztec': 3, 'sesit.kraj': 3, 'sesit.kuzeS': 300, 'sesit.kuzeV': 200, barva: '#355a72', barvaVnitrni: '#6f93a8', barvaNiti: '#ffffff' } },
+    { nazev: '🗝️ Klíčenka smyčka', popis: 'pásek přes kroužek', z: { druh: 'klicenka' } },
+    { nazev: '🗝️ Přívěsek kapka', popis: 'dva díly a poutko', z: { druh: 'klicenka', 'klicenka.typ': 'privesek', 'klicenka.t': 1.6, 'klicenka.roztec': 3, 'klicenka.kraj': 3.5, barva: '#b0562b' } },
+    { nazev: '👜 Taška na nákup', popis: '34 × 30 × 10 cm, dvě ucha', z: { druh: 'taska' } },
+    { nazev: '💼 Brašna s klopou', popis: 'popruh přes rameno', z: { druh: 'taska', 'taska.klopa': true, 'taska.zaves': 'popruh', 'taska.w': 320, 'taska.h': 240, 'taska.d': 80, 'taska.klopaD': 170, 'taska.uchoS': 30, 'taska.popruh': 1150, 'taska.kuzeS': 1300, 'taska.kuzeV': 800, barva: '#6b3f22' } },
+    { nazev: '📱 Pouzdro na telefon', popis: 'dva díly, výkroj na prsty', z: { druh: 'telefon' } },
+    { nazev: '📱 Telefon s chlopní', popis: 'jeden kus kůže, druk', z: { druh: 'telefon', 'telefon.kon': 'prelozene', 'telefon.klopa': true, 'telefon.klopaD': 60, 'telefon.t': 1.6, 'telefon.kuzeS': 500, barva: '#35302c', barvaNiti: '#c9a86a' } },
+    { nazev: '👓 Pouzdro na brýle', popis: 's chlopní, kůže 2 mm', z: { druh: 'bryle', barva: '#7a4526' } },
+    { nazev: '⌚ Řemínek 20 mm', popis: 'na přezku 18 mm, zápěstí 175 mm', z: { druh: 'hodinky', barva: '#6b3d20' } },
+    { nazev: '⌚ Řemínek 22 mm rovný', popis: 'zápěstí 190 mm, světlá nit', z: { druh: 'hodinky', 'hodinky.sirka': 22, 'hodinky.prezka': 22, 'hodinky.obvod': 190, 'hodinky.nozky': 48, 'hodinky.konec': 'kulaty', barva: '#2c2521', barvaNiti: '#e6dcc4' } },
+    { nazev: '🎒 Popruh na brašnu', popis: 'stavitelný, dvě karabiny', z: { druh: 'popruh' } },
+    { nazev: '🎸 Pevný popruh 45 mm', popis: 'jeden kus, dvě karabiny', z: { druh: 'popruh', 'popruh.typ': 'pevny', 'popruh.sirka': 45, 'popruh.delka': 1050, 'popruh.prehyb': 30, 'popruh.kuzeS': 1300, barva: '#54301c' } },
+    { nazev: '🐕 Obojek s D kroužkem', popis: 'přezka, kroužek na vodítko', z: { druh: 'obojek' } },
+    { nazev: '🐈 Úzký obojek 12 mm', popis: 'obvod 240 mm', z: { druh: 'obojek', 'obojek.obvod': 240, 'obojek.sirka': 12, 'obojek.t': 1.6, 'obojek.ti': 1.2, 'obojek.roztec': 3, 'obojek.kraj': 2.5, 'obojek.tyc': 2.5, 'obojek.trn': 3, 'obojek.krouzek': 2.5, 'obojek.prehyb': 18, 'obojek.rozestup': 12, 'obojek.spicka': 30, 'obojek.dirka': 2.5, 'obojek.sirkaPoutka': 8, 'obojek.kuzeS': 450, barva: '#8c2f39' } },
+    { nazev: '🦮 Vodítko 1,2 m', popis: 'karabina a držadlo', z: { druh: 'voditko' } },
+    { nazev: '📔 Zápisník na gumičku', popis: 'tři sešity 110 × 210 mm', z: { druh: 'zapisnik' } },
+    { nazev: '📔 Kapesní zápisník A6', popis: 'dva sešity', z: { druh: 'zapisnik', 'zapisnik.format': 'A6', 'zapisnik.vlozek': 2, 'zapisnik.t': 1.8, barva: '#4c5a3c' } },
+    { nazev: '👝 Pytlík se stažením', popis: 'na mince nebo kostky', z: { druh: 'pytlik' } },
+    { nazev: '🪙 Měšec z jednoho kola', popis: 'bez šití, Ø 260 mm', z: { druh: 'pytlik', 'pytlik.typ': 'kolo', 'pytlik.prumer': 260, 'pytlik.rozestup': 26, 'pytlik.t': 1.2, barva: '#5a3b22', barvaNiti: '#d8c39a' } },
+    { nazev: '✂️ Vlastní díl', popis: 'dvě vrstvy se švem dokola', z: { druh: 'vlastni' } },
+    { nazev: '☕ Kožený podtácek', popis: 'kruh 100 mm, dvě vrstvy', z: { druh: 'vlastni', 'vlastni.tvar': 'kruh', 'vlastni.w': 100, 'vlastni.h': 100, 'vlastni.otvory': 'zadne', barva: '#b0713a' } },
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = V; else window.BRASNA_PREDVOLBY = V;
+})();

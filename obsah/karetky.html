@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧵 Tkaní na karetkách</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../meze.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="papir2d/vystup.js" defer></script>
+<script src="karetky/jadro.js" defer></script>
+<script src="karetky/vzory.js" defer></script>
+<script src="karetky/latka.js" defer></script>
+<script src="karetky/vystup.js" defer></script>
+<script src="karetky/pas.js" defer></script>
+<script src="karetky/obrazek.js" defer></script>
+<script src="karetky/ui.js" defer></script>
+<script src="karetky/profi.js" defer></script>
+<style>
+*{box-sizing:border-box}
+html{height:100%}
+body{background:var(--bg-deep);color:var(--text);font-family:var(--font);margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none !important}
+h2,h3,p{margin:0}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.vz:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.nebezpeci{color:var(--danger)}
+.lista h1 .kratky{display:none}
+@media (max-width:1180px){.lista .txt{display:none}}
+@media (max-width:700px){.lista .skup-nazev{display:none}.lista h1 .dlouhy{display:none}.lista h1 .kratky{display:inline}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+
+.prac{flex:1;min-height:0;display:grid;grid-template-columns:292px minmax(0,1fr) 318px}
+.prac.bez-panelu{grid-template-columns:minmax(0,1fr)}
+.prac.bez-panelu .panel{display:none}
+.panel{background:var(--bg-panel);overflow:auto;min-height:0;padding:8px 10px 40px}
+.levy{border-right:1px solid var(--border)} .pravy{border-left:1px solid var(--border)}
+.stred{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg-deep)}
+.pruh{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--bg-panel);font-size:.82rem}
+.pruh .sk2{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pruh .pozn{margin:0;flex:1 1 200px}
+.plocha{flex:1;min-height:0;overflow:auto;padding:10px;outline-offset:-2px}
+.desky{display:flex;gap:18px;width:max-content;margin:0 auto;align-items:flex-start}
+.deska{display:flex;flex-direction:column;gap:3px}
+.deska h3{font-size:.8rem;font-weight:600;color:var(--text-muted);text-align:center;position:sticky;top:-10px;background:var(--bg-deep);z-index:2;padding:3px 0}
+.deska canvas{display:block;cursor:pointer;touch-action:pan-x pan-y}
+
+details.sk{border-bottom:1px solid var(--border)}
+details.sk>summary{cursor:pointer;font-size:.88rem;font-weight:600;padding:8px 2px;list-style-position:inside}
+details.sk>.vn{padding:0 2px 12px}
+label{display:block;font-size:.76rem;color:var(--text-muted);margin:7px 0 2px}
+input,select{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:5px 7px;font-size:.86rem;font-family:inherit;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=color]{padding:2px;height:30px;cursor:pointer}
+input[type=range]{padding:0;accent-color:var(--accent)}
+input[type=checkbox]{width:auto;accent-color:var(--accent);flex:none;margin:2px 0 0}
+label.chk{display:flex;gap:7px;color:var(--text);font-size:.84rem;margin:8px 0 2px;cursor:pointer;line-height:1.35}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px;align-items:end}
+.tlacitka{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pozn{font-size:.76rem;color:var(--text-faint);line-height:1.45;margin-top:6px}
+.barvy{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.vz{width:32px;height:32px;border-radius:7px;border:2px solid var(--border-strong);cursor:pointer;font:600 .74rem var(--font);padding:0;display:grid;place-items:center}
+.vz[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.vz.nic{background:var(--bg-input);color:var(--text)}
+.dirky{display:grid;grid-template-columns:repeat(auto-fit,minmax(34px,1fr));gap:4px;margin-top:4px}
+.dirky .vz{width:100%}
+
+.zalozky{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:-2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.zalozky button{background:none;border:0;border-bottom:2px solid transparent;color:var(--text-muted);padding:7px 8px;cursor:pointer;font-size:.84rem;font-family:inherit;white-space:nowrap}
+.zalozky button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.kpi div{background:var(--bg-input);border:1px solid var(--border);border-radius:6px;padding:6px 9px;min-width:0}
+.kpi b{display:block;font-size:1.08rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.73rem;color:var(--text-muted)}
+h3.nad{font-size:.84rem;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+td,th{padding:4px 3px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--text-faint);font-weight:500;font-size:.74rem}
+.vzorek{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--border-strong);vertical-align:-1px;margin-right:5px}
+.nalez{font-size:.84rem;line-height:1.45;padding:7px 9px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;margin-bottom:6px;background:var(--bg-input)}
+.nalez.var{border-left-color:var(--warn)} .nalez.ok{border-left-color:var(--ok)}
+.navod{list-style:none;margin:0;padding:0;font-size:.84rem;line-height:1.4}
+.navod li{display:grid;grid-template-columns:3.6em 1fr;gap:6px;padding:5px 4px;border-bottom:1px solid var(--border)}
+.navod li b{font-variant-numeric:tabular-nums;color:var(--text-muted);font-weight:600}
+.navod li.ted{background:var(--accent-soft)}
+.navod li.hotovo{color:var(--text-faint)}
+.navod li.nadpis{display:block;font-weight:600;padding-top:10px;color:var(--text-muted)}
+details.podrob{margin-top:8px;font-size:.82rem}
+details.podrob>summary{cursor:pointer;color:var(--text-muted)}
+.dil{border:1px solid var(--border);border-radius:8px;padding:6px 7px;margin-bottom:6px;background:var(--bg-input);cursor:pointer}
+.dil.vybrany{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.dil canvas{display:block;width:100%;max-width:340px;height:auto;border-radius:3px;margin-bottom:5px}
+.dil .ra{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:5px}
+.dil .ov{display:flex;gap:4px;margin-top:5px;align-items:center}
+.dil .ov .pozn{margin:0 auto 0 0}
+.varianta{border:1px solid var(--border);border-radius:8px;padding:9px 11px;margin-bottom:10px;background:var(--bg-input)}
+.varianta h3{margin:0 0 3px !important}
+.varianta canvas,.vystrizek{display:block;max-width:100%;height:auto;border-radius:4px;margin:8px 0}
+.varianta .cisla{font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.obr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.obr2 .platno{background:var(--bg-input);border:1px dashed var(--border-strong);border-radius:8px;min-height:150px;display:grid;place-items:center;overflow:hidden}
+.obr2 canvas{display:block;max-width:100%;height:auto}
+#oZdroj{touch-action:none;cursor:crosshair}
+.pas-nahled{overflow-x:auto;background:var(--bg-deep);border-radius:6px;padding:8px}
+.obr2 .pas-nahled canvas{max-width:none}
+#sQr{background:#fff;padding:12px;width:max-content;border-radius:6px;margin-top:10px;max-width:100%}
+#sQr canvas,#sQr img{max-width:100%;height:auto}
+
+.latka{padding:14px;overflow:auto;flex:1;min-height:0;background:var(--bg-deep)}
+.latka .pas{margin:0 0 18px;width:max-content}
+.latka .pas h3{font-size:.82rem;color:var(--text-muted);margin-bottom:6px;position:sticky;left:0;width:max-content}
+.latka canvas{display:block;box-shadow:0 3px 14px rgba(0,0,0,.4)}
+
+.tkat{flex:1;min-height:0;overflow:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:16px;align-items:start}
+.krok{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:14px;min-width:0}
+.krok .cislo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.86rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.krok .veta{font-size:clamp(1.25rem,3.4vw,1.9rem);line-height:1.3;font-weight:650;margin:10px 0 12px;min-height:2.6em;overflow-wrap:anywhere}
+.krok .dalsi{color:var(--text-muted);font-size:.86rem;margin-top:10px}
+.krok .ovl{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:12px}
+.krok .ovl .tl{padding:13px 16px;font-size:1.02rem;white-space:normal}
+.kart{overflow-x:auto;padding-bottom:4px}
+.kart canvas{display:block}
+.prubeh{height:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-top:12px}
+.prubeh i{display:block;height:100%;width:0;background:var(--accent)}
+
+.stav{position:fixed;inset:0 0 var(--podpis-vyska,0px);z-index:50;background:var(--bg-deep);color:var(--text);display:flex;flex-direction:column;overflow:auto;--v:1}
+.stav .horni{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:var(--bg-panel);border-bottom:1px solid var(--border)}
+.samostatne .stav .horni{padding-right:78px}
+.stav:focus{outline:none}
+.stav .co span{white-space:nowrap}
+.stav .horni select{width:auto;font-size:.84rem}
+.stav .horni .kde{margin-left:auto;font-size:.95rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.stav .hl{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(1.6vh + 4px);padding:14px clamp(10px,3vw,40px);min-width:0}
+.stav .co{font-size:calc(clamp(1.7rem,6.4vmin,4.6rem)*var(--v));line-height:1.2;font-weight:700;overflow-wrap:anywhere}
+.stav .rad{font-size:calc(clamp(1.05rem,2.9vmin,1.9rem)*var(--v));color:var(--text-muted)}
+.stav .stejne{font-size:calc(clamp(1.05rem,3.2vmin,2.1rem)*var(--v));color:var(--ok);font-weight:600}
+.stav .mensi{font-size:calc(clamp(.95rem,2.1vmin,1.3rem)*var(--v));color:var(--text-muted);line-height:1.4}
+.stav .var{color:var(--warn);font-weight:600}
+.stav .dole{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:10px;padding:10px 12px 12px;background:var(--bg-panel);border-top:1px solid var(--border);position:sticky;bottom:0}
+.stav .dole .tl{font-size:clamp(1.05rem,3vmin,1.7rem);padding:clamp(14px,2.6vmin,30px) 10px;white-space:normal}
+.stav .prubeh{margin:0;border-radius:0;border-width:0 0 1px;flex:none}
+.stav .kart{padding:0}
+
+.kresl{flex:1;min-height:0;overflow:auto;padding:14px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.listy{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.listy svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.rama{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px 14px}
+
+dialog.okno{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0;width:min(860px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog.okno[open]{display:flex;flex-direction:column}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+.okno .hlava{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.okno .hlava h2{font-size:1.02rem;flex:1}
+.okno .telo{padding:12px 14px 18px;overflow:auto;font-size:.88rem;line-height:1.55}
+.okno .telo p{margin:0 0 9px} .okno .telo ul,.okno .telo ol{margin:0 0 10px;padding-left:20px} .okno .telo h3{font-size:.94rem;margin:14px 0 4px}
+.okno kbd{font-family:inherit;font-size:.78rem;border:1px solid var(--border-strong);border-radius:4px;padding:0 5px;background:var(--bg-control)}
+.okno a{color:var(--accent)}
+.mriz{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-bottom:12px}
+.volba{background:var(--bg-control);border:1px solid var(--border);border-radius:8px;padding:7px;color:var(--text);font-family:inherit;cursor:pointer;text-align:left;font-size:.78rem;min-width:0;line-height:1.4}
+.volba:hover{border-color:var(--accent)}
+.volba canvas,.volba img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:6px;background:var(--bg-deep)}
+.volba b{display:block;font-size:.86rem} .volba small{color:var(--text-muted)}
+.moje{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--border);padding:5px 0}
+.moje>span{flex:1;min-width:0}
+.schema{display:block;width:100%;max-width:560px;height:auto;margin:6px 0 10px;background:var(--bg-input);border-radius:8px}
+
+@media (max-width:1000px){
+  html{height:auto}
+  body{height:auto;min-height:100dvh;overflow:auto;display:block}
+  .lista{position:sticky;top:0;z-index:30}
+  .lista .tl{padding:7px 9px}
+  .prac{display:flex;flex-direction:column}
+  .stred{order:0}.pravy{order:1;border-left:0;border-top:1px solid var(--border);padding-bottom:12px}.levy{order:2;border-right:0;border-top:1px solid var(--border)}
+  .panel{overflow:visible}
+  .plocha{max-height:66vh;flex:none}
+  .tkat,.kresl{grid-template-columns:minmax(0,1fr)}
+  .latka{max-height:none}
+}
+@media (max-width:700px){.obr2{grid-template-columns:minmax(0,1fr)}.stav .horni .kde{margin-left:0;flex-basis:100%}.samostatne .stav .horni{padding-right:12px}.samostatne #stVetsi{margin-right:78px}}
+@media (max-width:420px){.vz{width:36px;height:36px}.tkat,.kresl,.latka{padding:8px}.krok{padding:10px}}
+</style>
+</head>
+<body>
+<header class="lista zalomit" id="lista">
+  <div class="skup skup-projekt"><h1>🧵 <span class="dlouhy">Tkaní na karetkách</span><span class="kratky">Karetky</span></h1></div>
+  <div class="skup" role="group" aria-label="Návrh"><span class="skup-nazev" aria-hidden="true">Návrh</span><div class="skup-tl">
+    <button class="tl" data-prikaz="vzory" title="Knihovna vzorů (V)">📚<span class="txt"> Vzory</span></button>
+    <button class="tl" data-nabidka="nabProjekt" title="Nový, moje tkanice, soubor">📁<span class="txt"> Projekt</span> ▾</button>
+    <button class="tl" data-prikaz="zpet" id="tlZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+    <button class="tl" data-prikaz="znovu" id="tlZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Pohled"><span class="skup-nazev" aria-hidden="true">Pohled</span><div class="skup-tl" id="pohledy">
+    <button class="tl" data-pohled="navrh" title="Kreslení, navlečení a plán otáčení (1)">✏️<span class="txt"> Navrhnout</span></button>
+    <button class="tl" data-pohled="latka" title="Hotový pás z líce i rubu (2)">🎗️<span class="txt"> Tkanina</span></button>
+    <button class="tl" data-pohled="tkat" title="Návod po řádcích s odškrtáváním (3)">✅<span class="txt"> Tkát</span></button>
+    <button class="tl" data-pohled="karetky" title="Karetky 1 : 1 k vystřižení (4)">✂️<span class="txt"> Karetky</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Výstup"><span class="skup-nazev" aria-hidden="true">Výstup</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabUpravit" title="Úpravy celého vzoru">🔧<span class="txt"> Upravit</span> ▾</button>
+    <button class="tl" data-nabidka="nabVystup" title="Tisk, PDF, PNG, CSV, TDD">🖨️<span class="txt"> Výstup</span> ▾</button>
+  </div></div>
+  <span class="vpravo"><button class="tl" data-prikaz="napoveda" title="Nápověda a použitá konvence (F1)" aria-label="Nápověda">❓</button></span>
+</header>
+
+<div id="nabProjekt" class="nabidka" hidden>
+  <button class="tl" data-prikaz="novy">📄 Nová prázdná tkanice</button>
+  <button class="tl" data-prikaz="moje">🗂 Moje tkanice…</button>
+  <button class="tl" data-prikaz="kopie">⧉ Uložit jako kopii</button>
+  <hr>
+  <button class="tl" data-prikaz="sdilet">🔗 Sdílet odkazem…</button>
+  <button class="tl" data-prikaz="json">💾 Uložit do souboru (JSON) <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="otevrit">📂 Otevřít soubor JSON nebo TDD… <kbd>Ctrl+O</kbd></button>
+</div>
+<div id="nabUpravit" class="nabidka" hidden>
+  <button class="tl" data-prikaz="vyrovnat">⚖️ Vyrovnat zkrut osnovy…</button>
+  <button class="tl" data-prikaz="obrazek">🖼 Obrázek nebo fotka na vzor…</button>
+  <button class="tl" data-prikaz="pas">🎞 Pás z více dílů</button>
+  <hr>
+  <button class="tl" data-prikaz="zrcadlo" data-jen="volny">⇅ Přidat zrcadlovou půlku (rozkroutí osnovu)</button>
+  <button class="tl" data-prikaz="pulka" data-jen="volny">⇆ Zrcadlit levou půlku karetek doprava</button>
+  <button class="tl" data-prikaz="opacne" data-jen="volny">⟲ Obrátit celý plán otáčení</button>
+  <button class="tl" data-prikaz="inverze" data-jen="motiv">◐ Prohodit vzor a podklad</button>
+  <button class="tl" data-prikaz="mZleva" data-jen="motiv">⇆ Převrátit motiv zleva doprava</button>
+  <button class="tl" data-prikaz="mShora" data-jen="motiv">⇅ Převrátit motiv shora dolů</button>
+  <button class="tl" data-prikaz="mSoumerne" data-jen="motiv">⧎ Levou půlku motivu zrcadlit doprava</button>
+  <button class="tl" data-prikaz="mSmazat" data-jen="motiv">⬜ Vymazat motiv</button>
+  <button class="tl" data-prikaz="uvolnit" data-jen="motiv">🔓 Převést na volné otáčení karetek</button>
+</div>
+<div id="nabVystup" class="nabidka" hidden>
+  <button class="tl" data-prikaz="tisk">🖨️ Tisk a PDF… <kbd>Ctrl+P</kbd></button>
+  <hr>
+  <button class="tl" data-prikaz="png">🖼 Obrázek tkaniny (PNG)</button>
+  <button class="tl" data-prikaz="svg">⬇️ Rozpis vzoru (SVG)</button>
+  <button class="tl" data-prikaz="svgKaretky">⬇️ Karetky 1 : 1 (SVG)</button>
+  <button class="tl" data-prikaz="csv">📊 Návod po řádcích (CSV)</button>
+  <button class="tl" data-prikaz="tdd">🔁 Tablet Weaving Draft Designer (.tdd)</button>
+</div>
+
+<div class="prac" id="prac">
+  <aside class="panel levy" aria-label="Zadání">
+    <details class="sk" open><summary>🎗️ Tkanice</summary><div class="vn">
+      <label for="fNazev">Název</label><input id="fNazev" type="text" maxlength="80">
+      <label for="fRezim">Technika</label><select id="fRezim"><option value="volny">Navlečený vzor, volné otáčení</option><option value="dvoj">Dvojvazba (obrázek a písmo)</option><option value="kepr">Lomený kepr 3/1</option></select>
+      <div class="m3">
+        <div><label for="fKaret" id="popKaret">Karetek</label><input id="fKaret" type="number" min="1" max="120" step="1"></div>
+        <div><label for="fRadku">Řádků vzoru</label><input id="fRadku" type="number" min="1" max="600" step="1"></div>
+        <div><label for="fDirek">Dírek</label><select id="fDirek"><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></div>
+      </div>
+      <p class="pozn" id="poznRezim"></p>
+    </div></details>
+    <details class="sk" open><summary>🎨 Barvy příze</summary><div class="vn">
+      <div class="barvy" id="barvy"></div>
+      <div class="m2"><div><label for="bHex">Odstín</label><input id="bHex" type="color"></div><div><label for="bJmeno">Název příze</label><input id="bJmeno" type="text" maxlength="40"></div></div>
+      <div class="tlacitka"><button class="tl" data-prikaz="barvaNova">➕ Barva</button><button class="tl" data-prikaz="barvaSmazat">🗑 Smazat</button></div>
+      <details class="podrob"><summary>Tloušťka a metráž téhle příze</summary>
+        <div class="m2"><div><label for="bSila">Tloušťka (běžná = 1)</label><input id="bSila" type="number" min="0.25" max="4" step="0.05"></div><div><label for="bMetraz">Metráž m / 100 g</label><input id="bMetraz" type="number" min="1" max="100000" step="1"></div></div>
+        <p class="pozn">Tlustší nit rozšíří karetku v pásu i kresbu. Prázdná metráž se odhadne z tloušťky pro stejný materiál.</p>
+      </details>
+      <div class="m2" id="obMotivBarvy"><div><label for="mC1">Vzor</label><select id="mC1"></select></div><div><label for="mC0">Podklad</label><select id="mC0"></select></div></div>
+      <label for="fUtek">Barva útku</label><select id="fUtek"></select>
+      <p class="pozn">Útek je vidět jen u krajů. Zvolte ho v barvě krajních karetek.</p>
+    </div></details>
+
+    <details class="sk" open data-jen="volny"><summary>🃏 Karetka <span id="cisloK"></span></summary><div class="vn">
+      <div class="m2"><div><label for="kSZ">Navlečení</label><select id="kSZ"><option value="S">S (\)</option><option value="Z">Z (/)</option></select></div>
+        <div><label for="kCislo">Vybraná karetka</label><input id="kCislo" type="number" min="1" max="120" step="1"></div></div>
+      <label>Nitě v dírkách</label><div class="dirky" id="dirky"></div>
+      <div class="tlacitka"><button class="tl" data-prikaz="kPosun" title="Barvy o jednu dírku dál">↻ Pootočit barvy</button><button class="tl" data-prikaz="kZdvojit">⧉ Zdvojit</button><button class="tl" data-prikaz="kVlevo" aria-label="Posunout doleva" title="Posunout doleva">←</button><button class="tl" data-prikaz="kVpravo" aria-label="Posunout doprava" title="Posunout doprava">→</button><button class="tl nebezpeci" data-prikaz="kSmazat">🗑 Smazat</button></div>
+      <label for="kHromadne">Navlečení všech karetek</label><select id="kHromadne"><option value="">Vyberte…</option><option value="S">všechny S</option><option value="Z">všechny Z</option><option value="SZ">střídavě S Z</option><option value="pul">levá půlka S, pravá Z</option><option value="pulo">levá půlka Z, pravá S</option></select>
+    </div></details>
+    <details class="sk" open data-jen="volny"><summary>🔁 Plán otáčení</summary><div class="vn">
+      <div class="m2"><div><label for="sKarty">Karetky</label><input id="sKarty" type="text" placeholder="všechny" maxlength="80"></div><div><label for="sSekv">Střídání</label><input id="sSekv" type="text" value="4F 4B" maxlength="120"></div></div>
+      <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="vyplnit">Vyplnit plán</button><button class="tl" data-sekv="F">stále vpřed</button><button class="tl" data-sekv="4F 4B">4 + 4</button><button class="tl" data-sekv="8F 8B">8 + 8</button></div>
+      <p class="pozn">F = vpřed, B = vzad, tečka = karetka stojí. Třeba 4F 4B, 2F 1B. Karetky zapište 1–6, 9 nebo liché.</p>
+      <div class="tlacitka"><button class="tl" data-prikaz="rVlozit">➕ Řádek pod kurzor</button><button class="tl" data-prikaz="rSmazat">➖ Řádek</button></div>
+    </div></details>
+
+    <details class="sk" open data-jen="motiv"><summary>🔤 Nápis</summary><div class="vn">
+      <label for="nText">Text</label><input id="nText" type="text" maxlength="60" value="PRO RADOST">
+      <div><label for="nSmer">Směr</label><select id="nSmer"><option value="podel">podél pásu</option><option value="napric">napříč pásem</option></select></div>
+      <div class="m2"><div><label for="nSirka">Šířka tahu</label><select id="nSirka"><option value="1">2 řádky</option><option value="2">4 řádky</option></select></div>
+        <div><label for="nMez">Mezera</label><input id="nMez" type="number" min="0" max="40" step="1" value="5"></div></div>
+      <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="napis">Vložit nápis</button><button class="tl" data-prikaz="obrazek">🖼 Z obrázku…</button></div>
+      <p class="pozn">Nahradí celý motiv. Podél pásu je potřeba 9 karetek, s háčky a čárkami 12; když chybějí, přidají se. Na líci se čte normálně, na rubu je zrcadlený.</p>
+    </div></details>
+    <details class="sk" open data-jen="motiv"><summary>🧶 Vazba a kraje</summary><div class="vn">
+      <div id="obSz"><label for="mSz">Navlečení vzorových karetek</label><select id="mSz"><option value="stridave">střídavě S Z</option><option value="S">všechny S</option></select></div>
+      <div id="obSmer"><label for="mSmer">Směr kepru</label><select id="mSmer"><option value="Z">Z (/)</option><option value="S">S (\)</option><option value="zrcadlo">zrcadlený uprostřed</option></select></div>
+      <div class="m2"><div><label for="mKraj">Karetek na kraji</label><input id="mKraj" type="number" min="0" max="10" step="1"></div><div><label for="mPo">Kraje obrátit po</label><input id="mPo" type="number" min="0" max="999" step="1"></div></div>
+      <p class="pozn">Krajové karetky mají čtyři stejné nitě a drží okraj pevný. Nula u obracení znamená samo tak, aby se jejich zkrut během vzoru vyrovnal.</p>
+    </div></details>
+  </aside>
+
+  <main class="stred">
+    <section id="pNavrh" style="display:contents">
+      <div class="pruh">
+        <div class="sk2" id="nastroje" role="group" aria-label="Nástroj">
+          <button class="tl" data-nastroj="barva" data-jen="volny" title="Klepnutím do líce nebo navlečení obarvíte nit (B)">🎨 Barva nitě</button>
+          <button class="tl" data-nastroj="smer" data-jen="volny" title="Klepnutím otočíte směr karetky v tom řádku (D)">🔁 Směr</button>
+          <button class="tl" data-nastroj="stat" data-jen="volny" title="Karetka v tom řádku stojí (H)">⏸ Stojí</button>
+          <span data-jen="motiv">✏️ Kreslete přímo do líce</span>
+        </div>
+        <div class="sk2"><button class="tl" data-prikaz="minus" aria-label="Oddálit" title="Oddálit (-)">−</button><button class="tl" data-prikaz="sedni" title="Přizpůsobit šířce (0)">⛶</button><button class="tl" data-prikaz="plus" aria-label="Přiblížit" title="Přiblížit (+)">+</button></div>
+        <div class="sk2" role="group" aria-label="Co je vidět"><button class="tl" data-vidi="plan">Plán</button><button class="tl" data-vidi="lic">Líc</button><button class="tl" data-vidi="rub">Rub</button></div>
+        <div class="sk2"><label for="fOpak" style="margin:0">Opakovat</label><select id="fOpak" style="width:auto"><option value="0">do plochy</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="6">6×</option></select></div>
+        <p class="pozn" id="rada"></p>
+      </div>
+      <div class="plocha" id="plocha"><div class="desky" id="desky">
+        <div class="deska" data-deska="plan"><h3>Plán otáčení</h3><canvas id="cPlan" tabindex="0" aria-label="Plán otáčení"></canvas></div>
+        <div class="deska" data-deska="lic"><h3>Líc a navlečení</h3><canvas id="cLic" tabindex="0" aria-label="Líc tkaniny a navlečení, šipky posouvají kurzor, mezerník mění pole"></canvas></div>
+        <div class="deska" data-deska="rub"><h3>Rub</h3><canvas id="cRub" aria-label="Rub tkaniny při pohledu na rub"></canvas></div>
+      </div></div>
+    </section>
+    <section id="pLatka" style="display:contents" hidden>
+      <div class="pruh"><div class="sk2" style="flex:0 1 260px"><label for="lVel" style="margin:0;flex:none">Velikost</label><input id="lVel" type="range" min="4" max="30" step="1"></div><div class="sk2" id="obCelek" hidden><label for="fCelek" style="margin:0">Ukázat</label><select id="fCelek" style="width:auto"><option value="pas">celý pás</option><option value="dil">vybraný díl</option></select></div><button class="tl" data-prikaz="png">🖼 Uložit PNG</button><p class="pozn">Pás leží začátkem tkaní vlevo, karetka 1 je nahoře. Rub je pohled na pás převrácený kolem podélné osy.</p></div>
+      <div class="latka" id="latka"><div class="pas"><h3>Líc</h3><canvas id="lLic" data-i18n="ne"></canvas></div><div class="pas"><h3>Rub</h3><canvas id="lRub" data-i18n="ne"></canvas></div></div><div class="latka" id="latkaCelek" hidden></div>
+    </section>
+    <section id="pTkat" style="display:contents" hidden>
+      <div class="pruh"><button class="tl hlavni-tl" data-prikaz="stav" title="Velké písmo přes celou obrazovku (U)">🖥 U stavu</button><div class="sk2"><label for="tStyl" style="margin:0">Návod</label><select id="tStyl" style="width:auto"><option value="smer">otáčet vpřed a vzad</option><option value="pretoceni">vše vpřed, karetky přetáčet</option></select></div>
+        <button class="tl" data-prikaz="svetlo" id="tlSvetlo" aria-pressed="false" title="Displej při tkaní nezhasne">💡 Nezhasínat</button><button class="tl" data-prikaz="naRadek">↧ Přejít na řádek…</button><button class="tl" data-prikaz="tkatZnovu">⏮ Od začátku</button></div>
+      <div class="tkat">
+        <div class="krok"><div class="cislo"><span id="tRadek"></span><span id="tCelkem"></span></div>
+          <div class="veta" id="tVeta" aria-live="polite"></div>
+          <div class="kart"><canvas id="cKrok" data-i18n="ne"></canvas></div>
+          <p class="pozn" id="tKontrola"></p>
+          <div class="ovl"><button class="tl" data-prikaz="tZpet" title="O řádek zpět (šipka dolů)">↶ O řádek zpět</button><button class="tl hlavni-tl" data-prikaz="tDal" title="Řádek je hotový (mezerník)">✓ Hotovo, další řádek</button></div>
+          <div class="prubeh"><i id="tPrubeh"></i></div>
+          <p class="dalsi" id="tDalsi"></p><p class="dalsi" id="tZkrut"></p><p class="dalsi" id="tTempo" hidden></p><p class="pozn" id="tParat" hidden></p></div>
+        <div class="krok"><h3 class="nad" style="margin-top:0">Právě utkané</h3><div class="kart"><canvas id="cUtkane" data-i18n="ne"></canvas></div>
+          <h3 class="nad">Celé opakování</h3><p class="pozn" id="tPrvni"></p><ol class="navod" id="tSeznam"></ol><p class="pozn" id="tNavrat"></p></div>
+      </div>
+    </section>
+    <section id="pKaretky" style="display:contents" hidden>
+      <div class="kresl">
+        <div class="rama">
+          <div class="m2"><div><label for="xVel">Velikost mm</label><input id="xVel" type="number" min="25" max="120" step="1"></div><div><label for="xDira">Dírka mm</label><input id="xDira" type="number" min="2" max="14" step="0.5"></div>
+            <div><label for="xOkraj">Od kraje mm</label><input id="xOkraj" type="number" min="3" max="25" step="0.5"></div><div><label for="xRoh">Zaoblení mm</label><input id="xRoh" type="number" min="0" max="20" step="0.5"></div></div>
+          <label class="chk"><input type="checkbox" id="xNavl"> <span>Čísla karetek, S/Z a barvy nití u dírek</span></label>
+          <label for="xPocet">Prázdných karetek bez čísel (0 = podle vzoru)</label><input id="xPocet" type="number" min="0" max="200" step="1">
+          <label for="xFormat">Papír</label><select id="xFormat"><option>A4</option><option>A3</option><option>Letter</option></select>
+          <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="xTisk">🖨️ Tisk</button><button class="tl" data-prikaz="xPdf">📄 PDF</button><button class="tl" data-prikaz="svgKaretky">⬇️ SVG</button></div>
+          <p class="pozn">Tiskněte na 100 % a přeměřte kontrolní úsečku. Nejlepší je pevný hladký karton, vyřezané otvory začistěte, aby nedraly nit.</p>
+          <p class="pozn">Všechny karetky stojí potištěnou stranou doleva. U navlečení S vchází nit od volné osnovy potištěnou stranou, u Z rubovou.</p>
+        </div>
+        <div class="listy" id="listy" data-i18n="ne"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="panel pravy" aria-label="Výsledky">
+    <div class="zalozky" role="tablist" id="zalozky">
+      <button role="tab" data-zal="kontrola" aria-selected="true">Kontrola</button><button role="tab" data-zal="navod" aria-selected="false">Návod</button><button role="tab" data-zal="material" aria-selected="false">Materiál</button><button role="tab" data-zal="pas" aria-selected="false">Pás</button>
+    </div>
+    <div id="zKontrola"></div>
+    <div id="zNavod" hidden>
+      <select id="gStyl" aria-label="Způsob návodu"><option value="smer">otáčet vpřed a vzad</option><option value="pretoceni">vše vpřed, karetky přetáčet</option></select>
+      <p class="pozn" id="gPrvni"></p><ol class="navod" id="gSeznam" style="margin-top:6px"></ol><p class="pozn" id="gNavrat"></p>
+      <div class="tlacitka"><button class="tl" data-pohled="tkat">✅ Tkát podle návodu</button></div>
+    </div>
+    <div id="zMaterial" hidden>
+      <div class="kpi" id="mKpi"></div>
+      <div class="m2"><div><label for="mDelka">Hotová délka cm</label><input id="mDelka" type="number" min="1" max="2000" step="1"></div><div><label for="mMez">Zkrut do otáček</label><input id="mMez" type="number" min="2" max="400" step="1"></div>
+        <div><label for="mKarta">Šířka na karetku mm</label><input id="mKarta" type="number" min="0.2" max="12" step="0.05"></div><div><label for="mUtku">Útků na cm</label><input id="mUtku" type="number" min="0.5" max="60" step="0.1"></div>
+        <div><label for="mSetk">Setkání %</label><input id="mSetk" type="number" min="0" max="80" step="1"></div><div><label for="mOdpad">Na karetky a uzly cm</label><input id="mOdpad" type="number" min="0" max="400" step="1"></div>
+        <div><label for="mMetraz">Metráž m / 100 g</label><input id="mMetraz" type="number" min="5" max="20000" step="1"></div></div>
+      <p class="pozn">Zkrut: kolik pootočení jedním směrem osnova snese, než se musí rozkroutit. U čtyř dírek je jedno pootočení čtvrt kruhu.</p>
+      <h3 class="nad">Spotřeba</h3><table id="mTab"></table>
+      <p class="pozn">Délka nitě = hotová délka + setkání + zbytek. 20 % a 50 cm doporučuje Phiala's String Page. Šířku na karetku a hustotu útků změřte na vlastním vzorku, předvolené hodnoty jsou orientační.</p>
+    </div>
+    <div id="zPas" hidden>
+      <div id="pasNic"><p class="pozn" style="margin-top:0">Pás se dá složit z víc dílů za sebou, třeba nápis mezi dvěma ornamenty. Osnova se navléká jednou, proto mají všechny díly stejné karetky a barvy.</p>
+        <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="pas">🎞 Složit pás z dílů</button></div></div>
+      <div id="pasDily" hidden>
+        <div id="dily"></div>
+        <div class="tlacitka"><button class="tl" data-prikaz="dilKopie">⧉ Kopie dílu</button><button class="tl" data-prikaz="dilNovy">➕ Prázdný</button><button class="tl" data-prikaz="dilZ">📚 Ze vzorů…</button></div>
+        <p class="pozn" id="pasPozn"></p>
+        <label for="pOpak">Celý sled zopakovat</label><input id="pOpak" type="number" min="1" max="100" step="1">
+        <label class="chk"><input type="checkbox" id="pVyr"> <span id="pVyrText"></span></label>
+        <label class="chk" id="obSrov"><input type="checkbox" id="pSrov"> <span>Před dílem srovnat karetky do polohy A</span></label>
+        <h3 class="nad">Jak to vyjde</h3><div id="pasVysledek"></div>
+        <div class="tlacitka"><button class="tl" data-pohled="latka">🎗️ Ukázat celý pás</button><button class="tl nebezpeci" data-prikaz="pasZrusit">Zrušit pás</button></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<dialog class="okno" id="dlgVzory"><div class="hlava"><h2>📚 Vzory</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo" id="vzoryTelo"></div></dialog>
+<dialog class="okno" id="dlgMoje" style="width:min(560px,calc(100vw - 16px))"><div class="hlava"><h2>🗂 Moje tkanice</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo" id="mojeTelo"></div></dialog>
+<dialog class="okno" id="dlgTisk"><div class="hlava"><h2>🖨️ Tisk a PDF</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="m2" style="max-width:420px"><div><label for="tFormat">Papír</label><select id="tFormat"><option>A4</option><option>A3</option><option>Letter</option></select></div><div><label for="tStyl2">Způsob návodu</label><select id="tStyl2"><option value="smer">otáčet vpřed a vzad</option><option value="pretoceni">vše vpřed, karetky přetáčet</option></select></div></div>
+  <label class="chk"><input type="checkbox" id="tPrehled" checked> <span>Přehled s náhledem, navlečením a spotřebou</span></label>
+  <label class="chk"><input type="checkbox" id="tRozpis" checked> <span>Plán otáčení jako mřížka</span></label>
+  <label class="chk"><input type="checkbox" id="tNavod" checked> <span>Návod po řádcích s políčky k odškrtání</span></label>
+  <label class="chk"><input type="checkbox" id="tKaretky"> <span>Karetky 1 : 1</span></label>
+  <div class="tlacitka" style="margin-bottom:12px"><button class="tl hlavni-tl" id="tTisk">🖨️ Tisk</button><button class="tl" id="tPdf">📄 Uložit PDF</button><span class="pozn" id="tPocet"></span></div>
+  <div class="listy" id="tNahled" data-i18n="ne"></div>
+</div></dialog>
+<dialog class="okno" id="dlgVyrovnat" style="width:min(720px,calc(100vw - 16px))"><div class="hlava"><h2>⚖️ Vyrovnat zkrut osnovy</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo" id="vyrTelo"></div></dialog>
+<dialog class="okno" id="dlgDil"><div class="hlava"><h2>📚 Přidat díl ze vzorů</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo" id="dilTelo"></div></dialog>
+<dialog class="okno" id="dlgSdilet" style="width:min(560px,calc(100vw - 16px))"><div class="hlava"><h2>🔗 Sdílet odkazem</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo">
+  <p id="sPopis"></p><input id="sOdkaz" type="text" readonly aria-label="Odkaz na vzor" data-i18n="ne">
+  <div class="tlacitka"><button class="tl hlavni-tl" id="sKopie">📋 Zkopírovat</button><button class="tl" id="sPoslat" hidden>📤 Poslat…</button></div>
+  <p class="pozn">Celý vzor je přímo v odkazu, nikam se neukládá. Kdo ho otevře, dostane vlastní kopii.</p><div id="sQr" data-i18n="ne" hidden></div></div></dialog>
+<dialog class="okno" id="dlgObrazek" style="width:min(1000px,calc(100vw - 16px))"><div class="hlava"><h2>🖼 Obrázek na vzor</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="obr2"><div>
+      <div class="platno"><canvas id="oZdroj" aria-label="Obrázek, tažením vyberete výřez"></canvas></div>
+      <div class="tlacitka"><button class="tl hlavni-tl" id="oVybrat">📂 Vybrat obrázek</button><button class="tl" id="oOtoc" title="Otočit o čtvrt otáčky">⟳ Otočit</button><button class="tl" id="oCely">⛶ Celý obrázek</button></div>
+      <p class="pozn">Obrázek sem jde i přetáhnout nebo vložit ze schránky. Tažením vyberete výřez. Zůstává v prohlížeči.</p>
+      <label for="oPrah">Hranice mezi vzorem a podkladem</label><input id="oPrah" type="range" min="1" max="255" step="1">
+      <div class="m2"><label class="chk"><input type="checkbox" id="oSam"> <span>Hranici najít samo</span></label><label class="chk"><input type="checkbox" id="oOpacne"> <span>Vzor je světlejší</span></label>
+        <label class="chk"><input type="checkbox" id="oOrez"> <span>Oříznout prázdný okraj</span></label><label class="chk"><input type="checkbox" id="oCisti"> <span>Odstranit osamělé body</span></label>
+        <label class="chk"><input type="checkbox" id="oTecky"> <span>Stíny jako tečky (fotka)</span></label></div>
+    </div><div>
+      <div class="m3"><div><label for="oKaret">Karetek</label><input id="oKaret" type="number" min="3" max="100" step="1"></div><div><label for="oKraj">Prázdné po stranách</label><input id="oKraj" type="number" min="0" max="20" step="1"></div><div><label for="oMezera">Mezera za, řádků</label><input id="oMezera" type="number" min="0" max="100" step="2"></div></div>
+      <div class="m2"><div><label for="oSmer">Jak leží na pásu</label><select id="oSmer"><option value="podel">podél pásu</option><option value="napric">napříč, nahoru k volné osnově</option></select></div><div><label for="oRoztah">Protáhnout do délky %</label><input id="oRoztah" type="number" min="20" max="500" step="5"></div></div>
+      <p class="pozn" id="oVysledek"></p>
+      <div class="pas-nahled"><canvas id="oLatka" data-i18n="ne"></canvas></div>
+      <p class="pozn">Jedna karetka je jeden bod na šířku, dva řádky jeden bod na délku. Nejlíp vychází jednoduchý obrys; víc karetek znamená víc podrobností.</p>
+      <div class="tlacitka"><button class="tl hlavni-tl" id="oPouzit"></button><button class="tl" id="oDil">🎞 Přidat jako další díl pásu</button></div>
+    </div></div></div></dialog>
+<dialog class="okno" id="dlgNapoveda"><div class="hlava"><h2>❓ Jak to funguje</h2><button class="tl" data-zavrit aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Náhled není nakreslený obrázek. Stránka otáčí každou karetkou, sleduje, která nit přejde po líci a která po rubu, a z těchto úseků nití skládá tkaninu.</p>
+  <h3>Použitá konvence</h3>
+  <p>Zdroje se v označování liší. Než budete vzor odsud kombinovat s cizím návodem, porovnejte tyto věci.</p>
+  <svg class="schema" viewBox="0 0 560 200" role="img" aria-label="Schéma karetky a navlečení S a Z"><g fill="none" stroke="currentColor" stroke-width="1.6">
+    <rect x="40" y="42" width="96" height="96" rx="12"/><circle cx="58" cy="60" r="6"/><circle cx="118" cy="60" r="6"/><circle cx="58" cy="120" r="6"/><circle cx="118" cy="120" r="6"/>
+    <path d="M124 60L186 88M124 120L186 92M186 90H236M52 60H14M52 120H14" stroke="var(--accent)"/><path d="M112 34C98 20 78 20 64 32"/><path d="M64 32l3 -9m-3 9l9 1"/></g>
+    <g fill="currentColor" font-size="13"><text x="100" y="64">A</text><text x="100" y="124">B</text><text x="68" y="124">C</text><text x="68" y="64">D</text><text x="60" y="16">vpřed</text><text x="150" y="60" font-size="11">bližší strana</text><text x="180" y="112" font-size="11">hotový pás</text><text x="0" y="98" font-size="11">volná</text><text x="0" y="111" font-size="11">osnova</text><text x="26" y="168" font-size="12">Karetka při pohledu zleva</text></g>
+    <g fill="none" stroke="currentColor" stroke-width="5"><path d="M330 55V125M470 55V125"/></g>
+    <g fill="none" stroke="var(--accent)" stroke-width="2"><path d="M312 20C314 60 326 74 330 90S348 120 350 160"/><path d="M488 20C486 60 474 74 470 90S452 120 450 160"/></g>
+    <g fill="currentColor" font-size="22" font-weight="700"><text x="350" y="86">S</text><text x="492" y="86">Z</text></g><g fill="currentColor" font-size="11"><text x="290" y="14">volná osnova</text><text x="322" y="176">hotový pás</text><text x="385" y="194" font-size="12">Pohled shora</text></g></svg>
+  <ul>
+    <li><b>Karetky</b> se číslují zleva doprava z pohledu tkadleny, která má hotový pás u sebe a volnou osnovu před sebou.</li>
+    <li><b>Dírky</b> jsou na začátku takto: A nahoře blíž k vám, B dole blíž, C dole vzadu, D nahoře vzadu. Při pohledu na karetku zleva jdou po směru hodinových ručiček. U tří dírek je A nahoře blíž, B dole, C nahoře vzadu; u šesti A nahoře blíž a dál dolů a dozadu.</li>
+    <li><b>S a Z</b> podle sklonu nitě v karetce při pohledu shora: S jde jako prostřední tah písmene S, zezadu zleva dopředu doprava. Z opačně.</li>
+    <li><b>Vpřed</b> znamená, že horní hrana karetky jde od vás k volné osnově. Při otáčení vpřed se na líci objeví A, B, C, D.</li>
+    <li><b>Řádek</b> je nejdřív otočení, potom prohození útku. Řádky se čtou zdola nahoru.</li>
+  </ul>
+  <p>Z toho plyne sklon stehů na líci: S vpřed a Z vzad dávají /, S vzad a Z vpřed dávají \. Stejně to má <a href="https://www.stringpage.com/tw/twtheory.html" target="_blank" rel="noopener">Phiala's String Page</a> a návody <a href="https://www.shelaghlewins.com/tablet_weaving/Finnish_SZ/Finnish_SZ.pdf" target="_blank" rel="noopener">Shelagh Lewins</a>. Program Tablet Weaving Draft Designer má stejné S, Z i směr, ale dírky písmenkuje opačně, vpřed D, C, B, A. Při převodu souboru .tdd se to srovná samo.</p>
+  <h3>Kreslení</h3>
+  <ul>
+    <li>U navlečeného vzoru klepnutí do líce obarví nit, která tam leží. Tatáž nit se ukáže znovu po celé otočce, proto se obarví i dál v pásu.</li>
+    <li>Nástroj Směr změní otočení jedné karetky v jednom řádku a všechno nad ním se přepočítá.</li>
+    <li>V dvojvazbě kreslíte přímo obrázek. Barva se dá měnit vždy po dvou řádcích, v kepru jsou dvojice u sousedních karetek posunuté o řádek. Rub má tentýž obrázek zrcadlově a v opačných barvách.</li>
+    <li>Klávesnice: šipky posouvají kurzor, mezerník změní pole.</li>
+  </ul>
+  <h3>Zkrut osnovy</h3>
+  <p>Každé otočení zakroutí i volnou osnovu za karetkami. Když se točí stále jedním směrem, zkrut roste, až nejde udělat prošlup. U navlečeného vzoru pomůže otočit směr, nebo přetočit karetky kolem svislé osy a točit dál vpřed; od toho místa se vzor zrcadlí. V dvojvazbě a kepru určuje směr obrázek, tam to takhle nejde. Vždycky jde osnovu na konci rozvázat a rozkroutit, vzor se tím nezmění.</p>
+  <p>Kolik otáček vydrží, záleží na přízi a délce osnovy. Otáčka je tady jedno pootočení karetky, u čtyř dírek čtvrt kruhu. Předvolených 24 odpovídá pásu ze Snartema, který se podle návodu S. Lewins tká 24× vpřed a 24× vzad.</p>
+  <p><b>Vyrovnat zkrut</b> v nabídce Upravit spočítá, co se dá u vašeho vzoru udělat, a ukáže zkrut před a po. V dvojvazbě stačí dva řádky podkladu navíc: stejný obrázek se pak tká opačným otáčením a osnova se rozkroutí.</p>
+  <h3>Pás z dílů</h3>
+  <p>Záložka Pás skládá díly za sebe. Upravuje se vždy vybraný díl, návod, tisk, zkrut i spotřeba počítají celý pás. Nápis nebo obrázek se vloží do vybraného dílu.</p>
+  <h3>U stavu</h3>
+  <p>V pohledu Tkát otevře tlačítko U stavu velké písmo přes celou obrazovku. Místo, kde jste skončili, se ukládá. Další řádek: mezerník, Enter, šipka nahoru nebo doprava, Page Down (tak se hlásí i pedál a dálkové ovládání prezentací). Zpátky: šipka dolů nebo doleva, Page Up, Backspace. <kbd>R</kbd> řádek přečte znovu.</p>
+  <p>Předčítání používá hlas nainstalovaný v zařízení. Povely hlasem jsou jen doplněk a umí je jen některé prohlížeče (Chrome, Edge, Safari). Rozpoznávání při tom může posílat zvuk z mikrofonu výrobci prohlížeče, proto se stránka před zapnutím vždy zeptá. Slyší na slova další, hotovo, zpět, znovu a stop.</p>
+  <h3>Tři a šest dírek</h3>
+  <p>Trojúhelníková karetka stojí plochou stranou nahoru a točí se o třetinu: dvě nitě jsou nad útkem, jedna pod ním. Šestiúhelníková má dva prošlupy nad sebou, útek jde horním tam a dolním zpět, pak se otočí o šestinu. Postup u šesti dírek popisuje studie <a href="https://eprints.gla.ac.uk/292018/" target="_blank" rel="noopener">A Shared Warp</a>. U tří dírek je model odvozený jen z geometrie, ověřte ho na krátkém vzorku.</p>
+  <h3>Zdroje</h3>
+  <p>Stringpage: Tablet Weaving Theory, One Pack 3/1 Broken Twill, Basic Tablet Weaving. S. Lewins: Finnish SZ motif, The Narrow Oseberg Band, Snartemo II, Dark Age Tablet Weaving (stáří beraního rohu). Beraní roh: Cynthia M. Parkhill, Wikimedia Commons (licence Attribution). Ověřeno 30. 12. 2026.</p>
+  <h3>Klávesy</h3>
+  <p><kbd>1</kbd>–<kbd>4</kbd> pohled · <kbd>V</kbd> vzory · <kbd>B</kbd> <kbd>D</kbd> <kbd>H</kbd> nástroj · <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd> velikost · při tkaní mezerník hotovo, <kbd>↓</kbd> zpět, <kbd>U</kbd> u stavu</p>
+</div></dialog>
+<section class="stav" id="stav" hidden aria-label="Režim u stavu" tabindex="-1">
+  <div class="horni">
+    <button class="tl" id="stZavrit" title="Zpátky na stránku (Esc)">✕ Zavřít</button>
+    <button class="tl" id="stMensi" aria-label="Menší písmo" title="Menší písmo">A−</button><button class="tl" id="stVetsi" aria-label="Větší písmo" title="Větší písmo">A+</button>
+    <select id="stCteni" aria-label="Předčítání"><option value="ne">🔇 nepředčítat</option><option value="vse">🔊 číst každý řádek</option><option value="zmeny">🔊 číst jen změny</option></select>
+    <button class="tl" id="stHlas" aria-pressed="false" title="Povely další, zpět, znovu, stop">🎙️ Povely hlasem</button>
+    <button class="tl" id="stSvetlo" aria-pressed="false" title="Displej při tkaní nezhasne">💡 Nezhasínat</button>
+    <span class="kde" id="stCelkem"></span>
+  </div>
+  <div class="prubeh"><i id="stPrubeh"></i></div>
+  <div class="hl">
+    <div class="rad" id="stRadek"></div>
+    <div class="co" id="stVeta" aria-live="polite" data-i18n="ne"></div>
+    <div class="stejne" id="stStejne"></div>
+    <div class="kart"><canvas id="stKarty" data-i18n="ne"></canvas></div>
+    <div class="mensi" id="stDalsi"></div>
+    <div class="mensi" id="stZkrut"></div>
+    <details class="mensi" id="stVic"><summary>Kontrola a párání</summary><p id="stKontrola"></p><p id="stParat"></p><p id="stTempo"></p><div class="kart"><canvas id="stUtkane" data-i18n="ne"></canvas></div></details>
+  </div>
+  <div class="dole"><button class="tl" id="stZpet">↶ Zpátky</button><button class="tl hlavni-tl" id="stDal">✓ Hotovo, další</button></div>
+</section>
+<input type="file" id="oSoubor" accept="image/*" hidden>
+<input type="file" id="soubor" accept=".json,.tdd,application/json,text/plain" hidden>
+</body>
+</html>

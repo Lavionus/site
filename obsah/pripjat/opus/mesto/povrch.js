@@ -27,14 +27,14 @@ if(A>.003){ // asfalt: záplaty, praskliny s mechem, listí
   float li=st*smoothstep(.60,.72,H1.a*.75+n2.g*.4-.10*(1.-les));as=mix(as,H1.rgb*vec3(2.1,1.75,1.1),li*.92);vys=mix(vys,Af.a*.006-pr*.01+me*Me.a*.02+li*.006,A);
   b=mix(b,as*mix(1.,.85,uRok),A);gAO=mix(gAO,1.-.25*les*st,A);}
 {float ob=smoothstep(.13+w,.10,abs(a+.02-.10))*(1.-smoothstep(.1,.5,w))*step(k1,.62);b=mix(b,vec3(.42,.41,.38)*(.6+.5*n3.b),ob*.8*mix(.8,1.,uRok));}  // obrubník
-float ka=smoothstep(.635,.665,S1(p*.043+.13).g+.03*n2.g)*st*max(A,S*.6);                     // kaluže
+float ka=smoothstep(.635-.085*uMokro,.665-.075*uMokro,S1(p*.043+.13).g+.03*n2.g)*st*max(A,S*.6);if(uMokro>0.)b*=1.-uMokro*mix(.22,.42,A);                     // kaluže
 gAO*=mix(.5,1.,smoothstep(0.,2.6,dd));
 if(vo<9.){float bl=smoothstep(3.,-2.,vo);b=mix(b,vec3(.105,.095,.060)*(.7+.5*n3.b),bl);A*=1.-bl;}
 gN=normalize(vNorm);
 #if KVALITA>0
 relief(vys*(1.-ka)*1.4,w*.35);
 #endif
-if(ka>.01){vec3 D=normalize(vSvet-cameraPosition),R=reflect(D,normalize(vec3(0.,1.,0.)+.012*vec3(sin(p.x*21.+uCas),0.,cos(p.y*19.+uCas))));float kr=smoothstep(.16,.5,R.y+.25*(S1(R.xz*.8+p*.004).g-.5)-.10*les);gEm+=mix(vec3(.05,.06,.03)*okoli,obloha(R),kr)*(.03+.8*pow(1.-max(0.,-D.y),4.))*ka;b*=1.-.55*ka;}
+if(ka>.01){vec3 D=normalize(vSvet-cameraPosition),R=reflect(D,normalize(vec3(0.,1.,0.)+.012*(1.+2.5*uMokro)*vec3(sin(p.x*21.+uCas*(1.+5.*uMokro)),0.,cos(p.y*19.+uCas*(1.+4.*uMokro)))));float kr=smoothstep(.16,.5,R.y+.25*(S1(R.xz*.8+p*.004).g-.5)-.10*les);gEm+=mix(vec3(.05,.06,.03)*okoli,obloha(R),kr)*(.03+.8*pow(1.-max(0.,-D.y),4.))*ka;b*=1.-.55*ka;}
 {vec3 ko=mix(vec3(.075,.095,.032),vec3(.185,.130,.045),smoothstep(.35,.65,n1.g*.6+n2.r*.4))*(.45+.9*n2.g);b=mix(b,ko,smoothstep(.35,1.6,w)*les*smoothstep(.0,3.,min(a,min(s,dd)))*(1.-smoothstep(0.,-4.,vo)*0.)*step(0.,vo)*st);if(!vRam)b=mix(b,ko,smoothstep(.1,.6,w)*st);}  // z výšky a z dálky koruny
 diffuseColor.rgb=b;`;
 

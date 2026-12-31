@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="cs" data-i18n-platno="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎶 Hrací strojek</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="hraci_strojek/hraci.css">
+</head>
+<body>
+<header class="lista zalomit">
+  <h1>🎶 Hrací strojek</h1>
+  <div class="skup"><span class="skup-nazev">Zobrazit</span><div class="skup-tl" id="pohledy">
+    <button class="tl" data-pohled="strojek" title="Strojek a děrování pásku">🎶 <span class="txt">Strojek</span></button>
+    <button class="tl" data-pohled="vyroba" title="Pásek ve skutečné velikosti k tisku, pro plotr nebo laser">🖨️ <span class="txt">Vyrobit pásek</span></button>
+    <button class="tl" data-pohled="clanek" title="Jak strojek hraje a jak pásek vyrobit">📖 <span class="txt">Jak to funguje</span></button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Skladba</span><div class="skup-tl">
+    <button class="tl" id="tlMelodie" aria-haspopup="true" aria-expanded="false" title="Hotové melodie a vaše uložené">🎼 <span class="txt">Melodie</span> ▾</button>
+    <button class="tl" id="tlUlozit" title="Uložit skladbu v tomto prohlížeči">💾 <span class="txt">Uložit</span></button>
+    <button class="tl" id="tlVzkaz" title="Vyrazit do pásku text, který strojek zahraje">💌 <span class="txt">Vzkaz</span></button>
+    <button class="tl" id="tlSoubor" aria-haspopup="true" aria-expanded="false" title="MIDI, WAV, soubor a odkaz">📁 <span class="txt">Soubor</span> ▾</button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Strojek</span><div class="skup-tl" id="druhy">
+    <button class="tl" data-s="15" title="Patnáct tónů, dvě oktávy C dur, pásek 41 mm">15 <span class="txt">tónů</span></button>
+    <button class="tl" data-s="30" title="Třicet tónů včetně půltónů, pásek 70 mm">30 <span class="txt">tónů</span></button>
+  </div></div>
+  <div class="vpravo"><button class="tl" id="tlNastavit" aria-haspopup="true" aria-expanded="false" title="Zvuk, skříňka a chování strojku" aria-label="Nastavení">⚙️ ▾</button></div>
+</header>
+<div class="nabidka" id="nabidka" hidden></div>
+
+<main id="hlavni" data-pohled="strojek">
+  <section id="poStrojek">
+    <div id="horni">
+      <div id="jeviste">
+        <canvas id="scena" aria-label="Hrací strojek ve 3D. Klikou lze točit myší nebo prstem."></canvas>
+        <p id="bezGl" hidden>Prohlížeč neumí 3D zobrazení. Skládat, přehrávat a tisknout pásek jde i bez něj.</p>
+        <p id="rada">Chyťte červený knoflík a točte klikou.</p>
+      </div>
+      <aside id="panel">
+        <div class="karta">
+          <label class="pole"><span>Název</span><input class="vstup" id="nazev" maxlength="80" autocomplete="off"></label>
+          <p class="tlumeny" id="autor"></p>
+          <dl id="udaje">
+            <div><dt>Délka pásku</dt><dd id="uDelka"></dd></div>
+            <div><dt>Hraje</dt><dd id="uCas"></dd></div>
+            <div><dt>Dírek</dt><dd id="uDirek"></dd></div>
+          </dl>
+        </div>
+        <div class="karta" id="kontrola" aria-live="polite"></div>
+      </aside>
+    </div>
+    <div id="ovladani">
+      <button class="tl" id="tlZacatek" title="Na začátek" aria-label="Na začátek">⏮</button>
+      <button class="tl hlavni-tl" id="tlHrat" title="Hrát nebo zastavit (mezerník)">▶ <span>Hrát</span></button>
+      <button class="tl" id="tlDokola" aria-pressed="false" title="Hrát pořád dokola" aria-label="Hrát dokola">🔁</button>
+      <span id="cas" data-i18n="ne">0:00</span>
+      <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="480" step="5"><output id="tempoH" data-i18n="ne"></output></label>
+    </div>
+    <div id="nastroje">
+      <div class="tlskup" role="group" aria-label="Co dělá myš">
+        <button class="tl" data-rezim="dirky" title="Klepnutím vyrazit nebo zalepit dírku, tažením ji přesunout">⚫ <span class="txt">Děrovat</span></button>
+        <button class="tl" data-rezim="vyber" title="Tažením vybrat víc dírek (jde i s klávesou Shift)">⬚ <span class="txt">Vybrat</span></button>
+      </div>
+      <label class="mrizka"><span>Mřížka</span><select class="vstup" id="mrizka"><option value="24">celá doba</option><option value="12">půl doby</option><option value="6">čtvrt doby</option><option value="8">třetina doby</option></select></label>
+      <button class="tl" id="tlZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+      <button class="tl" id="tlZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+      <button class="tl" id="tlUpravy" aria-haspopup="true" aria-expanded="false">🪄 <span class="txt">Upravit</span> ▾</button>
+      <button class="tl" id="tlOddal" title="Oddálit pásek" aria-label="Oddálit pásek">➖</button>
+      <button class="tl" id="tlPribliz" title="Přiblížit pásek" aria-label="Přiblížit pásek">➕</button>
+    </div>
+    <div id="obalPasku"><div id="paska"><canvas id="platno" tabindex="0" role="application" aria-label="Děrný pásek. Šipkami se pohybuje kurzor, Enter vyrazí nebo zalepí dírku, Delete smaže výběr."></canvas></div></div>
+    <p class="vo" id="hlaseni" aria-live="polite"></p>
+  </section>
+
+  <section id="poVyroba" hidden>
+    <aside class="karta" id="vyVolby">
+      <h2>Pásek k výrobě</h2>
+      <label class="pole"><span>Co vyrobit</span><select class="vstup" id="vyCo"><option value="skladba">Otevřenou skladbu</option><option value="zkouska">Zkušební pásek se všemi tóny</option><option value="prazdny">Prázdný pásek s mřížkou</option></select></label>
+      <label class="pole"><span>Papír</span><select class="vstup" id="vyFormat"><option value="A4">A4, slepit z kusů</option><option value="A3">A3, slepit z kusů</option><option value="Letter">Letter, slepit z kusů</option><option value="role">Vcelku (role, plotr, laser)</option></select></label>
+      <fieldset><legend>Rozměry pásku v mm</legend><div class="mrizkaPoli" id="vyMiry"></div><button class="tl" id="vyBeznne">↺ <span>Běžné rozměry</span></button></fieldset>
+      <label class="zaskrt"><input type="checkbox" id="vyBas" checked> <span>Basy u spodního okraje</span></label>
+      <label class="zaskrt"><input type="checkbox" id="vyMrizka" checked> <span>Vytisknout mřížku</span></label>
+      <label class="zaskrt"><input type="checkbox" id="vyNazvy" checked> <span>Vytisknout názvy tónů</span></label>
+      <label class="zaskrt"><input type="checkbox" id="vyKrizky" checked> <span>Křížky pro děrovačku</span></label>
+      <p class="tlumeny" id="vySouhrn"></p>
+      <div class="tlacitka"><button class="tl hlavni-tl" id="vyPdf">📄 <span>Stáhnout PDF</span></button><button class="tl" id="vyTisk">🖨️ <span>Tisk</span></button><button class="tl" id="vySvg">SVG</button><button class="tl" id="vyDxf">DXF</button></div>
+      <p class="tlumeny">Tiskněte na 100 %, bez přizpůsobení stránce. Než vyrobíte dlouhý pásek, zkuste krátký zkušební a porovnejte ho s tím, který jste dostali ke strojku.</p>
+    </aside>
+    <div id="vyNahled"></div>
+  </section>
+
+  <article id="clanek" hidden>
+    <h2>Jak strojek hraje</h2>
+    <p>Klika táhne papírový pásek přes řadu malých ozubených hvězdic, pro každý tón je jedna. Dokud je papír celý, hvězdice stojí. Když přijede dírka, zachytí se do ní zub hvězdice, ta se pootočí a druhým zubem brnkne o ocelový hřebínek.</p>
+    <p>Hřebínek je z jednoho kusu oceli rozříznutého na jazýčky. Dlouhé hrají hluboko, krátké vysoko. Zvuk na této stránce není nahraný. Počítá se z toho, jak kmitá tyčka upevněná na jednom konci: vedle základního tónu zní krátce i složka asi šestkrát vyšší, a ta dává strojku jeho cinkavý začátek.</p>
+    <h2>Proč některé dírky nezazní</h2>
+    <p>Tentýž tón potřebuje čas. Hvězdice se musí stihnout pootočit a jazýček doznít. Když jsou dvě dírky v jedné řadě blíž než asi 8 mm, druhá často nezahraje. Na pásku ji proto uvidíte červeně přeškrtnutou a strojek ji přejde mlčením. Pomůže pásek roztáhnout, nebo tón vynechat.</p>
+    <p>Velký akord zase klade papíru odpor a váleček po něm může proklouznout. Raději ho rozložte do několika dírek krátce po sobě.</p>
+    <h2>Který strojek máte</h2>
+    <p>Patnáctitónový hraje dvě oktávy C dur bez půltónů a pásek má široký 41 mm. Třicetitónový má pásek 70 mm, uprostřed všechny půltóny a dole jen několik basů. Jeho potisk neodpovídá skutečné výšce: řádek označený C zní asi o kvartu výš. Na melodii to nic nemění, jen je celá v jiné tónině. Písmeno B na pásku znamená české H.</p>
+    <h2>Výroba pásku</h2>
+    <ol>
+      <li>Vytiskněte <strong>zkušební pásek</strong> a přiložte ho k pásku ze strojku. Musí sedět šířka, řady i vzdálenost dob. Rozměry se mezi výrobci mohou lišit a dají se upravit.</li>
+      <li>Protáhněte ho strojkem. Tóny mají jít od nejhlubšího k nejvyššímu. Když jdou obráceně, zrušte volbu „Basy u spodního okraje“.</li>
+      <li>Použijte pevnější papír, zhruba 160 až 200 g/m². Dírky vyrazte děrovačkou, která bývá součástí sady, nebo je nechte vyříznout plotrem či laserem.</li>
+      <li>Kusy slepte přes sebe podle čárkované čáry a dírky v přesahu vyrazte až po slepení.</li>
+    </ol>
+    <h2>Pár věcí na hraní</h2>
+    <ul>
+      <li>Otočte pásek vzhůru nohama. Z melodie se stane jiná, ale pořád drží pohromadě.</li>
+      <li>Pusťte píseň pozpátku, nebo točte klikou na druhou stranu.</li>
+      <li>Pošlete někomu odkaz s melodií. Celá skladba je uložená přímo v adrese.</li>
+      <li>Vyrazte do pásku jméno. Písmena jsou rozložená tak, aby se žádný tón neopakoval moc brzy.</li>
+    </ul>
+    <h2>Odkud co je</h2>
+    <p>Rozměry pásků: <a href="https://github.com/dse/music-box-paper" target="_blank" rel="noopener">music-box-paper</a> (15 tónů), <a href="https://www.instructables.com/Laser-Cut-Piano-Rolls-for-a-Music-Box/" target="_blank" rel="noopener">Laser Cut Piano Rolls for a Music Box</a> a <a href="https://musicboxhaven.com/products/30-note-music-box-paper-strips/" target="_blank" rel="noopener">Music Box Haven</a> (30 tónů). Okraj 6 mm u třicetitónového je dopočítaný. Doporučení k opakovaným tónům a akordům: <a href="https://terraprinter.com/gifts/music-box/" target="_blank" rel="noopener">TerraPrinter</a>. Melodie jsou autorsky volné a většinou přepsané z notových ukázek na Wikipedii, doprovody jsou vlastní.</p>
+  </article>
+</main>
+
+<dialog id="dlgVzkaz" aria-labelledby="dvN">
+  <div class="dlg-hlava"><h2 id="dvN">💌 Vzkaz v dírkách</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div>
+  <label class="pole"><span>Text (do 40 znaků)</span><input class="vstup" id="vzText" maxlength="40" autocomplete="off"></label>
+  <canvas id="vzNahled" aria-label="Náhled vzkazu na pásku"></canvas>
+  <label class="pole"><span>Naklonění písma</span><input type="range" id="vzSklon" min="0" max="6" step="1" value="2"></label>
+  <p class="tlumeny">Šikmá písmena znějí jako rozložené akordy, rovná jako jeden velký.</p>
+  <p class="tlumeny" id="vzPozn"></p>
+  <div class="tlacitka"><button class="tl" id="vzPoslech">▶ <span>Poslechnout</span></button><button class="tl" id="vzPripojit"><span>Připojit za skladbu</span></button><button class="tl hlavni-tl" id="vzNovy"><span>Nový pásek</span></button></div>
+</dialog>
+
+<dialog id="dlgMidi" aria-labelledby="dmN">
+  <div class="dlg-hlava"><h2 id="dmN">🎹 Načíst MIDI</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div>
+  <p class="tlumeny">Vyberte stopy, které má strojek hrát. Melodie a jednoduchý doprovod znějí líp než celý orchestr.</p>
+  <div id="miStopy"></div>
+  <div class="mrizkaPoli">
+    <label class="pole"><span>Strojek</span><select class="vstup" id="miStroj"><option value="15">15 tónů</option><option value="30">30 tónů</option></select></label>
+    <label class="pole"><span>Roztažení pásku</span><select class="vstup" id="miKrat"><option value="0">podle potřeby</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label>
+  </div>
+  <label class="zaskrt"><input type="checkbox" id="miSoused"> <span>Tóny, které strojek nemá, nahradit sousedním</span></label>
+  <p id="miVysledek" class="karta" aria-live="polite"></p>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="miPouzit"><span>Použít</span></button></div>
+</dialog>
+<input type="file" id="soubor" accept=".mid,.midi,.kar,.json,audio/midi,application/json" hidden>
+
+<script src="lib/three.r128.min.js"></script>
+<script src="papir2d/vystup.js"></script>
+<script src="hraci_strojek/jadro.js"></script>
+<script src="hraci_strojek/melodie.js"></script>
+<script src="hraci_strojek/zvuk.js"></script>
+<script src="hraci_strojek/scena.js"></script>
+<script src="hraci_strojek/vyroba.js"></script>
+<script src="hraci_strojek/editor.js"></script>
+<script src="hraci_strojek/ui.js"></script>
+</body>
+</html>

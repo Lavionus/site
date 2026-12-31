@@ -191,6 +191,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         : M.app.rezim === 'vyztuha' ? 'Výztuha: klikni na první stěnu koutu (Esc = zpět)'
         : M.app.rezim === 'vyztuha2' ? 'Výztuha: teď klikni na druhou stěnu koutu (Esc = zrušit)'
         : M.app.rezim === 'ukosPlochy' ? 'Úkos: klikej na stěny, které se mají naklonit; další klik stěnu vrátí (Esc = zrušit)'
+        : M.app.rezim === 'nechatPlochy' ? 'Odlehčení: klikej na plochy, které mají zůstat, jak jsou; další klik plochu vrátí (Esc = hotovo)'
         : M.app.rezim === 'vzorDer' ? 'Klikni na rovnou plochu tělesa, do které se vyvrtají díry (Esc = zpět)'
         : M.app.rezim === 'skicaNaPlose' ? 'Klikni na rovnou plochu tělesa – otevře se skica na ní (Esc = zpět)'
         : M.app.rezim === 'kapsaNaPlose' ? 'Klikni na rovnou plochu tělesa – nakreslíš tvar kapsy nebo otvoru (Esc = zpět)'
@@ -246,6 +247,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     M.vytvorRychleKoty(S);
     M.vytvorMagnet(S, S.telesa);
     M.vytvorNaSiti(S);
+    M.vytvorOdlehceni(S);
     M.vytvorVyztuhu(S);
     M.vytvorPostup(S);
     M.vytvorKapsy(S);

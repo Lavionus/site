@@ -323,18 +323,18 @@ const ZKRATKY = [
   ['7ber, 8ber, 9ber, Xber', 'September … December', 'září, říjen, listopad, prosinec']
 ];
 
-/* Digitalizované matriky – jen odkazy (ověřeno 16. 11. 2026). */
+/* Digitalizované matriky – jen odkazy (ověřeno 31. 12. 2026). */
 const ARCHIVY = [
   ['Státní oblastní archiv v Praze – eBadatelna', 'https://ebadatelna.soapraha.cz/', 'Střední Čechy (bez Prahy).'],
-  ['Archiv hl. m. Prahy – Pragapublica', 'https://katalog.ahmp.cz/pragapublica/', 'Pražské farnosti.'],
+  ['Archiv hl. m. Prahy – Pragapublica', 'https://digi.ahmp.cz/pragapublica/', 'Pražské farnosti.'],
   ['SOA Třeboň – Digitální archiv', 'https://digi.ceskearchivy.cz/', 'Jižní Čechy.'],
   ['SOA Plzeň – Porta fontium', 'https://www.portafontium.eu/', 'Západní Čechy, česko-bavorský portál.'],
   ['SOA Litoměřice – digitalizované fondy', 'https://digi.soalitomerice.cz/', 'Severní Čechy.'],
-  ['SOA Zámrsk – ARON', 'https://aron.vychodoceskearchivy.cz/', 'Východní Čechy.'],
+  ['SOA Hradec Králové – ARON', 'https://aron.vychodoceskearchivy.cz/', 'Východní Čechy (dříve SOA Zámrsk).'],
   ['Moravský zemský archiv – Acta publica', 'https://www.mza.cz/actapublica/', 'Jižní a střední Morava (registrace zdarma).'],
   ['Zemský archiv v Opavě – digitální badatelna', 'https://www.archives.cz/web/digitalni_badatelna/', 'Severní Morava a Slezsko.'],
   ['Matricula Online', 'https://data.matricula-online.eu/cs/', 'Rakousko, Německo, Polsko a další (katolické matriky).'],
-  ['Archivní fondy ČR (MV ČR)', 'https://aplikace.mvcr.cz/archivni-fondy-cr/', 'Vyhledání, který archiv má fond dané obce.'],
+  ['Národní archivní portál', 'https://archiv.gov.cz/cro/pro-badatele/#matriky', 'Rozcestník matrik všech státních archivů.'],
   ['FamilySearch', 'https://www.familysearch.org/', 'Světová genealogická databáze, i snímky matrik (registrace).']
 ];
 

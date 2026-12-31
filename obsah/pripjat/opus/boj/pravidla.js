@@ -3,53 +3,106 @@ const {min,max,floor,hypot,round}=Math;
 // místo v batohu: zbraně, náboje a baterie se nepočítají
 export const STROP_M=4.3,rychlostM=(zaklad,tempo,noc=1)=>Math.min(STROP_M,zaklad*tempo*noc);
 export const VECI={
-  nuz:{nazev:'Nůž',druh:'zbran'},sekera:{nazev:'Sekera',druh:'zbran'},pistole:{nazev:'Pistole',druh:'zbran'},brokovnice:{nazev:'Brokovnice',druh:'zbran'},
-  naboje:{nazev:'Náboje do pistole',druh:'munice',max:64},patrony:{nazev:'Patrony do brokovnice',druh:'munice',max:24},baterie:{nazev:'Baterie',druh:'baterie'},
-  obvaz:{nazev:'Obvaz',druh:'leceni',hp:30,cas:1.6},lekarnicka:{nazev:'Lékárnička',druh:'leceni',hp:70,cas:2.6},jod:{nazev:'Jódové tablety',druh:'leceni',davka:30,cas:.9},
-  konzerva:{nazev:'Konzerva',druh:'leceni',hp:15,cas:1.4,jidlo:35},voda:{nazev:'Láhev vody',druh:'leceni',hp:10,cas:1.1,voda:42},
+  nuz:{nazev:'Nůž',kg:.2,druh:'zbran'},sekera:{nazev:'Sekera',kg:1.6,druh:'zbran'},pistole:{nazev:'Pistole',kg:.9,druh:'zbran'},brokovnice:{nazev:'Brokovnice',kg:3.2,druh:'zbran'},
+  naboje:{nazev:'Náboje do pistole',kg:.012,druh:'munice',max:64},patrony:{nazev:'Patrony do brokovnice',kg:.045,druh:'munice',max:24},baterie:{nazev:'Baterie',kg:.05,druh:'baterie'},
+  obvaz:{nazev:'Obvaz',kg:.05,druh:'leceni',hp:30,cas:1.6},lekarnicka:{nazev:'Lékárnička',kg:.6,druh:'leceni',hp:70,cas:2.6},jod:{nazev:'Jódové tablety',kg:.03,druh:'leceni',davka:30,cas:.9},
+  konzerva:{nazev:'Konzerva',kg:.45,druh:'leceni',hp:15,cas:1.4,jidlo:35},voda:{nazev:'Láhev vody',kg:.8,druh:'leceni',hp:10,cas:1.1,voda:42},
   // jen ve 4. kapitole (hra/preziti.js)
-  suchary:{nazev:'Suchary',druh:'leceni',cas:1.2,jidlo:20},antibiotika:{nazev:'Antibiotika',druh:'leceni',cas:.9,nakaza:60},
-  prkna:{nazev:'Prkna',druh:'material',max:20},hrebiky:{nazev:'Hřebíky',druh:'material',max:40},latka:{nazev:'Látka',druh:'material',max:20},lih:{nazev:'Líh',druh:'material',max:10},
-  molotov:{nazev:'Zápalná láhev',druh:'vybava',max:5},past:{nazev:'Prkno s hřebíky',druh:'vybava',max:6}};
+  suchary:{nazev:'Suchary',kg:.2,druh:'leceni',cas:1.2,jidlo:20},antibiotika:{nazev:'Antibiotika',kg:.03,druh:'leceni',cas:.9,nakaza:60},
+  prkna:{nazev:'Prkna',kg:.9,druh:'material',max:20},hrebiky:{nazev:'Hřebíky',kg:.008,druh:'material',max:40},latka:{nazev:'Látka',kg:.2,druh:'material',max:20},lih:{nazev:'Líh',kg:.5,druh:'material',max:10},
+  molotov:{nazev:'Zápalná láhev',kg:.65,druh:'vybava',max:5},past:{nazev:'Prkno s hřebíky',kg:.9,druh:'vybava',max:6},
+  // útočiště a vylepšení (hra/tabor.js); riziko = pití může nakazit
+  kalna:{nazev:'Voda z řeky',kg:.8,druh:'leceni',cas:1.1,voda:34,riziko:1},lahev:{nazev:'Prázdná láhev',kg:.3,druh:'material',max:8},plechovka:{nazev:'Prázdná plechovka',kg:.06,druh:'material',max:12},
+  tlumic:{nazev:'Tlumič',kg:.4,druh:'vybava',max:3},budik:{nazev:'Budík',kg:.3,druh:'vybava',max:3},alarm:{nazev:'Plechovky na provázku',kg:.35,druh:'stavba',max:4},
+  truhla:{nazev:'Truhla',kg:4.5,druh:'stavba',max:1},varic:{nazev:'Lihový vařič',kg:.19,druh:'stavba',max:1},lampa:{nazev:'Lihová lampa',kg:.9,druh:'stavba',max:2},sud:{nazev:'Sud na dešťovku',kg:3.6,druh:'stavba',max:1},
+  // jídlo, léky, výstroj na sebe (kam = na které místo těla) a nářadí
+  cokolada:{nazev:'Čokoláda',kg:.1,druh:'leceni',cas:.9,jidlo:14,sily:12},kompot:{nazev:'Kompot',kg:.7,druh:'leceni',cas:1.3,jidlo:22,voda:18},prasky:{nazev:'Prášky na bolest',kg:.02,druh:'leceni',cas:.7,bolest:3},
+  caj:{nazev:'Čaj',kg:.05,druh:'material',max:10},provaz:{nazev:'Provaz',kg:.25,druh:'material',max:8},soucastky:{nazev:'Součástky',kg:.15,druh:'material',max:20},
+  cistici:{nazev:'Tablety do vody',kg:.02,druh:'vybava',max:6},sada:{nazev:'Sada na údržbu',kg:.5,druh:'vybava',max:4},svetlice:{nazev:'Světlice',kg:.2,druh:'vybava',max:5},filtr:{nazev:'Filtr do masky',kg:.25,druh:'vybava',max:6},
+  dalekohled:{nazev:'Dalekohled',kg:.8,druh:'vybava',max:1},spacak:{nazev:'Spacák',kg:1.4,druh:'vybava',max:1},prirucka:{nazev:'Příručka přežití',kg:.3,druh:'vybava',max:1},plan:{nazev:'Mapka s křížkem',kg:.02,druh:'vybava',max:3},
+  maska:{nazev:'Plynová maska',kg:.9,druh:'vystroj',max:1,kam:'tvar'},bunda:{nazev:'Vatovaná bunda',kg:1.4,druh:'vystroj',max:1,kam:'telo'},vesta:{nazev:'Vojenská vesta',kg:5.5,druh:'vystroj',max:1,kam:'telo'},tenisky:{nazev:'Tenisky',kg:.5,druh:'vystroj',max:1,kam:'boty'},krosna:{nazev:'Turistická krosna',kg:1.2,druh:'vystroj',max:1,kam:'zada'},
+  pacidlo:{nazev:'Páčidlo',kg:1.8,druh:'zbran'},kopi:{nazev:'Kopí',kg:1.1,druh:'zbran'},
+  // těžba, stavění a obchod (hra/tezba.js, hra/bloky.js, hra/obchod.js)
+  sekerka:{nazev:'Kamenná sekerka',kg:1,druh:'zbran'},krumpac:{nazev:'Krumpáč',kg:2,druh:'zbran'},lopata:{nazev:'Lopata',kg:1.4,druh:'zbran'},kladivo:{nazev:'Kladivo',kg:.9,druh:'zbran'},palka:{nazev:'Palice s hřeby',kg:.9,druh:'zbran'},kuse:{nazev:'Kuše',kg:2.4,druh:'zbran'},
+  drevo:{nazev:'Polena',kg:.3,druh:'material',max:200},kamen:{nazev:'Kámen',kg:.3,druh:'material',max:200},srot:{nazev:'Železný šrot',kg:.3,druh:'material',max:200},cement:{nazev:'Cement',kg:.3,druh:'material',max:200},ocel:{nazev:'Ocel',kg:.5,druh:'material',max:100},prach:{nazev:'Střelný prach',kg:.05,druh:'material',max:60},
+  ram:{nazev:'Dřevěný rám',kg:.2,druh:'stavivo',max:150},hroty:{nazev:'Dřevěné hroty',kg:.8,druh:'stavivo',max:30},drat:{nazev:'Ostnatý drát',kg:.4,druh:'stavivo',max:30},dvereb:{nazev:'Dveře se zárubní',kg:2.6,druh:'stavivo',max:6},poklop:{nazev:'Poklop',kg:1.7,druh:'stavivo',max:6},zebrik:{nazev:'Žebřík',kg:.3,druh:'stavivo',max:30},
+  ohniste:{nazev:'Ohniště',kg:1.7,druh:'stavba',max:1},ponk:{nazev:'Ponk',kg:6,druh:'stavba',max:1},vyhen:{nazev:'Výheň',kg:6.5,druh:'stavba',max:1},sipy:{nazev:'Šípy do kuše',kg:.05,druh:'munice',max:60},rubly:{nazev:'Rubly',kg:.001,druh:'penize',max:5000}};
+export const mezVeci=j=>max(99,VECI[j]?.max||0);
+export const UMY=['nosic','tichy','tesar','skromny','zdravotnik','odolny','vytrvalec','strelec','reznik','hledac','horal','stavitel','kutil','pastar','smlouvac','ucenlivy','lehkonohy'];      // zkušenosti z Přežití, popisy v hra/tabor.js
+export const TLUMIC=14;                                                    // kolik výstřelů tlumič vydrží
+const um=(b,j)=>!!b?.um?.includes(j);
+// vydrz = kolik ran nebo výstřelů, než je zbraň na nule (jen Přežití); zlom = pak se zlomí
 // dosah v metrech, cas = jedna rána, zasah = kdy v ráně dopadne, hluk = na kolik metrů je slyšet
 export const ZBRANE={
-  nuz:{dmg:34,dosah:1.55,cas:.46,zasah:.45,hluk:2.5,uhel:.75},sekera:{dmg:60,dosah:1.8,cas:.86,zasah:.52,hluk:4,uhel:.8},
-  pistole:{dmg:42,zasobnik:8,naboj:'naboje',cas:.27,dobit:1.7,hluk:65,rozptyl:.022,mireni:.006,dalka:70,trh:.030},
-  brokovnice:{dmg:96,zasobnik:2,naboj:'patrony',cas:.5,dobit:2.1,hluk:85,rozptyl:.03,mireni:.018,dalka:28,broky:1,trh:.075}};
-export const PORADI=['nuz','sekera','pistole','brokovnice'];
-export const MIST={bez:4,batoh:12,preziti:16};
+  nuz:{dmg:34,dosah:1.55,cas:.46,zasah:.45,hluk:2.5,uhel:.75,vydrz:80},sekera:{dmg:60,dosah:1.8,cas:.86,zasah:.52,hluk:4,uhel:.8,vydrz:130},
+  pacidlo:{dmg:46,dosah:1.75,cas:.64,zasah:.5,hluk:3.5,uhel:.8,vydrz:260},kopi:{dmg:52,dosah:2.5,cas:.8,zasah:.42,hluk:2.5,uhel:.42,vydrz:34,zlom:1},
+  pistole:{dmg:42,zasobnik:8,naboj:'naboje',cas:.27,dobit:1.7,hluk:65,rozptyl:.022,mireni:.006,dalka:70,trh:.030,vydrz:150},
+  brokovnice:{dmg:96,zasobnik:2,naboj:'patrony',cas:.5,dobit:2.1,hluk:85,rozptyl:.03,mireni:.018,dalka:28,broky:1,trh:.075,vydrz:90}};
+// nářadí: na boj slabší, zato se jím těží (hra/tezba.js) a staví
+Object.assign(ZBRANE,{sekerka:{dmg:28,dosah:1.65,cas:.62,zasah:.48,hluk:4,uhel:.75,vydrz:240},krumpac:{dmg:44,dosah:1.85,cas:.92,zasah:.52,hluk:5,uhel:.75,vydrz:320},lopata:{dmg:36,dosah:1.95,cas:.8,zasah:.5,hluk:4.5,uhel:.8,vydrz:280},kladivo:{dmg:26,dosah:1.55,cas:.52,zasah:.45,hluk:4,uhel:.75,vydrz:500},palka:{dmg:56,dosah:1.8,cas:.74,zasah:.5,hluk:3.5,uhel:.85,vydrz:170},
+  kuse:{dmg:78,zasobnik:1,naboj:'sipy',cas:.35,dobit:1.8,hluk:7,rozptyl:.02,mireni:.004,dalka:48,trh:.018,vydrz:120}});
+export const NARADI=['sekerka','krumpac','lopata','kladivo'],STRELNE=['pistole','brokovnice','kuse'];
+export const PORADI=['nuz','sekera','pistole','brokovnice','pacidlo','kopi','sekerka','krumpac','lopata','kladivo','palka','kuse'];
+export const SKUPINY=[['nuz','sekerka','krumpac','lopata','kladivo'],['sekera','palka','pacidlo','kopi'],['pistole','kuse'],['brokovnice']];              // klávesy 1–4; když je zbraní víc, střídají se
+export const klavesaZ=j=>SKUPINY.findIndex(l=>l.includes(j))+1;
+export const naKlavese=(b,n)=>{const l=(SKUPINY[n-1]||[]).filter(j=>b.zbrane.includes(j)),i=l.indexOf(b.ruka);return !l.length?undefined:i<0?l[0]:l[i+1]||null};   // undefined = nemá, null = schovat
+export const MIST={bez:4,batoh:12};
+// Přežití: místo počtu věcí rozhoduje váha v kilech. Přes nosnost se dá nést ještě kousek navíc, ale pomaleji a bez běhu
+export const NOSNOST={zaklad:20,nosic:5,kapsy:2.5,krosna:8,strop:1.3},KAPSY=2;
+export const MISTA_TELA=['tvar','telo','boty','zada'];
 export const HP=100;
 
-export const novyBoj=(seme=1)=>({seme,hp:HP,batoh:false,zbrane:[],ruka:null,nabito:{pistole:0,brokovnice:0},veci:{},prohledane:{},mrtvi:[],dvere:{},smula:0,hledano:0,porazeno:0,byl:{}});
+export const novyBoj=(seme=1)=>({seme,hp:HP,batoh:false,zbrane:[],ruka:null,nabito:{pistole:0,brokovnice:0,kuse:0},tlumic:0,um:[],kapsy:0,zdatnost:0,kolo:0,stupen:0,nosi:{},stavZ:{},bolest:0,filtr:0,veci:{},prohledane:{},mrtvi:[],dvere:{},smula:0,hledano:0,porazeno:0,byl:{}});
 const cis=(v,d,a=0,b=1e6)=>Number.isFinite(v)?max(a,min(b,v)):d;
 export function oprav(o){ // poškozené uložení se srovná, nikdy nespadne
-  const b=novyBoj(cis(o?.seme,1,1,2147483646)|0||1);if(!o||typeof o!=='object')return b;b.hp=cis(o.hp,HP,1,HP);b.batoh=!!o.batoh;b.zbrane=PORADI.filter(z=>Array.isArray(o.zbrane)&&o.zbrane.includes(z));b.ruka=b.zbrane.includes(o.ruka)?o.ruka:null;
-  for(const z of ['pistole','brokovnice'])b.nabito[z]=cis(o.nabito?.[z],0,0,ZBRANE[z].zasobnik)|0;for(const [k,v] of Object.entries(o.veci||{}))if(VECI[k]&&VECI[k].druh!=='zbran'&&v>0)b.veci[k]=cis(v,0,0,99)|0;
+  const b=novyBoj(cis(o?.seme,1,1,2147483646)|0||1);if(!o||typeof o!=='object')return b;b.hp=cis(o.hp,HP,1,HP);b.batoh=!!o.batoh;b.tlumic=cis(o.tlumic,0,0,TLUMIC)|0;b.um=UMY.filter(j=>Array.isArray(o.um)&&o.um.includes(j));b.zbrane=PORADI.filter(z=>Array.isArray(o.zbrane)&&o.zbrane.includes(z));b.ruka=b.zbrane.includes(o.ruka)?o.ruka:null;
+  for(const z of STRELNE)b.nabito[z]=cis(o.nabito?.[z],0,0,ZBRANE[z].zasobnik)|0;for(const [k,v] of Object.entries(o.veci||{}))if(VECI[k]&&VECI[k].druh!=='zbran'&&v>0)b.veci[k]=cis(v,0,0,mezVeci(k))|0;
   if(o.prohledane&&typeof o.prohledane==='object')for(const [k,l] of Object.entries(o.prohledane))if(Array.isArray(l))b.prohledane[k]=l.filter(q=>Array.isArray(q)&&VECI[q[0]]&&q[1]>0);
-  if(Array.isArray(o.mrtvi))b.mrtvi=o.mrtvi.filter(q=>typeof q==='string');if(o.dvere&&typeof o.dvere==='object')for(const [k,d] of Object.entries(o.dvere))if(d&&typeof d==='object')b.dvere[k]=d;if(o.byl&&typeof o.byl==='object')for(const [k,l] of Object.entries(o.byl))if(Array.isArray(l))b.byl[k]=l.filter(Number.isInteger);for(const k of ['smula','hledano','porazeno'])b[k]=cis(o[k],0)|0;if(o.preziti)b.preziti=true;return b}
+  if(Array.isArray(o.mrtvi))b.mrtvi=o.mrtvi.filter(q=>typeof q==='string');if(o.dvere&&typeof o.dvere==='object')for(const [k,d] of Object.entries(o.dvere))if(d&&typeof d==='object')b.dvere[k]=d;if(o.byl&&typeof o.byl==='object')for(const [k,l] of Object.entries(o.byl))if(Array.isArray(l))b.byl[k]=l.filter(Number.isInteger);for(const k of ['smula','hledano','porazeno'])b[k]=cis(o[k],0)|0;
+  b.kapsy=cis(o.kapsy,0,0,KAPSY)|0;b.zdatnost=cis(o.zdatnost,0,0,99)|0;b.kolo=cis(o.kolo,0,0,9999)|0;b.stupen=cis(o.stupen,0,0,6)|0;b.bolest=cis(o.bolest,0,0,24);b.filtr=cis(o.filtr,0,0,100);for(const k of MISTA_TELA)if(VECI[o.nosi?.[k]]?.kam===k)b.nosi[k]=o.nosi[k];for(const z of b.zbrane)if(Number.isFinite(o.stavZ?.[z]))b.stavZ[z]=cis(o.stavZ[z],100,0,100);if(o.preziti)b.preziti=true;return b}
 
 // ---------- batoh ----------
-export const kapacita=b=>b.preziti?MIST.preziti:b.batoh?MIST.batoh:MIST.bez;
+export const kapacita=b=>b.batoh?MIST.batoh:MIST.bez;
+export const nosi=(b,j)=>b.nosi?.[VECI[j]?.kam]===j;
+export const nosnost=b=>NOSNOST.zaklad+(um(b,'nosic')?NOSNOST.nosic:0)+b.kapsy*NOSNOST.kapsy+(nosi(b,'krosna')?NOSNOST.krosna:0)+(b.zdatnost||0);
+export const vaha=b=>round((Object.entries(b.veci).reduce((a,[k,n])=>a+VECI[k].kg*n,0)+b.zbrane.reduce((a,z)=>a+VECI[z].kg,0))*1000)/1000;      // co je na sobě, se nepočítá
+export const pretizeni=b=>b.preziti?max(0,vaha(b)/nosnost(b)-1):0;
+export const vejdeSe=(b,j)=>max(0,floor((nosnost(b)*NOSNOST.strop-vaha(b))/VECI[j].kg+1e-6));
 export const obsazeno=b=>Object.entries(b.veci).reduce((a,[k,n])=>a+(VECI[k].druh==='leceni'?n:0),0);
 export const kolik=(b,j)=>b.veci[j]||0;
-// Vrátí, kolik kusů se vešlo
-export function pridej(b,j,n=1){const V=VECI[j];if(!V||n<=0)return 0;
-  if(V.druh==='zbran'){if(b.zbrane.includes(j))return 0;b.zbrane=PORADI.filter(z=>z===j||b.zbrane.includes(z));if(!b.ruka)b.ruka=j;return 1}
-  const jde=V.druh==='leceni'?min(n,kapacita(b)-obsazeno(b)):min(n,(V.max||99)-kolik(b,j));if(jde<=0)return 0;b.veci[j]=kolik(b,j)+jde;return jde}
+// Vrátí, kolik kusů se vešlo; volne = výměna jedné věci za jinou, váha se nehlídá
+export function pridej(b,j,n=1,volne=false){const V=VECI[j];if(!V||n<=0)return 0;
+  if(V.druh==='zbran'){if(b.zbrane.includes(j))return 0;b.zbrane=PORADI.filter(z=>z===j||b.zbrane.includes(z));if(!b.ruka)b.ruka=j;delete b.stavZ[j];return 1}
+  const jde=b.preziti?min(n,(volne?mezVeci(j):V.max||99)-kolik(b,j),volne?1e4:vejdeSe(b,j)):V.druh==='leceni'?min(n,kapacita(b)-obsazeno(b)):min(n,(V.max||99)-kolik(b,j));if(jde<=0)return 0;b.veci[j]=kolik(b,j)+jde;return jde}
 export function uber(b,j,n=1){const k=min(n,kolik(b,j));b.veci[j]=kolik(b,j)-k;if(!b.veci[j])delete b.veci[j];return k}
 // co se hodí nejvíc: malé zranění nejdřív obvazem, velké lékárničkou
 export function nejLek(b){const ch=HP-b.hp;if(ch<1)return null;const l=['obvaz','lekarnicka','konzerva','voda'].filter(k=>kolik(b,k));if(!l.length)return null;return ch>=55&&kolik(b,'lekarnicka')?'lekarnicka':l.sort((p,q)=>Math.abs(VECI[p].hp-ch)-Math.abs(VECI[q].hp-ch))[0]}
 // má smysl to teď použít? V Přežití (stav.pz) jídlo a pití nehojí rány přímo, zaženou hlad a žízeň
-export function uzitek(b,j,stav){const V=VECI[j],p=stav?.pz;if(V?.druh!=='leceni')return false;if(p&&(V.jidlo||V.voda))return !!(V.jidlo&&p.jidlo<97||V.voda&&p.voda<97);return !!(V.hp&&b.hp<HP||V.davka&&stav?.davka>0||V.nakaza&&p?.nakaza>0)}
-export function pouzijLek(b,j,stav){const V=VECI[j],p=stav?.pz;if(!kolik(b,j)||!uzitek(b,j,stav))return false;uber(b,j);if(p){for(const k of ['jidlo','voda'])if(V[k])p[k]=min(100,p[k]+V[k]);if(V.nakaza)p.nakaza=max(0,p.nakaza-V.nakaza)}if(V.hp)b.hp=min(HP,b.hp+(p&&(V.jidlo||V.voda)?4:V.hp));if(V.davka)stav.davka=max(0,stav.davka-V.davka);return true}
+export function uzitek(b,j,stav){const V=VECI[j],p=stav?.pz;if(V?.druh!=='leceni')return false;if(p&&(V.jidlo||V.voda))return !!(V.jidlo&&p.jidlo<97||V.voda&&p.voda<97||V.sily&&p.sily<90);if(V.bolest)return !!p&&b.bolest<.5;return !!(V.hp&&b.hp<HP||V.davka&&stav?.davka>0||V.nakaza&&p?.nakaza>0)}
+export function pouzijLek(b,j,stav){const V=VECI[j],p=stav?.pz;if(!kolik(b,j)||!uzitek(b,j,stav))return false;uber(b,j);if(p){for(const k of ['jidlo','voda','sily'])if(V[k])p[k]=min(100,p[k]+V[k]);if(V.bolest)b.bolest=V.bolest;if(j==='voda'||j==='kalna')pridej(b,'lahev',1,true);if(j==='konzerva')pridej(b,'plechovka',1,true);if(V.riziko){stav.davka=min(99,stav.davka+7);if(Math.random()<.5)p.nakaza=min(100,p.nakaza+9)}if(V.nakaza)p.nakaza=max(0,p.nakaza-V.nakaza)}if(V.hp)b.hp=min(HP,b.hp+(p&&(V.jidlo||V.voda)?4:V.hp*(um(b,'zdravotnik')?1.5:1)));if(V.davka)stav.davka=max(0,stav.davka-V.davka);return true}
 
 // ---------- zbraně ----------
+// nasadit tlumič na pistoli
+export function nasadTlumic(b){if(!b.zbrane.includes('pistole')||b.tlumic>=TLUMIC||!uber(b,'tlumic'))return false;b.tlumic=TLUMIC;return true}
+export const hlukRany=(b,z)=>z==='pistole'&&b.tlumic>0?15:ZBRANE[z].hluk;
+export const casDobiti=(b,z)=>ZBRANE[z].dobit*(um(b,'strelec')?.62:1);
+export const rozptyl=(b,z,miri)=>(miri?ZBRANE[z].mireni:ZBRANE[z].rozptyl)*(um(b,'strelec')?.65:1);
+export const hlukKroku=b=>(um(b,'tichy')?.5:1)*(nosi(b,'tenisky')?.65:1)*(nosi(b,'vesta')?1.2:1);
+// opotřebení: ostří se tupí, střelná zbraň se zanáší a začne se zasekávat
+export const stavZbrane=(b,z)=>b.stavZ?.[z]??100;
+export const TUPA=40;
+export function opotrebuj(b,z){const V=ZBRANE[z]?.vydrz;if(!b.preziti||!V)return null;const a=stavZbrane(b,z),n=max(0,a-100/V);b.stavZ[z]=n;if(n<=0&&ZBRANE[z].zlom){b.zbrane=b.zbrane.filter(q=>q!==z);delete b.stavZ[z];if(b.ruka===z)b.ruka=b.zbrane[0]||null;return 'zlom'}return a>=TUPA&&n<TUPA?'tupa':null}
+export const zasekSance=(b,z)=>b.preziti&&ZBRANE[z]?.zasobnik&&z!=='kuse'?max(0,1-stavZbrane(b,z)/TUPA)*.28:0;
+export function udrzuj(b,z){if(!b.zbrane.includes(z)||stavZbrane(b,z)>90||!uber(b,'sada'))return false;b.stavZ[z]=min(100,stavZbrane(b,z)+65);return true}
+export const ochrana=b=>b.preziti?(nosi(b,'vesta')?.62:nosi(b,'bunda')?.82:1)*(b.bolest>0?.75:1):1;
+export const maskaChrani=b=>!!b?.preziti&&nosi(b,'maska')&&b.filtr>0;
+export const rychleHleda=b=>um(b,'hledac')?.5:1;
 export function vystrel(b){const Z=ZBRANE[b.ruka];if(!Z?.zasobnik||b.nabito[b.ruka]<=0)return false;b.nabito[b.ruka]--;return true}
 export const jdeDobit=(b,z=b.ruka)=>!!ZBRANE[z]?.zasobnik&&b.nabito[z]<ZBRANE[z].zasobnik&&kolik(b,ZBRANE[z].naboj)>0;
 export function dobij(b,z=b.ruka){if(!jdeDobit(b,z))return 0;const n=uber(b,ZBRANE[z].naboj,ZBRANE[z].zasobnik-b.nabito[z]);b.nabito[z]+=n;return n}
 // poškození: hlava dvojnásob, nůž zezadu na nic netušícího trojnásob, broky slábnou se vzdáleností
-export function rana(z,{hlava=false,nevi=false,zezadu=false,d=0}={}){const Z=ZBRANE[z];let q=Z.dmg;if(Z.broky)q*=max(.12,1-max(0,d-5)/24);if(hlava)q*=Z.broky?1.3:2.3;if(!Z.zasobnik&&nevi)q*=zezadu?3:1.6;return round(q)}
-export function zran(b,dmg,obt){b.hp=max(0,b.hp-round(dmg*(obt==='klid'?.4:1)));return b.hp<=0}
+export function rana(z,{hlava=false,nevi=false,zezadu=false,d=0,boj=null}={}){const Z=ZBRANE[z];let q=Z.dmg*(!Z.zasobnik&&um(boj,'reznik')?4/3:1);if(boj?.preziti&&!Z.zasobnik)q*=.55+.45*min(1,stavZbrane(boj,z)/50);if(Z.broky)q*=max(.12,1-max(0,d-5)/24);if(hlava)q*=Z.broky?1.3:2.3;if(!Z.zasobnik&&nevi)q*=zezadu?3:1.6;return round(q)}
+export function zran(b,dmg,obt){b.hp=max(0,b.hp-round(dmg*(obt==='klid'?.4:1)*ochrana(b)));return b.hp<=0}
 export function porazka(b){b.hp=55;b.porazeno++;for(const k of ['naboje','patrony'])if(kolik(b,k)>4)b.veci[k]=Math.ceil(b.veci[k]/2);return b}
 
 // ---------- náhoda, která vyjde pokaždé stejně ----------
@@ -64,18 +117,30 @@ const SKRYS={
   stit:[['sekera',1,1,1]],lekarnicka:[['obvaz',.85,1,2],['lekarnicka',.42,1,1],['jod',.3,1,1]],batoh:[]};
 // Přežití: jídlo, pití a materiál na výrobu a barikády
 const SKRYS_P={
-  kuchyn:[['konzerva',.40,1,2],['voda',.36,1,2],['suchary',.30,1,2],['nuz',.15,1,1],['lih',.18,1,1]],skrin:[['latka',.46,1,3],['obvaz',.14,1,1],['suchary',.10,1,1],['patrony',.08,2,4],['naboje',.09,3,6],['brokovnice',.02,1,1],['baterie',.08,1,1]],
-  supliky:[['hrebiky',.20,3,7],['naboje',.14,3,7],['latka',.18,1,2],['baterie',.15,1,1],['antibiotika',.09,1,1],['jod',.08,1,1],['pistole',.035,1,1]],sklad:[['prkna',.42,2,4],['hrebiky',.34,4,9],['konzerva',.30,1,3],['voda',.30,1,2],['patrony',.10,2,4],['sekera',.06,1,1]],
-  bedna:[['prkna',.36,2,4],['hrebiky',.30,4,8],['konzerva',.24,1,2],['naboje',.18,4,8],['patrony',.14,2,5],['brokovnice',.035,1,1]],lekarna:[['obvaz',.70,1,2],['antibiotika',.50,1,2],['lih',.55,1,2],['lekarnicka',.28,1,1],['jod',.35,1,1]],
-  pult:[['voda',.35,1,2],['suchary',.35,1,2],['konzerva',.28,1,2],['baterie',.18,1,2],['naboje',.10,3,6]],naradi:[['hrebiky',.62,5,12],['prkna',.50,2,4],['sekera',.24,1,1],['lih',.16,1,1],['patrony',.10,2,3]],
-  skrinky:[['latka',.36,1,2],['voda',.20,1,1],['obvaz',.20,1,1],['naboje',.14,3,6],['suchary',.18,1,1],['pistole',.045,1,1]],stit:[['sekera',1,1,1]],lekarnicka:[['obvaz',.80,1,2],['antibiotika',.34,1,1],['lih',.30,1,1],['lekarnicka',.38,1,1]],batoh:[]};
-export const DOBA={stit:.5,lekarnicka:.8,batoh:.6,supliky:.9};              // jak dlouho se hledá [s], jinak 1,2
+  kuchyn:[['konzerva',.40,1,2],['voda',.36,1,2],['suchary',.30,1,2],['nuz',.15,1,1],['lih',.18,1,1],['lahev',.28,1,2],['plechovka',.22,1,3],['kompot',.18,1,2],['caj',.18,1,2],['cokolada',.10,1,1]],skrin:[['latka',.46,1,3],['obvaz',.14,1,1],['suchary',.10,1,1],['patrony',.08,2,4],['naboje',.09,3,6],['brokovnice',.02,1,1],['baterie',.08,1,1],['budik',.07,1,1],['provaz',.08,1,1],['bunda',.07,1,1],['tenisky',.05,1,1],['spacak',.03,1,1],['krosna',.025,1,1]],
+  supliky:[['hrebiky',.20,3,7],['naboje',.14,3,7],['latka',.18,1,2],['baterie',.15,1,1],['antibiotika',.09,1,1],['jod',.08,1,1],['pistole',.035,1,1],['budik',.06,1,1],['prasky',.12,1,1],['cokolada',.09,1,1],['soucastky',.08,1,2],['plan',.045,1,1],['prirucka',.025,1,1],['dalekohled',.025,1,1]],sklad:[['prkna',.42,2,4],['hrebiky',.34,4,9],['konzerva',.30,1,3],['voda',.30,1,2],['patrony',.10,2,4],['sekera',.06,1,1],['plechovka',.18,1,3],['lahev',.15,1,2],['provaz',.22,1,2],['soucastky',.15,1,3],['kompot',.12,1,2],['sada',.10,1,1],['pacidlo',.07,1,1],['filtr',.06,1,1],['svetlice',.06,1,2],['cement',.10,4,9],['palka',.05,1,1]],
+  bedna:[['prkna',.36,2,4],['hrebiky',.30,4,8],['konzerva',.24,1,2],['naboje',.18,4,8],['patrony',.14,2,5],['brokovnice',.035,1,1],['svetlice',.18,1,2],['filtr',.14,1,2],['sada',.12,1,1],['maska',.09,1,1],['vesta',.03,1,1],['prach',.14,3,7],['cement',.12,4,8]],lekarna:[['obvaz',.70,1,2],['antibiotika',.50,1,2],['lih',.55,1,2],['lekarnicka',.28,1,1],['jod',.35,1,1],['prasky',.42,1,2],['cistici',.28,1,2],['maska',.05,1,1]],
+  pult:[['voda',.35,1,2],['suchary',.35,1,2],['konzerva',.28,1,2],['baterie',.18,1,2],['naboje',.10,3,6],['lahev',.24,1,2],['cokolada',.24,1,2],['caj',.16,1,2],['cistici',.08,1,1]],naradi:[['hrebiky',.62,5,12],['prkna',.50,2,4],['sekera',.24,1,1],['lih',.16,1,1],['patrony',.10,2,3],['soucastky',.42,1,4],['provaz',.26,1,2],['sada',.22,1,1],['pacidlo',.20,1,1],['srot',.30,2,6],['kladivo',.18,1,1],['krumpac',.07,1,1],['lopata',.09,1,1],['prach',.10,3,6]],
+  skrinky:[['latka',.36,1,2],['voda',.20,1,1],['obvaz',.20,1,1],['naboje',.14,3,6],['suchary',.18,1,1],['pistole',.045,1,1],['tenisky',.16,1,1],['bunda',.12,1,1],['cokolada',.10,1,1],['krosna',.05,1,1],['plan',.04,1,1],['prirucka',.03,1,1]],
+  // venku mezi domy (mesto/ulice.js): spíš materiál než jídlo, zbraň skoro nikdy
+  vrak:[['soucastky',.34,1,2],['latka',.16,1,1],['plechovka',.14,1,2],['baterie',.07,1,1],['provaz',.08,1,1],['pacidlo',.03,1,1],['sada',.03,1,1],['lekarnicka',.02,1,1],['voda',.05,1,1]],autobus:[['latka',.40,1,2],['cokolada',.14,1,1],['voda',.16,1,1],['suchary',.14,1,1],['obvaz',.14,1,1],['bunda',.06,1,1],['lahev',.22,1,2],['lekarnicka',.05,1,1]],
+  nakladak:[['prkna',.34,1,3],['provaz',.24,1,2],['soucastky',.34,1,3],['hrebiky',.20,3,6],['sada',.07,1,1],['pacidlo',.06,1,1],['lih',.10,1,1],['naboje',.05,3,5]],sanitka:[['obvaz',.60,1,2],['prasky',.30,1,1],['antibiotika',.24,1,1],['lih',.24,1,1],['cistici',.12,1,1],['lekarnicka',.14,1,1]],
+  kiosek:[['cokolada',.30,1,2],['suchary',.26,1,1],['voda',.26,1,1],['baterie',.14,1,1],['plechovka',.30,1,3],['lahev',.30,1,2],['caj',.14,1,1]],kontejner:[['plechovka',.42,1,3],['lahev',.34,1,2],['latka',.20,1,1],['prkna',.10,1,1],['hrebiky',.08,2,4],['tenisky',.02,1,1]],
+  sudy:[['lih',.10,1,1],['soucastky',.18,1,1],['plechovka',.16,1,2],['provaz',.10,1,1]],palety:[['prkna',.62,1,3],['hrebiky',.38,2,6],['provaz',.06,1,1]],hromada:[['prkna',.40,1,2],['latka',.32,1,2],['hrebiky',.22,2,5],['budik',.03,1,1]],
+  kufry:[['latka',.56,1,2],['obvaz',.12,1,1],['prasky',.10,1,1],['cokolada',.10,1,1],['bunda',.07,1,1],['tenisky',.06,1,1],['plan',.05,1,1],['budik',.06,1,1]],stan:[['konzerva',.40,1,1],['spacak',.18,1,1],['voda',.34,1,1],['svetlice',.22,1,1],['caj',.22,1,1],['dalekohled',.08,1,1],['naboje',.16,3,6],['plan',.14,1,1]],
+  stit:[['sekera',1,1,1]],lekarnicka:[['obvaz',.80,1,2],['antibiotika',.34,1,1],['lih',.30,1,1],['lekarnicka',.38,1,1],['prasky',.34,1,1],['cistici',.18,1,1]],batoh:[]};
+export const VENKU=['vrak','autobus','nakladak','sanitka','kiosek','kontejner','sudy','palety','hromada','kufry','stan'];   // odtud smůla na zbraň nevede
+// peníze v domácnostech a co navíc nese vyšší úroveň hráče (hra/uroven.js, stupen)
+const RUBLY={supliky:.34,skrin:.18,pult:.42,skrinky:.24,kufry:.30,vrak:.10,kiosek:.30,sklad:.08},LEPSI=[['naboje',10],['patrony',6],['prach',6],['ocel',4],['cement',8],['soucastky',4],['lekarnicka',1],['antibiotika',1],['filtr',1],['sada',1],['sipy',8],['vesta',1],['maska',1],['krosna',1]];
+export const DOBA={stit:.5,lekarnicka:.8,batoh:.6,supliky:.9,autobus:1.8,nakladak:1.8,hromada:1.6};              // jak dlouho se hledá [s], jinak 1,2
 export const SMULA=9;                                                      // po tolika skrýších bez zbraně se nějaká najde
-const DALSI_ZBRAN=b=>b.zbrane.includes('pistole')?b.zbrane.includes('brokovnice')?null:'brokovnice':b.zbrane.includes('nuz')||b.zbrane.includes('sekera')?'pistole':'nuz';
+const DALSI_ZBRAN=b=>b.zbrane.includes('pistole')?b.zbrane.includes('brokovnice')?null:'brokovnice':b.zbrane.some(z=>!ZBRANE[z].zasobnik)?'pistole':'nuz';
+const maUz=(b,j)=>b.zbrane.includes(j)||VECI[j].max===1&&(kolik(b,j)>0||nosi(b,j));                    // druhý kus by nebyl k ničemu
 export function obsahSkryse(b,id,druh){ // co ve skrýši leží; poprvé se vylosuje, zbytek si pamatuje
-  if(b.prohledane[id])return b.prohledane[id];const R=nahodne(semeno(b.seme,id,druh));for(let i=0;i<4;i++)R();const o=[];
-  for(const [j,p,a,z] of (b.preziti?SKRYS_P:SKRYS)[druh]||[])if(R()<p&&o.length<3){const n=a+floor(R()*(z-a+1));if(VECI[j].druh==='zbran'&&b.zbrane.includes(j))continue;o.push([j,n])}
-  const zbr=o.find(q=>VECI[q[0]].druh==='zbran');b.hledano++;b.smula=zbr?0:b.smula+1;const D=DALSI_ZBRAN(b);if(b.smula>=SMULA&&D&&druh!=='kuchyn'&&druh!=='lekarna'&&druh!=='lekarnicka'){o.push([D,1]);b.smula=0}
+  if(b.prohledane[id])return b.prohledane[id];const R=nahodne(b.kolo?semeno(b.seme,id,druh,b.kolo):semeno(b.seme,id,druh));for(let i=0;i<4;i++)R();const o=[];
+  for(const [j,p,a,z] of (b.preziti?SKRYS_P:SKRYS)[druh]||[])if(R()<p&&o.length<(b.preziti?4:3)){const n=a+floor(R()*(z-a+1));if(maUz(b,j))continue;o.push([j,n])}
+  if(b.preziti&&o.length<4){if(druh in RUBLY&&R()<RUBLY[druh])o.push(['rubly',3+floor(R()*(9+3*(b.stupen||0)))]);if(b.stupen&&R()<.05*b.stupen){const l=LEPSI.filter(q=>!maUz(b,q[0])),q=l[floor(R()*l.length)];if(!o.some(w=>w[0]===q[0]))o.push([...q])}}
+  const zbr=o.find(q=>VECI[q[0]].druh==='zbran');b.hledano++;const ven=VENKU.includes(druh);if(!ven)b.smula=zbr?0:b.smula+1;const D=DALSI_ZBRAN(b);if(!ven&&b.smula>=SMULA&&D&&druh!=='kuchyn'&&druh!=='lekarna'&&druh!=='lekarnicka'){o.push([D,1]);b.smula=0}
   // střelná zbraň bez nábojů by nebyla k ničemu
   for(const z of ['pistole','brokovnice'])if(o.some(q=>q[0]===z)&&!o.some(q=>q[0]===ZBRANE[z].naboj))o.push([ZBRANE[z].naboj,z==='pistole'?8:4]);
   return b.prohledane[id]=o}
@@ -93,7 +158,9 @@ export const TYPY={
   chodec:{postava:'mrtvak',mrtvak:true,hp:90,dmg:13,rychlost:1.55,chuze:.55,dosah:1.25,pauza:1.25,cas:1.0,sluch:1.2,zrak:.62,polomer:.27,vyska:1.8,nohy:70,korist:[['latka',.30,1],['hrebiky',.10,3],['naboje',.08,3],['suchary',.06,1]]},
   // žádný nemrtvý není rychlejší než běžící hráč v domě (4,6 m/s)
   bezec:{postava:'mrtvacka',mrtvak:true,hp:64,dmg:10,rychlost:3.55,chuze:.8,dosah:1.2,pauza:.95,cas:.75,sluch:1.3,zrak:.8,polomer:.25,vyska:1.7,nohy:45,korist:[['latka',.35,1],['obvaz',.10,1]]},
-  obr:{postava:'clovek',mrtvak:true,velikost:1.13,hp:330,dmg:30,rychlost:1.35,chuze:.5,dosah:1.5,pauza:1.7,cas:1.25,sluch:1.1,zrak:.6,polomer:.32,vyska:2.05,nohy:1e9,prilba:.6,korist:[['antibiotika',.5,1],['naboje',.6,8],['jod',.5,1],['lekarnicka',.25,1]]}};
+  // křikloun: slabý, ale jeho řev svolá další. Umlčet, než dokřičí
+  krikloun:{postava:'mrtvacka',mrtvak:true,krik:true,hp:58,dmg:8,rychlost:1.25,chuze:.6,dosah:1.2,pauza:1.4,cas:.9,sluch:1.5,zrak:1.05,polomer:.25,vyska:1.7,nohy:45,korist:[['latka',.5,2],['antibiotika',.25,1],['lih',.3,1],['cokolada',.2,1]]},
+  obr:{postava:'clovek',mrtvak:true,velikost:1.13,hp:330,dmg:30,rychlost:1.35,chuze:.5,dosah:1.5,pauza:1.7,cas:1.25,sluch:1.1,zrak:.6,polomer:.32,vyska:2.05,nohy:1e9,prilba:.6,korist:[['antibiotika',.5,1],['naboje',.6,8],['jod',.5,1],['lekarnicka',.25,1],['vesta',.22,1],['maska',.22,1],['filtr',.4,1]]}};
 export const HLUK={beh:14,chuze:6.5,drep:2.6,leh:1.2,dvere:7,hledani:3.5,kamen:17};
 // Jak rychle si protivník všímá hráče [1/s]; 0 = nevidí ho. uhel = odchylka od směru jeho pohledu
 export function zrak(T,{d,uhel,telo=0,sviti=false,svetlo=1,trava=false,rychlost=0}){

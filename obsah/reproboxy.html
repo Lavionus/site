@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔊 Reproboxy na míru</title>
+<meta name="description" content="Návrh reprobedny z Thiele–Smallových parametrů: uzavřená, bassreflex, pasivní zářič i pásmová propust, křivky, místnost, výkresy, přířezy a výhybka z měření.">
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../meze.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<script src="lib/three.r128.min.js" defer></script>
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="gen3d/zaklad.js" defer></script>
+<script src="drevene_prevody/vykres.js" defer></script>
+<script src="reproboxy/jadro.js" defer></script>
+<script src="reproboxy/bedna.js" defer></script>
+<script src="reproboxy/priklady.js" defer></script>
+<script src="reproboxy/prostor.js" defer></script>
+<script src="reproboxy/mereni.js" defer></script>
+<script src="reproboxy/navrhar.js" defer></script>
+<script src="reproboxy/poslech.js" defer></script>
+<script src="reproboxy/stavba.js" defer></script>
+<script src="reproboxy/grafy.js" defer></script>
+<script src="reproboxy/nahled.js" defer></script>
+<script src="reproboxy/vykres.js" defer></script>
+<script src="reproboxy/ui_dalsi.js" defer></script>
+<script src="reproboxy/ui.js" defer></script>
+<style>
+:root{--n0:#338ced;--n1:#e76624;--n2:#00a888;--n3:#d28e05;--n4:#e24d8b;--n5:#0aac23}
+:root[data-theme="light"]{--n0:#257de0;--n1:#f47230;--n2:#00b894;--n3:#f2a600;--n4:#ee7fac;--n5:#008a17}
+*{box-sizing:border-box}
+body{background:var(--bg-deep);color:var(--text);font-family:var(--font);margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none !important}
+h2,h3,p{margin:0}
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible,.zalozky button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.nebezpeci{color:var(--danger)}
+@media (max-width:1080px){.lista .txt{display:none}}
+@media (max-width:700px){.lista .skup-nazev{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:250px;max-width:calc(100vw - 12px);max-height:calc(100vh - 70px);overflow-y:auto}
+.nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px;white-space:normal}
+.nabidka .tl:hover:not(:disabled){background:var(--bg-hover)}
+.nabidka .tl small{color:var(--text-muted);display:block}
+.nabidka kbd{margin-left:auto;font-size:.7rem;color:var(--text-faint);font-family:inherit;border:1px solid var(--border);border-radius:4px;padding:0 5px;white-space:nowrap}
+.nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0;width:100%}
+.nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
+
+.prac{flex:1;min-height:0;display:grid;grid-template-columns:318px minmax(0,1fr)}
+.panel{background:var(--bg-panel);border-right:1px solid var(--border);overflow:auto;min-height:0;padding:4px 12px 40px}
+.hlavni{min-width:0;min-height:0;display:flex;flex-direction:column}
+.navrhy{display:flex;gap:6px;padding:7px 12px;background:var(--bg-panel);border-bottom:1px solid var(--border);overflow-x:auto;flex:none;scrollbar-width:thin;align-items:center}
+.navrh{display:flex;align-items:center;border:1px solid var(--border);border-radius:16px;background:var(--bg-control);flex:none;overflow:hidden}
+.navrh button{background:none;border:0;color:var(--text);font:inherit;font-size:.84rem;cursor:pointer;padding:4px 6px}
+.navrh .jm{display:flex;align-items:center;gap:6px;padding-left:5px;white-space:nowrap}
+.navrh .c{width:20px;height:20px;border-radius:50%;border:3px solid var(--b);font-size:.7rem;font-weight:700;display:grid;place-items:center;background:var(--bg-panel)}
+.navrh.akt{border-color:var(--accent);background:var(--accent-soft)}.navrh.akt .jm{font-weight:600}
+.navrh.skryty .jm{opacity:.5;text-decoration:line-through}
+.navrh .oko{padding-right:9px;font-size:.78rem}
+.navrh button:hover{background:var(--bg-hover)}
+.kpi{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;flex:none}
+.kpi div{flex:1 1 auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:7px;padding:5px 9px;min-width:0}
+.kpi b{display:block;font-size:1.06rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:.71rem;color:var(--text-muted);display:block;line-height:1.25}
+.kpi .spatne b{color:var(--warn)}
+.zalozky{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:6px 12px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+.zalozky button{background:none;border:0;border-bottom:2px solid transparent;color:var(--text-muted);padding:7px 10px;cursor:pointer;font-size:.87rem;font-family:inherit;white-space:nowrap}
+.zalozky button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.odz{display:inline-block;min-width:17px;padding:0 5px;border-radius:9px;font-size:.7rem;font-weight:700;text-align:center;background:var(--warn);color:var(--bg-panel);margin-left:3px}
+.odz.chyba{background:var(--danger)}
+.stranka{flex:1;min-height:0;overflow:auto;padding:10px 12px 46px}
+
+details.sk{border-bottom:1px solid var(--border)}
+details.sk>summary{cursor:pointer;font-size:.88rem;font-weight:600;padding:9px 2px}
+details.sk>.vn{padding:0 1px 12px}
+label{display:block;font-size:.76rem;color:var(--text-muted);margin:7px 0 2px}
+input,select,textarea{width:100%;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:5px 7px;font-size:.86rem;font-family:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=checkbox]{width:auto;accent-color:var(--accent);flex:none;margin:2px 0 0}
+input[type=range]{padding:0;accent-color:var(--accent);background:none;border:0;height:24px}
+label.chk{display:flex;gap:7px;color:var(--text);font-size:.84rem;margin:9px 0 3px;cursor:pointer;line-height:1.35}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px;align-items:end}
+.tah{display:grid;grid-template-columns:1fr 84px;gap:8px;align-items:center}
+.tlacitka{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pozn{font-size:.76rem;color:var(--text-muted);line-height:1.45;margin-top:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border-strong);border-radius:7px;overflow:hidden}
+.seg button{background:var(--bg-control);border:0;color:var(--text);padding:7px 4px;font:inherit;font-size:.85rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff);font-weight:600}
+
+.grafy{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:10px}
+.graf{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:7px 8px 4px;min-width:0}
+.graf.velky{grid-column:1/-1}
+.graf .hl{display:flex;align-items:baseline;gap:6px;font-size:.85rem;margin-bottom:2px}
+.graf .hl b{font-weight:600}.graf .hl span{color:var(--text-muted);font-size:.76rem;flex:1}
+.graf .hl button{background:none;border:0;color:var(--text-muted);cursor:pointer;font-size:.95rem;padding:2px 5px;border-radius:5px}
+.graf .hl button:hover{background:var(--bg-hover);color:var(--text)}
+.veta{font-size:.82rem;line-height:1.4;padding:3px 4px 5px;color:var(--text)}
+.veta::before{content:'👂 '}
+.graf .pl{height:200px;touch-action:pan-y;cursor:crosshair}
+.graf.velky .pl{height:min(56vh,430px)}
+.pl svg{display:block}
+.mrizka line{stroke:var(--border);stroke-width:1;opacity:.45}.mrizka line.hl{opacity:1}
+.popis{fill:var(--text-muted);font-size:10.5px}
+.mez{stroke:var(--danger);stroke-width:1.2;stroke-dasharray:5 4}.mez-popis{fill:var(--text-muted);font-size:10.5px}
+.bod{stroke:var(--bg-panel);stroke-width:1.5}
+.cislo circle{fill:var(--bg-panel);stroke-width:2}.cislo text{fill:var(--text);font-size:10px;font-weight:700}
+.kriz line{stroke:var(--text-muted);stroke-width:1}.kriz circle{stroke:var(--bg-panel);stroke-width:1.5}
+.bublina{position:fixed;z-index:70;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:7px;box-shadow:var(--shadow);padding:6px 9px;font-size:.8rem;pointer-events:none;font-variant-numeric:tabular-nums;max-width:260px}
+.bublina i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.bublina div{display:flex;align-items:center;gap:2px}.bublina div b{margin-left:auto;padding-left:12px}
+h3.nad{font-size:.92rem;margin:16px 0 6px}
+h3.nad:first-child{margin-top:2px}
+.tab-obal{overflow-x:auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.83rem;font-variant-numeric:tabular-nums}
+td,th{padding:5px 9px;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+td.c,td:not(:first-child):not(:last-child){white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child,th:first-child,.vl{text-align:left}
+th{color:var(--text-muted);font-weight:600;font-size:.77rem}
+
+.bedna{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:12px;align-items:start}
+.scena{position:relative;height:min(64vh,560px);min-height:300px;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.scena canvas{position:absolute;inset:0;width:100% !important;height:100% !important;cursor:grab}
+.ovl,.rozm{z-index:2}
+.ovl{position:absolute;left:8px;bottom:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.ovl>*{pointer-events:auto}
+.ovl label{margin:0;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bg-panel) 88%,transparent);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
+.ovl input[type=range]{width:110px}
+.rozm{position:absolute;left:8px;top:8px;background:color-mix(in srgb,var(--bg-panel) 88%,transparent);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:.84rem;font-weight:600}
+.listy{display:grid;gap:14px}
+.list{background:#fff;border:1px solid var(--border);border-radius:4px;overflow:auto;box-shadow:var(--shadow)}
+.list svg{display:block;width:100%;height:auto;min-width:560px}
+#schema svg{min-width:0}
+.nalez{display:flex;gap:9px;font-size:.87rem;line-height:1.45;padding:8px 11px;border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:6px;margin-bottom:6px;background:var(--bg-panel)}
+.nalez.pozor{border-left-color:var(--warn)}.nalez.chyba{border-left-color:var(--danger)}.nalez.ok{border-left-color:var(--ok)}
+.nalez small{display:block;color:var(--text-muted);font-size:.82rem}
+ol.postup{margin:4px 0 0;padding-left:24px;line-height:1.55;font-size:.9rem}ol.postup li{margin-bottom:7px}
+.dva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+
+dialog.okno{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:0;width:min(760px,calc(100vw - 16px));max-height:calc(100dvh - 24px);box-shadow:var(--shadow)}
+dialog.okno[open]{display:flex;flex-direction:column}
+dialog.okno::backdrop{background:rgba(0,0,0,.5)}
+.okno .hlava{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.okno .hlava h2{font-size:1.02rem;flex:1}
+.okno .telo{padding:12px 14px 18px;overflow:auto;font-size:.88rem;line-height:1.55}
+.okno .telo p{margin:0 0 9px}.okno .telo ul{margin:0 0 10px;padding-left:20px}.okno .telo h3{font-size:.92rem;margin:14px 0 4px}
+.okno .pata{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--border)}
+.okno a{color:var(--accent)}
+.okno .m4{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 10px;align-items:end}
+.radek{display:flex;gap:6px;align-items:center;border:1px solid var(--border);border-radius:7px;padding:5px 8px;margin-bottom:5px}
+.radek .jm{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.radek .jm small{color:var(--text-muted);display:block}
+#tisk{display:none}
+.komp{width:92px !important;text-align:right;padding:3px 5px;font-variant-numeric:tabular-nums}
+td.pravy{white-space:nowrap}
+.soubory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;margin:8px 0}
+.soubory .tl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;white-space:normal;text-align:left;padding:7px 10px}
+.soubory .tl small{color:var(--text-muted)}
+.mist{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.5fr);gap:12px;align-items:start}
+#plan{background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:8px}
+#plan svg{display:block;width:100%;height:auto;max-height:52vh;touch-action:none}
+#plan .zed{fill:var(--bg-deep);stroke:var(--text-muted);stroke-width:3}
+#plan .prvek{cursor:grab;outline:none}#plan .prvek:focus-visible .obal{stroke:var(--accent);stroke-width:3}
+#plan .obal{fill:var(--bg-elevated);stroke:var(--border-strong);stroke-width:1.5}
+#plan text{font-size:12px;fill:var(--text);pointer-events:none}
+.kroky{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kroky li{display:flex;gap:10px;align-items:flex-start;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.88rem;line-height:1.5}
+.kroky label{margin:0;font-size:inherit;color:inherit;display:flex;gap:8px;flex:1;cursor:pointer;line-height:1.5}
+.kroky img{width:138px;height:105px;object-fit:contain;flex:none}
+.kroky li.hotovo{opacity:.62}.kroky li.hotovo .tx{text-decoration:line-through}
+.cena{width:84px !important;text-align:right;padding:3px 5px}
+.vysl{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:7px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vysl>div{flex:1 1 240px;min-width:0}.vysl small{color:var(--text-muted);display:block;line-height:1.45}
+progress{width:100%;accent-color:var(--accent)}
+.volby{display:flex;flex-wrap:wrap;gap:2px 14px}
+#tisk .dok{font:11pt/1.45 sans-serif;color:#000}#tisk .dok h1{font-size:16pt;margin:0 0 2mm}#tisk .dok h2{font-size:12.5pt;margin:5mm 0 2mm}
+#tisk .dok table{font-size:9.5pt}#tisk .dok td,#tisk .dok th{border-bottom:1px solid #999;color:#000;padding:1mm 2mm}
+#tisk .dok ol{padding-left:6mm;margin:0}#tisk .dok li{break-inside:avoid;margin:0 0 3mm;display:flex;gap:4mm}#tisk .dok img{width:34mm;height:24mm;object-fit:contain;margin-left:auto}
+
+@media (max-width:900px){
+  body{height:auto;min-height:100dvh;overflow:auto;display:block}
+  .lista{position:sticky;top:0;z-index:30}
+  .prac{display:flex;flex-direction:column}
+  .hlavni{order:0}.panel{order:1;border-right:0;border-top:1px solid var(--border);overflow:visible}
+  .stranka{overflow:visible;padding-bottom:16px}
+  .bedna,.mist{grid-template-columns:minmax(0,1fr)}
+  .scena{height:56vh}
+  .lista .tl{padding:7px 9px}
+}
+@media (max-width:480px){.kroky li{flex-direction:column}.kroky img{align-self:center}}
+@media print{
+  :root{color-scheme:light !important}
+  html,body{background:#fff !important;height:auto !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:visible !important;display:block}
+  html::before,html::after,body::before,body::after{display:none !important}
+  body>*:not(#tisk){display:none !important}
+  #tisk{display:block}
+  #tisk svg{display:block;width:100%;height:209mm;break-after:page;break-inside:avoid}
+  #tisk svg:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<header class="lista zalomit" id="lista">
+  <div class="skup skup-projekt"><h1>🔊 Reproboxy na míru</h1></div>
+  <div class="skup" role="group" aria-label="Projekt"><span class="skup-nazev" aria-hidden="true">Projekt</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabProjekt" title="Uložit, otevřít, sdílet">📁<span class="txt"> Projekt</span> ▾</button>
+    <button class="tl" data-nabidka="nabPriklady" title="Hotové sestavy na vyzkoušení">📚<span class="txt"> Příklady</span> ▾</button>
+    <button class="tl" data-prikaz="zpet" id="tlZpet" title="Zpět (Ctrl+Z)" aria-label="Zpět">↶</button>
+    <button class="tl" data-prikaz="znovu" id="tlZnovu" title="Znovu (Ctrl+Y)" aria-label="Znovu">↷</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Návrh"><span class="skup-nazev" aria-hidden="true">Návrh</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabNavrh" title="Přidat, zkopírovat nebo smazat návrh">🧰<span class="txt"> Návrh</span> ▾</button>
+    <button class="tl" data-nabidka="nabMenic" title="Parametry reproduktoru">🔈<span class="txt"> Reproduktor</span> ▾</button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Výstup"><span class="skup-nazev" aria-hidden="true">Výstup</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabVystup" title="Výkresy, šablony, tabulky, křivky">⬇<span class="txt"> Export</span> ▾</button>
+    <button class="tl" data-prikaz="tisk" title="Vytisknout výkresy (Ctrl+P)">🖨️<span class="txt"> Tisk</span></button>
+  </div></div>
+  <span class="vpravo"><button class="tl" data-prikaz="napoveda" title="Nápověda (F1)" aria-label="Nápověda">❓</button></span>
+</header>
+
+<div id="nabProjekt" class="nabidka" hidden>
+  <button class="tl" data-prikaz="ulozit">💾 Uložit mezi moje projekty <kbd>Ctrl+S</kbd></button>
+  <button class="tl" data-prikaz="moje">🗂 Moje projekty…</button>
+  <button class="tl" data-prikaz="novy">📄 Nový projekt</button>
+  <button class="tl" data-prikaz="prejmenovat">✎ Přejmenovat projekt…</button>
+  <hr>
+  <button class="tl" data-prikaz="json">⬇ Uložit do souboru (JSON)</button>
+  <button class="tl" data-prikaz="otevrit">📂 Otevřít soubor…</button>
+  <button class="tl" data-prikaz="odkaz">🔗 Zkopírovat odkaz na návrh</button>
+</div>
+<div id="nabPriklady" class="nabidka" hidden></div>
+<div id="nabNavrh" class="nabidka" hidden>
+  <button class="tl" data-prikaz="najdi">🔎 Najít návrh podle zadání…</button>
+  <button class="tl" data-prikaz="nKopie">⧉ Zkopírovat tento návrh</button>
+  <button class="tl" data-prikaz="nDruhy">⇄ Přidat stejný reproduktor v jiné bedně</button>
+  <button class="tl" data-prikaz="nJmeno">✎ Přejmenovat návrh…</button>
+  <hr>
+  <button class="tl nebezpeci" data-prikaz="nSmazat">🗑 Smazat tento návrh</button>
+</div>
+<div id="nabMenic" class="nabidka" hidden>
+  <button class="tl" data-prikaz="mUpravit">✎ Upravit parametry…</button>
+  <button class="tl" data-prikaz="mNovy">➕ Zadat nový reproduktor…</button>
+  <button class="tl" data-prikaz="mMereni">📏 Určit parametry měřením…</button>
+  <hr>
+  <button class="tl nebezpeci" data-prikaz="mSmazat">🗑 Smazat vlastní reproduktor</button>
+</div>
+<div id="nabVystup" class="nabidka" hidden>
+  <div class="titulek">Dílna</div>
+  <button class="tl" data-prikaz="pdf">📄 Výkresy (PDF, A3)</button>
+  <button class="tl" data-prikaz="pdfA4">📄 Výkresy (PDF, A4)</button>
+  <button class="tl" data-prikaz="sablony">🎯 Šablony otvorů 1 : 1 (PDF)</button>
+  <button class="tl" data-prikaz="svg">🖼 Výkres sestavy (SVG)</button>
+  <button class="tl" data-prikaz="dxf">📐 Díly s otvory (DXF)</button>
+  <button class="tl" data-prikaz="csvDily">📋 Seznam přířezů (CSV)</button>
+  <button class="tl" data-prikaz="reznyPlan">📏 Předat do Řezného plánu</button>
+  <button class="tl" data-prikaz="csvMaterial">🧾 Seznam materiálu (CSV)</button>
+  <button class="tl" data-prikaz="tiskPostup">🖨️ Vytisknout materiál a postup</button>
+  <div class="titulek">Křivky</div>
+  <button class="tl" data-prikaz="csvKrivky">📈 Křivky všech návrhů (CSV)</button>
+  <button class="tl" data-prikaz="frd">📈 Hladina a fáze (FRD)</button>
+  <button class="tl" data-prikaz="zma">📈 Impedance a fáze (ZMA)</button>
+  <button class="tl" data-prikaz="png">🖼 Grafy jako obrázek (PNG)</button>
+</div>
+<input type="file" id="soubor" accept=".json,application/json" hidden aria-label="Soubor projektu">
+<input type="file" id="souborMer" accept=".frd,.zma,.txt,.csv,.dat" hidden aria-label="Soubor s měřením">
+
+<div class="prac">
+<aside class="panel" id="panel">
+  <details class="sk" open><summary>1. Reproduktor</summary><div class="vn">
+    <label for="menic">Reproduktor</label><select id="menic" data-c="menic"></select>
+    <div class="m2"><div><label for="pocet">Počet v bedně</label><select id="pocet" data-c="pocet" data-typ="cislo"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+      <div data-kdyz="pocet!=1|iso=true"><label for="zapojeni">Zapojení</label><select id="zapojeni" data-c="zapojeni"><option value="p">paralelně</option><option value="s">sériově</option><option value="sp">sériově-paralelně</option></select></div></div>
+    <label class="chk"><input type="checkbox" data-c="iso" id="iso"> Každý zdvojit čelem k sobě (isobaricky)</label>
+    <p class="pozn" data-kdyz="iso=true">Stačí poloviční bedna, stejná hlasitost ale spotřebuje dvojnásobný příkon.</p>
+    <p class="pozn" id="zapojInfo"></p>
+    <p class="pozn" id="menicInfo"></p>
+    <div class="tlacitka"><button class="tl" data-prikaz="mUpravit">✎ Upravit parametry</button><button class="tl" data-prikaz="mNovy">➕ Nový</button></div>
+  </div></details>
+  <details class="sk" open><summary>2. Typ bedny a naladění</summary><div class="vn">
+    <div class="seg" role="group" aria-label="Typ bedny"><button data-typ-bedny="uzavrena">Uzavřená</button><button data-typ-bedny="reflex">Bassreflex</button><button data-typ-bedny="pasivni">Pasivní zářič</button><button data-typ-bedny="pasmova">Pásmová propust</button></div>
+    <p class="pozn" id="typInfo"></p>
+    <label for="vb" id="vbPopis">Čistý objem (l)</label><div class="tah"><input type="range" min="0" max="1000" data-tah="vb" aria-label="Čistý objem"><input type="number" id="vb" data-c="vb" min="0.3" max="1000" step="0.1"></div>
+    <div data-kdyz="typ=uzavrena">
+      <label for="qtcCil">Cílové Qtc</label><div class="tah"><input type="number" id="qtcCil" data-c="qtcCil" min="0.4" max="1.5" step="0.01"><button class="tl" data-prikaz="zQtc" title="Spočítat objem pro toto Qtc">→ objem</button></div>
+      <p class="pozn">0,71 = nejrovnější bas. Nižší hodnota zní sušeji, vyšší zdůrazní horní bas.</p>
+    </div>
+    <div data-kdyz="typ=pasmova"><label for="vp">Laděná komora vpředu (l)</label><input type="number" id="vp" data-c="vp" min="0.3" max="1000" step="0.1"></div>
+    <div data-kdyz="typ=uzavrena|typ=pasmova"><label for="qmc">Tlumení v bedně Qmc</label><input type="number" id="qmc" data-c="qmc" min="1.5" max="20" step="0.1"></div>
+    <div data-kdyz="typ!=uzavrena">
+      <label for="fb">Ladění fb (Hz)</label><div class="tah"><input type="range" min="0" max="1000" data-tah="fb" aria-label="Ladění"><input type="number" id="fb" data-c="fb" min="8" max="250" step="0.1"></div>
+      <div class="tlacitka" data-kdyz="typ!=pasmova"><button class="tl hlavni-tl" data-prikaz="ploche" title="Objem i ladění s nejrovnější charakteristikou (QB3, B4, C4)">✨ Nejrovnější</button><button class="tl" data-prikaz="fbProObjem" title="Nejhlubší bas pro tento objem s převýšením do 0,5 dB">⇣ Naladit tento objem</button></div>
+      <div data-kdyz="typ=pasmova"><div class="m2"><div><label for="pasS">Tvar pásma</label><select id="pasS" data-c="pasS" data-typ="cislo"><option value="0.7">rovné</option><option value="0.6">širší, zvlnění 0,35 dB</option><option value="0.5">nejširší, zvlnění 1,25 dB</option></select></div><div><label for="pasQ">Posun nahoru Qbp</label><input type="number" id="pasQ" data-c="pasQ" min="0.3" max="2" step="0.05"></div></div>
+        <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="ploche" title="Spočítat obě komory, ladění a nátrubek">✨ Navrhnout komory</button></div><p class="pozn">Vyšší Qbp = menší a hlasitější bedna, která nehraje tak hluboko.</p></div>
+      <label for="ql">Ztráty netěsností QL</label><input type="number" id="ql" data-c="ql" min="2" max="50" step="0.5">
+      <p class="pozn">Obvykle 7. Velké bedny mívají víc ztrát (méně), malé méně (víc).</p>
+    </div>
+    <label for="vypln">Výplň</label><select id="vypln" data-c="vypln"><option value="zadna">bez výplně</option><option value="lehka">stěny obložené rounem (objem +10 %)</option><option value="plna">celá vyplněná vatou (objem +25 %)</option></select>
+  </div></details>
+  <details class="sk" data-kdyz="typ=pasivni" open><summary>3. Pasivní zářič</summary><div class="vn">
+    <label for="pzV">Zářič</label><select id="pzV" data-c="pz.vzor"></select>
+    <div class="m2"><div><label for="pzN">Počet</label><select id="pzN" data-c="pz.n" data-typ="cislo"><option>1</option><option>2</option><option>3</option><option>4</option></select></div><div><label for="pzK">Umístění</label><select id="pzK" data-c="pz.kde"><option value="celo">na čele</option><option value="zada">na zádech</option><option value="obe">půl vpředu, půl vzadu</option></select></div></div>
+    <p class="pozn" id="zaricInfo"></p>
+    <details><summary class="pozn">Parametry zářiče</summary><div class="m3"><div><label for="pzSd">Plocha Sd (cm²)</label><input type="number" id="pzSd" data-c="pz.sd" min="5" max="3000" step="any"></div><div><label for="pzFs">fs (Hz)</label><input type="number" id="pzFs" data-c="pz.fs" min="5" max="200" step="any"></div><div><label for="pzQ">Qms</label><input type="number" id="pzQ" data-c="pz.qms" min="0.5" max="40" step="any"></div>
+      <div><label for="pzVas">Vas (l)</label><input type="number" id="pzVas" data-c="pz.vas" min="0.1" max="2000" step="any"></div><div><label for="pzX">Xmax (mm)</label><input type="number" id="pzX" data-c="pz.xmax" min="0.5" max="80" step="any"></div><div><label for="pzD">⌀ koše (mm)</label><input type="number" id="pzD" data-c="pz.vnejsi" min="30" max="600" step="any"></div><div><label for="pzVy">⌀ výřezu (mm)</label><input type="number" id="pzVy" data-c="pz.vyrez" min="25" max="580" step="any"></div><div><label for="pzH">Hloubka (mm)</label><input type="number" id="pzH" data-c="pz.hloubka" min="5" max="300" step="any"></div></div>
+      <p class="pozn">Hodnoty bez závaží podle datového listu zářiče.</p></details>
+  </div></details>
+  <details class="sk" data-kdyz="typ=reflex|typ=pasmova" open><summary>3. Nátrubek</summary><div class="vn">
+    <label for="pDruh">Provedení</label><select id="pDruh" data-c="port.druh"><option value="trubka">kruhová trubka</option><option value="sterbina">štěrbina u dna přes celou šířku</option></select>
+    <div data-kdyz="port.druh=trubka"><div class="m3"><div><label for="pD">⌀ uvnitř (mm)</label><input type="number" id="pD" data-c="port.d" min="15" max="300" step="0.5"></div><div><label for="pSt">Stěna (mm)</label><input type="number" id="pSt" data-c="port.stena" min="0.5" max="15" step="0.1"></div><div><label for="pN">Počet</label><select id="pN" data-c="port.n" data-typ="cislo"><option>1</option><option>2</option><option>3</option></select></div></div>
+      <label for="pKde">Umístění</label><select id="pKde" data-c="port.kde"><option value="celo">na čele</option><option value="zada">na zádech</option></select>
+      <label for="pKonec">Konce nátrubku</label><select id="pKonec" data-c="port.konec"><option value="priruba">jeden v čele, druhý volný</option><option value="dve">oba s přírubou nebo trychtýřem</option><option value="volny">oba volné</option></select></div>
+    <div data-kdyz="port.druh=sterbina"><label for="pH">Výška štěrbiny (mm)</label><input type="number" id="pH" data-c="port.h" min="6" max="200" step="0.5"></div>
+    <label for="vMax">Nejvyšší rychlost vzduchu (m/s)</label><input type="number" id="vMax" data-c="vMax" min="3" max="40" step="0.5">
+    <p class="pozn" id="portInfo"></p>
+  </div></details>
+  <details class="sk"><summary>4. Buzení</summary><div class="vn">
+    <div class="m2"><div><label for="prikon">Příkon (W)</label><input type="number" id="prikon" data-c="prikon" min="0.1" max="5000" step="1"></div><div><label for="fmin">Hudba od (Hz)</label><input type="number" id="fmin" data-c="fmin" min="10" max="200" step="1"></div></div>
+    <div class="m2"><div><label for="hpRad">Subsonický filtr</label><select id="hpRad" data-c="hp.rad" data-typ="cislo"><option value="0">žádný</option><option value="1">6 dB/okt.</option><option value="2">12 dB/okt.</option><option value="3">18 dB/okt.</option><option value="4">24 dB/okt.</option></select></div><div data-kdyz="hp.rad!=0"><label for="hpF">Filtr na (Hz)</label><input type="number" id="hpF" data-c="hp.f" min="5" max="200" step="1"></div></div>
+    <div class="m2"><div><label for="rg">Odpor v sérii (Ω)</label><input type="number" id="rg" data-c="rg" min="0" max="20" step="0.05"></div><div><label for="leN">Cívka měniče</label><select id="leN" data-c="leN" data-typ="cislo"><option value="1">ideální indukčnost</option><option value="0.7">se ztrátami v pólech</option></select></div></div>
+    <p class="pozn">Odpor v sérii = kabel a cívka výhybky. Zvyšuje Qts, takže mění i naladění.</p>
+    <label for="prostor">Kde bedna stojí</label><select id="prostor" data-c="prostor"><option value="pul">u velké stěny (poloprostor)</option><option value="volne">volně v prostoru, s ohybem kolem bedny</option></select>
+    <p class="pozn" id="prostorInfo"></p>
+  </div></details>
+  <details class="sk" id="skEq"><summary>5. Úprava zvuku (ekvalizér)</summary><div class="vn">
+    <div data-kdyz="typ=uzavrena"><label class="chk"><input type="checkbox" data-c="lt.je"> Protáhnout bas uzavřené bedny (Linkwitzova úprava)</label>
+      <div class="m2" data-kdyz="lt.je=true"><div><label for="ltF">Nová rezonance (Hz)</label><input type="number" id="ltF" data-c="lt.fp" min="10" max="200" step="1"></div><div><label for="ltQ">Nové Qtc</label><input type="number" id="ltQ" data-c="lt.qp" min="0.4" max="1.5" step="0.01"></div></div></div>
+    <div data-eq="a"></div><div data-eq="b"></div><div data-eq="c"></div>
+    <div class="tlacitka"><button class="tl" data-prikaz="eqSchod" title="Zvednout basy o to, co ubere ohyb kolem bedny">⤴ Vyrovnat schod ohybu</button><button class="tl" data-prikaz="eqNic">✕ Vypnout úpravy</button></div>
+    <p class="pozn">Platí pro ekvalizér před zesilovačem. Zdvih stojí příkon i výchylku, grafy to už počítají.</p>
+  </div></details>
+  <details class="sk" open><summary>6. Bedna</summary><div class="vn">
+    <label for="bMat">Materiál</label><select id="bMat" data-c="bedna.mat"><option value="mdf">MDF</option><option value="preklizka">březová překližka</option><option value="dtd">dřevotříska</option><option value="sparovka">spárovka z masivu</option></select>
+    <div class="m3"><div><label for="bT">Korpus (mm)</label><input type="number" id="bT" data-c="bedna.tl" min="4" max="60" step="0.5"></div><div><label for="bTc">Čelo (mm)</label><input type="number" id="bTc" data-c="bedna.tlCelo" min="4" max="80" step="0.5"></div><div><label for="bTz">Záda (mm)</label><input type="number" id="bTz" data-c="bedna.tlZada" min="4" max="60" step="0.5"></div></div>
+    <label for="bRez">Rozměry</label><select id="bRez" data-c="bedna.rezim"><option value="pomer">podle poměru stran</option><option value="hloubka">zadám šířku a výšku, dopočítat hloubku</option><option value="vyska">zadám šířku a hloubku, dopočítat výšku</option><option value="sirka">zadám výšku a hloubku, dopočítat šířku</option><option value="vlastni">zadám všechny</option></select>
+    <div data-kdyz="bedna.rezim=pomer"><label for="bPom">Poměr vnitřních stran</label><select id="bPom" data-c="bedna.pomer"><option value="leach">0,6 : 1 : 1,6 – vyšší bedna</option><option value="kostka">0,8 : 1 : 1,25 – blíž krychli</option><option value="siroka">1,6 : 1 : 0,6 – na ležato</option><option value="vlastni">vlastní</option></select>
+      <div class="m3" data-kdyz="bedna.pomer=vlastni"><div><label for="bPw">Šířka</label><input type="number" id="bPw" data-c="bedna.pw" min="0.2" max="5" step="0.05"></div><div><label for="bPh">Výška</label><input type="number" id="bPh" data-c="bedna.ph" min="0.2" max="8" step="0.05"></div><div><label for="bPd">Hloubka</label><input type="number" id="bPd" data-c="bedna.pd" min="0.2" max="5" step="0.05"></div></div></div>
+    <div class="m3" data-kdyz="bedna.rezim!=pomer"><div data-kdyz="bedna.rezim!=sirka"><label for="bW">Šířka (mm)</label><input type="number" id="bW" data-c="bedna.sirka" min="70" max="1500" step="1"></div><div data-kdyz="bedna.rezim!=vyska"><label for="bH">Výška (mm)</label><input type="number" id="bH" data-c="bedna.vyska" min="70" max="2200" step="1"></div><div data-kdyz="bedna.rezim!=hloubka"><label for="bD">Hloubka (mm)</label><input type="number" id="bD" data-c="bedna.hloubka" min="60" max="1500" step="1"></div></div>
+    <div class="tlacitka" data-kdyz="bedna.rezim=vlastni"><button class="tl" data-prikaz="objemZBedny">↥ Převzít objem bedny do návrhu</button></div>
+    <label for="bSp">Spoj korpusu</label><select id="bSp" data-c="bedna.spoj"><option value="tupy">na tupo, boky přes celou výšku</option><option value="viko">na tupo, víko a dno přes celou šířku</option><option value="pokos">na pokos 45°</option></select>
+    <div class="m2"><div><label for="bCe">Čelo</label><select id="bCe" data-c="bedna.celo"><option value="na">nakládané</option><option value="v">vložené mezi stěny</option><option value="falc">v polodrážce</option></select></div><div><label for="bZa">Záda</label><select id="bZa" data-c="bedna.zada"><option value="na">nakládaná</option><option value="v">vložená mezi stěny</option><option value="falc">v polodrážce</option></select></div></div>
+    <div class="m2" data-kdyz="typ!=pasmova"><div><label for="bVy">Výztužné rámy</label><select id="bVy" data-c="bedna.vyztuhy" data-typ="cislo"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div><div><label for="bRam">Šířka rámu (mm)</label><input type="number" id="bRam" data-c="bedna.ram" min="15" max="200" step="1"></div></div>
+    <div class="m2"><div><label for="bSv">⌀ svorkovnice (mm)</label><input type="number" id="bSv" data-c="bedna.svorky" min="0" max="150" step="1"></div><div><label for="bOst">Ostatní uvnitř (l)</label><input type="number" id="bOst" data-c="bedna.ostatni" min="0" max="50" step="0.1"></div></div>
+    <div class="m2"><div><label for="bPos">Posun měničů (mm)</label><input type="number" id="bPos" data-c="bedna.posun" min="-600" max="600" step="1"></div><div><label for="ks">Počet beden</label><input type="number" id="ks" data-c="ks" min="1" max="20" step="1"></div></div>
+  </div></details>
+  <details class="sk" data-kdyz="typ!=pasmova"><summary>7. Vysokotónový reproduktor a výhybka</summary><div class="vn">
+    <label class="chk"><input type="checkbox" data-c="vyskac.je"> Vysokotónový reproduktor na čele</label>
+    <div data-kdyz="vyskac.je=true"><div class="m2"><div><label for="vD">⌀ příruby (mm)</label><input type="number" id="vD" data-c="vyskac.vnejsi" min="20" max="250" step="0.5"></div><div><label for="vV">⌀ výřezu (mm)</label><input type="number" id="vV" data-c="vyskac.vyrez" min="10" max="240" step="0.5"></div><div><label for="vH">Hloubka (mm)</label><input type="number" id="vH" data-c="vyskac.hloubka" min="5" max="200" step="1"></div><div><label for="vP">Posun do strany (mm)</label><input type="number" id="vP" data-c="vyskac.posun" min="-300" max="300" step="1"></div></div>
+    <label class="chk"><input type="checkbox" data-c="vyh.je"> Navrhnout výhybku</label>
+    <div data-kdyz="vyh.je=true"><label for="yT">Typ</label><select id="yT" data-c="vyh.typ"><option value="lr4">Linkwitz–Riley 4. řádu (24 dB/okt.)</option><option value="lr2">Linkwitz–Riley 2. řádu (12 dB/okt.)</option><option value="bw3">Butterworth 3. řádu (18 dB/okt.)</option><option value="bw2">Butterworth 2. řádu (12 dB/okt.)</option><option value="bw1">1. řád (6 dB/okt.)</option></select>
+      <div class="m3"><div><label for="yF">Dělicí kmitočet (Hz)</label><input type="number" id="yF" data-c="vyh.f" min="100" max="12000" step="10"></div><div><label for="yR">Odpor výškového (Ω)</label><input type="number" id="yR" data-c="vyh.rv" min="1" max="32" step="0.1"></div><div><label for="yU">Útlum výšek (dB)</label><input type="number" id="yU" data-c="vyh.utlum" min="0" max="20" step="0.5"></div></div>
+      <label class="chk"><input type="checkbox" data-c="vyh.zobel"> Zobelův článek u basového měniče</label>
+      <label class="chk"><input type="checkbox" data-c="vyh.rady"> Kondenzátory zaokrouhlit na řadu E12</label>
+      <label class="chk"><input type="checkbox" data-c="vyh.mereni"> Počítat z naměřených křivek</label>
+      <div data-kdyz="vyh.mereni=true"><label for="yD">Výškový blíž k posluchači o (mm)</label><input type="number" id="yD" data-c="vyh.dz" min="-300" max="300" step="1"></div></div></div>
+  </div></details>
+</aside>
+
+<main class="hlavni">
+  <div class="navrhy" id="navrhy" role="group" aria-label="Porovnávané návrhy"></div>
+  <div class="kpi" id="kpi"></div>
+  <div class="zalozky" role="tablist" id="zalozky">
+    <button role="tab" data-z="krivky">📈 Křivky</button><button role="tab" data-z="bedna">📦 Bedna</button><button role="tab" data-z="vykresy">📐 Výkresy a přířezy</button><button role="tab" data-z="vyhybka">🎚 Výhybka</button><button role="tab" data-z="mistnost">🏠 Místnost</button><button role="tab" data-z="stavba">🧰 Stavba</button><button role="tab" data-z="kontrola">✅ Kontrola<span id="odznak"></span></button>
+  </div>
+  <div class="stranka" id="stranka">
+    <section data-s="krivky"><div class="grafy" id="grafy"></div><h3 class="nad">Srovnání návrhů</h3><div class="tab-obal" id="srovnani" tabindex="0"></div><p class="pozn">Hladiny platí pro 1 m a poloprostor (bedna u velké stěny), pokud v oddílu Buzení nezvolíte volný prostor. Co s basem udělá pokoj, ukáže záložka Místnost.</p></section>
+    <section data-s="bedna" hidden><div class="bedna"><div><div class="scena" id="scena"><div class="rozm" id="rozm"></div><div class="ovl"><label>Rozložit <input type="range" id="rozlozit" min="0" max="100" value="0"></label><button class="tl" id="tlRez" aria-pressed="false">Odkrýt bok</button><button class="tl" id="tlZezadu">Zezadu</button></div></div></div><div><h3 class="nad">Kam se poděl objem</h3><div class="tab-obal" id="objemy"></div><h3 class="nad">Rezonance</h3><div class="tab-obal" id="rezonance"></div><p class="pozn" id="rezPozn"></p></div></div></section>
+    <section data-s="vykresy" hidden><h3 class="nad">Přířezy na <span id="ksText"></span></h3><div class="tab-obal" id="prirezy"></div><div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="reznyPlan">📏 Předat do Řezného plánu</button><button class="tl" data-prikaz="pdf">📄 Výkresy PDF</button><button class="tl" data-prikaz="sablony">🎯 Šablony otvorů 1 : 1</button></div><p class="pozn" id="material"></p><h3 class="nad">Výkresy</h3><div class="listy" id="listy"></div></section>
+    <section data-s="vyhybka" hidden><div id="vyhPrazdna"><p>Výhybku zapnete v panelu v oddílu 7, nejdřív k bedně přidejte vysokotónový reproduktor.</p><div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="zapniVyh">Přidat vysokotónový reproduktor a výhybku</button></div></div>
+      <div id="vyhObsah"><div class="dva"><div class="list" id="schema"></div><div><div class="tab-obal" id="soucastky"></div><div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="dolad" title="Najít hodnoty součástek pro rovný součet">✨ Doladit součástky</button><button class="tl" data-prikaz="vyhTabulka" id="tlTabulka">↺ Hodnoty podle tabulky</button></div><p class="pozn">Hodnoty můžete přepsat, graf se hned přepočítá.</p></div></div><div class="grafy" id="vyhGraf" style="margin-top:12px"></div>
+        <h3 class="nad">Naměřené křivky</h3><p class="pozn">Soubory FRD (hladina) a ZMA (impedance) z měřicího programu. Oba reproduktory změřte v hotové bedně ze stejného místa a se stejným napětím.</p><div class="soubory" id="mereniSoubory"></div><div class="tlacitka"><button class="tl" data-prikaz="merUkazka">🧪 Ukázkové měření (vymyšlené)</button><button class="tl" data-prikaz="merSmaz" id="tlMerSmaz">🗑 Odebrat měření</button></div><p class="pozn" id="vyhPozn"></p></div></section>
+    <section data-s="mistnost" hidden><div class="mist"><div><div id="plan"></div><div class="m2"><div><label for="mD">Délka místnosti (m)</label><input type="number" id="mD" data-m="d" min="1.5" max="12" step="0.1"></div><div><label for="mS">Šířka (m)</label><input type="number" id="mS" data-m="s" min="1.5" max="12" step="0.1"></div><div><label for="mV">Výška stropu (m)</label><input type="number" id="mV" data-m="v" min="1.8" max="5" step="0.05"></div><div><label for="mT">Zařízení</label><select id="mT" data-m="t60"><option value="0.25">hodně tlumená</option><option value="0.4">běžný obývák</option><option value="0.6">málo nábytku</option><option value="1">skoro prázdná</option></select></div><div><label for="mZz">Střed basu nad zemí (m)</label><input type="number" id="mZz" data-m="zz" min="0.05" max="4.9" step="0.05"></div><div><label for="mPz">Uši nad zemí (m)</label><input type="number" id="mPz" data-m="pz" min="0.1" max="4.9" step="0.05"></div></div>
+        <div class="tlacitka"><button class="tl hlavni-tl" data-prikaz="mistoBedny">✨ Najít místo pro bednu</button><button class="tl" data-prikaz="mistoPosluchace">🪑 Najít místo k poslechu</button></div></div>
+      <div><div class="grafy" id="mistGraf"></div><div class="tab-obal" id="mistTab" style="margin-top:10px"></div><p class="pozn">Přibližný výpočet pro prázdný kvádr s rovnoměrným tlumením a jednu bednu. Skutečný pokoj s nábytkem, dveřmi a dvěma bednami bude jiný, polohu špiček a děr ale odhadne dobře. Skutečný bas ověřte měřením.</p></div></div></section>
+    <section data-s="stavba" hidden><div class="dva"><div><h3 class="nad">Materiál na <span id="ksText2"></span></h3><div class="tab-obal" id="matTab"></div><div class="tlacitka"><button class="tl" data-prikaz="csvMaterial">🧾 Seznam CSV</button><button class="tl" data-prikaz="tiskPostup">🖨️ Vytisknout materiál a postup</button></div><p class="pozn">Lepidlo, vruty, rouno a vata jsou orientační. Ceny si doplňte sami, stránka žádné nezná.</p><div class="tab-obal" id="hmotTab" style="margin-top:10px"></div></div><div><h3 class="nad">Postup stavby</h3><ol class="kroky" id="postup"></ol></div></div></section>
+    <section data-s="kontrola" hidden><h3 class="nad">Kontrola návrhu</h3><div id="nalezy" style="max-width:860px"></div></section>
+  </div>
+</main>
+</div>
+<div class="bublina" id="bublina" hidden></div>
+<div id="tisk"></div>
+
+<dialog class="okno" id="dlgMenic" aria-labelledby="dlgMenicN"><div class="hlava"><h2 id="dlgMenicN">Parametry reproduktoru</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <details><summary>Vložit text z datového listu</summary><textarea id="mText" rows="4" placeholder="Fs 38 Hz, Qms 5,0, Qes 0,38, Vas 32 l, Sd 137 cm², Re 5,8 Ω…"></textarea><div class="tlacitka"><button class="tl" id="mCti">Vyplnit pole podle textu</button></div></details>
+  <label for="m_nazev">Název</label><input id="m_nazev" maxlength="60">
+  <h3>Elektromechanické parametry</h3><div class="m4">
+    <div><label for="m_fs">Rezonance fs (Hz)</label><input type="number" id="m_fs" step="any" min="5" max="3000"></div><div><label for="m_qms">Qms</label><input type="number" id="m_qms" step="any" min="0.1" max="50"></div><div><label for="m_qes">Qes</label><input type="number" id="m_qes" step="any" min="0.05" max="20"></div><div><label for="m_qts">Qts (dopočítá se)</label><input type="number" id="m_qts" step="any" min="0.05" max="20"></div>
+    <div><label for="m_vas">Vas (l)</label><input type="number" id="m_vas" step="any" min="0.01" max="3000"></div><div><label for="m_sd">Plocha membrány Sd (cm²)</label><input type="number" id="m_sd" step="any" min="1" max="5000"></div><div><label for="m_re">Odpor cívky Re (Ω)</label><input type="number" id="m_re" step="any" min="0.5" max="100"></div><div><label for="m_z">Jmenovitá impedance (Ω)</label><input type="number" id="m_z" step="any" min="1" max="100"></div>
+    <div><label for="m_le">Indukčnost Le (mH)</label><input type="number" id="m_le" step="any" min="0" max="50"></div><div><label for="m_xmax">Xmax jedním směrem (mm)</label><input type="number" id="m_xmax" step="any" min="0" max="100"></div><div><label for="m_pmax">Zatížitelnost (W)</label><input type="number" id="m_pmax" step="any" min="0" max="10000"></div></div>
+  <h3>Rozměry</h3><div class="m4"><div><label for="m_vnejsi">⌀ koše (mm)</label><input type="number" id="m_vnejsi" step="any" min="10" max="800"></div><div><label for="m_vyrez">⌀ výřezu (mm)</label><input type="number" id="m_vyrez" step="any" min="8" max="780"></div><div><label for="m_hloubka">Zástavná hloubka (mm)</label><input type="number" id="m_hloubka" step="any" min="5" max="500"></div><div><label for="m_objem">Objem v bedně (l, 0 = odhad)</label><input type="number" id="m_objem" step="any" min="0" max="30"></div><div><label for="m_hmot">Hmotnost (kg, 0 = neznám)</label><input type="number" id="m_hmot" step="any" min="0" max="60"></div></div>
+  <p class="pozn" id="mInfo"></p>
+</div><div class="pata"><button class="tl" data-prikaz="mMereni">📏 Určit měřením…</button><button class="tl" data-zavri>Zrušit</button><button class="tl hlavni-tl" id="mUloz">Uložit reproduktor</button></div></dialog>
+
+<dialog class="okno" id="dlgMereni" aria-labelledby="dlgMereniN"><div class="hlava"><h2 id="dlgMereniN">Parametry z měření impedance</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <p>Reproduktor držte volně ve vzduchu, daleko od stěn. Změřte ohmmetrem odpor cívky a pak malým signálem impedanci v závislosti na kmitočtu.</p>
+  <div class="m4"><div><label for="z_re">Odpor cívky Re (Ω)</label><input type="number" id="z_re" step="any" min="0.5" max="100" value="5.8"></div><div><label for="z_fs">Kmitočet vrcholu fs (Hz)</label><input type="number" id="z_fs" step="any" min="5" max="3000" value="38"></div><div><label for="z_zmax">Impedance vrcholu (Ω)</label><input type="number" id="z_zmax" step="any" min="1" max="1000" value="82"></div></div>
+  <p class="pozn" id="zCil"></p>
+  <div class="m4"><div><label for="z_f1">Kmitočet pod vrcholem f1 (Hz)</label><input type="number" id="z_f1" step="any" min="1" max="3000" value="25.7"></div><div><label for="z_f2">Kmitočet nad vrcholem f2 (Hz)</label><input type="number" id="z_f2" step="any" min="5" max="9000" value="56.2"></div></div>
+  <h3>Vas přidanou hmotou</h3><p>Na membránu kolem středu přilepte známou hmotu (plastelína) a změřte, kam se vrchol posunul. Klesnout má o 20 až 50 %.</p>
+  <div class="m4"><div><label for="z_hm">Přidaná hmota (g)</label><input type="number" id="z_hm" step="any" min="0.1" max="1000" value="10"></div><div><label for="z_fm">Nový vrchol (Hz)</label><input type="number" id="z_fm" step="any" min="1" max="3000" value="29.3"></div><div><label for="z_sd">Plocha membrány Sd (cm²)</label><input type="number" id="z_sd" step="any" min="1" max="5000" value="137"></div></div>
+  <p class="pozn">Plochu počítejte z průměru od středu závěsu ke středu závěsu.</p><div class="tab-obal" id="zVysledek"></div>
+</div><div class="pata"><button class="tl" data-zavri>Zavřít</button><button class="tl hlavni-tl" id="zPouzit">Použít v novém reproduktoru</button></div></dialog>
+
+<dialog class="okno" id="dlgNajdi" aria-labelledby="dlgNajdiN"><div class="hlava"><h2 id="dlgNajdiN">Najít návrh podle zadání</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <div class="m4"><div><label for="hF3">Bas má jít aspoň do (Hz)</label><input type="number" id="hF3" min="15" max="200" step="1" value="45"></div><div><label for="hL">Hlasitost v 1 m (dB)</label><input type="number" id="hL" min="70" max="125" step="1" value="92"></div><div><label for="hFmin">Hrát naplno od (Hz)</label><input type="number" id="hFmin" min="15" max="200" step="1" value="40"></div><div><label for="hP">Zesilovač (W)</label><input type="number" id="hP" min="1" max="3000" step="1" value="60"></div>
+    <div><label for="hW">Šířka nejvýš (mm)</label><input type="number" id="hW" min="100" max="1500" step="10" value="350"></div><div><label for="hH">Výška nejvýš (mm)</label><input type="number" id="hH" min="100" max="2200" step="10" value="700"></div><div><label for="hD">Hloubka nejvýš (mm)</label><input type="number" id="hD" min="80" max="1500" step="10" value="400"></div><div><label for="hM">Reproduktor</label><select id="hM"><option value="ten">jen zvolený</option><option value="moje">moje vlastní</option><option value="vse">všechny včetně vzorů</option></select></div></div>
+  <label for="hVaha">Co je důležitější</label><div class="tah" style="grid-template-columns:auto 1fr auto"><span>malá bedna</span><input type="range" id="hVaha" min="0" max="100" value="50"><span>hluboký bas</span></div>
+  <div class="volby"><label class="chk"><input type="checkbox" data-ht="uzavrena" checked> uzavřená</label><label class="chk"><input type="checkbox" data-ht="reflex" checked> bassreflex</label><label class="chk"><input type="checkbox" data-ht="pasivni"> pasivní zářič</label><label class="chk"><input type="checkbox" data-ht="pasmova"> pásmová propust</label></div>
+  <div class="tlacitka"><button class="tl hlavni-tl" id="hStart">🔎 Hledat</button><button class="tl" id="hStop" hidden>Zastavit</button></div><progress id="hPrubeh" max="1" value="0" hidden aria-label="Průběh hledání"></progress>
+  <div id="hVysledky" style="margin-top:12px"></div>
+  <p class="pozn">Materiál, spoje, výplň a vysokotónový reproduktor se berou ze současného návrhu. Nabídnou se jen bedny, které projdou kontrolou bez jediného upozornění: dají se postavit a reproduktor v nich nepřekročí své meze.</p>
+</div></dialog>
+
+<dialog class="okno" id="dlgMoje" aria-labelledby="dlgMojeN"><div class="hlava"><h2 id="dlgMojeN">Moje projekty</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo" id="mojeSeznam"></div></dialog>
+
+<dialog class="okno" id="dlgNapoveda" aria-labelledby="dlgNapN"><div class="hlava"><h2 id="dlgNapN">Nápověda</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div><div class="telo">
+  <h3>Jak začít</h3>
+  <ul><li>Zadejte Thiele–Smallovy parametry svého reproduktoru z datového listu, nebo je změřte. Vzory v nabídce jsou vymyšlené, slouží jen na vyzkoušení.</li>
+  <li>U uzavřené bedny zvolte Qtc a nechte dopočítat objem. U bassreflexu klepněte na „Nejrovnější“ a pak táhlem zkoušejte menší objem nebo jiné ladění.</li>
+  <li>Nevíte, kde začít? V nabídce Návrh je „Najít návrh podle zadání“: řeknete, jak hluboko a jak hlasitě má bedna hrát, a stránka vybere tvary, které se dají postavit.</li>
+  <li>Víc návrhů vedle sebe porovnáte v nabídce Návrh. Čísla v grafech odpovídají číslům návrhů nahoře, 👁 návrh v grafu schová.</li>
+  <li>Bedna se rozkreslí na díly. Seznam přířezů pošlete do <a href="rezny_plan.html">Řezného plánu</a>, otvory vytisknete 1 : 1.</li></ul>
+  <h3>Typy beden</h3>
+  <ul><li><b>Uzavřená</b>: nejjednodušší, snese nepřesnost, bas klesá pozvolna.</li><li><b>Bassreflex</b>: hlubší bas z téhož reproduktoru, ale musí se naladit nátrubkem.</li><li><b>Pasivní zářič</b>: místo nátrubku membrána bez cívky, ladí se závažím. Nefouká a vejde se i do malé bedny.</li><li><b>Pásmová propust</b>: měnič je schovaný uvnitř a hraje jen nátrubek. Hlasitý bas v omezeném pásmu, jen pro subwoofer.</li><li><b>Isobaricky</b>: dva měniče čelem k sobě pracují jako jeden s polovičním Vas. Stačí poloviční bedna, ale dvojnásobný příkon.</li></ul>
+  <h3>Co grafy znamenají</h3>
+  <ul><li><b>Hladina</b>: tlak v 1 m při zadaném příkonu. Tečka značí pokles o 3 dB.</li><li><b>Výchylka</b>: nesmí překročit Xmax. Bassreflex má minimum na ladicím kmitočtu a pod ním prudce roste.</li><li><b>Vzduch v nátrubku</b>: špičková rychlost. Kolem 5 % rychlosti zvuku (17 m/s) začíná být slyšet proudění.</li><li><b>Nejvyšší hladina</b>: co bedna zahraje, než narazí na zatížitelnost, Xmax nebo rychlost v nátrubku.</li><li><b>Skupinové zpoždění</b>: o kolik se nízké tóny opožďují. Čím vyšší hrb, tím méně sevřený bas.</li></ul>
+  <h3>Jak přesné to je</h3>
+  <p>Výpočet řeší náhradní obvod se soustředěnými prvky pro malý signál. Platí pro bas, zhruba do 200 až 300 Hz. Výš už rozhoduje tvar membrány, čelo a výhybka. Parametry kusů se běžně liší o 10 až 15 %, u Vas i víc, proto nátrubek nechte o 20 % delší a dolaďte ho zkracováním.</p>
+  <p>Výhybka je základ podle tabulkových hodnot. Počítá s rovnými měniči ve stejné rovině. Hotovou výhybku vždy dolaďte podle měření.</p>
+  <p>Ohyb kolem bedny a místnost jsou přibližné modely. Neznají hloubku bedny, nábytek ani dveře. Hranice hlasitosti a zpoždění ve větách pod grafy jsou orientační.</p>
+  <h3>Ověření a zdroje</h3>
+  <ul><li>Obvod a příklady: W. M. Leach, Georgia Tech ECE 4445, <a href="https://leachlegacy.ece.gatech.edu/ece4445/downloads/closedbox.pdf" target="_blank" rel="noopener">uzavřená bedna</a> (objem 78,7 l, mezní kmitočet 48,3 Hz) a <a href="https://leachlegacy.ece.gatech.edu/ece4445/downloads/ventedbox.pdf" target="_blank" rel="noopener">bassreflex</a>. Naladění souhlasí s jeho tabulkami na setinu procenta. Odtud jsou i poměry stran, objem měniče a koncové opravy nátrubku.</li>
+  <li>Volba typu podle EBP a uzavřená bedna: <a href="https://engineering.purdue.edu/ece103/LectureNotes/SRS_Loudspeaker_Parameters.pdf" target="_blank" rel="noopener">D. G. Meyer, Purdue University</a>.</li>
+  <li>Mez rychlosti v nátrubku a doporučený průřez: R. H. Small, Vented-Box Loudspeaker Systems, JAES 1973, převzato z <a href="https://trueaudio.com/st_ventq.htm" target="_blank" rel="noopener">True Audio</a>.</li>
+  <li>Pasivní zářič: J. Ahonen, <a href="http://jahonen.kapsi.fi/Audio/Papers/enclosuremodelling.pdf" target="_blank" rel="noopener">Electroacoustic modelling of the subwoofer enclosures</a> (zářič 30 cm v 20 l: 32,0 Hz), a <a href="https://iwistao.com/blogs/iwistao/passive-radiators-explained-parameters-tuning-and-speaker-design" target="_blank" rel="noopener">IWISTAO</a> (závaží 6,7 g pro 65 Hz ve 2 l). Tamtéž dvojnásobek posunutého objemu.</li>
+  <li>Pásmová propust: <a href="https://audiojudgement.com/4th-order-bandpass-design/" target="_blank" rel="noopener">Audio Judgement</a> podle V. Dickasona (komory 11 a 9 l, ladění 58 Hz, pásmo 38 až 88 Hz).</li>
+  <li>Isobarické zapojení: <a href="https://en.wikipedia.org/wiki/Isobaric_loudspeaker" target="_blank" rel="noopener">Wikipedia</a>, ověřeno vlastním výpočtem se dvěma samostatnými měniči.</li>
+  <li>Ohyb kolem čela: zdroje na hranách podle J. Vanderkooye. Výsledek souhlasí s tabulkou <a href="https://loudsmith.net/blog/baffle-step/" target="_blank" rel="noopener">Loudsmith</a>.</li>
+  <li>Místnost: součet vlastních kmitů kvádru (H. Kuttruff, Room Acoustics), ověřeno metodou zrcadlových zdrojů.</li>
+  <li>Součinitele výhybek: <a href="https://sound-au.com/articles/crossover-tables.htm" target="_blank" rel="noopener">Elliott Sound Products</a>. Ohyb kolem čela 115 / šířka: <a href="https://sound-au.com/bafflestep.htm" target="_blank" rel="noopener">tamtéž, podle J. Murphyho</a>.</li>
+  <li>Orientační jsou: pružnost desek a rezonance stěn, vliv výplně, koncová oprava štěrbiny. Zdroje ověřeny 30. 12. 2026.</li></ul>
+  <h3>Klávesy</h3><p>Ctrl+Z zpět, Ctrl+Y znovu, Ctrl+S uložit projekt, Ctrl+P tisk výkresů, F1 nápověda.</p>
+</div></dialog>
+</body>
+</html>

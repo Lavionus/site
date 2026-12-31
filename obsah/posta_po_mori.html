@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="cs" data-i18n-platno="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌊 Pošta po moři</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="posta_po_mori/posta_po_mori.css">
+</head>
+<body>
+<header class="lista zalomit">
+  <h1>🌊 Pošta po moři</h1>
+  <div class="skup"><span class="skup-nazev">Zobrazit</span><div class="skup-tl" id="pohledy">
+    <button class="tl" data-pohled="lahev" title="Napsat vzkaz a hodit ho do moře">🍾 <span class="txt">Láhev</span></button>
+    <button class="tl" data-pohled="hejno" title="Kam doplují stovky láhví z jednoho místa">✨ <span class="txt">Hejno</span></button>
+    <button class="tl" data-pohled="pribehy" title="Skutečné láhve, kachničky a vraky">📜 <span class="txt">Příběhy</span></button>
+    <button class="tl" data-pohled="clanek" title="Odkud jsou proudy a co je vymyšlené">📖 <span class="txt">Jak to funguje</span></button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">S sebou</span><div class="skup-tl">
+    <button class="tl" id="tlMoje" aria-haspopup="true" aria-expanded="false" title="Láhve, které jste poslali nebo dostali">🗂️ <span class="txt">Moje láhve</span> ▾</button>
+    <button class="tl" id="tlTicho" title="Vypnout nebo zapnout zvuk" aria-label="Vypnout nebo zapnout zvuk">🔊</button>
+    <button class="tl" id="tlCele" title="Na celou obrazovku" aria-label="Na celou obrazovku">⛶</button>
+  </div></div>
+</header>
+<div class="nabidka" id="nabidka" hidden></div>
+
+<main id="hlavni">
+  <section id="jeviste">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="vrstva" tabindex="0" role="application" aria-label="Glóbus s mořskými proudy. Šipkami otáčíte, plus a minus přibližuje, Enter vybere střed."></canvas>
+    <p id="bezGl" hidden>Prohlížeč neumí WebGL 2, a tak se glóbus nemá jak nakreslit. Příběhy a článek fungují i bez něj.</p>
+    <p id="nacita" role="status">Načítám mořské proudy…</p>
+
+    <aside id="panel" hidden>
+      <!-- výběr místa -->
+      <div class="blok" id="blMisto" hidden>
+        <h2>Odkud ji hodíte?</h2>
+        <p class="tlumeny">Klepněte na pobřeží nebo kamkoli do moře. Nebo si vyberte:</p>
+        <div class="pole"><span>Z mostu v Česku</span><div class="volby" id="reky"></div></div>
+        <div class="pole"><span>Z krásného místa</span><div class="volby" id="starty"></div></div>
+        <div class="tlacitka"><button class="tl" id="tlKamkoli">🎲 <span>Kamkoli na moři</span></button></div>
+        <div class="pata"><div id="zvoleno" aria-live="polite" hidden><strong id="zvN"></strong><span id="zvP" class="tlumeny"></span></div>
+        <div class="tlacitka"><button class="tl hlavni-tl" id="tlPsat" disabled>✍️ <span>Napsat vzkaz</span></button></div></div>
+      </div>
+      <!-- plavba -->
+      <div class="blok" id="blPlavba" hidden>
+        <p id="plKomu" class="tlumeny"></p>
+        <div id="plHlava"><strong id="plDen"></strong><span id="plDatum" class="tlumeny"></span></div>
+        <dl id="plUdaje"><div><dt>Kde</dt><dd id="plMore"></dd></div><div><dt>Voda</dt><dd id="plVoda"></dd></div><div><dt>Upluto</dt><dd id="plKm"></dd></div></dl>
+        <div id="plOvl"><button class="tl hlavni-tl" id="plHraj" aria-label="Přehrát">▶</button><input type="range" id="plCas" min="0" max="100" step="0.1" value="0" aria-label="Den plavby"><button class="tl" id="plRych" title="Rychlost" aria-label="Rychlost">1×</button><button class="tl" id="plKonec" title="Přeskočit na konec plavby" aria-label="Přeskočit na konec plavby">⏭</button></div>
+        <p id="plZive" class="tlumeny" hidden></p>
+        <div class="tlacitka" id="plZiveTl" hidden><button class="tl hlavni-tl" id="plNecekat">⏩ <span>Nečekat a přehrát</span></button><button class="tl" id="plOdkaz">💌 <span>Poslat odkazem</span></button></div>
+        <h3>Lodní deník</h3>
+        <ol id="denik" aria-live="polite"></ol>
+      </div>
+      <!-- hejno -->
+      <div class="blok" id="blHejno" hidden>
+        <h2 id="hjN">Kam moře nosí</h2>
+        <div class="volby" id="hjSmer" role="group" aria-label="Směr"><button class="tl" data-smer="0">Kam moře nosí</button><button class="tl" data-smer="1">Odkud přináší</button></div>
+        <p class="tlumeny" id="hjPozn"></p>
+        <div class="dva"><label class="pole"><span>Měsíc</span><select class="vstup" id="hjMes"></select></label><label class="pole"><span>Láhve</span><select class="vstup" id="hjZat"><option value="pisek">s trochou písku</option><option value="prazdna">prázdné</option></select></label></div>
+        <p id="hjKde"><strong></strong></p>
+        <progress id="hjStav" max="1" value="0" hidden></progress>
+        <div id="hjOvl"><button class="tl hlavni-tl" id="hjHraj" aria-label="Přehrát">▶</button><input type="range" id="hjCas" min="0" max="730" step="1" value="0" aria-label="Den plavby"><output id="hjDen"></output></div>
+        <h3 id="hjVysN"></h3>
+        <div id="hjVys"></div>
+        <p class="tlumeny" id="hjSouhrn"></p>
+      </div>
+      <!-- příběhy -->
+      <div class="blok" id="blPribehy" hidden>
+        <h2>Stalo se doopravdy</h2>
+        <div id="prSeznam"></div>
+      </div>
+    </aside>
+
+    <!-- úvod -->
+    <div class="scena" id="scUvod" hidden><div class="obr" style="background-image:url(posta_po_mori/obr/uvod.webp)"></div>
+      <div class="uvodText"><h2 id="uvN">Napište vzkaz a hoďte ho do moře</h2><p id="uvT">Poplave po skutečných proudech, které změřily tisíce bójí. Kam dopluje, se dozvíte až na konci.</p><div class="tlacitka"><button class="tl hlavni-tl velke" id="uvJdi">🍾 <span>Hodit láhev</span></button><button class="tl" id="uvDruhe" hidden></button></div></div>
+    </div>
+    <!-- psaní -->
+    <div class="scena" id="scPsani" hidden><div class="obr" style="background-image:url(posta_po_mori/obr/papir.webp)"></div>
+      <form id="dopis" autocomplete="off">
+        <div class="list">
+          <label class="radek"><span>Pro</span><input id="doKomu" maxlength="60" placeholder="toho, kdo ji najde"></label>
+          <textarea id="doText" maxlength="900" rows="7" aria-label="Vzkaz" placeholder="Pište. Nikdo nespěchá."></textarea>
+          <label class="radek vpravo-r"><span>Podpis</span><input id="doOd" maxlength="60"></label>
+          <button type="button" class="tl" id="doNapad" title="Začátek vzkazu, když nic nenapadá">💡 <span>Nápad</span></button>
+        </div>
+        <div class="karta">
+          <div class="tri">
+            <label class="pole"><span>Kdy</span><input type="date" class="vstup" id="doDatum" min="1900-01-01" max="2100-12-31"></label>
+            <label class="pole" id="doOdkudP"><span>Odkud</span><select class="vstup" id="doOdkud"><option value="lod">vyveze ji rybář 60 km od břehu</option><option value="plaz">rovnou z pláže</option></select></label>
+            <label class="pole"><span>Láhev</span><select class="vstup" id="doZatez"><option value="pisek">s trochou písku, nese ji proud</option><option value="prazdna">prázdná, žene ji i vítr</option></select></label>
+          </div>
+          <div class="tlacitka"><button type="button" class="tl" id="doZpet">← <span>Jiné místo</span></button><button class="tl hlavni-tl" id="doHod">🍾 <span>Zazátkovat a hodit</span></button></div>
+        </div>
+      </form>
+    </div>
+    <!-- hod -->
+    <div class="scena" id="scHod" hidden><div class="obr" id="hodObr"></div><canvas id="hodPl" aria-hidden="true"></canvas></div>
+    <!-- nález -->
+    <div class="scena" id="scNalez" hidden><div class="obr" id="naObr"></div>
+      <div id="naKarta">
+        <p id="naKdy"></p><h2 id="naKde"></h2><p id="naPribeh"></p>
+        <div class="list" data-i18n="ne"><p id="naKomu"></p><p id="naText"></p><p id="naOd"></p></div>
+        <p id="naUdaje"></p>
+        <div class="tlacitka"><button class="tl hlavni-tl" id="naPoslat">💌 <span>Poslat odkazem</span></button><button class="tl" id="naObrazek">🖼️ <span>Uložit pohlednici</span></button><button class="tl" id="naMapa">🌍 <span>Projít cestu</span></button><button class="tl" id="naHejno">✨ <span>Kam doplavou jiné</span></button><button class="tl" id="naZnovu">🍾 <span>Hodit další</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <article id="clanek" hidden>
+    <h2>Proudy jsou změřené</h2>
+    <p>Od roku 1979 plavou po světových mořích bóje, které několikrát denně hlásí polohu. Z jejich cest se spočítalo, jak rychle a kam voda v kterém místě teče a jak se to mění během roku. Tahle stránka z toho má mapu po půl stupni. Barva proužků na glóbu ukazuje teplotu hladiny, od modré po oranžovou.</p>
+    <h2>Proč nedoplave dvakrát stejně</h2>
+    <p>Moře není řeka. Hlavní proud doprovázejí víry velké desítky až stovky kilometrů a ty rozhodnou, kterou odbočkou láhev pojede. Víry jsou tu náhodné, jen jejich síla v každém místě odpovídá měření. Každá láhev proto dostane své číslo a s ním vlastní cestu. Stejný odkaz ji přehraje vždy stejně.</p>
+    <h2>Písek v láhvi</h2>
+    <p>Prázdná láhev čouhá z vody a fouká do ní vítr. Přebírá tu tři setiny jeho rychlosti. S trochou písku na dně sedí hluboko a stačí jí jedna setina, takže ji vede hlavně voda. U většiny pobřeží je to velký rozdíl, vyzkoušejte si to v Hejnu.</p>
+    <h2>Kdy se vyplaví</h2>
+    <p>Láhev blíž než asi deset kilometrů od pevniny má každý den určitou šanci, že ji vlny vynesou na břeh. V průměru to tu trvá osmnáct dní. Vědci zkoušejí hodnoty od jednoho dne po sto, přesně to neví nikdo. Po pěti letech přestáváme počítat.</p>
+    <h2>Kde je to jen odhad</h2>
+    <p>V Severním, Baltském a Rudém moři, v Perském a Hudsonově zálivu měřicí bóje skoro neplavaly. Láhev tam vede hlavně vítr. Mapa také nezná příliv, malé ostrůvky a jezy na Vltavě.</p>
+    <h2>Co je vymyšlené</h2>
+    <p>Rackové, delfíni i lidé, kteří láhev najdou. Poznatky o místech v deníku vymyšlené nejsou. A skutečné láhve se ozývají málokdy: ze zásilek amerických oceánografů se jich vrátila podle místa asi třicetina až desetina.</p>
+    <h2>Kam se vzkaz ukládá</h2>
+    <p>Jen do odkazu a do tohoto prohlížeče, na žádný server se neposílá. Odkaz ale není zamčený: kdo ho dostane, ten si vzkaz přečte, a kdo se vyzná, nemusí ani čekat, až láhev dopluje.</p>
+    <h2>Než hodíte opravdovou</h2>
+    <p>Láhev v moři je odpad a sklo na pláži řeže. Tahle po sobě nic nenechá.</p>
+    <h2>Odkud to víme</h2>
+    <ul>
+      <li>Proudy a teplota: <a href="https://erddap.aoml.noaa.gov/gdp/erddap/index.html" target="_blank" rel="noopener">NOAA Global Drifter Program</a>, klimatologie <a href="https://doi.org/10.1016/j.dsr.2017.04.009" target="_blank" rel="noopener">Laurindo, Mariano a Lumpkin 2017</a> (CC BY 4.0), zmenšeno.</li>
+      <li>Vítr: <a href="https://coastwatch.noaa.gov/erddap/index.html" target="_blank" rel="noopener">NOAA NCEI Blended Winds</a>, průměr 2006–2016.</li>
+      <li>Vyplavování: <a href="https://iopscience.iop.org/article/10.1088/1748-9326/abecbd" target="_blank" rel="noopener">Onink a kol. 2021</a>.</li>
+      <li>Pobřeží, moře a města: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, česká jména <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>.</li>
+      <li>Návratnost láhví: <a href="https://en.wikipedia.org/wiki/Message_in_a_bottle" target="_blank" rel="noopener">Message in a bottle</a> (Wikipedie). Prameny příběhů jsou u každého z nich.</li>
+    </ul>
+  </article>
+</main>
+
+<dialog id="dlgPoslat" aria-labelledby="dpN"><div class="dlg-hlava"><h2 id="dpN">💌 Poslat láhev</h2><button class="tl" data-zavri aria-label="Zavřít">✕</button></div>
+  <label class="moznost"><input type="radio" name="jak" value="0" checked><span><b>Dopluje hned</b><small>Příjemce si cestu přehraje a na konci otevře vzkaz.</small></span></label>
+  <label class="moznost"><input type="radio" name="jak" value="1"><span><b>Popluje doopravdy</b><small id="dpDoba">Vzkaz se otevře, až láhev skutečně dopluje.</small></span></label>
+  <input class="vstup" id="dpAdresa" readonly aria-label="Odkaz" data-i18n="ne">
+  <div class="tlacitka"><button class="tl hlavni-tl" id="dpKopir">📋 <span>Zkopírovat odkaz</span></button><button class="tl" id="dpSdilet" hidden>📤 <span>Sdílet</span></button></div>
+  <p class="tlumeny">Vzkaz je zapsaný v odkazu a není zašifrovaný.</p>
+</dialog>
+
+<script src="posta_po_mori/jadro.js"></script>
+<script src="posta_po_mori/texty.js"></script>
+<script src="posta_po_mori/denik.js"></script>
+<script src="posta_po_mori/globus.js"></script>
+<script src="posta_po_mori/zvuk.js"></script>
+<script src="posta_po_mori/ui.js"></script>
+</body>
+</html>

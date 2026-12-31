@@ -103,7 +103,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         doCache(klic, z);
       }
       // kopie, ať volající může mazat bez rozbití mezipaměti
-      return { m: z.m.translate([0, 0, 0]), barvy: z.barvy, diry: z.diry };
+      return { m: z.m.translate([0, 0, 0]), barvy: z.barvy, diry: z.diry, odhad: z.odhad || null };
     }
 
     /** Vrcholy na mřížku 1e-4 mm (m smaže, vrátí nový). Stěny „zarovnané“ jen se šumem (float32, otočení,
@@ -149,7 +149,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       return { m, barvy: p.barvy, diry: p.diry };
     }
 
-    const maSitUpravu = u => u.druh === 'skupina' && (!!u.occt || (!!u.sitUprava && u.sitUprava.vzor !== 'gyroid') || u.deti.some(maSitUpravu));
+    const maSitUpravu = u => u.druh === 'skupina' && (!!u.occt || (!!u.sitUprava && u.sitUprava.vzor !== 'gyroid' && u.sitUprava.typ !== 'tvar') || u.deti.some(maSitUpravu));
     function spocitejSkupinu(g) {
       const plne = [], diry = [], barvy = new Map(), diraIds = new Set();
       try {
@@ -159,7 +159,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           for (const k of x.diry) diraIds.add(k);
           (d.role === 'dira' ? diry : plne).push(x.m);
         }
-        let m;
+        let m, odhad = null;
         if (!plne.length) m = Manifold.union(diry);
         else {
           let zaklad;
@@ -181,10 +181,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           // úkos stěn nebo odlehčení vnitřku (jadro/naSiti.js); nové stěny berou barvu části, ve které leží
           let r;
           try { r = M.pouzijSitUpravu(w, m, g.sitUprava); } finally { m.delete(); }
-          m = r.m;
+          m = r.m; odhad = r.odhad || null;
           if (r.ubrane >= 0) diraIds.add(r.ubrane);
         }
-        return { m, barvy, diry: diraIds };
+        return { m, barvy, diry: diraIds, odhad };
       } finally {
         for (const x of plne.concat(diry)) x.delete();
       }
@@ -262,7 +262,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }
 
     /** Výsledek skupiny v přirozených souřadnicích:
-        { sit: {poz, idx}, barvyTroj: Uint16Array (index do paleta), paleta: ['#…'], objem, prazdna }. */
+        { sit: {poz, idx}, barvyTroj: Uint16Array (index do paleta), paleta: ['#…'], objem, prazdna,
+          odhad (jen odlehčený tvar: tuhost, namáhání… z jadro/tvar.js) }. */
     function vysledekSkupiny(g) {
       const p = prirozena(g);
       try {
@@ -293,7 +294,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
             barvyTroj[t] = index(barvaVBode((poz[a] + poz[c] + poz[e]) / 3, (poz[a + 1] + poz[c + 1] + poz[e + 1]) / 3, (poz[a + 2] + poz[c + 2] + poz[e + 2]) / 3));
           }
         }
-        return { sit: { poz, idx }, barvyTroj, paleta, objem: p.m.volume(), prazdna: nt === 0 };
+        return { sit: { poz, idx }, barvyTroj, paleta, objem: p.m.volume(), prazdna: nt === 0, odhad: p.odhad || null };
       } finally {
         p.m.delete();
       }

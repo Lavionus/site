@@ -646,7 +646,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   // Odlehčení vnitřku zůstává vždy poslední: další úprava (hrany, skořepina, odsazení, úkos) patří plnému tělesu pod
   // ním. Vnější plášť je stejný, takže hrany a plochy sedí – a přesné jádro nedostane tisíce plošek výplně, plášť je
   // všude stejně silný i po zaoblení a na úkosu nezůstanou prořízlé buňky.
-  M.jeOdlehcene = u => !!(u && u.druh === 'skupina' && !u.occt && u.sitUprava && u.sitUprava.typ === 'vypln');
+  // Totéž odlehčení tvaru zvenku ('tvar'): po změně pod ním se ladný tvar najde znovu, nová díra dostane svou stěnu.
+  // Mají-li být obě, je vnitřek (výplň) nad tvarem.
+  M.jeOdlehcene = u => !!(u && u.druh === 'skupina' && !u.occt && u.sitUprava && (u.sitUprava.typ === 'vypln' || u.sitUprava.typ === 'tvar'));
   /** Plné těleso pod odlehčením v souřadnicích skupiny u (střed v počátku nebo poblíž, nenatočené). */
   function podOdlehcenim(u) {
     const rovne = d => d.rotace.every(x => Math.abs(x) < 1e-9) && !d.zrcadlo.some(Boolean);
@@ -747,35 +749,39 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     });
     return M.prevezmiVzorceMista ? M.prevezmiVzorceMista(g, u) : g;
   };
-  const NAZVY_SIT = { ukos: 'úkos', vypln: 'odlehčení' };
-  /** Uzel s úkosem stěn nebo odlehčením vnitřku (jadro/naSiti.js). Přímo na skupinu jde jen, když je bez úprav,
+  const NAZVY_SIT = { ukos: 'úkos', vypln: 'odlehčení', tvar: 'odlehčení' };
+  /** Uzel s úkosem stěn nebo odlehčením vnitřku či tvaru (jadro/naSiti.js, tvar.js). Přímo na skupinu jde jen, když je bez úprav,
       nenatočená a v původní velikosti (úprava počítá se svislou osou skupiny); jinak se uzel obalí novou skupinou. */
   M.obalSitUpravou = function (u, sitUprava) {
-    if (sitUprava.typ === 'ukos') u = M.odlehceniNavrch(u);
-    if (sitUprava.typ === 'ukos' && M.jeOdlehcene(u)) return sOdlehcenim(u, M.obalSitUpravou(podOdlehcenim(u), sitUprava), sPriponou(u.nazev, NAZVY_SIT.ukos));
+    const { typ } = sitUprava;
+    if (typ !== 'vypln') u = M.odlehceniNavrch(u);
+    if (typ === 'tvar' && M.upravaSite(u, 'tvar')) return M.sUpravouSite(u, sitUprava);
+    if (typ !== 'vypln' && M.jeOdlehcene(u)) return sOdlehcenim(u, M.obalSitUpravou(podOdlehcenim(u), sitUprava), sPriponou(u.nazev, NAZVY_SIT[typ]));
     const prima = u.druh === 'skupina' && !u.occt && !u.sitUprava && !u.vypnuto && u.rotace.every(x => Math.abs(x) < 1e-9) && !u.zrcadlo.some(Boolean)
       && M.meritkoUzlu(u).every(x => Math.abs(x - 1) < 1e-9);
     const g = prima ? u : M.obalUpravou(u, null, true), n = NAZVY_SIT[sitUprava.typ];
     const nazev = sPriponou(u.nazev, n);
     return M.normalizujUzel(Object.assign({}, g, { sitUprava, nazev, skryto: u.skryto, zamceno: u.zamceno }));
   };
-  /** Úkos, který má těleso navrchu (u odlehčeného pod odlehčením), nebo null. */
-  M.ukosUzlu = function (u) {
+  /** Úprava na síti daného druhu ('ukos' | 'tvar'), kterou má těleso navrchu (nebo hned pod odlehčením), nebo null. */
+  M.upravaSite = function (u, typ) {
     if (!u || u.druh !== 'skupina') return null;
-    if (u.sitUprava && u.sitUprava.typ === 'ukos') return u.sitUprava;
+    if (u.sitUprava && u.sitUprava.typ === typ) return u.sitUprava;
     const v = M.jeOdlehcene(u) ? podOdlehcenim(u) : null;
-    return v && v.druh === 'skupina' && v.sitUprava && v.sitUprava.typ === 'ukos' ? v.sitUprava : null;
+    return v && v.druh === 'skupina' && v.sitUprava && v.sitUprava.typ === typ ? v.sitUprava : null;
   };
-  /** Těleso s jiným úkosem místo toho, který má (M.ukosUzlu). */
-  M.sUkosem = function (u, sitUprava) {
+  M.ukosUzlu = u => M.upravaSite(u, 'ukos');
+  /** Těleso s jinou úpravou téhož druhu místo té, kterou má (M.upravaSite). */
+  M.sUpravouSite = function (u, sitUprava) {
     const zmen = g => M.normalizujUzel(Object.assign({}, g, { sitUprava }));
-    return u.sitUprava.typ === 'ukos' ? zmen(u) : sOdlehcenim(u, zmen(podOdlehcenim(u)));
+    return u.sitUprava.typ === sitUprava.typ ? zmen(u) : sOdlehcenim(u, zmen(podOdlehcenim(u)));
   };
-  /** Těleso bez úkosu na stejném místě: do něj se kliká při výběru stěn. */
-  M.ramUkosu = function (u) {
+  M.sUkosem = M.sUpravouSite;
+  /** Těleso bez úkosu (nebo bez odlehčení tvaru) na stejném místě: do něj se kliká při výběru stěn. */
+  M.ramUkosu = function (u, typ = 'ukos') {
     u = M.odlehceniNavrch(u);
-    const v = M.jeOdlehcene(u) ? podOdlehcenim(u) : u, ma = v.druh === 'skupina' && v.sitUprava && v.sitUprava.typ === 'ukos';
-    const g = M.bezUpravy(M.bezSitUpravy(ma ? v : M.obalSitUpravou(v, { typ: 'ukos', uhel: 1, plochy: [] })));
+    const v = M.jeOdlehcene(u) && u.sitUprava.typ !== typ ? podOdlehcenim(u) : u, ma = v.druh === 'skupina' && v.sitUprava && v.sitUprava.typ === typ;
+    const g = M.bezUpravy(M.bezSitUpravy(ma ? v : M.obalSitUpravou(v, typ === 'tvar' ? { typ, tuhost: 80, okraj: 4, smer: 'vse', plochy: [] } : { typ: 'ukos', uhel: 1, plochy: [] })));
     return v === u ? g : ramVOdlehceni(u, g);
   };
   /** Rámec, ve kterém se vybírají stěny úkosu – stejné souřadnice, jaké bude mít výsledek M.obalSitUpravou. */

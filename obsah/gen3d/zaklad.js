@@ -68,6 +68,7 @@
         continue;
       }
       if (typeof vych === 'boolean') { poloz(p, c, !!h); continue; }
+      if (typeof vych === 'string' && /^#[0-9a-f]{3,8}$/i.test(vych)) { if (typeof h === 'string' && /^[#\w(),.% -]{0,64}$/.test(h)) poloz(p, c, h); continue; }   // barva jde přímo do SVG a HTML, cizí odkaz v ní nesmí pronést značky
       if (typeof vych === 'string') { poloz(p, c, String(h).slice(0, c === 'nazev' ? 120 : 2000)); continue; }
       if (Array.isArray(vych)) { if (Array.isArray(h)) poloz(p, c, kopie(h)); continue; }
       if (typeof vych === 'number') {

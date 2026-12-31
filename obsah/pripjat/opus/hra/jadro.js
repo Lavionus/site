@@ -2,6 +2,7 @@
 import {UKOLY,VZPOMINKY,PISNICKA,KOD,VECI,UKOLY2,VZPOMINKY2,SNIMKY,KOD2,VECI2,FOTO,UKOLY3,VECI3,UKOLY4,VECI4} from './pribeh.js';
 import {novyBoj,oprav} from '../boj/pravidla.js';
 import {novePreziti,opravPreziti,tikPreziti,START} from './preziti.js';
+import {filtruj} from './batoh.js';
 
 export const VERZE=1;
 export const NAST={
@@ -21,7 +22,7 @@ export const ukoly=s=>s.kap===4?UKOLY4:s.kap===3?UKOLY3:s.kap===2?UKOLY2:UKOLY;
 export const vzpominky=s=>s.kap>=3?{}:s.kap===2?VZPOMINKY2:VZPOMINKY;
 export const veci=s=>s.kap===4?VECI4:s.kap===3?VECI3:s.kap===2?VECI2:VECI;
 
-const vybava4=()=>({...novyBoj(1+Math.floor(Math.random()*2147483000)),preziti:true,batoh:true,zbrane:['nuz'],ruka:'nuz',veci:{obvaz:1,voda:1,konzerva:1,latka:1}});
+const vybava4=()=>({...novyBoj(1+Math.floor(Math.random()*2147483000)),preziti:true,batoh:true,zbrane:['nuz','sekerka'],ruka:'nuz',veci:{obvaz:1,voda:1,konzerva:1,latka:1}});
 export const novaHra=(obt='vyprava',kap=1)=>({v:VERZE,kap:KAP(kap),...(kap===3?{boj:novyBoj(1+Math.floor(Math.random()*2147483000))}:kap===4?{boj:vybava4(),pz:novePreziti()}:{}),obt:OBTIZNOSTI.includes(obt)?obt:'vyprava',fakta:{},vzpominky:[],sebrane:[],foto:[],mista:[],nahradni:kap===4?2:kap===3?1:kap===2?2:0,baterie:100,davka:0,hodina:kap===4?START:kap===3?NAST.start3:kap===2?NAST.start2:NAST.start,cas:0,zazvoneno:0,tony:[],rady:{},mapa:{},navraty:0,kde:null});
 
 export function nacti(text){                  // uložená hra; cokoli poškozeného se zahodí
@@ -83,7 +84,7 @@ export function tik(s,dt,{sviti=false,uroven=.24,beh=false}={}){
   if(s.obt==='klid')return ud;
   if(sviti){const b=s.baterie;s.baterie=Math.max(0,b-dt*100/NAST.vydrz);if(b>20&&s.baterie<=20&&!s.nahradni)ud.push('slabaBaterie');
     if(s.baterie<=0){if(s.nahradni){s.nahradni--;s.baterie=100;ud.push('vymenaBaterie')}else if(b>0)ud.push('prazdnaBaterie')}}
-  if(uroven>NAST.prah){const d=s.davka;s.davka=Math.min(100,d+dt*(uroven-NAST.prah)*NAST.davkaKoef);for(const m of [50,80])if(d<m&&s.davka>=m)ud.push('davka'+m);if(d<100&&s.davka>=100)ud.push('limit')}
+  if(uroven>NAST.prah){const d=s.davka,F=s.pz?filtruj(s.boj,dt):{k:1};if(F.ud)ud.push(F.ud);s.davka=Math.min(100,d+dt*(uroven-NAST.prah)*NAST.davkaKoef*F.k);for(const m of [50,80])if(d<m&&s.davka>=m)ud.push('davka'+m);if(d<100&&s.davka>=100)ud.push('limit')}
   return ud}
 export function poLimitu(s){s.davka=NAST.zaraznaDavka;s.navraty++;return s}
 // Jas baterky podle nabití: poslední pětina slábne, úplně nezhasne nikdy

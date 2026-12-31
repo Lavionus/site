@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☀️ Slunce v bytě</title>
+<link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
+<script src="../theme.js"></script>
+<script src="../meze.js"></script>
+<script src="../podpis.js" defer></script>
+<script src="../dialog.js" defer></script>
+<link rel="stylesheet" href="slunce_v_byte/slunce.css">
+</head>
+<body>
+<header class="lista zalomit">
+  <h1>☀️ Slunce v bytě</h1>
+  <div class="skup"><span class="skup-nazev">Zobrazit</span><div class="skup-tl" id="strany">
+    <button class="tl" data-strana="byt" title="Pokoj a slunce v něm">🏠 <span class="txt">Pokoj</span></button>
+    <button class="tl" data-strana="clanek" title="Co výpočet umí a co ne, prameny">📖 <span class="txt">Jak se to počítá</span></button>
+  </div></div>
+  <div class="skup"><span class="skup-nazev">Byt</span><div class="skup-tl">
+    <button class="tl" id="tlMapa" title="Najít dům na mapě a načíst okolní domy">🗺️ <span class="txt">Najít na mapě</span></button>
+    <button class="tl" id="tlUlozit" title="Uložit byt a porovnat ho s jinými">💾 <span class="txt">Uložit byt</span></button>
+    <button class="tl" id="tlPoslat" title="Zkopírovat odkaz s pokojem bez přesné adresy">💌 <span class="txt">Poslat odkaz</span></button>
+    <button class="tl" id="tlZnovu" title="Začít znovu" aria-label="Začít znovu">↺</button>
+  </div></div>
+</header>
+
+<main>
+<section id="stByt">
+  <aside id="panel" aria-label="Zadání bytu">
+    <details open><summary>Kde to je</summary><div class="blok">
+      <button class="tl hlavni-tl siroke" id="tlMapa2">🗺️ Najít na mapě i s okolními domy</button>
+      <label class="pole">Místo<select class="vstup" id="mesto"></select></label>
+      <div class="dva" id="poleMista"></div>
+      <label class="pole">Časové pásmo<select class="vstup" id="pasmo"></select></label>
+    </div></details>
+    <details open><summary>Kam míří hlavní okno</summary><div class="blok" id="smerBlok">
+      <svg id="ruzice" viewBox="-60 -60 120 120" tabindex="0" role="slider" aria-label="Kam míří okno, ve stupních od severu" aria-valuemin="0" aria-valuemax="359"></svg>
+      <div><b id="smerSlovy"></b><label class="pole">Stupně od severu<input class="vstup" type="number" inputmode="decimal" id="az" min="0" max="359" step="1"></label>
+      <button class="tl" id="tlKompas">🧭 Změřit telefonem</button></div>
+    </div></details>
+    <details><summary>Pokoj</summary><div class="blok"><div class="dva" id="poleMistnost"></div><p class="tlumeny">Podlaha ve druhém patře bývá asi 6,5 m nad zemí, každé další patro přidá zhruba 3 m.</p></div></details>
+    <details open><summary>Okna</summary><div class="blok" id="okna"></div></details>
+    <details open><summary>Co stojí venku</summary><div class="blok"><div id="domy"></div><div id="prekazky"></div><div class="tlacitka"><button class="tl" data-pridej="dum">+ Dům</button><button class="tl" data-pridej="strom">+ Strom</button></div></div></details>
+    <details open><summary>Co je v pokoji</summary><div class="blok"><div id="noveVeci" role="group" aria-label="Přidat do pokoje"></div><p class="tlumeny">Věci posunete tažením přímo v obrázku.</p></div></details>
+  </aside>
+
+  <div id="hlavni">
+    <div id="cizi" hidden><span>Díváte se na pokoj z odkazu. Váš vlastní zůstal uložený.</span><button class="tl" id="ciNechat">Uložit místo mého</button><button class="tl" id="ciZpet">Zpět na můj</button></div>
+    <div id="verdiktRam"><div id="verdikt" aria-live="polite"></div><div id="verdiktMisto" aria-hidden="true"></div></div>
+    <div id="scena">
+      <canvas id="platno" aria-label="3D model pokoje se sluncem"></canvas>
+      <div id="pohledy" role="tablist" aria-label="Odkud se dívat"><button class="tl" role="tab" data-pohled="pokoj">Pokoj</button><button class="tl" role="tab" data-pohled="okno">Z okna</button><button class="tl" role="tab" data-pohled="venku">Zvenku</button></div>
+      <div id="toceni"><button class="tl" id="tlShora" title="Pohled shora, z okna srovná pohled" aria-label="Srovnat pohled">⤒</button><button class="tl" data-toc="-1" title="Otočit doleva" aria-label="Otočit pohled doleva">↶</button><button class="tl" data-toc="1" title="Otočit doprava" aria-label="Otočit pohled doprava">↷</button></div>
+      <div id="stavSlunce"></div>
+      <div id="vybrana" hidden></div>
+    </div>
+    <div id="cas">
+      <div class="radek"><button class="tl hlavni-tl" id="tlDen">▶ Celý den</button><div class="posuv"><div id="pruhDne" aria-hidden="true"></div><input type="range" id="posMin" min="0" max="1438" step="2" aria-label="Hodina"></div><output id="outMin"></output></div>
+      <div class="radek"><button class="tl" id="tlRok">▶ Celý rok</button><div class="posuv"><div id="pruhRoku" aria-hidden="true"></div><input type="range" id="posDen" min="0" max="364" step="1" aria-label="Den v roce"></div><output id="outDen"></output></div>
+      <div class="tlacitka"><button class="tl" id="tlTed">Teď</button><button class="tl" data-datum="03-21">Jarní rovnodennost</button><button class="tl" data-datum="06-21">Letní slunovrat</button><button class="tl" data-datum="12-21">Zimní slunovrat</button><span class="mezera"></span><span class="popis">Slunce na podlaze</span><div class="tlacitka" role="group" aria-label="Slunce na podlaze"><button class="tl" data-podlaha="">Skutečné</button><button class="tl" data-podlaha="den">Za tenhle den</button><button class="tl" data-podlaha="rok">Průměr za rok</button></div></div>
+      <div id="legenda" hidden></div>
+    </div>
+
+    <div class="karta"><h2>Celý rok najednou</h2>
+      <p class="tlumeny">Každý sloupec je jeden den, nahoře ráno, dole večer. Žlutá znamená, že slunce svítí dovnitř. Klepnutím se tam přenesete.</p>
+      <div id="koberecObal"><canvas id="koberec" tabindex="0" role="img" aria-label="Kdy během roku svítí slunce do pokoje"></canvas><div id="koTip" hidden></div></div>
+      <div id="koLegenda"><span><i class="noc"></i>tma</span><span><i class="mimo"></i>slunce svítí jinam</span><span><i class="malo"></i><i class="stred"></i><i class="moc"></i>svítí dovnitř, čím světlejší, tím víc hřeje</span></div>
+    </div>
+    <div class="sloupce">
+      <div class="karta" id="kaVeci"><h2>Na co slunce svítí</h2><div id="seznamVeci"></div></div>
+      <div>
+        <div class="karta"><h2>Čeho si všimnout</h2><ul id="rady"></ul></div>
+        <div class="karta"><h2>Proslunění podle normy</h2><div id="norma"></div></div>
+      </div>
+    </div>
+    <div class="karta" id="kaByty" hidden><h2>Uložené byty</h2><div class="posun"><table id="byty"></table></div></div>
+  </div>
+</section>
+
+<section id="stClanek" hidden><div class="clanek">
+  <h2>Co výpočet dělá</h2>
+  <p>Pro každý den a každých deset minut spočítá polohu slunce na obloze a vede paprsek oknem až na podlahu. Počítá se silou zdi, markýzou nad oknem i s domy a stromy naproti. Obraz pokoje používá stejnou polohu slunce, takže skvrna na podlaze je opravdu tam, kde v tu hodinu bude.</p>
+  <h2>Co výpočet neví</h2>
+  <ul>
+    <li><b>Nízké slunce.</b> Níž než 2° nad obzorem ho nepočítá, tam ho skoro vždy něco zakryje.</li>
+    <li><b>Mraky.</b> Všechno platí pro jasnou oblohu.</li>
+    <li><b>Kopce.</b> Okolí bere jako rovinu. V údolí nebo pod svahem slunce přijde později a zapadne dřív.</li>
+    <li><b>Přesný tvar střech.</b> Dům je hranol s rovnou střechou. U sedlové střechy se výška počítá skoro po hřeben, takže stín může vyjít o něco větší.</li>
+    <li><b>Rámy a záclony.</b> Zadejte rozměr skla, ne celého okna.</li>
+    <li><b>Holé stromy.</b> Listnatý strom od května do října stíní celý a v zimě vůbec. Ve skutečnosti část slunce zadrží i holé větve.</li>
+    <li><b>Teplo je odhad.</b> Vychází z typického záření za jasného dne a z propustnosti dvojskla 60 %.</li>
+  </ul>
+  <h2>Domy z mapy</h2>
+  <p>Obrysy domů pocházejí z OpenStreetMap. Výšku tam má zapsanou jen část z nich, jinde ji stránka odhaduje z počtu pater nebo dosadí 8 m. Proto si u domů, které stíní nejvíc, výšku zkontrolujte. Jedno patro má kolem 3 m.</p>
+  <h2>Musí být byt prosluněný?</h2>
+  <p>Dřív ano: aspoň 90 minut 1. března a 21. června, a to na třetině plochy obytných místností. Vyhláška č. 146/2024 Sb. už proslunění žádá jen u pobytových místností sociálních služeb a u heren mateřských škol, u bytů ne. V normě ČSN 73 4301 byl požadavek do 30. června 2026, v novém znění už není.</p>
+  <p>Zůstalo doporučení evropské normy ČSN EN 17037+A1: aspoň jedna obytná místnost bytu má mít v jeden den mezi 1. únorem a 21. březnem nejméně 1,5 hodiny slunce, střední úroveň jsou 3 hodiny a velká 4. Národní referenční laboratoř pro osvětlení radí ověřit 1. a 21. březen a stačí, když vyjde jeden z nich. Nízké slunce se nepočítá: v Česku 21. března musí být aspoň 13° nad obzorem. Pro 1. březen bere stránka 5° z dřívější české normy.</p>
+  <p>Když vám slunce vezme nová stavba, jde o stín podle § 1013 občanského zákoníku. Tahle stránka znalecký posudek nenahradí, ale napoví, jestli má smysl ho chtít.</p>
+  <h2>Co odchází z vašeho prohlížeče</h2>
+  <p>Zadání zůstává u vás. Jen když otevřete mapu, stáhnou se mapové dlaždice, hledaná adresa jde službě Nominatim a okolí vybraného bodu serveru Overpass, obojí nad daty OpenStreetMap. Odkaz pro ostatní nese polohu zaokrouhlenou asi na kilometr a jen obrysy domů, které stíní.</p>
+  <h2>Prameny</h2>
+  <ul>
+    <li><a href="https://zuova.cz/Content/files/nrl/osvetleni/s202606.pdf" target="_blank" rel="noopener">Stanovisko Národní referenční laboratoře pro osvětlení, 25. 8. 2026</a>: dnešní stav norem, tabulky A.6 a D.1</li>
+    <li><a href="https://www.zakonyprolidi.cz/cs/2024-146" target="_blank" rel="noopener">Vyhláška č. 146/2024 Sb.</a>: § 20 Osvětlení, proslunění a stínění</li>
+    <li><a href="https://unmz.gov.cz/files/Stavebn%C3%AD%20normy%20-%20archiv/73%204301.pdf" target="_blank" rel="noopener">ČSN 73 4301 (2004)</a>: dřívější pravidla, článek 4.3</li>
+    <li><a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html" target="_blank" rel="noopener">NOAA Solar Calculator</a>: výpočet polohy slunce</li>
+    <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© přispěvatelé OpenStreetMap</a>: domy a mapa (ODbL)</li>
+  </ul>
+</div></section>
+</main>
+
+<dialog id="mapaOkno" aria-label="Najít byt na mapě">
+  <div class="mhlava"><form id="hledej"><input class="vstup" id="hledejCo" type="search" placeholder="Ulice, číslo, město" aria-label="Hledat adresu"><button class="tl">Hledat</button></form><button class="tl" id="mZavrit" aria-label="Zavřít mapu">✕</button></div>
+  <div id="mNalezy"></div>
+  <div id="mapa"></div>
+  <div class="mpata"><div id="mStav">Přibližte se ke svému domu a klepněte na stěnu, ve které je okno.</div><label class="pole">Patro<input class="vstup" type="number" id="mPatro" min="0" max="60" step="1" value="2" title="Přízemí je 0"></label><button class="tl hlavni-tl" id="mHotovo" disabled>Použít</button></div>
+</dialog>
+
+<script src="lib/three.0.160.0.min.js"></script>
+<script src="slunce_v_byte/jadro.js"></script>
+<script src="slunce_v_byte/scena.js"></script>
+<script src="slunce_v_byte/mapa.js"></script>
+<script src="slunce_v_byte/ui.js"></script>
+</body>
+</html>
