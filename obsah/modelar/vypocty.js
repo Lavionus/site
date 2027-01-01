@@ -446,9 +446,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           w = new Worker('modelar/worker.js');
           w.onmessage = e => {
             const d = e.data;
+            if (d.start) { zde(); return; }                // manifold se ve vedlejším workeru nenačetl
             if (d.prubeh != null) { if (prubeh) prubeh(d.prubeh); return; }
             if (w) { w.terminate(); w = null; }
-            if (d.ok) resolve(d.vysledek || d.vykres); else reject(new Error(padWasm(d.chyba) ? CHYBA_PAMETI : d.chyba));
+            if (d.ok) resolve(d.vysledek || d.vykres || d); else reject(new Error(padWasm(d.chyba) ? CHYBA_PAMETI : d.chyba));
           };
           w.onerror = e => { e.preventDefault(); zde(); };
           w.postMessage(Object.assign({ id: 0 }, zprava));
@@ -477,15 +478,48 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };
 
     /** Indexovaná síť skupiny v přirozených souřadnicích (pro export). */
-    M.sitSkupiny = (uzel, potreba = null) => pozadejSOcct(uzel, 'sit', null, potreba);
+    M.sitSkupiny = (uzel, potreba = null) => {
+      const z = predemSit.get(M.klicVypoctu(uzel));
+      return z ? Promise.resolve(Object.assign({}, z, { poz: z.poz.slice(), idx: z.idx.slice() })) : pozadejSOcct(uzel, 'sit', null, potreba);
+    };
+    /** Totéž ve vlastním workeru (hlavní zůstane volný). Vrací {slib, zrus}; prubeh(podil) hlásí postup. */
+    M.sitZvlast = function (uzel, prubeh = null) {
+      let zruseno = false, uloha = null;
+      const slib = pripravOcct(uzel, () => !zruseno).then(() => {
+        if (zruseno) throw zastarale();
+        uloha = zvlast({ typ: 'sit', uzel, zdroje: zdrojePro(uzel) }, () => pozadej(uzel, 'sit'), prubeh);
+        return uloha.slib;
+      });
+      return { slib, zrus: () => { zruseno = true; if (uloha) uloha.zrus(); } };
+    };
+    /** Kolik takových výpočtů smí běžet najednou (0 = vedlejší worker nejde, počítat postupně): aspoň dvě jádra zůstanou volná. */
+    M.soubeznychVypoctu = () => worker ? M.omez((navigator.hardwareConcurrency || 4) - 2, 1, (navigator.deviceMemory || 8) <= 4 ? 2 : 3) : 0;
     /** Lůžko držáku kolem předmětu {sit, urovne, obalka…} (jadro/drzak.js). */
     M.spocitejLuzko = (uzel, volby) => pozadejSOcct(uzel, 'luzko', volby).then(r => r.luzko);
     /** Barevná skupina rozdělená na uzavřená tělesa podle barev (přirozené souřadnice). */
     M.castiPodleBarev = uzel => pozadejSOcct(uzel, 'barvy').then(r => r.casti);
 
+    /** Hotové sítě z panelu (jen dlouhé výpočty): export a další úpravy je nepočítají znovu. */
+    const predemSit = new Map();
+    function vlozSit(uzel, sit) {
+      const klic = M.klicVypoctu(uzel);
+      predemSit.delete(klic); predemSit.set(klic, sit);
+      while (predemSit.size > MAX_PREDEM) predemSit.delete(predemSit.keys().next().value);
+    }
+    M.vlozSit = vlozSit;
+    /** Výsledek, který už panel spočítal (sit z M.sitSkupiny): zobrazení ani Zpět/Znovu ho pak nepočítají znovu. */
+    const predem = new Map(), MAX_PREDEM = 6;
+    M.vlozVysledek = function (uzel, sit) {
+      vlozSit(uzel, sit);
+      const klic = M.klicVypoctu(uzel), z = M.zobrazovaciData({ poz: sit.poz, idx: sit.idx }, 30, uzel.barevne ? sit.barvyTroj : null, sit.paleta);
+      predem.delete(klic);
+      predem.set(klic, Object.assign(z, { trojuhelniku: sit.idx.length / 3, objem: sit.objem }));
+      while (predem.size > MAX_PREDEM) predem.delete(predem.keys().next().value);
+    };
     /** potreba() = false → výpočet, který ještě nezačal, se zruší (chyba se zastarale: true). */
     M.spocitejSkupinu = function (uzel, potreba = null) {
-      const klic = M.klicVypoctu(uzel), uz = podleKlice.get(klic);
+      const klic = M.klicVypoctu(uzel), uz = podleKlice.get(klic), znam = predem.get(klic);
+      if (znam) { predem.delete(klic); predem.set(klic, znam); return Promise.resolve(Object.assign({}, znam)); }
       if (uz) { uz.chce.push(potreba); return uz.p; }
       pozadavku++;
       const chce = [potreba], p = pozadejSOcct(uzel, 'skupina', null, () => chce.some(f => !f || f()));

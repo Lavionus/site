@@ -37,6 +37,8 @@ const TELO=`vec3 q=vMist,b0=vC.rgb*vC.rgb,an=abs(vNm);float mm=floor(vMat+.5),w=
   #endif
   vec3 V=normalize(vSvet-cameraPosition),R=reflect(V,gN);float F=pow(1.-max(0.,dot(-V,gN)),4.);gAO=vAO;vec3 ok=mix(vec3(1.12,1.,.80)*dot(okoli,vec3(.3,.5,.2)),okoli,smoothstep(.25,1.,uL)*.75);gEm=ok*uL*vAO*c*(.62+.38*gN.y);if(mm>4.5&&mm<5.5)gEm+=ok*uL*(.10+.8*F)*smoothstep(-.1,.5,R.y);else gEm+=ok*uL*F*.05*vAO;c=mix(c,vec3(.25,.03,.02),uZasah*.35);diffuseColor.rgb=c*mix(1.,vAO,.5);`;
 
+// pohyb zvěře: trysk = od kolika m/s skáče, fb/fc = kmit v trysku a v kroku, krok/skok = rozkyv nohou, pase/cenich = o kolik skloní krk a hlavu, dolu = pokrčení předku, pulka = půlka šířky těla (leží na boku), osa = výška osy
+const ZVIRE={srna:{trysk:3,fb:1.25,fc:4.0,krok:.34,skok:.95,vys:.10,pase:1.62,cenich:.10,dolu:.34,natah:.25,pulka:.11,osa:.45},divocak:{trysk:2.8,fb:1.75,fc:4.4,krok:.33,skok:.72,vys:.05,pase:.28,cenich:.34,dolu:.12,natah:.10,pulka:.17,osa:.40},zajic:{trysk:.5,fb:2.9,fc:7,krok:.5,skok:1.05,vys:.07,pase:.75,cenich:.45,dolu:.12,natah:.35,pulka:.055,osa:.12,skoky:1}};
 // Jedna postava. poza: 'chod'|'mir'|'utok'|'mrtvy'|'rozhled' (hodnoty 0–1 se plynule prolínají)
 export class Postava{
   constructor(data,typ,{ton=[1,1,1],zbran=null,mrtvak=false,velikost=1,zivy=false}={}){
@@ -51,7 +53,7 @@ export class Postava{
   bod(j,x=0,y=0,z=0){return this.k[j].localToWorld(new T.Vector3(x,y,z))}
   hybej(dt,{rychlost=0,poza='chod',utok=null,cihat=0,strazi=0,rev=0}={}){
     const k=this.k,b=this.b,n=(j,c,r=8)=>{b[j]+=(c-b[j])*(1-exp(-dt*r))};this.cas+=dt;this.v+=(rychlost-this.v)*(1-exp(-dt*8));n('mir',poza==='mir'?1:0,9);n('rozhled',poza==='rozhled'?1:0,4);n('cihat',cihat,5);n('strazi',strazi,5);n('rev',rev,7);if(utok!=null)b.utok=utok;else n('utok',0,10);if(poza==='mrtvy')b.mrtvy=min(1,b.mrtvy+dt*1.9);else b.mrtvy=0;this.zasah.value=max(0,this.zasah.value-dt*4);
-    n('plazi',this.plazi?1:0,4);this.typ==='pes'?this.pes(k,b):this.mrtvak?this.nemrtvy(k,b):this.clovek(k,b);const v=this.v/this.velikost;this.faze+=dt*(this.typ==='pes'?(v>3?v*2.1:v*4.6):this.mrtvak?(b.plazi>.5?v*4.2:v>2.4?v*2.5:v*4.1):v>2.6?v*2.35:v*3.6)}
+    n('plazi',this.plazi?1:0,4);this.typ==='pes'?this.pes(k,b):ZVIRE[this.typ]?this.zvire(k,b,ZVIRE[this.typ]):this.mrtvak?this.nemrtvy(k,b):this.clovek(k,b);const v=this.v/this.velikost;this.faze+=dt*(this.typ==='pes'?(v>3?v*2.1:v*4.6):ZVIRE[this.typ]?(v>ZVIRE[this.typ].trysk?v*ZVIRE[this.typ].fb:v*ZVIRE[this.typ].fc):this.mrtvak?(b.plazi>.5?v*4.2:v>2.4?v*2.5:v*4.1):v>2.6?v*2.35:v*3.6)}
   // Nemrtvý: jedna noha se vleče, trup visí dopředu a houpe se, ruce visí, při útoku sahají před sebe. plazi = bez nohou po břiše
   nemrtvy(k,b){
     const v=this.v/this.velikost,f=this.faze,t=this.cas,[p1,p2,p3]=this.povaha,be=min(1,max(0,(v-2)/1.4)),A=min(1,v/.45)*(.24+.13*min(v,2)+.16*be),s=sin(f),c=cos(f),q=b.mrtvy,e=q*q*(3-2*q),d=1-e,m=b.mir,z=this.zasah.value,u=b.utok,P=b.plazi*d,S=1-P,L=p1<.5?1:-1,kul=.45+.35*p2,h=sin(t*.9+p3*9),trh=max(0,sin(t*2.3+p2*7)-.93)*6;
@@ -87,5 +89,14 @@ export class Postava{
     for(const [j,l,p,pr] of n){const s=sin(p),c=cos(p),sv=-A*(1.05+.35*g)*s;k[j].rotation.set((sv+(pr?-kl*.12:kl*.10))*d,0,0);k[l].rotation.set(((pr?1:-1)*0+(pr?A*1.35*max(0,c):-A*.9*max(0,c)*.6+A*.5*max(0,-c)*0)+kl*(pr?.2:-.15))*d,0,0)}
     k.hlava.rotation.set(.10+kl*.42+g*.18-b.rozhled*.15+sin(t*1.3)*.02-b.utok*.35+z*.4,b.rozhled*sin(t*1.6)*.7+b.strazi*sin(t*.6)*.3,0);k.celist.rotation.set(max(0,max(this.stek||0,b.utok*.55)+g*.16+.03*sin(t*7)),0,0);k.ocas.rotation.set(-.25+kl*.35-g*.9+b.strazi*.2,sin(t*(3+v))*.22*(1-kl),0);this.stek=max(0,(this.stek||0)-.03);
     const q=b.mrtvy,e=q*q*(3-2*q);this.telo.rotation.z=e*1.48;this.telo.position.y=e*.10;this.telo.position.x=e*.25;if(q){for(const j of ['pL','pP'])k[j].rotation.x=-.5*e;for(const j of ['zL','zP'])k[j].rotation.x=.4*e;k.hlava.rotation.set(.2,.0,-.35*e);k.celist.rotation.x=.15}}
+  // zvěř: kosti jako pes a navíc krk; b.mir = pase se, b.rozhled = zvedne hlavu a rozhlíží se, utok = ryje hlavou vzhůru
+  zvire(k,b,Z){
+    const v=this.v,f=this.faze,g=min(1,max(0,(v-Z.trysk*.8)/(Z.trysk*.35))),A=min(1,v/.4)*(Z.krok+(Z.skok-Z.krok)*g),t=this.cas,d=1-b.mrtvy,z=this.zasah.value,R=(a,w)=>a*(1-g)+w*g,pa=b.mir*d*(1-min(1,v)),sp=Z.skoky?1:g,zv=.5+.5*sin(t*.9+this.povaha[0]*9);
+    const n=[['pL','pL2',R(f,f),1],['pP','pP2',R(f+PI,f+.35),1],['zL','zL2',R(f+PI,f+2.9),0],['zP','zP2',R(f,f+3.15),0]];
+    k.zad.position.y=k.zad.y0+abs(sin(f+.6))*Z.vys*A*(.35+sp)-pa*Z.dolu*.25;k.zad.rotation.set(sp*.20*sin(f+1.2)*A*1.4+pa*Z.dolu*.9,0,0);k.hrud.rotation.set(-sp*.34*sin(f+1.2)*A*1.4+pa*Z.dolu*.4,sin(f)*.04*(1-g)*A,0);
+    for(const [j,l,p,pr] of n){const s=sin(p),c=cos(p),sv=-A*s*(pr?1:1.1);k[j].rotation.set((sv-pa*Z.dolu*(pr?1.25:.9))*d,0,0);k[l].rotation.set((pr?A*1.5*max(0,c):-A*1.15*max(0,c))*d,0,0)}
+    const ot=(b.rozhled*sin(t*.8+this.povaha[1]*6)*.75+(1-b.rozhled)*(1-pa)*sin(t*.37)*.2)*d;
+    k.krk.rotation.set((pa*(Z.pase-.10*zv)+g*Z.natah-b.rozhled*.12+sin(t*1.1)*.015-b.utok*.3+z*.3)*d,ot*.5,0);k.hlava.rotation.set((pa*Z.cenich-g*Z.natah*.55+b.utok*-.55)*d,ot*.6,0);k.celist.rotation.set((pa*.14*max(0,sin(t*7.5))+b.utok*.35)*d,0,0);k.ocas.rotation.set(-g*.9,sin(t*(2.2+v))*.25,0);
+    const q=b.mrtvy,e=q*q*(3-2*q);this.telo.rotation.z=e*1.50;this.telo.position.y=e*Z.pulka-sin(q*PI)*Z.vys;this.telo.position.x=e*Z.osa;if(q){for(const j of ['pL','pP'])k[j].rotation.x=-.45*e*(j==='pL'?1:.6);for(const j of ['zL','zP'])k[j].rotation.x=.38*e*(j==='zL'?1:.5);k.krk.rotation.set(.35*e,0,-.18*e);k.hlava.rotation.set(-.1,0,-.22*e);k.celist.rotation.x=.10}}
   zrus(){this.ko.parent?.remove(this.ko);this.sit.skeleton.dispose();this.sit.material.dispose()}
 }

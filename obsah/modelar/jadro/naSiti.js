@@ -3,7 +3,8 @@
    třetí úprava, odlehčení tvaru zvenku, má vlastní soubor jadro/tvar.js.
    Uzel skupiny: sitUprava = { typ: 'ukos', uhel (°), stoji: 'spodek' | 'vrsek', plochy: [{stred, normala}] ([] = všechny svislé) }
                           | { typ: 'vypln', vzor: 'plastev' | 'mrizka' | 'gyroid', bunka, stena, plast (mm), otevrit: 'nic' | 'nahore' | 'dole' | 'oboje' }
-                          | { typ: 'tvar', tuhost (%), okraj (mm), smer: 'vse' | 'boky', plochy: [{stred, normala}] (stěny, které zůstanou) }.
+                          | { typ: 'tvar', tuhost (%), okraj (mm), smer: 'vse' | 'tisk' | 'boky', plochy: [{stred, normala}] (stěny, které zůstanou),
+                              zatizeni?: { drzi: [{stred, normala}], sily: [{stred, normala, smer, kg}] }, nahoru?: 'x+'… (osa dílu, která při tisku míří nahoru) }.
    Pořadí: operace dětí → sitUprava → přesná úprava (occt). Obě úpravy materiál jen ubírají, obálka se nezvětší.
    Úkos: nad každým trojúhelníkem stěny klín s hloubkou (z − z₀)·tg α, v koutech dorovnaný na pokos.
    Výplň: dutina = (těleso zmenšené o plášť) ∩ (prázdno vzoru); zmenšení ze vzdálenostního pole na mřížce. */
@@ -14,12 +15,26 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   const cislo = (v, d, a, b) => Math.round(M.omez(typeof v === 'number' && isFinite(v) ? v : d, a, b) * 1e6) / 1e6;
 
   M.VZORY_VYPLNE = { plastev: 'Plástev', mrizka: 'Mřížka', gyroid: 'Gyroid' };
+  /** Nepovinné části odlehčení tvaru: zatizeni (jen úplné – něco drží a něco tlačí) a nahoru (kam míří tisk, když to není +z). */
+  function zatizeniTvaru(s, bod) {
+    const z = s.zatizeni, out = {}, misto = h => ({ stred: bod(h && h.stred), normala: bod(h && h.normala) }), uplne = h => h.stred && h.normala;
+    if (z && Array.isArray(z.drzi) && Array.isArray(z.sily)) {
+      const drzi = z.drzi.slice(0, 50).map(misto).filter(uplne);
+      const sily = z.sily.slice(0, M.MAX_SIL).map(h => { const d = bod(h && h.smer), l = d ? Math.hypot(...d) : 0; return Object.assign(misto(h), { smer: l > 1e-6 ? d.map(x => Math.round(x / l * 1e6) / 1e6 + 0) : null, kg: cislo(h && h.kg, 1, 0.01, 10000) }); }).filter(h => uplne(h) && h.smer);
+      if (drzi.length && sily.length) out.zatizeni = { drzi, sily };
+    }
+    // (u ubírání ze všech stran bez zatížení na směru tisku nezáleží)
+    if (/^([xy][+-]|z-)$/.test(s.nahoru) && (out.zatizeni || s.smer === 'boky' || s.smer === 'tisk')) out.nahoru = s.nahoru;
+    return out;
+  }
+  M.MAX_SIL = 6;
+  M.SMERY_TVARU = { vse: 'ze všech stran', tisk: 'tisk bez podpěr', boky: 'jen z boků' };
   M.normalizujSitUpravu = function (s) {
     if (!s || typeof s !== 'object') return null;
     const bod = b => Array.isArray(b) && b.length === 3 && b.every(x => typeof x === 'number' && isFinite(x)) ? b.map(x => Math.round(x * 1e6) / 1e6) : null;
     const steny = () => (Array.isArray(s.plochy) ? s.plochy : []).slice(0, 2000).map(h => ({ stred: bod(h && h.stred), normala: bod(h && h.normala) })).filter(h => h.stred && h.normala);
     if (s.typ === 'ukos') return { typ: 'ukos', uhel: cislo(s.uhel, 3, 0.1, 60), stoji: s.stoji === 'vrsek' ? 'vrsek' : 'spodek', plochy: steny() };
-    if (s.typ === 'tvar') return { typ: 'tvar', tuhost: cislo(s.tuhost, 80, 40, 98), okraj: cislo(s.okraj, 4, 0.8, 50), smer: s.smer === 'boky' ? 'boky' : 'vse', plochy: steny() };
+    if (s.typ === 'tvar') return { typ: 'tvar', tuhost: cislo(s.tuhost, 80, 40, 98), okraj: cislo(s.okraj, 4, 0.8, 50), smer: ['boky', 'tisk'].includes(s.smer) ? s.smer : 'vse', plochy: steny(), ...zatizeniTvaru(s, bod) };
     if (s.typ === 'vypln') {
       const bunka = cislo(s.bunka, 8, 1, 200);
       return { typ: 'vypln', vzor: M.VZORY_VYPLNE[s.vzor] ? s.vzor : 'plastev', bunka, stena: cislo(s.stena, 1.2, 0.2, 0.9 * bunka), plast: cislo(s.plast, 1.6, 0, 100),

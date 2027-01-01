@@ -158,9 +158,41 @@
     });
     return ids;
   }
+  // Druhy testů: pocty = počet otázek po skupinách (právo, nauka, zdravověda), cas v minutách.
+  const TYPY_TESTU = {
+    ostra: { nazev: 'Ostrá zkouška', pocty: [17, 10, 3], minut: 40 },
+    kratky: { nazev: 'Krátký test', pocty: [6, 3, 1], minut: 14 },
+    slabiny: { nazev: 'Test z mých slabin', pocty: [17, 10, 3], minut: 40 },
+    sada: { nazev: 'Číslovaný test', pocty: [17, 10, 3], minut: 40 },
+  };
+  // Krátký a „slabinový“ test. U slabin mají přednost chybné, pak nové a rozučené, zvládnuté jen na doplnění.
+  function vytvorTestTypu(otazky, typ, stav, r) {
+    r = r || Math.random;
+    const vaha = { chybna: 0, ucim: 1, nova: 1, umim: 2 };
+    const ids = [];
+    SKUPINY.forEach((sk, i) => {
+      let v = zamichej(otazky.filter(q => sk.oddily.includes(q.o)), r);
+      if (typ === 'slabiny') v = v.sort((a, b) => vaha[druh(stav[a.c])] - vaha[druh(stav[b.c])]);
+      v.slice(0, TYPY_TESTU[typ].pocty[i]).sort((a, b) => a.c - b.c).forEach(q => ids.push(q.c));
+    });
+    return ids;
+  }
+  // Číslované testy: pevné rozdělení celého souboru do testů se složením skutečné zkoušky.
+  // Kdo projde všechny, viděl každou otázku aspoň jednou. Stejná data → vždy stejné testy.
+  function sadyTestu(otazky) {
+    const r = rng(2026);
+    const po = SKUPINY.map(sk => zamichej(otazky.filter(q => sk.oddily.includes(q.o)), r).map(q => q.c));
+    const n = Math.max(...po.map((v, i) => Math.ceil(v.length / SKUPINY[i].pocet)));
+    return Array.from({ length: n }, (_, t) => [].concat(...po.map((v, i) =>
+      Array.from({ length: SKUPINY[i].pocet }, (_x, j) => v[(t * SKUPINY[i].pocet + j) % v.length]).sort((a, b) => a - b))));
+  }
+  // hranice úspěchu přepočtená na délku testu (30 → 26 / 28)
+  function hraniceTestu(druhZO, pocet) {
+    return Math.ceil((ZKOUSKA.hranice[druhZO] || ZKOUSKA.hranice.obecne) * pocet / ZKOUSKA.otazek);
+  }
   // odpovedi: { c: index původní odpovědi | null }
   function vyhodnotTest(mapa, ids, odpovedi, druhZO) {
-    const hranice = ZKOUSKA.hranice[druhZO] || ZKOUSKA.hranice.obecne;
+    const hranice = hraniceTestu(druhZO, ids.length);
     const po = SKUPINY.map(s => ({ nazev: s.nazev, spravne: 0, celkem: 0 }));
     let spravne = 0;
     const chyby = [], nezodpovezene = [];
@@ -173,7 +205,7 @@
       if (odp === q.s) { spravne++; p.spravne++; } else chyby.push(c);
     });
     return { spravne, celkem: ids.length, hranice, uspech: spravne >= hranice,
-      uspechObecne: spravne >= ZKOUSKA.hranice.obecne, uspechRozsirene: spravne >= ZKOUSKA.hranice.rozsirene,
+      uspechObecne: spravne >= hraniceTestu('obecne', ids.length), uspechRozsirene: spravne >= hraniceTestu('rozsirene', ids.length),
       poSkupinach: po, chyby, nezodpovezene };
   }
 
@@ -198,6 +230,34 @@
       if (ok >= ZKOUSKA.hranice.rozsirene) rozsirene++;
     }
     return { spravne: ocekavane, sanceObecne: obecne / behu, sanceRozsirene: rozsirene / behu };
+  }
+
+  // ---------- denní deník a plán ke zkoušce ----------
+  // denik: { 'RRRR-MM-DD': [odpovědí, správně] } – místní datum
+  function den(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function posunDen(ts, o) { const d = new Date(ts); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d.getTime(); }
+  function zapisDen(denik, ts, ok) {
+    const k = den(ts), z = denik[k] || (denik[k] = [0, 0]);
+    z[0]++; if (ok) z[1]++;
+    return z;
+  }
+  // kolik dní po sobě se uživatel učil (dnešek se počítá, ale jeho vynechání řadu ještě neruší)
+  function serieDni(denik, ts) {
+    let n = 0, o = denik[den(ts)] ? 0 : -1;
+    while (denik[den(posunDen(ts, o))]) { n++; o--; }
+    return n;
+  }
+  // datum: 'RRRR-MM-DD' | ''. Každá otázka potřebuje UMIM_OD správných odpovědí po sobě.
+  function plan(otazky, stav, datum, ts) {
+    const zbyva = otazky.reduce((a, q) => a + Math.max(0, UMIM_OD - (stav[q.c] ? stav[q.c][0] : 0)), 0);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || '');
+    if (!m) return { dni: null, zbyva, denne: 30 };
+    const cil = new Date(+m[1], +m[2] - 1, +m[3], 12).getTime();
+    const dni = Math.round((cil - posunDen(ts, 0)) / 864e5);
+    return { dni, zbyva, denne: dni > 0 ? Math.max(10, Math.ceil(zbyva / dni)) : 30 };
   }
 
   function souhrn(otazky, stav, klic) {
@@ -271,7 +331,8 @@
   }
 
   const API = { ODDILY, KAPITOLY, SKUPINY, ZKOUSKA, DRUHY_ZO, INTERVAL_H, UMIM_OD, rng, zamichej, kapitola, skupina,
-    zaznamenej, druh, splatna, vyberProcvic, vytvorTest, vyhodnotTest, pSpravne, pripravenost, souhrn,
+    zaznamenej, druh, splatna, vyberProcvic, vytvorTest, TYPY_TESTU, vytvorTestTypu, sadyTestu, hraniceTestu, vyhodnotTest,
+    den, zapisDen, serieDni, plan, pSpravne, pripravenost, souhrn,
     normalizuj, hledej, rozdily, rozdilyUzitecne, zapory };
   g.ZBROJAK = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

@@ -22,7 +22,7 @@ export function vytvorNosic(k){
   function kde(){const D=domy.D,u=c.kde().uhel,skola=!D&&(c.vSkole(poz.x,poz.z)||!!c.strecha?.());let x=poz.x-sin(u)*.75,z=poz.z-cos(u)*.75;if(D){const [a,b]=D.mistni(x,z),p={a,b};if(domy.vidi(poz.x,poz.z,x,z))domy.patroP(domy.n).vytlac(p);[x,z]=domy.vidi(poz.x,poz.z,x,z)?D.svet(p.a,p.b):[poz.x,poz.z];if(!domy.vidi(poz.x,poz.z,x,z)){x=poz.x;z=poz.z}}else if(skola||mesto.dum(x,z)<.25||mesto.vodaV(x,z)<.3){x=poz.x;z=poz.z}
     return {x,z,y:D?D.y0+domy.n*D.fh:skola?poz.y:mesto.vyska(x,z),bi:D?D.bi:null,n:D?domy.n:0}}
   function odloz(j,n=1){const s=S(),r=s.boj.ruka,v=Z.odloz(s,j,n,kde());if(!v){ui.hlaska('Tady není místo.',2);return 0}if(r!==s.boj.ruka)k.boj().znovuVyber();c.zvuk.narazDo();obnov();k.uloz();return v}
-  function polozZbytek(l,p){for(const [j,n] of l)Z.polozNaZem(S(),j,n,p);obnov()}
+  function polozZbytek(l,p,jak){for(const [j,n] of l){const h=Z.polozNaZem(S(),j,n,p);if(h&&jak&&mist(j).druh==='zbran')(h.zbr=h.zbr||{})[j]={jak,mody:[]}}obnov()}
   const hmotnost=h=>Object.entries(h.veci).reduce((a,[j,n])=>a+mist(j).kg*n,0);
   function seberKus(h,j,n){const v=Z.seber(S(),h,j,n);if(v){c.zvuk.sebrat();if(mist(j).druh==='zbran')k.boj().znovuVyber()}else ui.hlaska(mist(j).druh==='zbran'||mist(j).max===1?'Tohle už máš.':'Víc neuneseš.',2);obnov();k.uloz();return v}
   function seberVse(h){const r=Z.seberVse(S(),h);k.boj().ukazNalez(r.nalez,r.zbylo);obnov();k.uloz();return r}
@@ -50,7 +50,8 @@ export function vytvorNosic(k){
   // tlačítka do okna batohu; fn vrací true, když se má okno zavřít
   function akce(j,naTele){const s=S(),b=s.boj,V=mist(j),n=B.kolik(b,j),o=[],zav=f=>()=>{ui.zavri();f();return true};
     if(naTele)return [{text:'Svléknout',hlavni:true,fn(){Z.svlec(s,V.kam);hot('sebrat');masky()}}];
-    if(V.druh==='zbran'){const st=B.stavZbrane(b,j),dr=b.ruka===j;o.push({text:dr?'Schovat':'Vzít do ruky',hlavni:true,fn(){k.boj().vezmi(j);k.uloz()}},{text:B.ZBRANE[j].zasobnik?'Vyčistit sadou':'Nabrousit sadou',vyp:st>90||!B.kolik(b,'sada'),fn(){if(B.udrzuj(b,j))hot('zamek','Zbraň je zase v pořádku.')}},{text:'Odložit na zem',fn(){odloz(j)}});return o}
+    if(V.druh==='zbran'){const st=B.stavZbrane(b,j),dr=b.ruka===j;o.push({text:dr?'Schovat':'Vzít do ruky',hlavni:true,fn(){k.boj().vezmi(j);k.uloz()}},{text:B.ZBRANE[j].zasobnik?'Vyčistit sadou':'Nabrousit sadou',vyp:st>90||!B.kolik(b,'sada'),fn(){if(B.udrzuj(b,j))hot('zamek','Zbraň je zase v pořádku.')}},...Object.keys(B.UPRAVY).filter(m=>B.kolik(b,m)&&B.UPRAVY[m].na.includes(j)&&!B.mody(b,j).includes(m)).map(m=>({text:'Nasadit:',vec:m,vyp:B.mistNaUpravy(b,j)<1,fn(){nasad(j,m)}})),{text:'Odložit na zem',fn(){odloz(j)}});return o}
+    if(V.druh==='uprava'){for(const z of B.UPRAVY[j].na)if(B.jdeNasadit(b,z,j))o.push({text:'Nasadit na:',vec:z,hlavni:!o.length,fn(){nasad(z,j)}});if(!o.length)o.push({text:'Žádná zbraň na to nemá místo',vyp:true,fn(){}})}
     if(V.druh==='leceni')o.push({text:V.jidlo?'Sníst':V.voda?'Napít se':'Použít',hlavni:true,vyp:!B.uzitek(b,j,s),fn:zav(()=>k.boj().lec(j))});
     if(j==='kalna'||j==='cistici')o.push({text:'Vyčistit vodu tabletou',hlavni:j==='cistici',vyp:!B.kolik(b,'cistici')||!B.kolik(b,'kalna'),fn(){pouzij('cistici')}});
     if(V.druh==='stavivo')o.push({text:'Stavět',hlavni:true,vyp:!!domy.D,fn:zav(()=>k.stavivo(j))});if(V.druh==='stavba')o.push({text:'Postavit před sebe',hlavni:true,fn:zav(()=>k.postav(j))});if(V.druh==='vystroj')o.push({text:'Vzít na sebe',hlavni:true,fn(){pouzij(j)}});
@@ -59,6 +60,8 @@ export function vytvorNosic(k){
     if(j==='prirucka')o.push({text:'Přečíst',hlavni:true,fn(){pouzij(j)}});if(j==='plan')o.push({text:'Rozluštit',hlavni:true,fn(){pouzij(j)}});
     if(Z.ROZBOR[j])o.push({text:'Rozebrat na materiál',fn(){const r=Z.rozloz(s,j);if(r){hot('trisk');k.boj().ukazNalez(r,[])}}});
     o.push({text:'Odložit',fn(){odloz(j,1)}});if(n>1)o.push({text:'Odložit všechno',fn(){odloz(j,n)}});return o}
+  function nasad(z,m){if(B.nasadUpravu(S().boj,z,m))hot('zamek','Úprava drží.')}
+  function sundejUpravu(z,m){if(B.sundejUpravu(S().boj,z,m))hot('zamek')}
   function prisij(){if(!Z.prisij(S()))return false;hot('papir','Batoh má novou kapsu.');return true}
 
   // ---------- ukazatele ----------
@@ -69,7 +72,7 @@ export function vytvorNosic(k){
     const l=$('#sloty'),O=k.boj().obrazky;l.replaceChildren(...s.pz.sloty.map((j,i)=>{const n=j?B.kolik(b,j):0,t=document.createElement('button'),q=document.createElement('kbd');t.type='button';t.tabIndex=-1;t.className=j?n?'':'dosel':'prazdny';q.textContent=i+Z.PRVNI_SLOT;t.append(q);if(j){const o=document.createElement('img'),x=document.createElement('b');o.src=O[j];o.alt=t.title=mist(j).nazev;x.textContent=n;t.append(o,x)}t.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();if(!ui.otevreno)slot(i)};return t}));
     const te=v>m;if(te&&!tezky)ui.hlaska('Neseš moc. Jde se ti pomalu a běhat nemůžeš.',4);tezky=te}
 
-  return {obnov,hud,obnovHud,masky,odloz,polozZbytek,akce,pouzij,slot,prisij,zapal,cile,otevri,kg,get svetlo(){return svetlo},get svetlic(){return svetlice},get kusy(){return kusy},
+  return {obnov,hud,obnovHud,masky,odloz,polozZbytek,akce,pouzij,slot,prisij,sundejUpravu,zapal,cile,otevri,kg,get svetlo(){return svetlo},get svetlic(){return svetlice},get kusy(){return kusy},
     dalekohled:()=>B.kolik(S().boj,'dalekohled')>0,
     // úkryty z mapek a větší odložené hromádky
     znacky(){const o=[];for(const h of S().pz.zem)if(h.poklad)o.push({x:h.x,z:h.z,znak:'❌'});else if(hmotnost(h)>=2&&!o.some(q=>q.znak==='🎒'&&hypot(q.x-h.x,q.z-h.z)<14))o.push({x:h.x,z:h.z,znak:'🎒'});return o},

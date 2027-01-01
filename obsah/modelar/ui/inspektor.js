@@ -103,7 +103,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
             const s = u.sitUprava, ukos = s.typ === 'ukos';
             h += `<div class="skupina"><div class="nadpis">${ukos ? 'Úkos stěn' : s.typ === 'tvar' ? 'Odlehčený tvar' : 'Odlehčený vnitřek'}</div>
               <div class="pozn" id="inspSit">${ukos ? `<span>${M.mm(s.uhel, 2)}°</span> · <span>${s.plochy.length ? 'vybrané stěny: ' + s.plochy.length : 'všechny svislé stěny'}</span>`
-              : s.typ === 'tvar' ? `<span>tuhost aspoň ${M.mm(s.tuhost, 0)} %</span> · <span>stěna kolem otvorů</span> ${M.mm(s.okraj, 2)} mm · <span>${s.smer === 'boky' ? 'jen z boků' : 'ze všech stran'}</span>`
+              : s.typ === 'tvar' ? `<span>tuhost aspoň ${M.mm(s.tuhost, 0)} %</span> · <span>stěna kolem otvorů</span> ${M.mm(s.okraj, 2)} mm · <span>${M.SMERY_TVARU[s.smer]}</span>${s.zatizeni ? ` · <span>zadané síly: ${s.zatizeni.sily.length}</span>` : ''}`
               : `<span>${M.VZORY_VYPLNE[s.vzor]}</span> · <span>buňka ${M.mm(s.bunka, 2)} mm</span> · <span>stěna ${M.mm(s.stena, 2)} mm</span> · <span>plášť ${M.mm(s.plast, 2)} mm</span>`}</div>
               <div class="role"><button type="button" class="tl" id="inspSitUpravit">✎ Upravit…</button>
               <button type="button" class="tl" id="inspSitOdebrat" title="Vrátit těleso bez úpravy">✕ Odebrat úpravu</button></div></div>`;

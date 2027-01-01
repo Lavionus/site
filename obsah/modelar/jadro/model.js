@@ -756,12 +756,22 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       a poloha ve světě se upraví tak, aby se nic nepohnulo; měřítko skupiny (rozměr / základ) zůstane. */
   /** Úpravy skupiny (přesná, na síti i vypnuté) s body projitými funkcí bod, normálami funkcí normala a hranami
       dodatečně funkcí hrana(nová, původní). Vrací jen změněná pole. */
+  /** Osa ('x+', 'x-', …), ke které má směr nejblíž. */
+  M.osaVektoru = v => { const c = v.reduce((a, x, i) => Math.abs(x) > Math.abs(v[a]) + 1e-9 ? i : a, 0); return 'xyz'[c] + (v[c] < 0 ? '-' : '+'); };
   M.mapujUpravy = function (g, bod, normala = n => n, hrana = h => h) {
     const occt = o => !o || o.operace === 'odsazeni' ? o : Object.assign({}, o, {
       hrany: (o.hrany || []).map(h => hrana(Object.assign({}, h, { stred: bod(h.stred) }, h.bod ? { bod: bod(h.bod) } : {}, h.konce ? { konce: h.konce.map(bod) } : {}), h)),
       plochy: (o.plochy || []).map(f => Object.assign({}, f, { stred: bod(f.stred), normala: normala(f.normala) })),
     });
-    const sit = s => s && s.plochy ? Object.assign({}, s, { plochy: s.plochy.map(f => ({ stred: bod(f.stred), normala: normala(f.normala) })) }) : s;
+    const misto = f => ({ stred: bod(f.stred), normala: normala(f.normala) });
+    const sit = s => {
+      if (!s || !s.plochy) return s;
+      const n = Object.assign({}, s, { plochy: s.plochy.map(misto) });
+      if (s.zatizeni) n.zatizeni = { drzi: s.zatizeni.drzi.map(misto), sily: s.zatizeni.sily.map(f => Object.assign(misto(f), { smer: normala(f.smer), kg: f.kg })) };
+      // směr tisku je osa dílu: otočí se s ním
+      if (s.typ === 'tvar' && s.smer !== 'vse' || s.zatizeni) { const v = [0, 0, 0], k = s.nahoru || 'z+'; v['xyz'.indexOf(k[0])] = k[1] === '-' ? -1 : 1; n.nahoru = M.osaVektoru(normala(v)); }
+      return n;
+    };
     const z = {};
     if (g.occt) z.occt = occt(g.occt);
     if (g.sitUprava) z.sitUprava = sit(g.sitUprava);

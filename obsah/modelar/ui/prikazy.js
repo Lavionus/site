@@ -233,6 +233,18 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       // šipky v otevřené nabídce: pohyb mezi položkami (Home/End na kraj)
       const nab = cil && cil.closest && cil.closest('.nabidka');
       const hledat = nab && nab.querySelector('input[type=search]');
+      // nabídka s kategoriemi: ↑↓ v jednom sloupci, → do příkazů vybrané kategorie, ← zpátky na ni
+      if (nab && nab.classList.contains('s-kategoriemi') && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        const obsah = cil.closest('.kat-obsah'), lze = koren => [...koren.children].filter(b => b.tagName === 'BUTTON' && !b.disabled);
+        if (e.key === 'ArrowLeft') { if (obsah) nab.querySelector(`[aria-controls="${obsah.id}"]`).focus(); return; }
+        if (e.key === 'ArrowRight') { if (!obsah && cil.dataset.kat) { ukazKategorii(cil); const b = lze(document.getElementById(cil.getAttribute('aria-controls')))[0]; if (b) b.focus(); } return; }
+        const pol = lze(obsah || nab), i = pol.indexOf(cil), j = e.key === 'Home' ? 0 : e.key === 'End' ? pol.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + pol.length) % pol.length;
+        if (!pol[j]) return;
+        pol[j].focus();
+        if (pol[j].dataset.kat && sirokaNabidka()) ukazKategorii(pol[j]);
+        return;
+      }
       if (nab && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
         // jen viditelné položky (hledání v nabídce Tvary schovává dlaždice) a bez křížků mazání
         const pol = [...nab.querySelectorAll('button:not(:disabled)')].filter(b => b.offsetParent !== null && !b.classList.contains('smaz-tvar'));
@@ -280,6 +292,31 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     });
 
     // ------------------------------------------------------------ lišta a nabídky
+    const sirokaNabidka = () => !matchMedia('(max-width: 720px)').matches;
+    /** Ukáže příkazy kategorie (tlačítko .kat); otevřená je vždy jedna a nabídka si ji pamatuje. prepni = na úzké obrazovce ji jde i sbalit. */
+    function ukazKategorii(b, prepni = false) {
+      const nab = b.closest('.nabidka'), sbalit = prepni && !sirokaNabidka() && b.getAttribute('aria-expanded') === 'true';
+      nab.querySelectorAll('.kat').forEach(k => {
+        const a = k === b && !sbalit;
+        k.setAttribute('aria-expanded', String(a));
+        document.getElementById(k.getAttribute('aria-controls')).hidden = !a;
+      });
+      const l = parseFloat(nab.style.left);
+      if (isFinite(l)) nab.style.left = Math.max(8, Math.min(l, innerWidth - nab.offsetWidth - 8)) + 'px';
+      if (!sirokaNabidka() && !sbalit) document.getElementById(b.getAttribute('aria-controls')).scrollIntoView({ block: 'nearest' });
+    }
+    document.querySelectorAll('.nabidka.s-kategoriemi').forEach(nab => {
+      let odklad = 0;
+      nab.querySelectorAll('.kat').forEach((b, i) => {
+        b.setAttribute('aria-expanded', String(!i));
+        const o = document.getElementById(b.getAttribute('aria-controls'));
+        o.setAttribute('role', 'group'); o.setAttribute('aria-label', b.textContent.replace(/^[^\p{L}]+/u, ''));
+        b.addEventListener('click', () => ukazKategorii(b, true));
+        // myší stačí najet; malá prodleva, ať se kategorie nepřepne cestou k příkazům vpravo
+        b.addEventListener('pointerenter', e => { clearTimeout(odklad); if (e.pointerType === 'mouse' && sirokaNabidka()) odklad = setTimeout(() => ukazKategorii(b), 160); });
+        b.addEventListener('pointerleave', () => clearTimeout(odklad));
+      });
+    });
     function obnovListu() {
       document.querySelectorAll('[data-prikaz]').forEach(b => {
         const p = podleId[b.dataset.prikaz];
@@ -292,6 +329,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const pol = document.getElementById(b.dataset.nabidka);
         const polozky = [...pol.querySelectorAll('[data-prikaz]')];
         if (polozky.length) b.disabled = !polozky.some(x => !x.disabled);
+        pol.querySelectorAll('.kat').forEach(k => k.classList.toggle('prazdna', ![...document.getElementById(k.getAttribute('aria-controls')).querySelectorAll('button')].some(x => !x.disabled)));
       });
       document.querySelectorAll('[data-rezim]').forEach(b => b.setAttribute('aria-pressed', M.app.rezim && (M.app.rezim === b.dataset.rezim || M.app.rezim === b.dataset.rezim + '2') ? 'true' : 'false'));   // magnet2 = druhý krok magnetu
     }

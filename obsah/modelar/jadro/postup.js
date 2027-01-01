@@ -28,7 +28,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return z;
   }
   const popisOcct = o => o.operace === 'skorepina' ? (o.plochy.length ? `otevřené plochy: ${o.plochy.length}` : 'uzavřená') : o.operace === 'odsazeni' ? '' : `hrany: ${o.hrany.length}`;
-  const popisSit = s => s.typ === 'ukos' ? (s.plochy.length ? `vybrané stěny: ${s.plochy.length}` : 'všechny svislé stěny') : s.typ === 'tvar' ? (s.smer === 'boky' ? 'jen z boků' : 'ze všech stran') : M.VZORY_VYPLNE[s.vzor];
+  const popisSit = s => s.typ === 'ukos' ? (s.plochy.length ? `vybrané stěny: ${s.plochy.length}` : 'všechny svislé stěny') : s.typ === 'tvar' ? M.SMERY_TVARU[s.smer] : M.VZORY_VYPLNE[s.vzor];
   const krokOcct = (u, o, uroven, vypnuto) => ({ klic: u.id + '.occt', typ: 'occt', id: u.id, uroven, nazev: NAZVY[o.operace], operace: o.operace, popis: popisOcct(o), vypnuto,
     hodnoty: [h('hodnota', HODNOTA[o.operace], o.hodnota, 'mm', o.operace === 'odsazeni' ? -100 : 0.01, o.operace === 'odsazeni' ? 100 : 1000)],
     ruzne: o.hrany.some(x => x.hodnota != null || x.hodnota2 != null), lzeVypnout: o.operace !== 'odsazeni', lzeOdebrat: true });

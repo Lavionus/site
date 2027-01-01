@@ -94,7 +94,7 @@ export function postavPorost({Q,foto,tx,plne,seznam}){
     const mt=latka(jm,{kvalita:Q,levny:!husta||Q<2,propust:.45,okoliK:husta?.72:.6,dvoj:true,uni:{mp:{value:map},L:{value:L},bloky:spolecne.uBloky},vPars:`attribute vec4 aO;uniform vec3 uOko,uRam;uniform float L;uniform sampler2D maska,porost,bloky;varying vec4 vT;varying vec2 vQ;varying vec3 vK;${TEREN}`,
       vTelo:`vec2 c=uOko.xz+mod(aO.xy*L-uOko.xz,vec2(L))-L*.5;vec2 mk=(c-uRam.xy)/(2.*uRam.z)+.5;vec4 M=textureLod(maska,mk,0.),Ps=textureLod(porost,mk,0.);float a=(M.r-.502)*15.94,s=(M.g-.502)*15.94,dd=M.b*15.94,cs=(M.a-.502)*15.94,vo=(Ps.b-.502)*63.75;float d=length(c-uOko.xz)/(L*.5);
         float skv=smoothstep(${husta?'-.6,.7':'.8,2.'},min(min(a,s),cs+.3));${husta?'skv=max(skv,step(.90,aO.w)*.55*step(uRok,.5));':''}skv*=step(${husta?'.12':'1.0'},dd)*smoothstep(${husta?'1.5,4.':'2.,6.'},vo)*mix(1.,${husta?'.28':'0.'},uRok);
-        ${husta?'':'skv*=smoothstep(1.2,3.,length(c-uOko.xz));'}float v=(.45+.9*aO.z)*${vyska.toFixed(2)}*skv*smoothstep(1.,.72,d);if(c.x>-8.7&&c.x<20.6&&abs(c.y)<12.7)v=0.;v*=1.-step(.5,textureLod(bloky,c/96.,0.).r);vec3 kp=vec3(cos(aO.w*6.28)*position.x-sin(aO.w*6.28)*position.z,position.y,sin(aO.w*6.28)*position.x+cos(aO.w*6.28)*position.z)*v*vec3(${husta?'1.45,1.,1.45':'1.33,1.,1.33'});
+        ${husta?'':'skv*=smoothstep(1.2,3.,length(c-uOko.xz));'}float v=(.45+.9*aO.z)*${vyska.toFixed(2)}*skv*smoothstep(1.,.72,d);if(c.x>-8.7&&c.x<20.6&&abs(c.y)<12.7)v=0.;{vec4 bo=textureLod(bloky,c/96.,0.);v*=(1.-step(.5,bo.r))*(1.-bo.b);}vec3 kp=vec3(cos(aO.w*6.28)*position.x-sin(aO.w*6.28)*position.z,position.y,sin(aO.w*6.28)*position.x+cos(aO.w*6.28)*position.z)*v*vec3(${husta?'1.45,1.,1.45':'1.33,1.,1.33'});
         kp.x+=position.y*position.y*.10*v*sin(uCas*1.7+c.x*2.+c.y);transformed=v<.03?vec3(0.,-99.,0.):vec3(c.x,teren(vo)-.03,c.y)+kp;vT=vec4(aO.zw,position.y,Ps.g);vQ=uv+vec2(floor(fract(aO.w*7.3)*4.)*.25,0.);vK=vec3(kp.x,kp.y*.8+.22*v,kp.z);`,
       pars:'uniform sampler2D mp;varying vec4 vT;varying vec2 vQ;varying vec3 vK;',telo:`vec4 t=texture2D(mp,vQ);vec2 fw=fwidth(vQ)*vec2(2048.,390.);if(t.a*(1.+.3*max(0.,log2(max(fw.x,fw.y))))<.42)discard;vec3 b=t.rgb;b*=mix(${husta?'mix(vec3(.80,.84,.74),vec3(.98,.88,.78),vT.y)':'vec3(1.)'},vec3(.5,.8,.35),uRok);diffuseColor.rgb=b*(.72+.42*vT.x);gN=${husta?'vec3(0.,1.,0.)':'normalize(vK)'};gAO=mix(.48,1.,vT.z)*(1.-.35*vT.w*(1.-uRok));`});
     const h=new T.Mesh(q,mt);h.frustumCulled=false;h.receiveShadow=true;h.name=jm;return h};
@@ -113,5 +113,7 @@ export function postavPorost({Q,foto,tx,plne,seznam}){
         if(s>Ps.g*1.4+.14||dd<.4||D<.5||r<.8)gl_Position=vec4(2.,2.,2.,1.);}`,
     fragmentShader:'varying vec3 c;varying vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;p=vec2(p.x*o.x-p.y*o.y,p.x*o.y+p.y*o.x);p.y/=o.z;float w=.62*(1.-p.x*p.x)*(1.-.25*p.x);if(abs(p.y)>w)discard;gl_FragColor=vec4(c*(1.-.35*smoothstep(.12,.0,abs(p.y))),1.);}'}));
   padani.frustumCulled=false;padani.renderOrder=3.7;padani.name='padani';
-  return {sit,dalSit,plneG,trava,kere,padani,aktualizuj,get kmeny(){return kmeny},get pocet(){return g.instanceCount},hned,vykacet,skacej}
+  return {sit,dalSit,plneG,trava,kere,padani,aktualizuj,get kmeny(){return kmeny},get pocet(){return g.instanceCount},hned,vykacet,skacej,
+    // paty všech dnešních stromů do vzdálenosti R (kmeny jsou jen ty nejbližší)
+    stromy(x,z,R){const o=[];for(const b of seznam.bunky){if(Math.hypot(b.x-x,b.z-z)>R+70)continue;const l=b.l;for(let i=0;i<l.length;i+=6)if(l[i+2]&&Math.hypot(l[i]-x,l[i+1]-z)<R)o.push([l[i],l[i+1]])}return o}}
 }

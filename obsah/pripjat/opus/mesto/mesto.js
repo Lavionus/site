@@ -89,7 +89,9 @@ export function vytvorMesto(c,[data,maska,porost,stromy,,ul]){
     mu.maDal.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(kD.projectionMatrix).multiply(kD.matrixWorldInverse);mu.uDal.value=1;return true}
 
   let venku=null;
-  const api={data,ko,znacne:data.znacne,strechy:bud.strechy,materialKusy:bud.materialKusy,vyska,vytlac,volno,clona,ulice,vSkole,vDome,smiVen,povrch,vodaV,asf,des,dum,les,stinDal,seznam,porost:por,foto,uvnitr,
+  // 1 = hluboko v porostu daleko od domů i cest, 0 = mezi domy
+  const divoko=(x,z)=>{const l=min(1,les(x,z)*1.4);if(l<.1)return 0;let n=0;for(let i=0;i<8;i++){const a=x+Math.sin(i*.785)*24,b=z+Math.cos(i*.785)*24;n+=dum(a,b)>13&&asf(a,b)>1.5?1:0}return l*n/8};
+  const api={data,ko,znacne:data.znacne,strechy:bud.strechy,materialKusy:bud.materialKusy,vyska,vytlac,volno,clona,ulice,vSkole,vDome,smiVen,povrch,vodaV,asf,des,dum,les,divoko,stinDal,seznam,porost:por,foto,uvnitr,
     get rok(){return mu.uRok.value},
     nastavRok(v){mu.uRok.value=v?1:0;pam.rok(!!v);por.hned();kdeD=null},
     // stíny od domů a stromů jen venku; uvnitř školy je světlo zapečené bez nich

@@ -31,7 +31,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Další prvky bez příkazu: [selektor, ikona]. */
   const PRVKY = [
     ['[data-nabidka="nabSoubor"]', 'project'], ['#btnTvary', 'add-shape'], ['[data-nabidka="nabUpravy"]', 'tools'],
-    ['[data-nabidka="nabDilna"]', 'workshop'], ['[data-nabidka="nabPohled"]', 'orbit-view'], ['#btnDomu', 'home-view'],
+    ['[data-nabidka="nabDilna"]', 'workshop'],
+    ['[data-kat="hrany"]', 'fillet'], ['[data-kat="otvory"]', 'hole-pattern'], ['[data-kat="pridat"]', 'new-sketch'], ['[data-kat="povrch"]', 'text-around'], ['[data-kat="pole"]', 'array'], ['[data-nabidka="nabPohled"]', 'orbit-view'], ['#btnDomu', 'home-view'],
     ['#btnNapoveda', 'help'], ['#btnProjekce', 'projection'],
     ['[data-pohled="zepredu"]', 'view-front'], ['[data-pohled="zezadu"]', 'view-back'], ['[data-pohled="zleva"]', 'view-left'],
     ['[data-pohled="zprava"]', 'view-right'], ['[data-pohled="shora"]', 'view-top'], ['[data-pohled="zdola"]', 'view-bottom'],

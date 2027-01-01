@@ -11,10 +11,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   const cz = (x, des = 1) => Number(x).toLocaleString('cs', { minimumFractionDigits: des, maximumFractionDigits: des });
 
   M.vytvorTisk = function (S, T) {
-    let nast = { material: 'PLA', prumer: 1.75, vypln: 20, uhel: 45, cena: 500 };
+    let nast = { material: 'PLA', prumer: 1.75, vypln: 20, uhel: 45, cena: 500, vykon: 25 };
     try { Object.assign(nast, JSON.parse(localStorage.getItem(KLIC) || '{}')); } catch (e) { /* bez úložiště */ }
     if (!M.MATERIALY[nast.material]) nast.material = 'PLA';
     const uloz = () => { try { localStorage.setItem(KLIC, JSON.stringify(nast)); } catch (e) { /* bez úložiště */ } };
+
+    /** Nastavení tisku pro ostatní panely; zmena = {material…} ho uloží. */
+    M.nastaveniTisku = zmena => { if (zmena) { Object.assign(nast, zmena); uloz(); obnovStav(); } return Object.assign({}, nast); };
 
     // ------------------------------------------------------------ objem (sítě ve světě; skupiny až po dopočítání)
     const pamet = new Map();
@@ -269,6 +272,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           <tr><th>Hmotnost</th><td><b>${cz(s.hmotnost, 1)} g</b> při výplni ${nast.vypln} % <span class="pozn">(plné ${cz(s.hmotnostPlna, 1)} g)</span></td></tr>
           ${s.delka ? `<tr><th>Filament</th><td>${cz(s.delka, 2)} m (⌀ ${cz(nast.prumer, 2)} mm)</td></tr>` : ''}
           ${nast.cena > 0 ? `<tr><th>Cena materiálu</th><td><b>${cz(M.cenaTisku(s.hmotnost, nast.cena), 2)} Kč</b> <span class="pozn">(cívka ${cz(nast.cena, 0)} Kč/kg)</span></td></tr>` : ''}
+          <tr><th>Doba tisku</th><td title="Hrubý odhad z hmotnosti a výkonu tiskárny; přesný čas ukáže slicer">asi <b>${M.dobaSlovy(M.casTisku(s.hmotnost, nast.vykon))}</b> <span class="pozn">(hrubý odhad)</span></td></tr>
         </tbody></table>`;
       // převisy
       let pv = 0, pl = 0;
@@ -317,7 +321,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     M.otevriKontroluTisku = function () {
       if (!okno) return;
       $('tiskMaterial').value = nast.material; $('tiskPrumer').value = String(nast.prumer); $('tiskVypln').value = String(nast.vypln);
-      $('tiskCena').value = cz(nast.cena, 0);
+      $('tiskCena').value = cz(nast.cena, 0); $('tiskVykon').value = cz(nast.vykon, 0);
       $('tiskJenVyber').checked = !!nast.jenVyber;
       M.otevriPanel(okno);
       obnovPanel();
@@ -331,9 +335,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         nast.jenVyber = $('tiskJenVyber').checked;
         const c = M.prectiCislo($('tiskCena').value);
         nast.cena = isFinite(c) ? M.omez(c, 0, 100000) : nast.cena;
+        const v = M.prectiCislo($('tiskVykon').value);
+        nast.vykon = isFinite(v) && v > 0 ? M.omez(v, 1, 2000) : nast.vykon;
         uloz(); obnovPanel(); obnovStav();
       };
-      ['tiskMaterial', 'tiskPrumer', 'tiskVypln', 'tiskCena', 'tiskJenVyber'].forEach(id => $(id).addEventListener('change', zmena));
+      ['tiskMaterial', 'tiskPrumer', 'tiskVypln', 'tiskCena', 'tiskVykon', 'tiskJenVyber'].forEach(id => $(id).addEventListener('change', zmena));
       $('tiskSeznamZavrit').onclick = () => okno.close();
       okno.addEventListener('cancel', e => { e.preventDefault(); okno.close(); });
       okno.addEventListener('close', kresliTeziste);

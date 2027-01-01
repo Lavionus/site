@@ -3,6 +3,7 @@ import * as T from '../../../lib/three-0.160/three.module.min.js';
 import * as B from './bloky.js';
 import {kolik,uber,pridej,zran,VECI} from '../boj/pravidla.js';
 import {latka,Dily} from '../mesto/latky.js';
+import {napajeno,DRAT_DMG} from './elektrina.js';
 const {floor,min,max,abs,hypot,sin,cos,PI,round,exp,random}=Math,ZEM=B.ZEM,X=B.T,$=s=>document.querySelector(s);
 export const DOSAH=4.2;
 
@@ -21,9 +22,10 @@ const TVAR={
   poklop1(){const d=new Dily();d.box(.98,.07,.98,M1,0,.965,-.0);for(const z of [-.32,.32])d.box(.96,.05,.13,M1,0,.905,z);for(const z of [-.32,.32])d.box(.22,.012,.06,KOV,-.37,1.004,z);d.pridej(new T.TorusGeometry(.055,.009,8,20),KOV,new T.Matrix4().makeRotationX(PI/2).setPosition(.34,1.006,0));return d},
   zebrik1(){const d=new Dily();for(const x of [-.27,.27])d.box(.055,1,.045,M1,x,.5,-.45);for(let i=0;i<4;i++)d.tyc([-.27,.125+i*.25,-.45],[.27,.125+i*.25,-.45],.020,M1,8);return d},
   hroty1(){const d=new Dily();for(const z of [-.33,.33])d.box(.96,.09,.10,M1,0,.045,z);for(const x of [-.33,.33])d.box(.10,.08,.90,M1,x,.115,0);for(let i=0;i<13;i++){const x=(i%4-1.5)*.24+(i>11?.36:0),z=((i>>2)-1)*.27,a=i*2.4,k=.10+.05*(i%3);d.tyc([x,.08,z],[x+cos(a)*k,.72+.11*((i*7)%4)/3,z+sin(a)*k],.034,M1,7,.004)}return d},
+  eldrat1(){const d=TVAR.drat1();for(const x of [-.46,.46])for(const s of [-1,1])d.pridej(new T.CylinderGeometry(.030,.036,.06,10),0xd8d4c6,new T.Matrix4().makeTranslation(x,.80,s*-.20));d.box(.16,.11,.10,0x3a3d3e,.46,.30,.22).box(.05,.012,.04,0xc8a020,.46,.358,.22);return d},
   drat1(){const d=new Dily();for(const x of [-.46,.46])for(const s of [-1,1])d.tyc([x,0,s*.26],[x,.78,-s*.20],.028,M1,7);d.tyc([-.48,.42,.02],[.48,.42,.02],.016,M1,7);let p=null;for(let i=0;i<=86;i++){const t=i/86,a=t*PI*2*6.5,q=[-.49+.98*t,.40+.29*sin(a),.02+.29*cos(a)];if(p)d.tyc(p,q,.0055,KOV,4);if(i%4===1)d.tyc([q[0]-.02,q[1]-.022,q[2]-.012],[q[0]+.02,q[1]+.022,q[2]+.012],.004,KOV,4,.001);p=q}return d}};
-const SIT=['kostka0','kostka1','pul0','pul1','schody0','schody1','strilna0','strilna1','zarube','kridlo','poklop1','zebrik1','hroty1','drat1'];
-const jmSite=b=>{const j=B.TVARY[b[0]].jm;return j==='dvere'?'zarube':j==='poklop'||j==='zebrik'||j==='hroty'||j==='drat'?j+'1':j+(b[1]?1:0)};
+const SIT=['kostka0','kostka1','pul0','pul1','schody0','schody1','strilna0','strilna1','zarube','kridlo','poklop1','zebrik1','hroty1','drat1','eldrat1'];
+const jmSite=b=>{const j=B.TVARY[b[0]].jm;return j==='dvere'?'zarube':j==='poklop'||j==='zebrik'||j==='hroty'||j==='drat'||j==='eldrat'?j+'1':j+(b[1]?1:0)};
 
 // ---------- látky ---------- 0 rám, 1 dřevo, 2 zdivo, 3 beton, 4 ocel; aB = [látka, poškození, náhoda]
 const TELO=`vec3 q=vSvet;vec2 pp=naPlochu();float m=vB.x,sk=vB.y,rn=vB.z,w=max(fwidth(q.x)+fwidth(q.z),fwidth(q.y)),vy=0.,kov=step(vColor.r,.6),bok=step(abs(gN.y),.7);vec3 c;vec4 n1=S1(pp*.37+rn),n2=S1(pp*1.7+rn*3.);
@@ -62,8 +64,11 @@ export function vytvorStavbu(k){
     const pad={};for(const p of padaji)pad[p.j]=(pad[p.j]||0)+1;for(const j of SIT){const l=sk[j]||[],n=l.length+(pad[j]||0);if(!n){if(site[j]){site[j].count=site[j].stoji=0;site[j].visible=false}continue}const m=kapacita(j,n);l.forEach((q,i)=>zapis(j,i,...q));m.stoji=l.length;m.count=l.length;m.visible=true;m.instanceMatrix.needsUpdate=m.geometry.attributes.aB.needsUpdate=true;m.computeBoundingSphere();m.boundingSphere.radius+=3}
     okoli=new Set();mez=null;for(const k in bl()){const [x,,z]=B.rozklic(k);mez=mez?[min(mez[0],x),max(mez[1],x),min(mez[2],z),max(mez[3],z)]:[x,x,z,z];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)okoli.add((x+i)*8192+z+j)}
     F=null;stopaBloku();c.stin()}
-  // otisk stavby pro trávu a déšť: R = na dlaždici něco stojí nebo je nad ní strop, G = výška nejvyššího plného bloku (20 = 1 m); jen 47 m kolem hráče, mřížka se opakuje po 96 m
-  let otK=[1e9,1e9],otJe=false;function stopaBloku(){const t=c.otisk;if(!t)return;otK=[poz.x,poz.z];const d=t.image.data;if(otJe)d.fill(0);otJe=false;for(const k in bl()){const [x,y,z]=B.rozklic(k),b=bl()[k];if(abs(x-poz.x)>47||abs(z-poz.z)>47)continue;const i=(((z%96)+96)%96*96+((x%96)+96)%96)*4;d[i]=255;if(B.TVARY[b[0]].plny||b[0]===X.schody)d[i+1]=max(d[i+1],round((y+(B.TVARY[b[0]].vys||1))*20));otJe=true}t.needsUpdate=true}
+  // otisk stavby pro trávu a déšť: R = na dlaždici něco stojí nebo je nad ní strop, G = výška nejvyššího plného bloku (20 = 1 m), B = o kolik je tráva nižší (záhony, stroje, sběr); jen 47 m kolem hráče, mřížka se opakuje po 96 m
+  let otK=[1e9,1e9],otJe=false,otP='',zaO=0;function stopaBloku(){const t=c.otisk;if(!t)return;otK=[poz.x,poz.z];const d=t.image.data;if(otJe)d.fill(0);otJe=false;for(const k in bl()){const [x,y,z]=B.rozklic(k),b=bl()[k];if(abs(x-poz.x)>47||abs(z-poz.z)>47)continue;const i=(((z%96)+96)%96*96+((x%96)+96)%96)*4;d[i]=255;if(B.TVARY[b[0]].plny||b[0]===X.schody)d[i+1]=max(d[i+1],round((y+(B.TVARY[b[0]].vys||1))*20));otJe=true}
+    for(const [x,z,r,v] of k.trava?.()||[]){if(abs(x-poz.x)>46||abs(z-poz.z)>46)continue;for(let a=floor(x-r);a<=floor(x+r);a++)for(let b=floor(z-r);b<=floor(z+r);b++){const i=(((b%96)+96)%96*96+((a%96)+96)%96)*4;d[i+2]=max(d[i+2],round(v*255))}otJe=true}t.needsUpdate=true}
+  // co leží v trávě, se mění i beze stavby: dvakrát za vteřinu stačí
+  function hlidejTravu(dt){if((zaO-=dt)>0)return;zaO=.5;let p='';for(const [x,z] of k.trava?.()||[])p+=round(x*4)+','+round(z*4)+';';const jine=p!==otP;otP=p;if(jine||(mez||p)&&hypot(poz.x-otK[0],poz.z-otK[1])>12)stopaBloku()}
   const poskozeni=k=>{const b=bl()[k];if(!b)return;const [x,y,z]=B.rozklic(k);for(const j of b[0]===X.dvere?['zarube','kridlo']:[jmSite(b)]){const m=site[j];if(!m)continue;const a=m.geometry.attributes.aB,h=naho(x,y,z);matice(j,b,x,y,z);const e=Mx.elements;for(let i=0;i<m.stoji;i++)if(abs(m.instanceMatrix.array[i*16+12]-e[12])<.01&&abs(m.instanceMatrix.array[i*16+13]-e[13])<.01&&abs(m.instanceMatrix.array[i*16+14]-e[14])<.01){a.setXYZ(i,latkaB(b),1-b[2]/B.maxHp(b),h);a.needsUpdate=true;break}}};
   // ---------- trosky ----------
   function spadni(l){for(const [k,b] of l){if(padaji.length>70)break;const [x,y,z]=B.rozklic(k);padaji.push({j:jmSite(b),b,x:x+.5,y:ZEM+y,z:z+.5,v:.2+random()*.8,rx:0,rz:0,wx:(random()-.5)*3,wz:(random()-.5)*3,u:(b[3]&3)*PI/2,t:0})}}
@@ -105,8 +110,8 @@ export function vytvorStavbu(k){
   function cesta(){if(!blizkoR(poz.x,poz.z,9)||domy.D)return null;const x=floor(poz.x),z=floor(poz.z),K=max(0,min(7,round(poz.y-ZEM))),kl=[x,z,K,verze].join();if(kl!==Fkl||!F){if(F&&zaF>0)return F;zaF=.5;Fkl=kl;F=B.pole(bl(),{x,z,k:K},{R:20,raz:B.razBloku('chodec',S().pz.den,k.krvava?.()),pevne:(a,b)=>{const v=mistoVeMeste(a,b);return v===3||v===1&&mesto.dum(a+.5,b+.5)<.32}})}return F}
   const pohled=(a,b)=>{const d=hypot(b.x-a.x,b.y-a.y,b.z-a.z);if(d<.4||!mez)return true;const s={x:(b.x-a.x)/d,y:(b.y-a.y)/d,z:(b.z-a.z)/d},r=B.paprsek(bl(),a,s,d-.15,{pohled:true});return !r};
   function pasti(dt){if((zaPast-=dt)>0||!mez)return;zaPast=B.OBNOVA;const pa=S().boj.um.includes('pastar');let zm=false;
-    for(const q of k.nep().seznam){if(q.mrtev||q.bi!=null)continue;q.brzda=1;if(!blizko(q.p.x,q.p.z))continue;const p=B.ucinekPasti(bl(),q.p.x,q.p.z,q.p.y);if(!p)continue;q.brzda=p.co==='drat'?.35:.6;c.zvuk.zasahTela(k.tisk(q.p.x,q.p.z)*.6);k.nep().zran(q,p.co==='drat'?5:B.HROTY[q.typ]*(pa?1.5:1),{noha:random()<.5});p.b[2]-=(p.co==='drat'?5:15)*(pa?.6:1);if(p.b[2]<=0){spadni([[p.k,p.b]]);delete bl()[p.k];c.zvuk.trisk();zm=true}else poskozeni(p.k)}
-    if(!domy.D&&blizko(poz.x,poz.z)&&B.ucinekPasti(bl(),poz.x,poz.z,poz.y)){c.zvuk.bolest();if(zran(S().boj,5,S().obt))k.smrt()}
+    for(const q of k.nep().seznam){if(q.mrtev||q.bi!=null)continue;q.brzda=1;if(!blizko(q.p.x,q.p.z))continue;const p=B.ucinekPasti(bl(),q.p.x,q.p.z,q.p.y);if(!p)continue;const el=p.co==='eldrat'&&napajeno(S(),q.p.x,q.p.z),dr=p.co!=='hroty';if(el){q.pauza=max(q.pauza||0,.45);q.otres=.5;k.jiskra?.(q.p.x,q.p.y,q.p.z)}q.brzda=dr?.35:.6;c.zvuk.zasahTela(k.tisk(q.p.x,q.p.z)*.6);k.nep().zran(q,el?DRAT_DMG*(pa?1.5:1):dr?5:B.HROTY[q.typ]*(pa?1.5:1),{noha:random()<.5});p.b[2]-=(dr?5:15)*(pa?.6:1);if(p.b[2]<=0){spadni([[p.k,p.b]]);delete bl()[p.k];c.zvuk.trisk();zm=true}else poskozeni(p.k)}
+    if(!domy.D&&blizko(poz.x,poz.z)&&B.ucinekPasti(bl(),poz.x,poz.z,poz.y)){c.zvuk.bolest();const el=B.ucinekPasti(bl(),poz.x,poz.z,poz.y).co==='eldrat'&&napajeno(S(),poz.x,poz.z);if(el)k.jiskra?.(poz.x,poz.y,poz.z);if(zran(S().boj,el?9:5,S().obt))k.smrt()}
     if(zm)zmena()}
 
   const smer=()=>new T.Vector3(0,0,-1).applyQuaternion(c.kam.quaternion),pred=(dal=3.2)=>domy.D||!mez?null:B.paprsek(bl(),c.kam.position,smer(),dal);
@@ -123,7 +128,7 @@ export function vytvorStavbu(k){
     get rezim(){return rezim},zapni,vypni,poloz,otoc,dalsi,get kde(){return kde},get jde(){return jdeSem},zjisti,get pocet(){return Object.keys(bl()).length},get site(){return site},
     cile(o){const r=pred(2.8);if(!r||rezim)return;const b=bl()[r.k],D=B.TVARY[b[0]],s=smer(),p=c.kam.position,q=[p.x+s.x*r.d,p.y+s.y*r.d,p.z+s.z*r.d],zak={p:q,vys:[q[1]-.5,q[1]+.5],dosah:3.2,uhel:.6};
       if(D.otvira)o.blok={...zak,popis:()=>bl()[r.k]?bl()[r.k][4]?'Zavřít':'Otevřít':null,akce(){dvere(r.k)}};else if((!b[1]||D.od)&&b[2]>=B.maxHp(b)-.5)o.blok={...zak,popis:()=>bl()[r.k]?'Sebrat blok':null,akce(){seberRam(r.k)}}},
-    krok(dt){zaF-=dt;if(mez&&hypot(poz.x-otK[0],poz.z-otK[1])>12)stopaBloku();krokTrosek(dt);if(rezim&&(domy.D||c.strecha?.()))vypni();nahled(dt);pasti(dt);for(const j in site)if(site[j].stoji||padaji.length)site[j].visible=!domy.D||true},
+    krok(dt){zaF-=dt;hlidejTravu(dt);krokTrosek(dt);if(rezim&&(domy.D||c.strecha?.()))vypni();nahled(dt);pasti(dt);for(const j in site)if(site[j].stoji||padaji.length)site[j].visible=!domy.D||true},
     zrus(){if(rezim){rezim=null;document.body.classList.remove('stavim')}$('#stavim').hidden=true;if(c.otisk){c.otisk.image.data.fill(0);c.otisk.needsUpdate=true}c.svet.remove(ko);for(const m of Object.values(site)){m.geometry.dispose();m.dispose()}mat.dispose();matD.dispose()}};
   return api}
 export {TVAR as TVARY_3D};

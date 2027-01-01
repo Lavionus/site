@@ -1121,6 +1121,13 @@ const KATALOG_SEKCE = [
         "tagy": ["krevní tlak", "hypertenze", "cholesterol", "LDL", "cukrovka", "diabetes", "prediabetes", "civilizační choroby", "obezita", "nadváha", "ztučnění jater", "ledviny", "dna", "kyselina močová", "spánková apnoe", "infarkt", "mrtvice", "prevence", "preventivní prohlídka", "životní styl", "zdravá strava", "průvodce"]
       },
       {
+        "soubor": "obsah/co_telu_chybi.html",
+        "nazev": "🧩 Co telu chybí?",
+        "popis": "Které vitamíny a minerály mohou stát za vašimi potížemi",
+        "stav": "vyvoj",
+        "tagy": ["vitamíny", "minerály", "nedostatek", "příznaky", "studené ruce", "rozpraskané paty", "křeče", "únava", "padání vlasů", "lámavé nehty", "brnění", "afty", "bolavé koutky", "železo", "hořčík", "vitamin D", "B12", "zinek", "vápník", "jod", "feritin", "krevní testy", "doplňky stravy", "zdravá strava", "mýty", "mapa těla", "rádce", "výživa"]
+      },
+      {
         "soubor": "obsah/kostra_svaly.html",
         "nazev": "💀 Kostra a svaly – 3D atlas",
         "popis": "3D model těla: kosti, svaly, nervy, cévy a orgány, pohyby a kvíz",

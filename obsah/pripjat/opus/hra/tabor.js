@@ -1,29 +1,33 @@
 // Pripjať, 4. kapitola „Přežití“ – pravidla útočiště a dní: vybavení, truhla, vaření, počasí, noci hordy, zkušenosti, vysílačka a Věra. Bez DOM a bez 3D.
 // Stav je v s.pz (vec, truhla, domov, body, slysel, vera), zkušenosti v s.boj.um. Testuje _test/pripjat_tabor_test.js.
-import {VECI,kolik,uber,pridej,semeno,nahodne,HP,UMY} from '../boj/pravidla.js';
+import {VECI,kolik,uber,pridej,lepsiKus,semeno,nahodne,HP,UMY} from '../boj/pravidla.js';
 import {VYSILANI,VERA_RECI} from './pribeh.js';
-import {pridejXp,XP} from './uroven.js';
+import {pridejXp,XP,jakostVyrobku} from './uroven.js';
+import {novyZahon,opravZahon,noveOko,opravOko,tikZahrady} from './zahrada.js';
+import {novaElektro,opravElektro,tikElektriny,ELEKTRICKE} from './elektrina.js';
+import {noveKolo,opravKolo} from './kolo.js';
 const {min,max,floor,round}=Math;
 
 // ---------- vybavení, které jde postavit ---------- kde: d = jen v domě, v = jen venku, null = kdekoli
-export const STAVBY={truhla:{kde:null,max:1},varic:{kde:null,max:2},lampa:{kde:null,max:4},ohniste:{kde:'v',max:2},ponk:{kde:null,max:2},vyhen:{kde:null,max:3},sud:{kde:'v',max:3},alarm:{kde:null,max:12}};
-export const PRACE=['ponk','vyhen'],FRONTA=6;                      // pracoviště s frontou výroby
+export const STAVBY={truhla:{kde:null,max:1},varic:{kde:null,max:2},lampa:{kde:null,max:4},ohniste:{kde:'v',max:2},ponk:{kde:null,max:2},vyhen:{kde:null,max:3},sud:{kde:'v',max:3},alarm:{kde:null,max:12},
+  zahon:{kde:'v',max:8},oko:{kde:'v',max:6},kolo:{kde:'v',max:1},generator:{kde:'v',max:1},reflektor:{kde:null,max:6},samostril:{kde:'v',max:3}};
+export const PRACE=['ponk','vyhen'],S_FRONTOU=[...PRACE,'ohniste'],FRONTA=6;                      // pracoviště s frontou výroby
 export const SUD_MAX=8,PALIVO=4,LAMPA_H=11;                    // láhví ve sudu, dávek vaření z jednoho lihu, hodin svícení z jednoho lihu
 export const novyTabor=()=>({vec:[],truhla:{},domov:null,body:0,slysel:[],vera:{stav:0,pomoc:0}});
 const cis=(v,d,a,b)=>Number.isFinite(v)?max(a,min(b,v)):d;
 export function opravTabor(p,o){const n=novyTabor();
-  if(Array.isArray(o.vec))n.vec=o.vec.filter(q=>q&&q.typ in STAVBY&&['x','y','z'].every(k=>Number.isFinite(q[k]))).slice(0,40).map(q=>({typ:q.typ,x:q.x,y:q.y,z:q.z,u:cis(q.u,0,-99,99),bi:Number.isInteger(q.bi)?q.bi:null,n:q.n|0,...(q.typ==='sud'?{voda:cis(q.voda,0,0,SUD_MAX)}:q.typ==='varic'||q.typ==='ohniste'?{palivo:cis(q.palivo,0,0,PALIVO*2)|0}:PRACE.includes(q.typ)?opravFrontu(q):q.typ==='lampa'?{palivo:cis(q.palivo,0,0,LAMPA_H*2),sviti:!!q.sviti}:{})}));
+  if(Array.isArray(o.vec))n.vec=o.vec.filter(q=>q&&q.typ in STAVBY&&['x','y','z'].every(k=>Number.isFinite(q[k]))).slice(0,60).map(q=>({typ:q.typ,x:q.x,y:q.y,z:q.z,u:cis(q.u,0,-99,99),bi:Number.isInteger(q.bi)?q.bi:null,n:q.n|0,...(q.typ==='sud'?{voda:cis(q.voda,0,0,SUD_MAX)}:q.typ==='varic'||q.typ==='ohniste'?{palivo:cis(q.palivo,0,0,PALIVO*2)|0,...(q.typ==='ohniste'?opravFrontu(q):{})}:q.typ==='zahon'?opravZahon(q):q.typ==='oko'?opravOko(q):q.typ==='kolo'?opravKolo(q):ELEKTRICKE.includes(q.typ)?opravElektro(q):PRACE.includes(q.typ)?opravFrontu(q):q.typ==='lampa'?{palivo:cis(q.palivo,0,0,LAMPA_H*2),sviti:!!q.sviti}:{})}));
   if(o.truhla&&typeof o.truhla==='object')for(const [k,v] of Object.entries(o.truhla))if(VECI[k]&&VECI[k].druh!=='zbran'&&v>0)n.truhla[k]=cis(v,0,0,TRUHLA_M)|0;
   const d=o.domov;if(d&&Number.isInteger(d.bi)&&Number.isFinite(d.x)&&Number.isFinite(d.z))n.domov={bi:d.bi,n:d.n|0,x:d.x,z:d.z};
   n.body=cis(o.body,0,0,99)|0;if(Array.isArray(o.slysel))n.slysel=o.slysel.filter(k=>VYSILANI.some(v=>v.id===k));if(o.vera&&typeof o.vera==='object')n.vera={stav:cis(o.vera.stav,0,0,3)|0,pomoc:cis(o.vera.pomoc,0,0,9999)|0};return Object.assign(p,n)}
 // fronta pracoviště: {fronta:[{j,zb}], hotovo:{věc:kusů}}; zb = zbývající herní hodiny
 function opravFrontu(q){const o={fronta:[],hotovo:{}};if(Array.isArray(q.fronta))o.fronta=q.fronta.filter(w=>w&&VECI[w.j]&&Number.isFinite(w.zb)).slice(0,FRONTA).map(w=>({j:w.j,n:cis(w.n,1,1,99)|0,zb:cis(w.zb,1,0,24)}));for(const [k,v] of Object.entries(q.hotovo||{}))if(VECI[k]&&v>0)o.hotovo[k]=cis(v,0,0,999)|0;return o}
-export function zadej(s,q,j,R){if(!PRACE.includes(q.typ)||q.fronta.length>=FRONTA||!R||R.u!==q.typ||!Object.entries(R.z).every(([k,n])=>kolik(s.boj,k)>=n))return false;for(const [k,n] of Object.entries(R.z))uber(s.boj,k,n);q.fronta.push({j,n:R.n,zb:R.cas*(ma(s,'kutil')?.5:1)});return true}
-export function vyzvedni(s,q){const nalez=[],zbylo=[];for(const [j,n] of Object.entries(q.hotovo)){if(VECI[j].druh==='zbran'&&s.boj.zbrane.includes(j)){zbylo.push([j,n]);continue}const k=pridej(s.boj,j,n);if(k)nalez.push([j,k]);if(k<n){q.hotovo[j]-=k;zbylo.push([j,n-k])}else delete q.hotovo[j]}return {nalez,zbylo}}
+export function zadej(s,q,j,R){const oh=q.typ==='ohniste';if(!S_FRONTOU.includes(q.typ)||oh&&q.palivo<1||q.fronta.length>=FRONTA||!R||R.u!==q.typ||!Object.entries(R.z).every(([k,n])=>kolik(s.boj,k)>=n))return false;for(const [k,n] of Object.entries(R.z))uber(s.boj,k,n);q.fronta.push({j,n:R.n,zb:R.cas*(!oh&&ma(s,'kutil')?.5:1)});if(oh)q.palivo--;if(R.lahev)pridej(s.boj,'lahev',R.lahev,true);return true}
+export function vyzvedni(s,q){const nalez=[],zbylo=[];for(const [j,n] of Object.entries(q.hotovo)){if(VECI[j].druh==='zbran'){if(!lepsiKus(s.boj,j,jakostVyrobku(s))){zbylo.push([j,n]);continue}pridej(s.boj,j,1,true,jakostVyrobku(s));nalez.push([j,1]);delete q.hotovo[j];continue}const k=pridej(s.boj,j,n);if(k)nalez.push([j,k]);if(k<n){q.hotovo[j]-=k;zbylo.push([j,n-k])}else delete q.hotovo[j]}return {nalez,zbylo}}
 export const pocetStaveb=(s,typ)=>s.pz.vec.filter(q=>q.typ===typ).length;
-export function postav(s,typ,kde){if(!STAVBY[typ]||!kolik(s.boj,typ)||pocetStaveb(s,typ)>=STAVBY[typ].max)return null;uber(s.boj,typ);const q={typ,...kde,...(typ==='sud'?{voda:0}:typ==='varic'||typ==='ohniste'?{palivo:0}:PRACE.includes(typ)?{fronta:[],hotovo:{}}:typ==='lampa'?{palivo:LAMPA_H,sviti:true}:{})};s.pz.vec.push(q);return q}
+export function postav(s,typ,kde){if(!STAVBY[typ]||!kolik(s.boj,typ)||pocetStaveb(s,typ)>=STAVBY[typ].max)return null;uber(s.boj,typ);const q={typ,...kde,...(typ==='sud'?{voda:0}:typ==='varic'?{palivo:0}:typ==='ohniste'?{palivo:0,fronta:[],hotovo:{}}:typ==='zahon'?novyZahon():typ==='oko'?noveOko(kde.les):typ==='kolo'?noveKolo():ELEKTRICKE.includes(typ)?novaElektro(typ):PRACE.includes(typ)?{fronta:[],hotovo:{}}:typ==='lampa'?{palivo:LAMPA_H,sviti:true}:{})};s.pz.vec.push(q);return q}
 // sbalit jde jen prázdná truhla; vrátí, jestli se povedlo
-export function sbal(s,q){const i=s.pz.vec.indexOf(q);if(i<0||q.typ==='truhla'&&Object.keys(s.pz.truhla).length||q.fronta?.length||q.hotovo&&Object.keys(q.hotovo).length||!pridej(s.boj,q.typ))return false;s.pz.vec.splice(i,1);return true}
+export function sbal(s,q){const i=s.pz.vec.indexOf(q);if(i<0||q.typ==='truhla'&&Object.keys(s.pz.truhla).length||q.fronta?.length||q.hotovo&&Object.keys(q.hotovo).length||q.zas&&Object.keys(q.zas).length||q.naboje>0||!pridej(s.boj,q.typ))return false;s.pz.vec.splice(i,1);return true}
 
 // ---------- truhla ---------- jídlo a léky 40 kusů, materiálu od každého druhu 99
 export const TRUHLA=40,TRUHLA_M=600;
@@ -31,7 +35,7 @@ export const vTruhle=s=>Object.entries(s.pz.truhla).reduce((a,[k,n])=>a+(VECI[k]
 export const mezTruhly=j=>max(99,min(TRUHLA_M,(VECI[j]?.max||0)*3));
 export function uloz(s,j,n=1){const T=s.pz.truhla,V=VECI[j];if(!V||V.druh==='zbran')return 0;const k=min(n,kolik(s.boj,j),V.druh==='leceni'?TRUHLA-vTruhle(s):mezTruhly(j)-(T[j]||0));if(k<=0)return 0;uber(s.boj,j,k);T[j]=(T[j]||0)+k;return k}
 export function vyndej(s,j,n=1){const T=s.pz.truhla,m=min(n,T[j]||0),k=m>0?pridej(s.boj,j,m):0;if(!k)return 0;T[j]-=k;if(!T[j])delete T[j];return k}
-export const jeMaterial=j=>['material','munice','vybava','stavba','stavivo','penize'].includes(VECI[j]?.druh);
+export const jeMaterial=j=>['material','surovina','munice','vybava','uprava','stavba','stavivo','penize'].includes(VECI[j]?.druh);
 
 // ---------- voda, vaření a svícení ----------
 // ohniště hoří na dřevo: poleno na jedno vaření
@@ -73,7 +77,11 @@ export const ZKUSENOSTI={
   reznik:{nazev:'Řezník',ikona:'🪓',popis:'Zbraně nablízko zraňují o třetinu víc.'},hledac:{nazev:'Hledač',ikona:'🔦',popis:'Skrýše prohledáš dvakrát rychleji.'},
   horal:{nazev:'Dřevorubec a horník',ikona:'⛏️',popis:'Z těžby máš o čtvrtinu víc a jde ti rychleji.'},stavitel:{nazev:'Stavitel',ikona:'🧱',od:3,popis:'Jedna oprava kladivem spraví dvakrát tolik.'},
   kutil:{nazev:'Kutil',ikona:'⚙️',od:3,popis:'Ponk a výheň pracují dvakrát rychleji.'},pastar:{nazev:'Pastičkář',ikona:'🪤',od:4,popis:'Hroty zraňují o polovinu víc a vydrží déle.'},
-  smlouvac:{nazev:'Smlouvač',ikona:'🤝',od:2,popis:'Obchodník ti prodává levněji a kupuje dráž.'},ucenlivy:{nazev:'Učenlivý',ikona:'🎓',od:2,popis:'Všechny zkušenosti jsou o pětinu vyšší.'},lehkonohy:{nazev:'Lehkonohý',ikona:'👟',od:4,popis:'Chodíš i běháš o desetinu rychleji.'}};
+  smlouvac:{nazev:'Smlouvač',ikona:'🤝',od:2,popis:'Obchodník ti prodává levněji a kupuje dráž.'},ucenlivy:{nazev:'Učenlivý',ikona:'🎓',od:2,popis:'Všechny zkušenosti jsou o pětinu vyšší.'},lehkonohy:{nazev:'Lehkonohý',ikona:'👟',od:4,popis:'Chodíš i běháš o desetinu rychleji.'},
+  kuchar:{nazev:'Kuchař',ikona:'🍲',popis:'Jídlo z ohniště zasytí o čtvrtinu víc.'},lovec:{nazev:'Lovec',ikona:'🦌',od:2,popis:'Z úlovku máš o polovinu víc masa a kůže a oka chytají častěji.'},
+  zahradnik:{nazev:'Zahradník',ikona:'🌱',od:2,popis:'Na záhonech roste o třetinu rychleji a sklidíš o polovinu víc.'},elektrikar:{nazev:'Elektrikář',ikona:'💡',od:5,popis:'Centrála vydrží na litr o polovinu déle a samostříl střílí rychleji.'},
+  zbrojir:{nazev:'Zbrojíř',ikona:'🛠️',od:4,popis:'Vyrobené zbraně a nářadí jsou o stupeň lepší a opravy na ponku stojí polovinu.'},
+  zamecnik:{nazev:'Zámečník',ikona:'🗝️',od:2,popis:'Zámky odemykáš dvakrát rychleji a šperhák se zlomí jen zřídka.'}};
 export const ma=(s,j)=>s.boj.um.includes(j);
 // co si hráč může vybrat a co se odemkne později; když umí všechno, zbývá zdatnost (kilo nosnosti za bod)
 export const nabidka=s=>UMY.filter(j=>!ma(s,j)&&(ZKUSENOSTI[j].od||1)<=s.pz.uroven);
@@ -97,7 +105,7 @@ export function osetri(s){const v=s.pz.vera,p=s.pz,b=s.boj;if(v.stav!==2||v.pomo
 export function recVery(s){const p=s.pz;return s.boj.hp<60?VERA_RECI.zraneni:p.nakaza>=20?VERA_RECI.nakaza:jeHorda(p.den)&&s.hodina>=12?VERA_RECI.horda:s.hodina>=19.5||s.hodina<6?VERA_RECI.noc:VERA_RECI.den[p.den%VERA_RECI.den.length]}
 
 // ---------- plynutí času ---------- volá tikPreziti; dh = uplynulé herní hodiny
-export function tikTabor(s,dh,ud){const d=vliv(s).dest;for(const q of s.pz.vec){if(q.typ==='sud'&&d>0)q.voda=min(SUD_MAX,q.voda+dh*d*1.6);if(q.typ==='lampa'&&q.sviti){q.palivo-=dh;if(q.palivo<=0){q.palivo=0;q.sviti=false;ud.push('lampa')}}}
+export function tikTabor(s,dh,ud){const d=vliv(s).dest;tikZahrady(s,dh,d,ud);tikElektriny(s,dh,ud);for(const q of s.pz.vec){if(q.typ==='sud'&&d>0)q.voda=min(SUD_MAX,q.voda+dh*d*1.6);if(q.typ==='lampa'&&q.sviti){q.palivo-=dh;if(q.palivo<=0){q.palivo=0;q.sviti=false;ud.push('lampa')}}}
   // pracoviště: co se dělá, dodělá se i bez hráče
   for(const q of s.pz.vec)if(q.fronta?.length){let t=dh;while(t>0&&q.fronta.length){const w=q.fronta[0],k=min(t,w.zb);w.zb-=k;t-=k;if(w.zb<=1e-9){q.hotovo[w.j]=(q.hotovo[w.j]||0)+w.n;q.fronta.shift();ud.push('hotovo:'+w.j)}}s.pz.teplo=min(100,(s.pz.teplo||0)+dh*(q.typ==='vyhen'?5:2.5))}
   const p=s.pz;p.teplo=max(0,(p.teplo||0)-dh*3.2);if(p.vera.stav===1&&(p.den>5||p.den===5&&s.hodina>=20)){p.vera.stav=3}}

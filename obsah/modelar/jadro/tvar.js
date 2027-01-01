@@ -16,6 +16,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   const { sqrt, abs, min, max, floor, ceil, round, hypot, cbrt, PI } = Math;
   const omez = (x, a, b) => x < a ? a : x > b ? b : x;
   const E_MIN = 1e-4;                       // podíl tuhosti prvku, pod kterým se prvek vynechá
+  const VEDLEJSI = 0.25;                    // u známého zatížení: jaký díl původní tuhosti musí zbýt pro síly odjinud
   const PRUCHODU = 18, HRUBE = 2200, JEMNE = 9000;         // počet prvků: na hrubé mřížce se tvar najde, na jemné doladí
 
   // ------------------------------------------------------------ paprsky
@@ -148,28 +149,56 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   }
 
   // ------------------------------------------------------------ pružnost
-  /** Matice tuhosti kvádrového prvku (8 uzlů, E = 1, ν = 0,33), po řádcích 24 × 24. */
-  function maticePrvku(h) {
-    const nu = 0.33, lam = nu / ((1 + nu) * (1 - 2 * nu)), G = 1 / (2 * (1 + nu));
-    const K = new Float64Array(576), g = 1 / sqrt(3), J = h[0] * h[1] * h[2] / 8;
+  const NU = 0.33, LAM = NU / ((1 + NU) * (1 - 2 * NU)), GS = 1 / (2 * (1 + NU));
+  /** Gradienty tvarových funkcí v bodě q (−1…1) kvádru h: 8 rohů, za nimi 3 ohybové tvary 1 − ξ². */
+  function gradienty(h, q) {
+    const g = [];
+    for (let i = 0; i < 8; i++) {
+      const s = [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1], a = s.map((x, c) => 1 + x * q[c]);
+      g.push([s[0] * a[1] * a[2] / 4 / h[0], s[1] * a[0] * a[2] / 4 / h[1], s[2] * a[0] * a[1] / 4 / h[2]]);
+    }
+    for (let c = 0; c < 3; c++) { const v = [0, 0, 0]; v[c] = -4 * q[c] / h[c]; g.push(v); }
+    return g;
+  }
+  /** Kvádrový prvek (8 uzlů, E = 1, ν = 0,33) s ohybovými tvary navíc (Wilson): obyčejný se v ohybu tenké desky zasekne a průhyb
+      vyjde až o polovinu menší. {K: 24 × 24 po řádcích, A: 9 × 24 – vnitřní neznámé z posunů rohů}. */
+  function prvekKvadr(h) {
+    const P = new Float64Array(33 * 33), g = 1 / sqrt(3), J = h[0] * h[1] * h[2] / 8;
     for (const a of [-g, g]) for (const b of [-g, g]) for (const e of [-g, g]) {
-      const dN = [];
-      for (let i = 0; i < 8; i++) {
-        const s = [i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1];
-        dN.push([s[0] * (1 + s[1] * b) * (1 + s[2] * e) / 4 / h[0], s[1] * (1 + s[0] * a) * (1 + s[2] * e) / 4 / h[1], s[2] * (1 + s[0] * a) * (1 + s[1] * b) / 4 / h[2]]);
-      }
-      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-        const A = dN[i], B = dN[j], s = G * (A[0] * B[0] + A[1] * B[1] + A[2] * B[2]);
-        for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) K[(i * 3 + r) * 24 + j * 3 + q] += J * (lam * A[r] * B[q] + G * A[q] * B[r] + (r === q ? s : 0));
+      const dN = gradienty(h, [a, b, e]);
+      for (let i = 0; i < 11; i++) for (let j = 0; j < 11; j++) {
+        const A = dN[i], B = dN[j], s = GS * (A[0] * B[0] + A[1] * B[1] + A[2] * B[2]);
+        for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) P[(i * 3 + r) * 33 + j * 3 + q] += J * (LAM * A[r] * B[q] + GS * A[q] * B[r] + (r === q ? s : 0));
       }
     }
-    return K;
+    // vnitřních 9 neznámých se vyloučí (Gauss–Jordan odspodu): zbude matice rohů a předpis, jak z rohů dopočítat vnitřek
+    for (let m = 32; m >= 24; m--) {
+      const d = P[m * 33 + m];
+      for (let j = 0; j < 33; j++) P[m * 33 + j] /= d;
+      for (let i = 0; i < 33; i++) { if (i === m) continue; const f = P[i * 33 + m]; if (f) for (let j = 0; j < 33; j++) P[i * 33 + j] -= f * P[m * 33 + j]; }
+    }
+    const K = new Float64Array(576), A = new Float64Array(216);
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) K[i * 24 + j] = (P[i * 33 + j] + P[j * 33 + i]) / 2;
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 24; j++) A[i * 24 + j] = -P[(24 + i) * 33 + j];
+    return { K, A };
+  }
+  const maticePrvku = h => prvekKvadr(h).K;
+  /** Napětí v bodě q prvku z posunů rohů: matice 6 × 24 (xx, yy, zz, yz, zx, xy; v jednotkách síla / plocha, na E nezávisí). */
+  function maticeNapeti(h, A, q) {
+    const g = gradienty(h, q), S = new Float64Array(144);
+    const pricti = (sl, r, v, w) => {                  // posun složky r s gradientem v, krát w do sloupce sl
+      for (let c = 0; c < 3; c++) S[c * 24 + sl] += w * (LAM * v[r] + (c === r ? 2 * GS * v[r] : 0));
+      for (let c = 0; c < 3; c++) { const a = (c + 1) % 3, b = (c + 2) % 3; if (r === a) S[(3 + c) * 24 + sl] += w * GS * v[b]; if (r === b) S[(3 + c) * 24 + sl] += w * GS * v[a]; }
+    };
+    for (let i = 0; i < 8; i++) for (let r = 0; r < 3; r++) pricti(i * 3 + r, r, g[i], 1);
+    for (let i = 0; i < 3; i++) for (let r = 0; r < 3; r++) for (let sl = 0; sl < 24; sl++) { const w = A[(i * 3 + r) * 24 + sl]; if (w) pricti(sl, r, g[8 + i], w); }
+    return S;
   }
 
   /** Soustava prvků na mřížce n (rozteč h): prvky[e] = číslo buňky, x[e] = podíl materiálu. Zatěžovací stavy si drží posuny
       z minula (další výpočet od nich začíná). */
   function vytvorPruznost(n, h, prvky) {
-    const K = maticePrvku(h), ne = prvky.length, mx = n[0] + 1, my = n[1] + 1, cislo = new Int32Array(mx * my * (n[2] + 1)).fill(-1), uzly = new Int32Array(ne * 8);
+    const { K, A: vnitrni } = prvekKvadr(h), ne = prvky.length, mx = n[0] + 1, my = n[1] + 1, cislo = new Int32Array(mx * my * (n[2] + 1)).fill(-1), uzly = new Int32Array(ne * 8);
     let nu = 0;
     const kde = [];
     for (let e = 0; e < ne; e++) {
@@ -223,7 +252,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
        dílu vyřeší naráz, sdružené gradienty pak dolaďují jen místní rozdíly – kroků je několikrát míň. */
     const strana = max(2, cbrt(nu / 36)), nb = [0, 1, 2].map(c => max(1, round(mx0(c) / strana))), blok = new Int32Array(nu), cisloB = new Map();
     function mx0(c) { return n[c] + 1; }
-    for (let i = 0; i < nu; i++) { const b = [0, 1, 2].map(c => min(nb[c] - 1, floor(kde[i * 3 + c] * nb[c] / mx0(c)))), q = (b[2] * nb[1] + b[1]) * nb[0] + b[0]; if (!cisloB.has(q)) cisloB.set(q, cisloB.size); blok[i] = cisloB.get(q); }
+    // (bloky se číslují podél nejdelší osy, sousedé pak mají blízká čísla a matice je pásová)
+    const poradiOs = [0, 1, 2].sort((a, b) => nb[a] - nb[b]);
+    for (let i = 0; i < nu; i++) blok[i] = poradiOs.reduceRight((q, c) => q * nb[c] + min(nb[c] - 1, floor(kde[i * 3 + c] * nb[c] / mx0(c))), 0);
+    for (const q of Array.from(new Set(blok)).sort((a, b) => a - b)) cisloB.set(q, cisloB.size);
+    for (let i = 0; i < nu; i++) blok[i] = cisloB.get(blok[i]);
     const nB = cisloB.size, M6 = nB * 6, rel = new Float64Array(N), stredB = new Float64Array(nB * 3), pocB = new Float64Array(nB), mer = max(...h) * strana;
     for (let i = 0; i < nu; i++) { pocB[blok[i]]++; for (let c = 0; c < 3; c++) stredB[blok[i] * 3 + c] += kde[i * 3 + c] * h[c]; }
     for (let i = 0; i < nu; i++) for (let c = 0; c < 3; c++) rel[i * 3 + c] = (kde[i * 3 + c] * h[c] - stredB[blok[i] * 3 + c] / pocB[blok[i]]) / mer;
@@ -233,48 +266,73 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       if (m < 3) out[o + m] = 1; else { const a = m - 3, b = (a + 1) % 3, c = (a + 2) % 3; out[o + b] = -rel[i * 3 + c]; out[o + c] = rel[i * 3 + b]; }
     };
     const pom3 = [0, 0, 0];
-    /** Rozložená (Choleského) matice hrubé soustavy pro podíly x a volné uzly. */
+    /* Příspěvek prvku do hrubé soustavy závisí jen na mřížce a uchycení, ne na tvaru: spočítá se jednou a pak se jen váží podílem
+       materiálu. Prvky bez uchyceného uzlu mají příspěvek společný všem stavům. */
+    const spolecne = new Array(ne), vlastni = new Map();
+    function prispevek(e, volny) {
+      const o = e * 8, bl = [], jde = i => !volny || volny[i];
+      let uvnitr = true;
+      for (let a = 0; a < 8; a++) { const i = uzly[o + a]; if (!jde(i) || blok[i] !== blok[uzly[o]]) uvnitr = false; if (jde(i) && !bl.includes(blok[i])) bl.push(blok[i]); }
+      if (uvnitr || !bl.length) return null;              // prvek celý uvnitř jednoho volného bloku se tuhým pohybem nedeformuje
+      bl.sort((a, b) => a - b);
+      const m6 = bl.length * 6, C = new Float64Array(m6 * m6);
+      bl.forEach((b, bi) => { for (let m = 0; m < 6; m++) {
+        for (let a = 0; a < 8; a++) { const i = uzly[o + a]; if (blok[i] === b && jde(i)) tuhy(i, m, v, a * 3); else v[a * 3] = v[a * 3 + 1] = v[a * 3 + 2] = 0; }
+        krat();
+        for (let a = 0; a < 8; a++) {
+          const i = uzly[o + a];
+          if (!jde(i)) continue;
+          const r0 = bl.indexOf(blok[i]) * 6;
+          for (let q = 0; q < 6; q++) { tuhy(i, q, pom3, 0); C[(r0 + q) * m6 + bi * 6 + m] += pom3[0] * T[a * 3] + pom3[1] * T[a * 3 + 1] + pom3[2] * T[a * 3 + 2]; }
+        }
+      } });
+      return { bl, C };
+    }
+    /** Rozložená (Choleského) matice hrubé soustavy pro podíly x a volné uzly (pole volny se po prvním použití nesmí měnit). */
     function hruba(x, volny) {
       const A = new Float64Array(M6 * M6);
+      let jine = vlastni.get(volny);
+      if (!jine) {
+        vlastni.set(volny, jine = new Map());
+        for (let e = 0; e < ne; e++) for (let a = 0; a < 8; a++) if (!volny[uzly[e * 8 + a]]) { jine.set(e, undefined); break; }
+      }
       for (let e = 0; e < ne; e++) {
         if (x[e] < E_MIN) continue;
-        const o = e * 8, bl = [];
-        // prvek celý uvnitř jednoho volného bloku se tuhým pohybem nedeformuje, nic nepřidá
-        const b0 = blok[uzly[o]];
-        let uvnitr = true;
-        for (let a = 0; a < 8 && uvnitr; a++) uvnitr = blok[uzly[o + a]] === b0 && volny[uzly[o + a]] === 1;
-        if (uvnitr) continue;
-        for (let a = 0; a < 8; a++) if (volny[uzly[o + a]] && !bl.includes(blok[uzly[o + a]])) bl.push(blok[uzly[o + a]]);
-        for (const b of bl) for (let m = 0; m < 6; m++) {
-          for (let a = 0; a < 8; a++) { const i = uzly[o + a]; if (blok[i] === b && volny[i]) tuhy(i, m, v, a * 3); else v[a * 3] = v[a * 3 + 1] = v[a * 3 + 2] = 0; }
-          krat();
-          for (let a = 0; a < 8; a++) {
-            const i = uzly[o + a];
-            if (!volny[i] || blok[i] < b) continue;
-            for (let q = 0; q < 6; q++) { tuhy(i, q, pom3, 0); A[(blok[i] * 6 + q) * M6 + b * 6 + m] += x[e] * (pom3[0] * T[a * 3] + pom3[1] * T[a * 3 + 1] + pom3[2] * T[a * 3 + 2]); }
-          }
+        let c;
+        if (jine.has(e)) { c = jine.get(e); if (c === undefined) jine.set(e, c = prispevek(e, volny)); }
+        else { c = spolecne[e]; if (c === undefined) c = spolecne[e] = prispevek(e, null); }
+        if (!c) continue;
+        const { bl, C } = c, w = x[e], m6 = bl.length * 6;
+        for (let i = 0; i < bl.length; i++) for (let j = 0; j <= i; j++) for (let q = 0; q < 6; q++) {
+          const cil = (bl[i] * 6 + q) * M6 + bl[j] * 6, z0 = (i * 6 + q) * m6 + j * 6;
+          for (let m = 0; m < 6; m++) A[cil + m] += w * C[z0 + m];
         }
       }
-      for (let j = 0; j < M6; j++) {
-        const d0 = A[j * M6 + j];
-        let s = d0;
-        for (let q = 0; q < j; q++) s -= A[j * M6 + q] * A[j * M6 + q];
-        // blok bez materiálu nebo s volnou osou: pohyb se vynechá
-        const g = s > 1e-7 * d0 && s > 1e-14 ? sqrt(s) : 0;
-        A[j * M6 + j] = g;
-        for (let i = j + 1; i < M6; i++) {
-          if (!g) { A[i * M6 + j] = 0; continue; }
-          let q = A[i * M6 + j];
-          const a = i * M6, b = j * M6;
-          for (let y = 0; y < j; y++) q -= A[a + y] * A[b + y];
+      // Cholesky po řádcích; vlevo od prvního nenulového sloupce řádku nuly zůstanou, tak se přeskočí
+      const prvni = new Int32Array(M6);
+      for (let i = 0; i < M6; i++) {
+        const a = i * M6;
+        let p = 0;
+        while (p < i && A[a + p] === 0) p++;
+        prvni[i] = p;
+        for (let j = p; j < i; j++) {
+          const b = j * M6, g = A[b + j];
+          if (!g) { A[a + j] = 0; continue; }
+          let q = A[a + j];
+          for (let y = max(p, prvni[j]); y < j; y++) q -= A[a + y] * A[b + y];
           A[a + j] = q / g;
         }
+        const d0 = A[a + i];
+        let s = d0;
+        for (let q = p; q < i; q++) s -= A[a + q] * A[a + q];
+        // blok bez materiálu nebo s volnou osou: pohyb se vynechá
+        A[a + i] = s > 1e-7 * d0 && s > 1e-14 ? sqrt(s) : 0;
       }
-      return A;
+      return { A, prvni };
     }
     const y6 = new Float64Array(M6);
     /** z = (úhlopříčka + hrubá soustava)⁻¹ · r */
-    function predpodmin(A, volny) {
+    function predpodmin({ A, prvni }, volny) {
       y6.fill(0);
       for (let i = 0; i < nu; i++) {
         if (!volny[i]) { z[i * 3] = z[i * 3 + 1] = z[i * 3 + 2] = 0; continue; }
@@ -282,14 +340,15 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         y6[b] += a; y6[b + 1] += c; y6[b + 2] += e; y6[b + 3] += y * e - w * c; y6[b + 4] += w * a - x * e; y6[b + 5] += x * c - y * a;
         z[q] = diag[q] > 0 ? a / diag[q] : 0; z[q + 1] = diag[q + 1] > 0 ? c / diag[q + 1] : 0; z[q + 2] = diag[q + 2] > 0 ? e / diag[q + 2] : 0;
       }
-      for (let i = 0; i < M6; i++) { let s = y6[i]; const o = i * M6; for (let j = 0; j < i; j++) s -= A[o + j] * y6[j]; y6[i] = A[o + i] ? s / A[o + i] : 0; }
-      for (let i = M6 - 1; i >= 0; i--) { const o = i * M6, g = A[o + i]; if (!g) { y6[i] = 0; continue; } const s = y6[i] /= g; for (let j = 0; j < i; j++) y6[j] -= A[o + j] * s; }
+      for (let i = 0; i < M6; i++) { let s = y6[i]; const o = i * M6; for (let j = prvni[i]; j < i; j++) s -= A[o + j] * y6[j]; y6[i] = A[o + i] ? s / A[o + i] : 0; }
+      for (let i = M6 - 1; i >= 0; i--) { const o = i * M6, g = A[o + i]; if (!g) { y6[i] = 0; continue; } const s = y6[i] /= g; for (let j = prvni[i]; j < i; j++) y6[j] -= A[o + j] * s; }
       for (let i = 0; i < nu; i++) {
         if (!volny[i] || !(diag[i * 3] > 0)) continue;
         const b = blok[i] * 6, q = i * 3, x = rel[q], y = rel[q + 1], w = rel[q + 2], p = y6[b + 3], g = y6[b + 4], e = y6[b + 5];
         z[q] += y6[b] + g * w - e * y; z[q + 1] += y6[b + 1] + e * x - p * w; z[q + 2] += y6[b + 2] + p * y - g * x;
       }
     }
+    let napetiB = null;
     return {
       uzly, kde, nu, hruba,
       /** Vyřeší stav {f, volny, u} pro podíly x; hr = hruba(x, volny). Vrací poddajnost f·u. */
@@ -336,6 +395,25 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
           let s = 0;
           for (let a = 0; a < 8; a++) { const q = uzly[e * 8 + a] * 3; s += T[a * 3] * u[q] + T[a * 3 + 1] * u[q + 1] + T[a * 3 + 2] * u[q + 2]; }
           out[e] += vaha * s / V;
+        }
+      },
+      /** Největší napětí v materiálu prvku (krát vaha), do vm podle Misese a do mezi mezi vrstvami tisku (tah v ose z a smyk):
+          zapíše se větší z dosavadní a nové hodnoty. Plný prvek se měří až u stěn, částečný blíž středu, hrube[e] jen ve středu. */
+      napeti(x, stav, vaha, vm, mezi, hrube = null) {
+        if (!napetiB) napetiB = [[0, 0, 0], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map(q => maticeNapeti(h, vnitrni, q));
+        const { u } = stav, s0 = new Float64Array(6), s = new Float64Array(6);
+        for (let e = 0; e < ne; e++) {
+          if (x[e] < 0.3) continue;
+          for (let a = 0; a < 8; a++) { const q = uzly[e * 8 + a] * 3; v[a * 3] = u[q]; v[a * 3 + 1] = u[q + 1]; v[a * 3 + 2] = u[q + 2]; }
+          const kraj = hrube && hrube[e] ? 0 : omez(2 * x[e] - 1, 0, 1);
+          for (let b = 0; b < (kraj > 0 ? 7 : 1); b++) {
+            const B = napetiB[b], k = b ? kraj : 0;
+            for (let i = 0; i < 6; i++) { let q = 0; for (let j = 0, o = i * 24; j < 24; j++) q += B[o + j] * v[j]; if (!b) s0[i] = s[i] = q; else s[i] = s0[i] + k * (q - s0[i]); }
+            const m = vaha * sqrt(max(0, ((s[0] - s[1]) ** 2 + (s[1] - s[2]) ** 2 + (s[2] - s[0]) ** 2) / 2 + 3 * (s[3] * s[3] + s[4] * s[4] + s[5] * s[5])));
+            const t = vaha * sqrt(max(0, s[2]) ** 2 + 3 * (s[3] * s[3] + s[4] * s[4]));
+            if (m > vm[e]) vm[e] = m;
+            if (t > mezi[e]) mezi[e] = t;
+          }
         }
       },
     };
@@ -414,12 +492,22 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   M.najdiTvar = function (p, k, t, u, prubeh = null) {
     const R = M.rovinnePlochySite(p, t, k), { otvory, jeOtvor } = M.stenyOtvoru(p, k, t, R), boky = u.smer === 'boky';
     const mista = otvory.slice();
-    let nalezeno = 0;
-    for (const h of u.plochy) {
+    /** Číslo místa (otvor, nebo plocha přidaná mezi místa), na kterém leží označený bod; −1 = v tělese už není. */
+    const cisloMista = h => {
       const v = M.plochaTvaru(p, t, k, R, h);
-      if (!v) continue;
-      nalezeno++;
-      if (!jeOtvor[v[0]]) mista.push(misto(p, k, t, v));            // (stěna otvoru zůstává i bez označení)
+      if (!v) return -1;
+      const i = mista.findIndex(m => m.troj.includes(v[0]));
+      return i >= 0 ? i : jeOtvor[v[0]] ? -1 : mista.push(misto(p, k, t, v)) - 1;            // (stěna otvoru zůstává i bez označení)
+    };
+    const nalezeno = u.plochy.filter(h => cisloMista(h) >= 0).length;
+    let zat = null;
+    if (u.zatizeni) {
+      const drzi = new Set(u.zatizeni.drzi.map(cisloMista)), nej = max(...u.zatizeni.sily.map(q => q.kg));
+      // (počítá se na 1 kg největší síly; velikost se do výsledku násobí až v panelu)
+      const sily = u.zatizeni.sily.map(q => ({ i: cisloMista(q), f: q.smer.map(x => x * 9.81 * q.kg / nej) }));
+      if (drzi.has(-1) || sily.some(q => q.i < 0)) throw new Error('místo zatížení se v tělese nenašlo – otevři odlehčení a označ ho znovu');
+      if (sily.some(q => drzi.has(q.i))) throw new Error('jedno místo nemůže držet a zároveň být zatížené – označ jiné');
+      zat = { drzi, sily };
     }
     if (u.plochy.length && !nalezeno) throw new Error('ponechaná plocha se v tělese nenašla – otevři odlehčení a vyber plochy znovu');
     if (!mista.length) throw new Error('díl nemá žádný otvor, podle kterého by se dalo ubírat – klikni na plochy, které mají zůstat');
@@ -428,14 +516,14 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const L = hi.map((x, c) => x - lo[c]);
     let V6 = 0;
     for (let f = 0; f < t.length; f += 3) { const a = t[f] * k, b = t[f + 1] * k, c = t[f + 2] * k; V6 += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); }
-    const D = { p, k, t, u, mista, otvoru: otvory.length, lo, hi, L, objem: V6 / 6, boky };
+    const D = { p, k, t, u, mista, zat, otvoru: otvory.length, lo, hi, L, objem: V6 / 6, boky, tisk: u.smer === 'tisk' };
     if (mista.length === 1) return uroven(D, HRUBE, null, 0, null);
     const a = uroven(D, HRUBE, null, 44, q => prubeh && prubeh(0.4 * q));
     return uroven(D, JEMNE, a.surove, 16, q => prubeh && prubeh(0.4 + 0.6 * q), true);
   };
   /** Hledání na jedné mřížce (asi maxPrvku prvků); zacatek = pole z hrubší mřížky, null = celé těleso. */
   function uroven(D, maxPrvku, zacatek, kroku, prubeh, posledni = false) {
-    const { p, k, t, u, mista, lo, hi, L, boky, objem } = D;
+    const { p, k, t, u, mista, lo, hi, L, boky, tisk, zat, objem } = D;
     // výpočetní mřížka: podle objemu materiálu, přes nejtenčí rozměr aspoň tři vrstvy; střed ve středu dílu (souměrný díl vyjde souměrně)
     const h0 = cbrt(objem / maxPrvku), napln = objem / (L[0] * L[1] * L[2]), n0 = L.map(x => max(3, round(x / h0)));
     // tenký díl (tři vrstvy napevno): ostatní směry zhrubnou, ať prvků není víc
@@ -467,89 +555,114 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const ne = prvky.length, V0 = prvky.reduce((a, q) => a + S[q], 0);
     const podil = F => { const x = new Float64Array(ne); for (let e = 0; e < ne; e++) { const q = prvky[e], d = kam(q); x[e] = S[q] * omez(0.5 + max(F[d], beta[d]) / hs, 0, 1); } return x; };
     const soucet = x => { let s = 0; for (let e = 0; e < ne; e++) s += x[e]; return s; };
+    const bezPodper = tisk ? vytvorTisk(n, h, psiN, beta, 1.2 * hs, PAS, PAD) : null;
     let F = new Float64Array(ND);
     const strop = 1.2 * hs, orez = G => { for (let d = 0; d < ND; d++) G[d] = min(G[d], psiN[d] + strop); return G; };
     for (let l = 0, d = 0; l < nd[2]; l++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, d++) F[d] = zacatek ? min(omez(zacatek(stred(0, i), stred(1, j), stred(2, l)), -PAS, PAS), psiN[d] + strop) : psiN[d] + strop;
-    let over = null;
+    let over = null, namahani = null;
     const odhad = { tuhost: 100, mist: mista.length, otvoru: D.otvoru, podil: 1 };
 
     if (mista.length === 1) for (let d = 0; d < ND; d++) F[d] = -PAS;      // jediné místo: není co spojovat, zůstane stěna kolem něj
     else {
-      const E = vytvorPruznost(n, h, prvky), stavy = zatizeni(E, mista, p, k, t, h, o, prvky);
-      const osy = soumernosti(nd, sN, beta);
+      const E = vytvorPruznost(n, h, prvky), stavy = zatizeni(E, mista, p, k, t, h, o, zat, VEDLEJSI / (u.tuhost / 100));
+      const osy = soumernosti(nd, sN, beta).filter(c => !tisk || c < 2);
       const plne = podil(F);
       for (let e = 0; e < ne; e++) plne[e] = S[prvky[e]];
       // stavy se stejným uchycením sdílejí hrubou soustavu
       const vyres = (x, tol, maxIt) => { const H = new Map(); return stavy.map(s => { if (!H.has(s.volny)) H.set(s.volny, E.hruba(x, s.volny)); return E.res(x, s, tol, maxIt, H.get(s.volny)); }); };
       vyres(plne, 3e-3, 600).forEach((C, i) => { stavy[i].C0 = stavy[i].C = C; });
       const cil = u.tuhost / 100;
+      /** Zbylá tuhost podle nejoslabenějšího stavu (vedlejší stavy s váhou pod 1 smí oslabit víc). */
+      const mira = q => min(...q.map(s => s.C > 0 ? s.C0 / s.C / s.vaha : 0));
+      const hlavni = stavy.filter(s => s.vaha === 1);
       // špička namáhání mimo místa, kde se síla zavádí (tam ji určuje otvor, ne tvar): odmocnina z hustoty energie
       const uZateze = new Uint8Array(ne), pom = new Float64Array(ne);
       for (let e = 0; e < ne; e++) uZateze[e] = max(...[0, 1, 2, 3, 4, 5, 6, 7].map(a => E.zatizene[E.uzly[e * 8 + a]]));
-      const spicky = x => stavy.map(s => {
+      const spicky = x => hlavni.map(s => {
         pom.fill(0); E.energie(x, s, 1, pom);
         const v = [];
         for (let e = 0; e < ne; e++) if (x[e] > 0.6 && !uZateze[e]) v.push(pom[e]);
         v.sort((a, b) => b - a);
         return v.length ? sqrt(v[min(v.length - 1, floor(0.003 * V0))]) : 0;
       });
-      const spicky0 = spicky(plne);
+      const spicky0 = spicky(plne), plneNamahani = posledni ? mapaNamahani(E, hlavni, plne, null, uZateze, V0, zat) : null;
       let nej = null, V = V0, klid = 0;
       const vlna = new Float64Array(ND), suma = new Float64Array(ND), en = new Float64Array(ne);
-      let stare = null;
+      let stare = null, nutne = null;
       for (let krok = 0; krok < kroku; krok++) {
         const x = krok || zacatek ? podil(F) : plne;
         if (x !== plne) vyres(x, 1e-2, 200).forEach((C, i) => { stavy[i].C = C; });
-        const tuhost = min(...stavy.map(s => s.C > 0 ? s.C0 / s.C : 0)), objemTed = soucet(x);
+        const tuhost = mira(stavy), objemTed = soucet(x);
         if (prubeh) prubeh(krok / kroku);
         if (tuhost >= cil - 0.004 && (!nej || objemTed < nej.V)) nej = { F: F.slice(), V: objemTed };
         const rez = tuhost - cil;
         if (abs(rez) < 0.015 && nej) { if (++klid >= 4) break; }
         // hustota energie: každý směr zatížení váží stejně, ten nejvíc oslabený víc
         en.fill(0);
-        for (const s of stavy) E.energie(x, s, Math.pow(s.C / s.C0, 3) / s.C, en);
+        for (const s of stavy) E.energie(x, s, Math.pow(s.C * s.vaha / s.C0, 3) / s.C, en);
         vlna.fill(0); suma.fill(0);
         for (let e = 0; e < ne; e++) { const d = kam(prvky[e]); vlna[d] += x[e] * en[e]; suma[d] += x[e]; }
         let A = rozprostri(vlna, suma, nd);
+        if (tisk) ({ A, nutne } = bezPodper.citlivost(A, F));
         soumerne(A, nd, osy);
         if (stare) for (let d = 0; d < ND; d++) A[d] = 0.5 * (A[d] + stare[d]);
         stare = A;
         V = objemTed * (1 - omez(rez * (rez < 0 ? 0.7 : 0.35), -0.05, 0.045));
         const posun = 0.8 * hm + 0.2 * hs, G = new Float64Array(ND);
-        const krokem = lam => { for (let d = 0; d < ND; d++) G[d] = min(F[d] + posun * omez(0.7 * Math.log2(max(A[d], 1e-30) / lam), -1, 1), psiN[d] + strop); return soucet(podil(G)); };
+        const krokem = lam => { for (let d = 0; d < ND; d++) G[d] = min(F[d] + posun * omez(0.7 * Math.log2(max(A[d], 1e-30) / lam), nutne && nutne[d] ? 0 : -1, 1), psiN[d] + strop); if (tisk) G.set(bezPodper.ocisti(G)); return soucet(podil(G)); };
         let a = -80, b = 80;
-        for (let i = 0; i < 34; i++) { const m = (a + b) / 2; if (krokem(Math.pow(2, m)) > V) a = m; else b = m; }
+        for (let i = 0; i < (tisk ? 20 : 34); i++) { const m = (a + b) / 2; if (krokem(Math.pow(2, m)) > V) a = m; else b = m; }
         krokem(Math.pow(2, (a + b) / 2));
         F = orez(srovnejVzdalenost(vyhlad(G, nd, 0.35), nd, h, PAS));
+        if (tisk) { bezPodper.podepri(F); F = bezPodper.ocisti(F); }
         soumerne(F, nd, osy);
       }
       if (nej) F = nej.F;
-      over = G => { const x = podil(G); vyres(x, 5e-3, 300).forEach((C, i) => { stavy[i].C = C; }); return { x, tuhost: min(...stavy.map(s => s.C > 0 ? s.C0 / s.C : 0)), spicka: () => max(...spicky(x).map((v, i) => spicky0[i] > 0 ? v / spicky0[i] : 1)) }; };
+      if (posledni) namahani = x => {
+        const m = mapaNamahani(E, hlavni, x, plneNamahani, uZateze, V0, zat);
+        odhad.mapa = { n, o, h, vm: doMrizky(m.vm, prvky, n), mezi: doMrizky(m.mezi, prvky, n) };
+        if (zat) odhad.pevnost = { puvodni: plneNamahani.spicka, ted: m.spicka, pruhyb0: plneNamahani.pruhyb, pruhyb: m.pruhyb };
+      };
+      over = G => { const x = podil(G); vyres(x, 5e-3, 300).forEach((C, i) => { stavy[i].C = C; }); return { x, tuhost: min(mira(hlavni), 1.7 * mira(stavy)), hlavni: mira(hlavni), spicka: () => max(...spicky(x).map((v, i) => spicky0[i] > 0 ? v / spicky0[i] : 1)) }; };
     }
     for (let d = 0; d < ND; d++) F[d] = max(F[d], min(beta[d], psiN[d] + strop));
+    if (tisk) { bezPodper.podepri(F); F = bezPodper.ocisti(F); }
     const surove = spline(F, nd, h, [0, 1, 2].map(c => stred(c, 0)));
-    if (mista.length > 1) {
+    if (mista.length > 1 && posledni) {
       // vyhlazení: několik průchodů průměrem srovná vlnky po hledání, posun hladiny vrátí objem, takže tuhost zůstane
-      const cil = soucet(podil(F)), dorovnej = G => { let a = -hs, b = hs; const P = new Float64Array(ND); for (let i = 0; i < 24; i++) { const m = (a + b) / 2; for (let d = 0; d < ND; d++) P[d] = G[d] + m; if (soucet(podil(P)) < cil) a = m; else b = m; } return P; };
-      let G = F;
-      for (let i = 0; i < PRUCHODU; i++) G = vyhlad(G, nd, 0.7);
-      F = dorovnej(G);
-      for (let d = 0; d < ND; d++) F[d] = max(F[d], min(beta[d], psiN[d] + strop));
-      // úzké škvíry a vruby zacelit (nafouknout a zase stáhnout): vydutá místa mají poloměr aspoň hs
-      F = srovnejVzdalenost(vyhlad(F, nd, 0.4), nd, h, PAS);
-      for (let d = 0; d < ND; d++) F[d] += hs;
-      F = srovnejVzdalenost(F, nd, h, PAS);
-      for (let d = 0; d < ND; d++) F[d] -= hs;
-      F = vyhlad(vyhlad(F, nd, 0.5), nd, 0.5);
-      // tuhost hotového tvaru; vyhlazením se mohla trochu změnit – chybí-li, povrch se o kousek nafoukne
-      if (posledni) {
-        const chci = u.tuhost / 100, posunute = q => F.map(x => x + q);
-        let v = over(F), a = 0, b = 0;
-        for (let q = 0.12 * hs; v.tuhost < chci && b < 2.5 * hs; q *= 2) { a = b; b = a + q; v = over(posunute(b)); }
-        for (let i = 0; b > a && i < 3; i++) { const m = (a + b) / 2, x = over(posunute(m)); if (x.tuhost < chci) a = m; else { b = m; v = x; } }
-        if (b > 0) { F = posunute(b); v = over(F); }          // (naposledy se mohl počítat jiný posun)
-        odhad.tuhost = min(100, v.tuhost * 100); odhad.namahani = v.spicka() * 100;
+      const F0 = F, cil = soucet(podil(F0)), dorovnej = G => { let a = -hs, b = hs; const P = new Float64Array(ND); for (let i = 0; i < 24; i++) { const m = (a + b) / 2; for (let d = 0; d < ND; d++) P[d] = G[d] + m; if (soucet(podil(P)) < cil) a = m; else b = m; } return P; };
+      const uhlad = pruchodu => {
+        let G = F0;
+        for (let i = 0; i < pruchodu; i++) G = vyhlad(G, nd, 0.7);
+        G = dorovnej(G);
+        for (let d = 0; d < ND; d++) G[d] = max(G[d], min(beta[d], psiN[d] + strop));
+        // úzké škvíry a vruby zacelit (nafouknout a zase stáhnout): vydutá místa mají poloměr aspoň hs
+        G = srovnejVzdalenost(vyhlad(G, nd, 0.4), nd, h, PAS);
+        for (let d = 0; d < ND; d++) G[d] += hs;
+        G = srovnejVzdalenost(G, nd, h, PAS);
+        for (let d = 0; d < ND; d++) G[d] -= hs;
+        G = vyhlad(vyhlad(G, nd, 0.5), nd, 0.5);
+        // převisy, které vyhlazení zase udělalo, pryč (jemné srovnání mezi tím nenechá schody po vrstvách)
+        if (tisk) { bezPodper.podepri(G); for (let i = 0; i < 6; i++) G = vyhlad(bezPodper.ocisti(G, 1), nd, 0.5); }
+        return G;
+      };
+      // tuhost hotového tvaru: tenká ramena by se dlouhým hlazením rozpustila, proto se hladí jen tak dlouho, dokud to tvar snese;
+      // co ještě chybí, dožene se nafouknutím povrchu o zlomek milimetru
+      const chci = u.tuhost / 100;
+      let Z = null, v = null;
+      for (const pruchodu of [PRUCHODU, 6, 2]) {
+        const G = uhlad(pruchodu), x = over(G);
+        if (!v || x.tuhost > v.tuhost + 0.01) { Z = G; v = x; }
+        if (v.tuhost > 0.95 * chci) break;
       }
+      const posunute = q => { const P = Z.map(x => x + q); return tisk ? vyhlad(bezPodper.ocisti(P, 1), nd, 0.5) : P; };
+      let a = 0, b = 0;
+      for (let q = 0.12 * hs; v.tuhost < chci && b < 2.5 * hs; q *= 2) { a = b; b = a + q; v = over(posunute(b)); }
+      for (let i = 0; b > a && i < 3; i++) { const m = (a + b) / 2, x = over(posunute(m)); if (x.tuhost < chci) a = m; else { b = m; v = x; } }
+      F = b > 0 ? posunute(b) : Z;
+      v = over(F);                                    // (naposledy se mohl počítat jiný tvar)
+      odhad.tuhost = min(100, v.hlavni * 100); odhad.namahani = v.spicka() * 100;
+      namahani(v.x);
     }
     const pole = spline(F, nd, h, [0, 1, 2].map(c => stred(c, 0))), prechod = 0.4 * hs;       // (stěna otvorů už v poli je, tady se jen zpřesní)
     let okoli = dM;
@@ -594,7 +707,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
   /** Zatěžovací stavy: místa (nejvýš čtyři skupiny blízkých) se střídavě zatíží silou ve třech osách, ostatní drží; u dvou míst i krut,
       u čtyř a více i všechna proti jednomu (díl se nesmí rozpadnout). */
-  function zatizeni(E, mista, p, k, t, h, o, prvky) {
+  function zatizeni(E, mista, p, k, t, h, o, zat, vedlejsi) {
     const nuz = E.nu, patri = new Int32Array(nuz).fill(-1), dal = new Float64Array(nuz).fill(Infinity), H = max(...h);
     mista.forEach((m, i) => {
       for (let v = 0; v < nuz; v++) {
@@ -606,6 +719,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         if (d < 0.8 * H && d < dal[v]) { dal[v] = d; patri[v] = i; }
       }
     });
+    // zatížené místo, na které nevyšel žádný uzel (malý otvor na hrubé mřížce), dostane nejbližší
+    if (zat) for (const i of new Set([...zat.drzi, ...zat.sily.map(q => q.i)])) {
+      if (patri.includes(i)) continue;
+      let nej = -1, d0 = Infinity;
+      for (let v = 0; v < nuz; v++) { const d = hypot(...[0, 1, 2].map(c => o[c] + E.kde[v * 3 + c] * h[c] - mista[i].stred[c])); if (d < d0 && patri[v] < 0) { d0 = d; nej = v; } }
+      if (nej >= 0) patri[nej] = i;
+    }
     // skupiny míst: nejvzdálenější jako jádra, zbytek k nejbližšímu
     const ma = mista.map((m, i) => patri.includes(i)), zive = mista.map((m, i) => i).filter(i => ma[i]), vzd = (a, b) => hypot(...mista[a].stred.map((x, c) => x - mista[b].stred[c]));
     if (zive.length < 2) throw new Error('otvory jsou na výpočet moc malé nebo moc blízko u sebe – klikni na další plochu, která má zůstat');
@@ -617,30 +737,156 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const kus = new Int32Array(nuz).map((_, v) => v), koren = v => { while (kus[v] !== v) v = kus[v] = kus[kus[v]]; return v; };
     for (let e = 0; e < E.uzly.length; e += 8) for (let a = 1; a < 8; a++) kus[koren(E.uzly[e + a])] = koren(E.uzly[e]);
     const stavy = [];
-    const pridej = (tlaci, drzi, krut) => {
+    const pridej = (tlaci, drzi, krut, vaha = 1) => {
       const volny = new Uint8Array(nuz).fill(1), drzeno = new Set(), zat = [];
       for (let v = 0; v < nuz; v++) if (patri[v] >= 0 && drzi(patri[v])) { volny[v] = 0; drzeno.add(koren(v)); }
       for (let v = 0; v < nuz; v++) if (patri[v] >= 0 && tlaci(patri[v]) && drzeno.has(koren(v))) zat.push(v);
       if (!zat.length) return;
-      const novy = () => { const st = { f: new Float64Array(nuz * 3), volny, u: new Float64Array(nuz * 3) }; stavy.push(st); return st; };
+      const novy = () => { const st = { f: new Float64Array(nuz * 3), volny, u: new Float64Array(nuz * 3), vaha }; stavy.push(st); return st; };
       for (let c = 0; c < 3; c++) { const st = novy(); for (const v of zat) st.f[v * 3 + c] = 1 / zat.length; }
       if (!krut) return;
       const [A, B] = zive.map(i => mista[i].stred), a = B.map((x, c) => x - A[c]), l = hypot(...a) || 1, st = novy();
       const c = [0, 1, 2].map(i => zat.reduce((q, v) => q + o[i] + E.kde[v * 3 + i] * h[i], 0) / zat.length);
       for (const v of zat) { const r = [0, 1, 2].map(i => o[i] + E.kde[v * 3 + i] * h[i] - c[i]); for (let i = 0; i < 3; i++) st.f[v * 3 + i] = (a[(i + 1) % 3] * r[(i + 2) % 3] - a[(i + 2) % 3] * r[(i + 1) % 3]) / l / H / zat.length; }
     };
+    /** V každém samostatném kusu drží jen největší místo (ze vhodných), všechna ostatní se tlačí naráz – každé s ním musí zůstat spojené. */
+    const protiNejvetsimu = (vhodne, vaha) => {
+      const nejvetsi = new Map(), lepsi = (a, b) => vhodne(a) !== vhodne(b) ? vhodne(a) : mista[a].obsah > mista[b].obsah + 1e-6 || (abs(mista[a].obsah - mista[b].obsah) <= 1e-6 && a < b);
+      for (let v = 0; v < nuz; v++) if (patri[v] >= 0) { const k0 = koren(v), i = nejvetsi.get(k0); if (i === undefined || lepsi(patri[v], i)) nejvetsi.set(k0, patri[v]); }
+      const drzi = new Set(nejvetsi.values());
+      pridej(i => !drzi.has(i), i => drzi.has(i), false, vaha);
+    };
+    if (zat) {
+      // známé zatížení: každá síla zvlášť a pak všechny naráz; k tomu s malou vahou síly do všech míst, ať nic neodpadne
+      const volny = new Uint8Array(nuz).fill(1), drzeno = new Set(), cele = new Float64Array(nuz * 3);
+      for (let v = 0; v < nuz; v++) if (patri[v] >= 0 && zat.drzi.has(patri[v])) { volny[v] = 0; drzeno.add(koren(v)); }
+      const nova = (f, sila) => stavy.push({ f, volny, u: new Float64Array(nuz * 3), vaha: 1, sila });
+      zat.sily.forEach((q, j) => {
+        const uz = [], f = new Float64Array(nuz * 3);
+        for (let v = 0; v < nuz; v++) if (patri[v] === q.i) uz.push(v);
+        if (!uz.length || uz.some(v => !drzeno.has(koren(v)))) throw new Error('síla tlačí na kus, který nic nedrží – označ i místo, kde je přišroubovaný');
+        for (const v of uz) for (let c = 0; c < 3; c++) { f[v * 3 + c] = q.f[c] / uz.length; cele[v * 3 + c] += q.f[c] / uz.length; }
+        nova(f, j);
+      });
+      if (zat.sily.length > 1 && cele.some(x => abs(x) > 1e-9)) nova(cele, -1);
+      protiNejvetsimu(i => zat.drzi.has(i), vedlejsi);
+      return stavy;
+    }
     if (zive.length === 2) pridej(i => i === jadra[0], i => i === jadra[1], true);
     else for (let q = 0; q < jadra.length; q++) pridej(i => skup.get(i) === q, i => skup.get(i) !== q, false);
     // Čtyři místa a víc: dvě blízké díry by se opřely jedna o druhou a spojka ke zbytku dílu by „nic nenesla“. Proto ještě v každém
     // kusu drží jen největší místo a všechna ostatní se tlačí naráz – každé s ním musí zůstat spojené.
-    if (zive.length > 3) {
-      const nejvetsi = new Map();
-      for (let v = 0; v < nuz; v++) if (patri[v] >= 0) { const k0 = koren(v), i = nejvetsi.get(k0); if (i === undefined || mista[patri[v]].obsah > mista[i].obsah + 1e-6 || (abs(mista[patri[v]].obsah - mista[i].obsah) <= 1e-6 && patri[v] < i)) nejvetsi.set(k0, patri[v]); }
-      const drzi = new Set(nejvetsi.values());
-      pridej(i => !drzi.has(i), i => drzi.has(i), false);
-    }
+    if (zive.length > 3) protiNejvetsimu(() => true, 1);
     if (!stavy.length) throw new Error('každý kus dílu se drží jen za jedno místo – klikni na další plochu, která má zůstat');
     return stavy;
+  }
+
+  /** Namáhání prvků ve stavech: {vm, mezi} (největší přes stavy), spicka {vm, mezi}, pruhyb (mm · MPa, pro E = 1, největší v místě síly).
+      Známé zatížení v MPa na 1 kg největší síly; jinak poměrně, 1 = špička původního dílu (plne) v témže stavu. */
+  function mapaNamahani(E, stavy, x, plne, uZateze, V0, zat) {
+    const ne = x.length, vm = new Float64Array(ne), mezi = new Float64Array(ne), poradi = floor(0.001 * V0);
+    const spicka = a => { const v = []; for (let e = 0; e < ne; e++) if (x[e] > 0.5) v.push(a[e]); v.sort((c, d) => d - c); return v.length ? v[min(v.length - 1, poradi)] : 0; };
+    if (zat) {
+      let pruhyb = 0;
+      for (const s of stavy) {
+        E.napeti(x, s, 1, vm, mezi, uZateze);
+        if (s.sila >= 0) { let C = 0; for (let i = 0; i < s.f.length; i++) C += s.f[i] * s.u[i]; pruhyb = max(pruhyb, C / hypot(...zat.sily[s.sila].f)); }
+      }
+      return { vm, mezi, spicka: { vm: spicka(vm), mezi: spicka(mezi) }, pruhyb };
+    }
+    const meritka = plne ? plne.meritka : stavy.map(s => { const a = new Float64Array(ne); E.napeti(x, s, 1, a, new Float64Array(ne), uZateze); return 1 / max(1e-12, spicka(a)); });
+    stavy.forEach((s, i) => E.napeti(x, s, meritka[i], vm, mezi, uZateze));
+    return { vm, mezi, meritka };
+  }
+  /** Hodnoty prvků na celé mřížce; buňky bez hodnoty dostanou průměr sousedů (povrch výsledku může ležet i těsně vedle prvků). */
+  function doMrizky(a, prvky, n) {
+    const [nx, ny, nz] = n, N = nx * ny * nz;
+    let F = new Float32Array(N), ma = new Uint8Array(N);
+    prvky.forEach((q, e) => { if (a[e] > 0) { F[q] = a[e]; ma[q] = 1; } });
+    for (let kolo = 0; kolo < 2; kolo++) {
+      const G = F.slice(), m2 = ma.slice();
+      for (let q = 0; q < N; q++) {
+        if (ma[q]) continue;
+        const i = q % nx, j = floor(q / nx) % ny, l = floor(q / nx / ny);
+        let s = 0, c = 0;
+        for (let z = max(0, l - 1); z <= min(nz - 1, l + 1); z++) for (let y = max(0, j - 1); y <= min(ny - 1, j + 1); y++) for (let x = max(0, i - 1); x <= min(nx - 1, i + 1); x++) { const g = (z * ny + y) * nx + x; if (ma[g]) { s += F[g]; c++; } }
+        if (c) { G[q] = s / c; m2[q] = 1; }
+      }
+      F = G; ma = m2;
+    }
+    return F;
+  }
+  /** Hodnota z mapy námahání (odhad.mapa, pole 'vm' nebo 'mezi') v bodě – lineárně mezi středy buněk. */
+  M.namahaniVBode = function (mapa, co, x, y, z) {
+    const { n, o, h } = mapa, F = mapa[co], b = [x, y, z];
+    if (mapa.osy) { const c = b.slice(); for (let i = 0; i < 3; i++) b[i] = mapa.osy[i][0] * c[0] + mapa.osy[i][1] * c[1] + mapa.osy[i][2] * c[2]; }
+    const i = [0, 0, 0], f = [0, 0, 0];
+    for (let c = 0; c < 3; c++) { const q = omez((b[c] - o[c]) / h[c] - 0.5, 0, n[c] - 1.0001); i[c] = floor(q); f[c] = q - i[c]; }
+    let s = 0;
+    for (let a = 0; a < 8; a++) s += F[((i[2] + (a >> 2)) * n[1] + i[1] + (a >> 1 & 1)) * n[0] + i[0] + (a & 1)] * (a & 1 ? f[0] : 1 - f[0]) * (a & 2 ? f[1] : 1 - f[1]) * (a & 4 ? f[2] : 1 - f[2]);
+    return s;
+  };
+
+  // ------------------------------------------------------------ tisk bez podpěr
+  /* Díl se tiskne zdola (+z). Buňka nad buňkou z původního dílu potřebuje pod sebou materiál do 45°; co visí nad prázdnem už
+     v původním dílu (strop otvoru, jeho vlastní převis), se nechává být. Povinná místa (stěny otvorů) se ořezat nesmí, proto se
+     materiál, o který se vespod opřou, předem najde a drží se jako povinný taky. */
+  function vytvorTisk(n, h, psiN, beta, strop, PAS, PAD) {
+    const [nx, ny, nz] = n, vr = nx * ny, N = vr * nz, podpera = new Float64Array(N).fill(-PAS);
+    // dosah podpory v násobcích výšky vrstvy: při hledání přísně pod 45°, při konečném hlazení smí hladká plocha o pár stupňů přes
+    const kruhy = [0.92, 1.06].map(dosah => { const kruh = []; for (const r of h[2] > 1.5 * min(h[0], h[1]) ? [dosah / 2, dosah] : [dosah]) for (let a = 0; a < 8; a++) {
+      const x = r * h[2] * Math.cos(a * PI / 4) / h[0], y = r * h[2] * Math.sin(a * PI / 4) / h[1], i = floor(x + 1e-9), j = floor(y + 1e-9), s = x - i, t = y - j;
+      kruh.push([[i, j, (1 - s) * (1 - t)], [i + 1, j, s * (1 - t)], [i, j + 1, (1 - s) * t], [i + 1, j + 1, s * t]].filter(q => q[2] > 1e-6));
+    } return kruh; });
+    const sousede = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].filter(([a, b]) => hypot(a * h[0], b * h[1]) < 1.12 * h[2]);
+    return {
+      /** Pole bez převisů: každá vrstva jen tam, kde ji vrstva pod ní podepře. */
+      ocisti(G, volne = 0) {
+        const P = new Float64Array(N), kruh = kruhy[volne];
+        for (let l = PAD; l < nz; l++) for (let j = 0, d = l * vr; j < ny; j++) for (let i = 0; i < nx; i++, d++) {
+          const mez = psiN[d] + strop, g = min(G[d], mez), m = min(max(beta[d], podpera[d]), mez);
+          if (l === PAD || psiN[d - vr] <= 0 || g <= m) { P[d] = max(g, m); continue; }
+          let s = P[d - vr];
+          for (let q = 0; q < kruh.length && s < g; q++) {
+            let v = 0;
+            for (const [a, b, w] of kruh[q]) v += w * P[(l - 1) * vr + omez(j + b, 0, ny - 1) * nx + omez(i + a, 0, nx - 1)];
+            if (v > s) s = v;
+          }
+          P[d] = max(m, min(g, s));
+        }
+        for (let l = 0; l < PAD; l++) P.copyWithin(l * vr, PAD * vr, (PAD + 1) * vr);       // (pod deskou: ať se spodní hrana nezakulatí)
+        return P;
+      },
+      /** Užitečnost materiálu i s tím, že na něm při tisku něco stojí: buňka předá svou té pod sebou, která ji podepře nejlevněji.
+          Vrací {A, nutne (buňky pod povinnými místy)}. */
+      citlivost(A0, F) {
+        const A = A0.slice(), nutne = new Uint8Array(N), nej = A.reduce((a, x) => max(a, x), 1e-30) * 1e3;
+        for (let d = 0; d < N; d++) if (beta[d] > 0 && psiN[d] > 0) nutne[d] = 1;
+        for (let l = nz - 1; l > PAD; l--) for (let kolo = 0; kolo < 2; kolo++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+          const d = (l * ny + j) * nx + i, pod = d - vr;
+          if (!(psiN[d] > 0) || psiN[pod] <= 0 || (nutne[d] ? 0 : 1) !== kolo || !(nutne[d] || F[d] > 0)) continue;
+          const kol = c => nutne[c] ? nej : A[c], chci = nutne[d] ? nej : 0.95 * A[d];
+          let c0 = pod, v0 = kol(pod) * 1.05;
+          if (kol(pod) < chci) for (const [a, b] of sousede) { const c = pod + b * nx + a; if (psiN[c] > 0 && kol(c) > v0) { v0 = kol(c); c0 = c; } }
+          if (nutne[d]) nutne[c0] = 1; else if (A[c0] < chci) A[c0] = chci;
+        }
+        return { A, nutne };
+      },
+      /** Kde povinná místa v poli F visí ve vzduchu, dostanou pod sebe stěnu až k materiálu nebo na desku (drží se pak jako povinný taky). */
+      podepri(F) {
+        podpera.fill(-PAS);
+        const P = this.ocisti(F), hs = cbrt(h[0] * h[1] * h[2]), B = new Float64Array(N).fill(-0.5), plno = c => P[c] > 0.2 * hs;
+        let pridano = 0;
+        for (let l = nz - 1; l > PAD; l--) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+          const d = (l * ny + j) * nx + i, pod = d - vr;
+          if (!(psiN[d] > 0) || psiN[pod] <= 0 || !(B[d] > 0 || beta[d] > 0.2 * hs) || plno(pod) || sousede.some(([a, b]) => plno(pod + b * nx + a))) continue;
+          B[pod] = 0.5; pridano++;
+        }
+        if (!pridano) return;
+        const V = srovnejVzdalenost(vyhlad(B, n, 0.4), n, h, PAS);
+        for (let d = 0; d < N; d++) podpera[d] = V[d] + 0.3 * hs;
+      },
+    };
   }
 
   /** Vážený průměr hodnot (součty a váhy po buňkách) v okolí dvou buněk; kam materiál nedosáhne, je 0. */
@@ -729,8 +975,36 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return kusy.length && zbyle.length ? { zbytek: s(w.Manifold.compose(zbyle)), kusy } : null;
   }
 
+  /** Otočení, po kterém daný směr dílu míří nahoru (řádky matice). */
+  const OTOCENI = { 'x+': [[0, 1, 0], [0, 0, 1], [1, 0, 0]], 'x-': [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], 'y+': [[0, 0, 1], [1, 0, 0], [0, 1, 0]], 'y-': [[1, 0, 0], [0, 0, 1], [0, -1, 0]], 'z-': [[1, 0, 0], [0, -1, 0], [0, 0, -1]] };
+  /** Plocha (mm²) nově vzniklých stěn (původní id), které při tisku zdola visí víc než o uhel od svislice. */
+  function novePrevisy(m, id, uhel) {
+    const q = m.getMesh(), np = q.numProp, p = q.vertProperties, t = q.triVerts, mez = -Math.sin(uhel * PI / 180);
+    let S = 0;
+    for (let r = 0; r < q.runOriginalID.length; r++) {
+      if (q.runOriginalID[r] !== id) continue;
+      for (let i = q.runIndex[r]; i < q.runIndex[r + 1]; i += 3) {
+        const a = t[i] * np, b = t[i + 1] * np, c = t[i + 2] * np, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+        const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = hypot(x, y, z);
+        if (l > 1e-12 && z / l < mez) S += l / 2;
+      }
+    }
+    return S;
+  }
+
   /** Odlehčí Manifold m (zůstane volajícímu). s = sklad objektů. Vrací {m, ubrane (původní id nových stěn), odhad}. */
   M.odlehciTvar = function (w, m, s, u, sv, prubeh = null) {
+    const O = u.nahoru && OTOCENI[u.nahoru];
+    if (O) {
+      // díl leží při tisku jinak: počítá se natočený tak, aby šel zdola nahoru podél z, a výsledek se vrátí zpátky
+      const kam = b => O.map(r => r[0] * b[0] + r[1] * b[1] + r[2] * b[2]), T = O[0].map((_, c) => O.map(r => r[c])), mat = A => [0, 1, 2].flatMap(c => [A[0][c], A[1][c], A[2][c], 0]).concat(0, 0, 0, 1);
+      const q = new Float64Array(sv.p.length / sv.k * 3), bod = x => Object.assign({}, x, { stred: kam(x.stred), normala: kam(x.normala) }, x.smer ? { smer: kam(x.smer) } : {});
+      for (let i = 0, j = 0; i < sv.p.length; i += sv.k, j += 3) { const b = kam([sv.p[i], sv.p[i + 1], sv.p[i + 2]]); q[j] = b[0]; q[j + 1] = b[1]; q[j + 2] = b[2]; }
+      const u2 = Object.assign({}, u, { nahoru: undefined, plochy: u.plochy.map(bod) }, u.zatizeni ? { zatizeni: { drzi: u.zatizeni.drzi.map(bod), sily: u.zatizeni.sily.map(bod) } } : {});
+      const r = M.odlehciTvar(w, s(m.transform(mat(O))), s, u2, { p: q, k: 3, t: sv.t }, prubeh);
+      if (r.odhad.mapa) r.odhad.mapa.osy = O;
+      return { m: s(r.m.transform(mat(T))), ubrane: r.ubrane, odhad: r.odhad };
+    }
     const T = M.najdiTvar(sv.p, sv.k, sv.t, u, prubeh), V0 = m.volume(), sami = samostatne(w, m, s, sv, T.mista);
     if (sami) m = sami.zbytek;
     const rozsah = max(...T.max.map((x, c) => x - T.min[c]));
@@ -756,7 +1030,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     if (out.isEmpty() || out.volume() < 1e-6) throw new Error('z tělesa by nic nezbylo – přidej materiál kolem otvorů');
     if (sami) out = s(w.Manifold.compose([out, ...sami.kusy]));
     const pocet = x => { const c = x.decompose(), n = c.filter(q => q.volume() > 0).length; c.forEach(q => q.delete()); return n; };
-    return { m: out, ubrane: N.originalID(), odhad: Object.assign(T.odhad, { podil: out.volume() / V0, kusu: pocet(out), kusuPred: puvodni.filter(c => c.volume() > 0).length + (sami ? sami.kusy.filter(c => c.volume() > 0).length : 0) }) };
+    return { m: out, ubrane: N.originalID(), odhad: Object.assign(T.odhad, { podil: out.volume() / V0, previsy: novePrevisy(out, N.originalID(), 52), kusu: pocet(out), kusuPred: puvodni.filter(c => c.volume() > 0).length + (sami ? sami.kusy.filter(c => c.volume() > 0).length : 0) }) };
   };
 
   if (typeof module !== 'undefined') module.exports = M;

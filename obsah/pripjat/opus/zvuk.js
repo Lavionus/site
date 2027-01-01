@@ -82,6 +82,11 @@ export function vytvorZvuk(){
       if(j==='sten'){const t=U(.7,1.5);hl(f,f*U(.72,1.25),.055,t,0);if(Math.random()<.5)hl(f*U(1.05,1.3),f*.7,.045,U(.5,.9),t*620);sumBurst(U(420,700),1.2,.10*s,t*1.1,'bandpass',.4,0,pan)}
       else{hl(f*1.7,f*2.6,.10,.22,0,1.6);hl(f*2.6,f*1.1,.13,.55,170,1.6);sumBurst(U(1300,2100),.9,.32*s,.55,'bandpass',.5,.12,pan)}},
     bouchani(s,pan,drevo){if(!zap)return;sumBurst(U(78,104),1.7,1.5*s,.20,'bandpass',.9,0,pan);sumBurst(U(260,380),1.6,.6*s,.09,'bandpass',.7,.01,pan);if(drevo)sumBurst(U(1100,2100),1.8,.22*s,.07,'bandpass',.5,.03,pan);if(Math.random()<.4)ton(U(170,230),U(240,320),.018*s,.3,.6,pan,'sawtooth')},
+    // kolo, centrála, elektrický drát
+    zvonekKola(){if(zap)for(const t of [0,.13,.26])setTimeout(()=>{if(zap){ton(2090,2080,.055,.55,.7);ton(3320,3300,.03,.35,.6);ton(5150,5100,.012,.16,.5)}},t*1000)},
+    koloJede(s,trava){if(!zap)return;sumBurst(U(2600,3400),5,.05*(.5+s),.014,'bandpass',.1);sumBurst(trava?U(600,1100):U(240,420),.8,(trava?.13:.07)*s,.14,'bandpass',.1)},
+    centrala(s,pan){if(!zap)return;sumBurst(U(66,76),3,.55*s,.09,'bandpass',.15,0,pan);sumBurst(U(150,190),2,.30*s,.07,'bandpass',.2,.02,pan);sumBurst(U(900,1400),1,.035*s,.06,'bandpass',.2,.01,pan)},
+    jiskra(s,pan){if(!zap)return;for(let i=0;i<5;i++)sumBurst(U(3200,8200),1.5,U(.12,.4)*s,U(.01,.035),'highpass',.3,i*U(.012,.03),pan);ton(118,92,.10*s,.16,.3,pan,'sawtooth')},
     kladivo(){if(zap){sumBurst(U(300,360),2,.7,.06,'bandpass',.6);sumBurst(U(2700,3400),4,.3,.035,'bandpass',.5);ton(U(1500,1800),1450,.03,.09,.4)}},
     sklo(s=1){if(zap)for(let i=0;i<9;i++)sumBurst(U(2600,7200),6,U(.12,.35)*s,U(.03,.12),'bandpass',.5,i*U(.006,.03))},
     ohen(s){if(zap){sumBurst(U(260,520),.6,.16*s,.4,'lowpass',.2);if(Math.random()<.6)sumBurst(U(1500,4200),3,.14*s,.03,'bandpass',.2,U(0,.2))}},

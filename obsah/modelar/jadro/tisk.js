@@ -6,16 +6,17 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 (function (M) {
   'use strict';
 
-  /** Materiály: hustota g/cm³ (běžné hodnoty výrobců filamentů). */
+  /** Materiály: hustota g/cm³ (běžné hodnoty výrobců filamentů); pevnost v tahu a tuhost (MPa) plně vytištěného dílu –
+      pevnost [ve vrstvě, mezi vrstvami], hodnoty spíš opatrné (jednotlivé filamenty a tiskárny se liší i o třetinu). */
   M.MATERIALY = {
-    PLA: { nazev: 'PLA', hustota: 1.24 },
-    PETG: { nazev: 'PETG', hustota: 1.27 },
-    ABS: { nazev: 'ABS', hustota: 1.04 },
-    ASA: { nazev: 'ASA', hustota: 1.07 },
-    TPU: { nazev: 'TPU (pružný)', hustota: 1.21 },
-    PA: { nazev: 'PA (nylon)', hustota: 1.14 },
-    PC: { nazev: 'PC', hustota: 1.20 },
-    PRYSKYRICE: { nazev: 'Pryskyřice (SLA)', hustota: 1.12 },
+    PLA: { nazev: 'PLA', hustota: 1.24, pevnost: [50, 30], modul: 3000 },
+    PETG: { nazev: 'PETG', hustota: 1.27, pevnost: [45, 28], modul: 1900 },
+    ABS: { nazev: 'ABS', hustota: 1.04, pevnost: [36, 22], modul: 2000 },
+    ASA: { nazev: 'ASA', hustota: 1.07, pevnost: [40, 25], modul: 2000 },
+    TPU: { nazev: 'TPU (pružný)', hustota: 1.21, pevnost: [25, 15], modul: 60 },
+    PA: { nazev: 'PA (nylon)', hustota: 1.14, pevnost: [45, 28], modul: 1300 },
+    PC: { nazev: 'PC', hustota: 1.20, pevnost: [55, 33], modul: 2100 },
+    PRYSKYRICE: { nazev: 'Pryskyřice (SLA)', hustota: 1.12, pevnost: [40, 40], modul: 2000 },
   };
 
   /** Údaje pro tisk z objemu (mm³): objem v cm³, hmotnost plného tělesa, odhad při výplni
@@ -278,6 +279,19 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return { mista, sirka, vyska };
   }
   M.skladejSkyline = skyline;
+
+  /** Hrubý odhad doby tisku (minuty) z hmotnosti (g) a výkonu tiskárny (g materiálu za hodinu i s přejezdy). */
+  M.casTisku = (g, gZaHodinu = 25) => (Number.isFinite(g) && g > 0 ? g : 0) / M.omez(Number.isFinite(gZaHodinu) ? gZaHodinu : 25, 1, 2000) * 60;
+  /** Doba slovy: „35 min“, „2 h 10 min“, přes 10 hodin jen hodiny. */
+  M.dobaSlovy = min => { const m = Math.round(min); return m < 60 ? `${m} min` : m >= 600 ? `${Math.round(m / 60)} h` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+
+  /** Bezpečná nosnost z namáhání na 1 kg zátěže: spicka = {vm, mezi} (MPa/kg), pruhyb (mm · MPa / kg; jadro/tvar.js).
+      Vrací {kg (s rezervou REZERVA), pruhyb (mm na 1 kg), mezi (rozhodují spoje mezi vrstvami)}. */
+  M.REZERVA_NOSNOSTI = 3;
+  M.nosnost = function (spicka, pruhyb, material = 'PLA') {
+    const m = M.MATERIALY[material] || M.MATERIALY.PLA, a = spicka.vm / m.pevnost[0], b = spicka.mezi / m.pevnost[1], v = Math.max(a, b, 1e-12);
+    return { kg: 1 / v / M.REZERVA_NOSNOSTI, pruhyb: pruhyb / m.modul, mezi: b > a };
+  };
 
   /** Cena materiálu (Kč) z hmotnosti (g) a ceny cívky (Kč/kg). */
   M.cenaTisku = (g, kcKg) => (Number.isFinite(g) && g > 0 ? g : 0) / 1000 * (Number.isFinite(kcKg) && kcKg > 0 ? kcKg : 0);

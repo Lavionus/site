@@ -10,5 +10,7 @@ export const opravUroven=(p,o)=>Object.assign(p,{uroven:cis(o.uroven,1,1,MAX_URO
 // přidá zkušenosti; vrátí, o kolik úrovní hráč postoupil. Každá úroveň = jeden bod
 export function pridejXp(s,n){const p=s.pz;if(!(n>0))return 0;p.xp+=n*(s.boj.um.includes('ucenlivy')?1.2:1);let k=0;while(p.uroven<MAX_UROVEN&&p.xp>=potreba(p.uroven)){p.xp-=potreba(p.uroven);p.uroven++;p.body++;k++}if(p.uroven>=MAX_UROVEN)p.xp=min(p.xp,potreba(MAX_UROVEN)-1);return k}
 export const podil=s=>min(1,s.pz.xp/potreba(s.pz.uroven));
+// jakost zbraně, kterou hráč vyrobí: každých sedm úrovní o stupeň lepší, zbrojíř přidá další
+export const jakostVyrobku=s=>min(5,2+floor((s.pz.uroven-1)/7)+(s.boj.um.includes('zbrojir')?1:0));
 // kolikátá třída kořisti: s úrovní a dny jsou v nálezech lepší věci
 export const stupen=s=>min(6,floor((s.pz.uroven-1)/3+(s.pz.den-1)/5));

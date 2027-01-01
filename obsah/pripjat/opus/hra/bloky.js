@@ -10,7 +10,7 @@ export const MATERIALY=[{jm:'ram',nazev:'Rám',hp:50,nos:3},{jm:'drevo',nazev:'D
 export const TVARY=[
   {jm:'kostka',nazev:'Kostka',vec:'ram',plny:1,nese:1},{jm:'pul',nazev:'Nízký blok',vec:'ram',plny:1,v:.5},{jm:'schody',nazev:'Schody',vec:'ram',nese:1},{jm:'strilna',nazev:'Střílna',vec:'ram',plny:1,nese:1,pruhled:1},
   {jm:'dvere',nazev:'Dveře',vec:'dvereb',vys:2,plny:1,nese:1,hp:.9,otvira:1,od:1},{jm:'poklop',nazev:'Poklop',vec:'poklop',plny:1,hp:.7,otvira:1,od:1},{jm:'zebrik',nazev:'Žebřík',vec:'zebrik',hp:.4,od:1,do:1},
-  {jm:'hroty',nazev:'Hroty',vec:'hroty',hp:.7,od:1,do:1,zem:1},{jm:'drat',nazev:'Ostnatý drát',vec:'drat',hp:.5,od:1,do:1,zem:1}];
+  {jm:'hroty',nazev:'Hroty',vec:'hroty',hp:.7,od:1,do:1,zem:1},{jm:'drat',nazev:'Ostnatý drát',vec:'drat',hp:.5,od:1,do:1,zem:1},{jm:'eldrat',nazev:'Elektrický drát',vec:'eldrat',hp:.6,od:1,do:1,zem:1}];
 export const T=Object.fromEntries(TVARY.map((t,i)=>[t.jm,i]));
 export const TVARY_RAMU=[0,1,2,3];
 export const klic=(x,y,z)=>x+','+y+','+z,rozklic=k=>k.split(',').map(Number);
@@ -67,7 +67,7 @@ export function vytlac(B,p,y,ro=.28,telo=1.5){let h=false;for(let it=0;it<2;it++
     if(d>1e-5){if(d<ro){p.x=nx+dx/d*ro;p.z=nz+dz/d*ro;h=true}}else{const s=[[p.x-x0+ro,-1,0],[x1-p.x+ro,1,0],[p.z-z0+ro,0,-1],[z1-p.z+ro,0,1]].sort((u,v)=>u[0]-v[0])[0];p.x+=s[1]*s[0];p.z+=s[2]*s[0];h=true}});return h}
 
 // ---------- paprsek ---------- první zasažený blok {k,d,n:[nx,ny,nz],x,y,z}; pohled = střílnami, žebříky a dráty je vidět
-const POHLED=new Set([T.strilna,T.zebrik,T.hroty,T.drat]);
+const POHLED=new Set([T.strilna,T.zebrik,T.hroty,T.drat,T.eldrat]);
 export function paprsek(B,o,s,dal,{pohled=false}={}){
   let x=floor(o.x),y=floor(o.y-ZEM),z=floor(o.z),t=0,n=[0,0,0];const O=[o.x,o.y-ZEM,o.z],S=[s.x,s.y,s.z],K=S.map(v=>v>0?1:-1),de=S.map(v=>abs(v)<1e-9?1e9:abs(1/v)),tm=S.map((v,i)=>abs(v)<1e-9?1e9:((v>0?floor(O[i])+1:floor(O[i]))-O[i])/v);const P=[x,y,z];
   for(let g=0;g<200&&t<=dal;g++){const k=vBunce(B,...P);if(k){const b=B[k],[bx,by,bz]=rozklic(k);if(!(pohled&&POHLED.has(b[0]))){const q=b[0]===T.dvere?(b[4]?null:DVERE[b[3]&1]):b[0]===T.poklop?(b[4]?null:POKLOP):b[0]===T.pul?PUL:CELY;const w=q&&kvadrem(O,S,[bx+q[0],bx+q[1],by+q[2],by+q[3],bz+q[4],bz+q[5]]);if(w&&w.t<=dal)return {k,d:w.t,n:w.n,x:bx,y:by,z:bz};if(!q&&!pohled){const w=kvadrem(O,S,[bx,bx+1,by,by+(TVARY[b[0]].vys||1),bz,bz+1]);if(w&&w.t<=dal&&w.t>.35)return {k,d:w.t,n:w.n,x:bx,y:by,z:bz,otevreno:1}}}}
@@ -83,7 +83,7 @@ export function kam(B,o,s,dal=4.2,t=0){const r=paprsek(B,o,s,dal);if(r){if(TVARY
 export function pole(B,cil,{R=18,pevne=()=>false,raz=14,K=8,mez=260}={}){
   const W=2*R+1,x0=cil.x-R,z0=cil.z-R,N=W*W*K,D=new Float64Array(N).fill(1e9),dal=new Int32Array(N).fill(-1),hp=new Float32Array(W*W*(K+2)),dno=new Uint8Array(W*W*(K+2)),id=(x,z,k)=>((z-z0)*W+x-x0)*K+k,bu=(x,z,k)=>((z-z0)*W+x-x0)*(K+2)+k;
   // dno: 1 = v buňce se dá stát na bloku pod ní, 2 = schody, 3 = nízký blok
-  for(const k in B){const [x,y,z]=rozklic(k),b=B[k],V=TVARY[b[0]];if(x<x0||z<z0||x>=x0+W||z>=z0+W)continue;for(let j=0;j<(V.vys||1);j++)if(y+j<K+2){if(plna(b)&&b[0]!==T.pul)hp[bu(x,z,y+j)]=max(1,b[2])}if(b[0]===T.schody&&y<K)dno[bu(x,z,y)]=2;else if(b[0]===T.pul&&y<K)dno[bu(x,z,y)]=3;else if(b[0]===T.hroty||b[0]===T.drat){if(y<K)dno[bu(x,z,y)]=dno[bu(x,z,y)]||4}if((plna(b)&&V.nese||b[0]===T.poklop&&plna(b)||b[0]===T.schody)&&y+(V.vys||1)<K){const q=bu(x,z,y+(V.vys||1));if(!dno[q]||dno[q]===4)dno[q]=1}}
+  for(const k in B){const [x,y,z]=rozklic(k),b=B[k],V=TVARY[b[0]];if(x<x0||z<z0||x>=x0+W||z>=z0+W)continue;for(let j=0;j<(V.vys||1);j++)if(y+j<K+2){if(plna(b)&&b[0]!==T.pul)hp[bu(x,z,y+j)]=max(1,b[2])}if(b[0]===T.schody&&y<K)dno[bu(x,z,y)]=2;else if(b[0]===T.pul&&y<K)dno[bu(x,z,y)]=3;else if(V.zem){if(y<K)dno[bu(x,z,y)]=dno[bu(x,z,y)]||4}if((plna(b)&&V.nese||b[0]===T.poklop&&plna(b)||b[0]===T.schody)&&y+(V.vys||1)<K){const q=bu(x,z,y+(V.vys||1));if(!dno[q]||dno[q]===4)dno[q]=1}}
   const stoj=(x,z,k)=>k===0?!pevne(x,z):!!dno[bu(x,z,k)]&&dno[bu(x,z,k)]<4,tvrd=(x,z,k)=>hp[bu(x,z,k)]+hp[bu(x,z,k+1)],h=[],vloz=(d,i)=>{let c=h.length;h.push([d,i]);while(c){const p=(c-1)>>1;if(h[p][0]<=d)break;h[c]=h[p];c=p}h[c]=[d,i]},vyjmi=()=>{const r=h[0],e=h.pop();if(h.length){let c=0;for(;;){let a=2*c+1;if(a>=h.length)break;if(a+1<h.length&&h[a+1][0]<h[a][0])a++;if(h[a][0]>=e[0])break;h[c]=h[a];c=a}h[c]=e}return r};
   const zk=(d,i,z)=>{if(d<D[i]-1e-6&&d<mez){D[i]=d;dal[i]=z;vloz(d,i)}};
   const ck=max(0,min(K-1,cil.k));zk(0,id(cil.x,cil.z,ck),-1);{let c=0;for(let j=ck-1;j>=0;j--){c+=hp[bu(cil.x,cil.z,j)];if(stoj(cil.x,cil.z,j))zk(4+3*(ck-j)+.5*c/raz,id(cil.x,cil.z,j),-1)}}   // pod hráčem: strhnout, co ho drží

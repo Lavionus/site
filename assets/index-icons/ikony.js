@@ -113,6 +113,7 @@ const KATALOG_IKONY = {
   "obsah/kondiciogram_retro.html": "pages/page-kondiciogram_retro",
   "obsah/score2.html": "pages/page-score2",
   "obsah/zdravi_radce.html": "pages/page-zdravi_radce",
+  "obsah/co_telu_chybi.html": "pages/page-co_telu_chybi",
   "obsah/kostra_svaly.html": "pages/page-kostra_svaly",
   "obsah/oko.html": "pages/page-oko",
   "obsah/cviceni/index.html": "pages/page-cviceni--index",

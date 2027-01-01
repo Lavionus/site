@@ -22,8 +22,8 @@ export function vytvorObchodnika(k){
 
   // ---------- okno obchodu ----------
   function otevri(zal){const s=S(),o=ob();o.potkal=true;c.zvuk.papir();const co=()=>({
-      zal,nabidka:Object.entries(O.nabidkaObchodu(s)),rubly:kolik(s.boj,'rubly'),cena:(j,w)=>O.cena(s,j,w),po:O.PO,jdeProdat:j=>O.jdeProdat(s,j),ukol:o.ukol,jdeOdevzdat:O.jdeOdevzdat(s),nabidkaU:o.ukol?[]:ukoly(),
-      kup(j){const v=O.kup(s,j);if(v==='ok'){c.zvuk.mince();if(VECI[j].druh==='zbran')k.boj().znovuVyber();k.uloz()}else{c.zvuk.nejde();ui.hlaska({neni:'Tohle už nemám.',penize:'Na tohle nemáš dost rublů.',mas:'Tohle už máš.',vaha:'Víc neuneseš.'}[v],2.5)}},
+      zal,nabidka:Object.entries(O.nabidkaObchodu(s)),rubly:kolik(s.boj,'rubly'),cena:(j,w)=>O.cena(s,j,w),po:O.PO,jdeProdat:j=>O.jdeProdat(s,j),jakost:j=>O.jakostZbozi(s,j),ukol:o.ukol,jdeOdevzdat:O.jdeOdevzdat(s),nabidkaU:o.ukol?[]:ukoly(),
+      kup(j){const v=O.kup(s,j);if(v==='ok'){c.zvuk.mince();if(VECI[j].druh==='zbran')k.boj().znovuVyber();k.uloz()}else{c.zvuk.nejde();ui.hlaska({neni:'Tohle už nemám.',penize:'Na tohle nemáš dost rublů.',mas:'Stejně dobrou už máš.',vaha:'Víc neuneseš.'}[v],2.5)}},
       prodej(j){if(O.prodej(s,j)){c.zvuk.mince();if(VECI[j].druh==='zbran')k.boj().znovuVyber();k.uloz()}else c.zvuk.nejde()},
       prijmi(u){if(!O.prijmi(s,u))return;c.zvuk.papir();zacni();k.uloz();ui.hlaska('Cíl máš označený na mapě.',4)},
       zahod(){O.zahod(s);obnovBalik();k.uloz()},

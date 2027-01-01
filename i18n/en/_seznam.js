@@ -67,6 +67,7 @@ I18N.seznam('en', [
   'ciselny_kod',
   'civka_filamentu',
   'cleat',
+  'co_telu_chybi',
   'color_picker',
   'color_vision',
   'colorblind_sim',

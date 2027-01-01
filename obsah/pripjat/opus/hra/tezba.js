@@ -1,6 +1,6 @@
 // Pripjať, 4. kapitola – těžba: co se kterým nářadím dá rozebrat a kolik z toho je. Bez DOM a bez 3D, testuje _test/pripjat_hospodarstvi_test.js.
 // Stav je s.pz.tez: {id: kolik ze zdroje zbývá 0–1}; vytěžené má 0 a ve scéně už nestojí.
-import {pridej,stavZbrane} from '../boj/pravidla.js';
+import {pridej,stavZbrane,silaTezby} from '../boj/pravidla.js';
 const {min,max,floor,round}=Math;
 
 // poškození jednou ranou podle materiálu; co tu není, dá 2
@@ -10,7 +10,7 @@ export const UCINEK={
 const Z=(mat,hp,z)=>({mat,hp,z});
 // věci v ulicích (mesto/ulice_druhy.js)
 export const ULICE={
-  auto:Z('kov',270,{srot:15,soucastky:3,latka:2}),dodavka:Z('kov',420,{srot:24,soucastky:5}),nakladak:Z('kov',480,{srot:28,soucastky:5,prkna:3}),autobus:Z('kov',760,{srot:44,soucastky:7,latka:8}),kvas:Z('kov',210,{srot:13}),kiosek:Z('kov',380,{srot:20,prkna:3}),zastavka:Z('kamen',330,{kamen:18,srot:6}),
+  auto:Z('kov',270,{srot:15,soucastky:3,latka:2,benzin:1}),dodavka:Z('kov',420,{srot:24,soucastky:5,benzin:2}),nakladak:Z('kov',480,{srot:28,soucastky:5,prkna:3,benzin:3}),autobus:Z('kov',760,{srot:44,soucastky:7,latka:8,benzin:3}),kvas:Z('kov',210,{srot:13}),kiosek:Z('kov',380,{srot:20,prkna:3}),zastavka:Z('kamen',330,{kamen:18,srot:6}),
   znacka:Z('kov',60,{srot:4}),hriste:Z('kov',170,{srot:10}),tabule:Z('kov',170,{srot:9}),sport0:Z('kov',90,{srot:5}),sport1:Z('kov',90,{srot:5}),
   dvur0:Z('kov',90,{srot:5}),dvur1:Z('kov',80,{srot:4}),dvur2:Z('drevo',75,{drevo:6,hrebiky:3}),dvur3:Z('kamen',80,{kamen:6}),dvur4:Z('kov',170,{srot:10}),dvur5:Z('kov',170,{srot:10}),dvur6:Z('kamen',130,{kamen:9}),
   zataras0:Z('drevo',90,{prkna:3,hrebiky:4}),zataras1:Z('kamen',260,{kamen:18,srot:3}),zataras2:Z('drevo',90,{drevo:6}),zataras3:Z('kov',420,{srot:20}),zataras4:Z('kov',190,{srot:12}),
@@ -30,15 +30,15 @@ export const PUDA={trava:Z('zem',90,{kamen:4}),beton:Z('kamen',190,{kamen:12})};
 
 export const novaTezba=()=>({tez:{}});
 const MEZ=2500;
-export function opravTezbu(p,o){const t={};let i=0;if(o.tez&&typeof o.tez==='object')for(const [k,v] of Object.entries(o.tez)){if(++i>MEZ)break;if(Number.isFinite(v)&&v>=0&&v<1&&/^[tunz]_[\w.\-]+$/.test(k))t[k]=v}p.tez=t;return p}
+export function opravTezbu(p,o){const t={};let i=0;if(o.tez&&typeof o.tez==='object')for(const [k,v] of Object.entries(o.tez)){if(++i>MEZ)break;if(Number.isFinite(v)&&v>=0&&v<1&&/^[tunzs]_[\w.\-]+$/.test(k))t[k]=v}p.tez=t;return p}
 export const zbyva=(s,id)=>s.pz.tez[id]??1;
 export const pryc=(s,id)=>s.pz.tez[id]===0;
 // síla rány nářadím do materiálu; tupé nářadí a neznalost ubírá
-export function sila(b,z,mat){const u=UCINEK[z]?.[mat]??2;return u*(.5+.5*min(1,stavZbrane(b,z)/45))*(b.um.includes('horal')?1.3:1)}
+export function sila(b,z,mat){const u=UCINEK[z]?.[mat]??2;return u*(.5+.5*min(1,stavZbrane(b,z)/45))*(b.um.includes('horal')?1.3:1)*silaTezby(b,z)}
 // jedna rána do zdroje: {zisk:[[věc,kusů]], navic:[[věc, co se nevešlo]], pryc, zbyva, dmg}
 export function kopni(s,id,D,z){const b=s.boj,a=zbyva(s,id);if(a<=0)return null;const dmg=min(a*D.hp,sila(b,z,D.mat)),n0=a-dmg/D.hp,n=n0<.004?0:n0,k=b.um.includes('horal')?1.25:1,zisk=[],navic=[],kus=(m,x)=>floor(m*k*(1-x)+1e-6);
   for(const [j,m] of Object.entries(D.z)){const q=kus(m,n)-kus(m,a);if(q<=0)continue;const v=pridej(b,j,q);if(v)zisk.push([j,v]);if(v<q)navic.push([j,q-v])}
   s.pz.tez[id]=n;return {zisk,navic,pryc:!n,zbyva:n,dmg}}
 // po čase dorostou stromy a odpad se zase najde; jen co je daleko od hráče
-export function obnovTezbu(s,podil,R=Math.random){for(const k of Object.keys(s.pz.tez))if(k[0]==='z'||R()<podil&&k[0]!=='n')delete s.pz.tez[k]}
+export function obnovTezbu(s,podil,R=Math.random){for(const k of Object.keys(s.pz.tez))if(k[0]==='z'||k[0]==='s'||R()<podil&&k[0]!=='n')delete s.pz.tez[k]}
 export const MATERIAL={drevo:'dřevo',kov:'kov',kamen:'kámen',latka:'látka',zem:'hlína'};
