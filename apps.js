@@ -6049,10 +6049,10 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/kniha_ai_svet.html",
         "nazev": "🤖 Svět, který tě zná",
-        "popis": "Akční a humorné povídky z Ostravy roku 2075, ke čtení i poslechu",
+        "popis": "Povídky a román z Ostravy budoucnosti, ke čtení i poslechu",
         "stav": "vyvoj",
         "jen_cs": true,
-        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "Osmdesát devět lidí", "Vrána k vráně", "Chodil včas", "Slíva už tu byl", "Jak se má maminka", "Valná hromada", "Loupež podle předpisů", "budoucnost", "Svět, který tě zná"]
+        "tagy": ["kniha", "povídky", "povídka", "humor", "akční", "čtení", "čtečka", "e-kniha", "epub", "předčítání", "záložky", "poznámky", "sci-fi", "umělá inteligence", "AI", "roboti", "humanoidi", "Ostrava", "Hynek Slíva", "Teta", "živák", "Osmdesát centimetrů", "Co by Slíva neudělal", "Osmdesát devět lidí", "Vrána k vráně", "Chodil včas", "Slíva už tu byl", "Jak se má maminka", "Valná hromada", "Loupež podle předpisů", "Zákon o nečekání", "román", "budoucnost", "Svět, který tě zná"]
       }
     ]
   },

@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1296';
+const CACHE = PREFIX + 'v1298';
 const JADRO = [
   './',
   './index.html',
@@ -500,7 +500,8 @@ const ZHASNE = [
 /* Zbrojní průkaz: učení i bez signálu – docachují se všechny obrázky otázek a učebnice (2,5 MB). */
 const ZBROJAK = [
   './obsah/zbrojak.html',
-  ...['jadro', 'otazky', 'ucebnice', 'schemata'].map(x => `./obsah/zbrojak/${x}.js`),
+  './obsah/zbrojak/jadro.js?v=2',   // stejné číslo jako v zbrojak.html
+  ...['otazky', 'ucebnice', 'schemata'].map(x => `./obsah/zbrojak/${x}.js`),
   ...[608, 609, ...Array.from({ length: 69 }, (_, i) => 649 + i)].map(c => `./obsah/zbrojak/obr/${c}.webp`),
   ...['s03', 's05', 's08', 's15', 'stavba', 'z01', 'z02', 'z03', 'z04', 'z05', 'z06', 'z08', 'z09', 'z10', 'z11', 'z12'].map(x => `./obsah/zbrojak/ucebnice/${x}.webp`),
 ];

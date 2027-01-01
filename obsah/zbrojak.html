@@ -9,7 +9,47 @@
 <script src="../theme.js"></script>
 <script src="../podpis.js" defer></script>
 <script src="../dialog.js" defer></script>
-<script src="zbrojak/jadro.js"></script>
+<script>
+/* Pojistka proti prázdné stránce (1. 1. 2027: telefon měl novou stránku a starý jadro.js z cache). Když se hlavní skript
+   nerozběhne, zahodí se uložené soubory stránky a načte se jednou znovu; nepomůže-li to, ukáže se hláška s tlačítkem.
+   Schválně starou syntaxí – musí běžet i tam, kde zbytek stránky neběží. */
+(function () {
+  var chyba = '', KLIC = 'zbrojak_oprava';
+  addEventListener('error', function (e) { if (!chyba && e.message) chyba = e.message; });
+  function nactiZnovu() {
+    var adresy = [location.pathname], hotovo = false;
+    Array.prototype.forEach.call(document.querySelectorAll('script[src*="zbrojak/"]'), function (s) { adresy.push(s.src); });
+    function znovu() { if (!hotovo) { hotovo = true; location.reload(); } }
+    setTimeout(znovu, 8000);
+    if (!window.caches || !window.fetch || !window.Promise) { znovu(); return; }
+    // nejdřív stáhnout, teprve pak vyměnit: bez signálu se o uložené soubory nepřijde
+    Promise.all(adresy.map(function (a) {
+      return fetch(a + (a.indexOf('?') < 0 ? '?' : '&') + 'oprava=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); });
+    })).then(function () { return caches.keys(); }).then(function (klice) {
+      return Promise.all(klice.filter(function (k) { return k.indexOf('webapp-') === 0; }).map(function (k) {
+        return caches.open(k).then(function (c) { return c.keys().then(function (pozadavky) {
+          return Promise.all(pozadavky.filter(function (p) { return /\/obsah\/zbrojak(\.html|\/[^\/]+\.js)/.test(p.url); }).map(function (p) { return c.delete(p); }));
+        }); });
+      }));
+    }).then(function () { return Promise.all(adresy.map(function (a) { return fetch(a, { cache: 'reload' }); })); }).then(znovu, znovu);
+  }
+  addEventListener('load', function () {
+    var uz = true;
+    try { uz = !!sessionStorage.getItem(KLIC); if (window.ZBROJAK_BEZI) sessionStorage.removeItem(KLIC); else sessionStorage.setItem(KLIC, '1'); } catch (e) {}
+    if (window.ZBROJAK_BEZI) return;
+    if (!uz) { nactiZnovu(); return; }
+    var d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button'), m = document.createElement('p');
+    d.id = 'zbNejde'; d.setAttribute('role', 'alert'); d.style.cssText = 'padding:24px 16px;max-width:560px;margin:0 auto;line-height:1.5';
+    p.textContent = 'Stránku se nepodařilo spustit. Nejspíš se nestáhla celá nebo je v telefonu uložená její starší verze. Tvoje výsledky zůstávají uložené.';
+    b.textContent = '↻ Načíst znovu'; b.className = 'btn primary'; b.onclick = function () { b.disabled = true; b.textContent = 'Načítám…'; nactiZnovu(); };
+    m.textContent = 'Podrobnosti: ' + (chyba || 'hlavní skript se nespustil') + ' · ' + navigator.userAgent; m.style.cssText = 'color:var(--text-muted);font-size:.85em;overflow-wrap:anywhere';
+    d.appendChild(p); d.appendChild(b); d.appendChild(m);
+    var lista = document.querySelector('.lista'); lista.parentNode.insertBefore(d, lista.nextSibling);
+  });
+})();
+</script>
+<!-- ?v= zvednout při každé změně jadro.js (i v sw.js, sada ZBROJAK) – nová stránka se pak nikdy nepotká se starým jádrem -->
+<script src="zbrojak/jadro.js?v=2"></script>
 <script src="zbrojak/otazky.js"></script>
 <script src="zbrojak/ucebnice.js"></script>
 <script src="zbrojak/schemata.js"></script>
@@ -2055,6 +2095,7 @@ if (!MAPA[nast.posledniC]) nast.posledniC = 1;
 if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({ typ: 'dotahni', sada: 'zbrojak' }); }).catch(() => {});
 if (SAMOSTATNE) history.replaceState({ rezim: zk ? 'zkouska' : 'start' }, '');
 prepniRezim(zk ? 'zkouska' : 'start', false, true);   // rozběhnutý test má přednost, jinak úvod
+window.ZBROJAK_BEZI = true;   // pojistka v <head> ví, že se stránka rozběhla
 </script>
 </body>
 </html>

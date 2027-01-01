@@ -316,15 +316,17 @@
     return podily.reduce((a, b) => a + b, 0) / (podily.length || 1) <= 0.8;
   }
   // Zápory v zadání, na kterých se v testu často chybuje („Mezi … nepatří:“, „Není pravda, že“).
-  const ZAPOR = /(?<![\p{L}])(není pravd\p{L}*|nepravdiv\p{L}*|není|nepatří|nesmí|nesplňuje|nezaniká|nejsou|nelze|nepovažuje|neplatí|nemůže|nemohou|nevymezuje|nepřipouští|neukazuje|nezpřístupňuje|neodpovídá|neopravňuje|netýká|netýkají|nenahrazuje|neodlišuje|nestanoví|neuvádí|nepatřící)(?![\p{L}])/giu;
+  // bez „lookbehind“: Safari ho umí až od 16.4 a na starším by spadl celý soubor – hranici před slovem proto chytá první skupina
+  const ZAPOR = /(^|[^\p{L}])(není pravd\p{L}*|nepravdiv\p{L}*|není|nepatří|nesmí|nesplňuje|nezaniká|nejsou|nelze|nepovažuje|neplatí|nemůže|nemohou|nevymezuje|nepřipouští|neukazuje|nezpřístupňuje|neodpovídá|neopravňuje|netýká|netýkají|nenahrazuje|neodlišuje|nestanoví|neuvádí|nepatřící)(?![\p{L}])/giu;
   function zapory(text) {
     const useky = [];
     let posl = 0;
-    text.replace(ZAPOR, (m, _g, i) => {
+    text.replace(ZAPOR, (cele, pred, m, kde) => {
+      const i = kde + pred.length;
       if (i > posl) useky.push({ t: text.slice(posl, i), z: false });
       useky.push({ t: m, z: true });
       posl = i + m.length;
-      return m;
+      return cele;
     });
     if (posl < text.length) useky.push({ t: text.slice(posl), z: false });
     return useky;

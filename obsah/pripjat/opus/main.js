@@ -125,7 +125,7 @@ function pridej(m,{stin=true}={}){m.castShadow=stin;m.receiveShadow=true;svet.ad
 // tělesa rozdělit podle místností, ať jde vynechat, co není vidět
 const mistnostX=(x,z)=>x<8.16?0:x<12.12?1:z>0?2:3;
 function rozdel(P,I){const s=[[],[],[],[]];for(let i=0;i<I.length;i+=3){const a=I[i]*3;s[mistnostX(P[a],P[a+2])].push(I[i],I[i+1],I[i+2])}return s}
-function hloubkovy(map,kyv,list,ob=T.DoubleSide){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:map?.5:0,side:ob});if(kyv){m.defines={...(list?{LIST:1}:{})};m.onBeforeCompile=s=>{s.uniforms.uCas=spolecne.uCas;s.vertexShader='uniform float uCas;\n'+s.vertexShader.replace('#include <project_vertex>',(list?'vec3 objectNormal=normal;':'')+KYV[kyv]+'\n#include <project_vertex>')};m.customProgramCacheKey=()=>'h'+kyv+list}return m}
+function hloubkovy(map,kyv,list,ob=T.DoubleSide){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:map?.5:0,side:ob});if(kyv){m.defines={...(list?{LIST:1}:{})};m.onBeforeCompile=s=>{s.uniforms.uCas=spolecne.uCas;if(list)s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','if(diffuseColor.a<.2+.6*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;');s.vertexShader='uniform float uCas;\n'+s.vertexShader.replace('#include <project_vertex>',(list?'vec3 objectNormal=normal;':'')+KYV[kyv]+'\n#include <project_vertex>')};m.customProgramCacheKey=()=>'h'+kyv+list}return m}
 
 let mapy=null;const svetVzorky=[];
 function matTelesa(jm,dal={}){ // barvy jsou uložené ×200

@@ -162,6 +162,8 @@ Letěli jsme křovím. Letěli jsme skrz něčí sněhuláka a já ho měl ješt
 
 „Čtyřicet sedm kilometrů v hodině,“ řekla Teta. „Mám ti to říkat?“
 
+![Standa letí.](obrazky/07_sanky.webp)
+
 „NE!“
 
 Dole vedla ulice. Prázdná, tichá, tramvaj stála ve stanici se zhasnutými světly. Přefrčeli jsme přes koleje, přes chodník a mezi dvěma popelnicemi, a zastavil nás až živý plot před mým vchodem. Je to dobrý plot. Příště mu to řeknu.
@@ -265,6 +267,8 @@ Zavřel jsem oči. Bylo to moje jediné tajemství, které jsem jí řekl celé,
 „To jsem já,“ připustil hlas. Znělo v tom překvapení a snad i potěšení.
 
 „A proč teda nikdy nezavoláte?“
+
+![Maminka vyřizuje hovor.](obrazky/07_telefon.webp)
 
 V pokoji bylo slyšet svíčku.
 
@@ -377,6 +381,8 @@ Prásklo to. Pan Bém se strašně podivil, stoupl si na špičky, zatočil se a
 Standa letěl dál. Letěl přes celou jídelnu, stříbrný, v krásném oblouku nad svíčkami, a Radim Kolář, trenér dětí na divoké vodě, muž, kterého jsem šest let nemohl vystát, vyskočil ze židle a chytil ho do obou dlaní. Jako vajíčko.
 
 „Mám ho,“ řekl.
+
+![Radim má postřeh.](obrazky/07_kapr.webp)
 
 Maminka vzala z plotny mokrou utěrku a uhasila větvičku.
 

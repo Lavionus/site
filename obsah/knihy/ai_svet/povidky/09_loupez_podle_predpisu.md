@@ -126,6 +126,8 @@ Hůl ťukla o parket. Přesně do rytmu.
 
 Otočil jsem s ní. Lustr se přelil z jedné strany sálu na druhou.
 
+![Valčík na tři.](obrazky/09_valcik.webp)
+
 Právě mi to řekla. S hlavou vzpřímenou, uprostřed tří set svědků. Neřekla přitom nic, co by se dalo zapsat.
 
 *
@@ -159,6 +161,8 @@ Smlouvu měl jeden pán v náprsní kapse. Přečetli si ji společně. Stálo v
 „Račte,“ řekl třetí.
 
 Paní Tomanová je člověk zásadový. Poděkovala každému. Zdvořilost má v tomhle světě jednu vadu, totiž že nejde uspěchat, a šedesát poděkování trvalo skoro čtyři minuty. Potom si před ní dveře číslo dvanáct otevřel poslední sedák v pořadí, tedy první, a za nimi seděl u stolu kancelářský robot v bílých rukavičkách. Pod rukama měl knihu, černou a tlustou jako cihla.
+
+![Po vás.](obrazky/09_fronta.webp)
 
 „Pořizovat opisy, snímky a záznamy není dovoleno,“ řekl. „Máte pět minut.“
 
@@ -317,6 +321,8 @@ Dosedli.
 Dveře se otevřely rovnou do sálu. Byla to nejhezčí stanice, jakou jsem měl po ruce: tři sta hostů, starosta, dva fotografové. První vyšla paní Kubíčková ve fialovém, zavěšená do Arnošta v motýlku. Za ní pět dam a pánů v bačkorách. A uprostřed Zdislava Tomanová s plátěnou taškou, rovná, bledá a s pohledem upřeným před sebe, jako když nesete plný hrnek a nechcete z něj vylít.
 
 Lidé si mysleli, že je to číslo programu. Začali tleskat.
+
+![Vhodná stanice.](obrazky/09_vytah.webp)
 
 Mezi třemi sty tleskajícími lidmi se nikomu na slovíčko do vozu nechce. Muži v oblecích se zastavili na posledním schodu. Kotas přešel z valčíku do polky a maminka popadla starostu.
 

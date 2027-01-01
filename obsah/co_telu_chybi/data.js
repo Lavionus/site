@@ -224,6 +224,18 @@
     ['Studie DREAM 2018 – omega-3 a suché oči', 'https://escholarship.org/content/qt50v0c7z3/qt50v0c7z3.pdf'],
     ['NCCIH – bolesti hlavy a doplňky', 'https://www.nccih.nih.gov/health/providers/digest/headaches-and-complementary-health-approaches-science'],
     ['NZIP – jod a jodovaná sůl v Česku', 'https://www.nzip.cz/clanek/1150-jod'],
+    ['WHO 2025 – sůl, draslík a krevní tlak', 'https://www.ncbi.nlm.nih.gov/books/NBK612024/'],
+    ['Cochrane 2016 – zinek a hučení v uších', 'https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD009832.pub2/full'],
+    ['Cochrane 2015 – prevence oparů na rtu', 'https://www.cochranelibrary.com/cdsr/doi/10.1002/14651858.CD010095.pub2/full'],
+    ['Cochrane 2016 – doplňky u bolestivé menstruace', 'https://www.cochrane.org/evidence/CD002124_dietary-supplements-pain-during-menstruation'],
+    ['Cochrane 2017 – antioxidanty a bolest svalů po sportu', 'https://pubmed.ncbi.nlm.nih.gov/29238948/'],
+    ['Přehled 2024 – vitamin D a bolest zad', 'https://iv.iiarjournals.org/content/38/6/2955'],
+    ['JAMA Internal Medicine 2018 – pití vody a záněty močových cest', 'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2705079'],
+    ['Přehled – výživa a ledvinové kameny', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4525130/'],
+    ['Přehled – omeprazol a nízký hořčík', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4434191/'],
+    ['JAMA 2020 – zinek, kyselina listová a mužská plodnost', 'https://jamanetwork.com/journals/jama/fullarticle/2758450'],
+    ['Menopause Society 2023 – nehormonální léčba návalů', 'https://menopause.org/wp-content/uploads/professional/2023-nonhormone-therapy-position-statement.pdf'],
+    ['NEI – doplňky a makulární degenerace (AREDS2)', 'https://www.nei.nih.gov/eye-health-information/clinical-trials/age-related-eye-disease-studies-aredsareds2/about-areds-and-areds2'],
     ['USDA FoodData Central – obsah živin v potravinách', 'https://fdc.nal.usda.gov/'],
     ['CIQUAL 2025 (ANSES) – jod a selen v potravinách', 'https://ciqual.anses.fr/']
   ];

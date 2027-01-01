@@ -280,6 +280,7 @@ export function uprav(mat, {druh, teleso, venku, kyv, propust=0, uni={}}, kvalit
         .replace('#include <roughnessmap_fragment>','float roughnessFactor=gHrub;')
         .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
     } else if(uni.telo) f = f.replace('#include <map_fragment>', uni.telo).replace('#include <color_fragment>','').replace('#include <roughnessmap_fragment>','float roughnessFactor=gHrub;');
+    if(mat.defines.LIST!==undefined) f=f.replace('#include <alphatest_fragment>',`{vec2 q=fwidth(vMapUv)*vec2(2048.,1536.);if(diffuseColor.a<.48+(ign(gl_FragCoord.xy+uSnimek*5.588)-.5)*clamp(max(q.x,q.y)*.55,.2,.80))discard;}`);   // listí zblízka ostře, zdálky podle pokrytí (viz PRAH v mesto/porost.js)
     const smer = kyv==='latka'?'normal=-normal;':(kyv||uni.jm==='les')?'normal=normalize(vNormal);':'';
     if(smer) f = f.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+smer);
     const zdroj = druh ? 'texture2D(svetloL,vL).rgb' : teleso ? 'max(vSv,vec3(0.))' : venku ? venku : 'vec3(0.)';

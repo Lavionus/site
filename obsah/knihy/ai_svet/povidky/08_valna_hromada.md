@@ -156,6 +156,8 @@ Držel jsem ji za obě zápěstí. Byli jsme od sebe na půl metru a neměl jsem
 
 Slezla. Podal jsem jí brašnu a skočil za ní.
 
+![Vyproštění osoby.](obrazky/08_vytah.webp)
+
 Když nahoře otevřel dveře pan Korda, seděla už v mezeře pod kabinou jen moje rukavice.
 
 *
@@ -173,6 +175,8 @@ Zvedl jsem hlavu.
 Pán, který šel proti nám, upustil rukavici. Paní za ním upustila obě. Třetí se nás zeptal, kolik je hodin, a čtvrtý, jestli bychom nedrželi žebřík. Žádný žebřík neměl. Mladá maminka nám zastoupila cestu kočárkem a chtěla vědět, komu z nás je dítě podobné. Babička si přála převést přes ulici, a jakmile jsme byli na druhé straně, přála si zpátky.
 
 Nikdo z nich nebyl zlý, to si nemyslete. Všichni byli strašně zdvořilí. Za dvě stě eur máte měsíc obědů a my jsme byli jenom dva lidé, kteří se nemuseli tak hnát.
+
+![Velmi zdvořilá ulice.](obrazky/08_rukavice.webp)
 
 „To je horší než ten výtah,“ zasupěla paní Mlčochová a překročila devátou rukavici.
 
@@ -283,6 +287,8 @@ Zvedaly se jedna po druhé. Rukavice, palčáky, jedna holá ruka se čtyřmi pr
 Čtrnáct.
 
 Bylo ticho. Všichni to spočítali naráz.
+
+![Pan Bureš se zdržuje.](obrazky/08_hlasovani.webp)
 
 „To je dvaačtyřicet,“ řekl pan Korda. „Kdo chybí?“
 
