@@ -46,7 +46,7 @@ if(d>8.5&&d<9.5){ // střecha
     float gw=W/max(1.,floor(W/3.4+.5)),gx=u-floor(u/gw)*gw,hh=hash(vec2(floor(u/gw),sd*7.));float vr=W<5.?.55:1.25,m=smoothstep(vr+w,vr,abs(gx-gw*.5))*smoothstep(2.35+w,2.35,v)*step(.1,v)*step(.35,hh)*step(3.,W);
     vec3 nat=hh<.6?vec3(.17,.25,.20):hh<.8?vec3(.20,.27,.36):vec3(.36,.18,.10);float re=smoothstep(.36,.5,n2.r*.6+n1.r*.4+uRok);nat=mix(vec3(.24,.11,.05)*(.7+.6*n2.b),nat*(.7+.5*n2.g),re);nat*=1.-.7*smoothstep(.03+w,.0,abs(gx-gw*.5));c=mix(c,nat,m);}
   float bre=0.;if(stary>.5&&v<13.&&d<8.6){ // břečťan a psí víno
-    float x=S1(vec2(u*.045+sd*13.,v*.02)).g+.25*n1.r+.12*n2.g-.045*max(v,0.)-.46-.25*hash(vec2(sd,W));bre=smoothstep(.0,.05,x);}
+    float x=S1(vec2(u*.045+sd*13.,v*.02)).g+.25*n1.r+.12*n2.g-.045*max(v,0.)-.46-.25*hash(vec2(sd,W));x+=(S1(vec2(u,v)*.62+sd*3.).r-.5)*.34;bre=smoothstep(.0,.05,x);}
   if(ma&&bre<.9){
     vec2 p=vec2(fx,fy);bool bl=w<.22;vec2 pa=bl?vec2(dot(D,Tn),D.y)/max(.10,-dot(D,N)):vec2(0.);
     float m=smoothstep(o.x-w,o.x+w,fx)*smoothstep(o.y+w,o.y-w,fx)*smoothstep(o.z-w,o.z+w,fy)*smoothstep(o.w+w,o.w-w,fy);
@@ -71,7 +71,7 @@ if(d>8.5&&d<9.5){ // střecha
         float vy=mix(1.,smoothstep(-.02,.22,o.w-g.y),.5);k*=vy;}
       c=mix(c,k,m);gEm+=em*m;}
   }
-  if(bre>0.){float li=S1(vec2(u,v)*2.7+sd).b,li2=S1(vec2(u,v)*.083+sd*5.).g*.75+S1(vec2(v,u)*.31+sd).r*.25;vec3 b=mix(vec3(.085,.115,.036),vec3(.24,.075,.035),smoothstep(.46,.66,li2)*.9);b=mix(b,vec3(.27,.20,.065),smoothstep(.5,.75,n1.b)*.6)*(.45+1.3*li);b*=mix(1.,FO(F_HRABANKA,vec2(u,v)/1.5).g*7.+.15,1.-smoothstep(.03,.15,w));c=mix(c,b,bre);gEm*=1.-bre;gN=normalize(gN+(Tn*(S1(vec2(u,v)*1.9).r-.5)+vec3(0.,1.,0.)*(li-.45))*bre*1.3);}
+  if(bre>0.){float li=S1(vec2(u,v)*2.7+sd).b,li2=S1(vec2(u,v)*.083+sd*5.).g*.75+S1(vec2(v,u)*.31+sd).r*.25;vec3 b=mix(vec3(.085,.115,.036),vec3(.24,.075,.035),smoothstep(.46,.66,li2)*.9);b=mix(b,vec3(.27,.20,.065),smoothstep(.5,.75,n1.b)*.6)*(.45+1.3*li);{float ch=S1(vec2(u,v)*.47+sd*2.).g,cj=S1(vec2(v,u)*1.3+sd).r;b=mix(b,b.brg*vec3(1.6,1.,.7)+vec3(.05,.045,.0),smoothstep(.52,.75,cj)*.35);b*=mix(1.,(.35+1.2*ch)*(.5+1.*cj),smoothstep(.025,.14,w)*.85+.15);}b*=mix(1.,FO(F_HRABANKA,vec2(u,v)/1.5).g*7.+.15,1.-smoothstep(.03,.15,w));c=mix(c,b,bre);gEm*=1.-bre;gN=normalize(gN+(Tn*(S1(vec2(u,v)*1.9).r-.5)+vec3(0.,1.,0.)*(li-.45))*bre*1.3);}
   if(!gl_FrontFacing){c=vec3(.33,.32,.29)*(.7+.5*n2.g);gEm=vec3(0.);}
   diffuseColor.rgb=c;}
 `;

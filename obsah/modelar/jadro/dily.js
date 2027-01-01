@@ -89,6 +89,26 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return s;
   }
 
+  // Kde kužel sražení náhodou protne závit těsně u jeho bodu, zbydou dva body pár setin mikrometru od sebe a síť se po svaření rozpadne.
+  // Takový díl se spočítá znovu s nepatrně menším sražením (manifoldDilu → svaritelny).
+  const POKUSU = 8;
+  let pokus = 0, zavisiNaPokusu = false;
+  /** Zůstane síť vodotěsná, když slicer spojí body bližší než tol? Sloučit smí jen hranu se dvěma společnými sousedy. */
+  function svaritelny(m, tol = 1e-4) {
+    const g = m.getMesh(), np = g.numProp, v = g.vertProperties, n = g.numVert, t = g.triVerts;
+    const z = new Float32Array(n), poradi = new Uint32Array(n);
+    for (let i = 0; i < n; i++) { z[i] = v[i * np + 2]; poradi[i] = i; }
+    poradi.sort((a, b) => z[a] - z[b]);
+    const pary = [], sousede = new Map();
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n && z[poradi[j]] - z[poradi[i]] < tol; j++) {
+      const a = poradi[i], b = poradi[j];
+      if (Math.abs(v[a * np] - v[b * np]) < tol && Math.abs(v[a * np + 1] - v[b * np + 1]) < tol) { pary.push([a, b]); sousede.set(a, new Set()); sousede.set(b, new Set()); }
+    }
+    if (!pary.length) return true;
+    for (let f = 0; f < t.length; f += 3) for (let k = 0; k < 3; k++) { const q = sousede.get(t[f + k]); if (q) { q.add(t[f + (k + 1) % 3]); q.add(t[f + (k + 2) % 3]); } }
+    return pary.every(([a, b]) => { const A = sousede.get(a), B = sousede.get(b); if (!A.has(b)) return false; let sp = 0; for (const x of A) if (B.has(x)) sp++; return sp === 2; });
+  }
+
   /** Závitová tyč: z 0..delka, pravý závit, sražené konce (srazit = 'oba' | 'horni' | false). */
   function zavitovaTyc(w, s, rMaj, hloubka, stoupani, delka, uhel, seg, srazit = 'oba') {
     const { CrossSection, Manifold } = w;
@@ -100,8 +120,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const tyc = s(rez.extrude(delka, Math.ceil(otacek * N / 2), 360 * otacek));
     if (!srazit) return tyc;
     // sražení obou konců: průnik s rotačním tělesem (profil v rovině r–z)
-    const c = Math.min(hloubka * 1.2, delka / 3, 0.8 * rMaj), c0 = srazit === 'oba' ? c : 0;
-    const prof = s(new CrossSection([[[0, 0], [rMaj + (c0 ? -c0 : 0.01), 0], [rMaj + 0.01, c0 + 0.01], [rMaj + 0.01, delka - c - 0.01], [rMaj - c, delka], [0, delka]]]));
+    zavisiNaPokusu = true;
+    const c = Math.min(hloubka * 1.2, delka / 3, 0.8 * rMaj) * (1 - 0.02 * pokus);
+    const c0 = srazit === 'oba' ? c : 0;
+    // Obal je mnohoúhelník: aby jeho plošky (blíž k ose než rohy) neškrábaly vrcholy závitu, je větší o 1/cos. Dřív byl jen o 0,01 mm
+    // větší a po celém závitu zbývaly třísky, na kterých se síť po svaření ve sliceru rozpadla.
+    const R = rMaj / Math.cos(PI / N) + 0.05, dz = Math.min(R - rMaj, (delka - c - c0) * 0.45);
+    const prof = s(new CrossSection([[[0, 0], [c0 ? rMaj - c0 : R, 0], [R, c0 ? c0 + dz : 0], [R, delka - c - dz], [rMaj - c, delka], [0, delka]].filter((b, i, v) => !i || b[0] !== v[i - 1][0] || b[1] !== v[i - 1][1])]));
     const obal = s(prof.revolve(N));
     return s(tyc.intersect(obal));
   }
@@ -114,8 +139,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Sražení šestihranu (matice, hlava): průnik s dvojkužel (30° od plochy). */
   function srazSestihran(w, s, teleso, klic, vyska, seg) {
     const { CrossSection } = w;
-    const R = klic / Math.cos(PI / 6) / 2, r0 = klic / 2 * 0.95, c = (R - r0) * Math.tan(30 * ST);
-    const prof = s(new CrossSection([[[0, 0], [r0, 0], [R + 0.01, c], [R + 0.01, vyska - c], [r0, vyska], [0, vyska]]]));
+    const R = klic / Math.cos(PI / 6) / 2, r0 = klic / 2 * 0.95;
+    // o 1/cos větší: plošky mnohoúhelníku jinak uříznou rohy, které neleží přesně u jeho vrcholu
+    const Rv = R / Math.cos(PI / seg) + 0.05, cv = Math.min((Rv - r0) * Math.tan(30 * ST), vyska * 0.45);
+    const prof = s(new CrossSection([[[0, 0], [r0, 0], [Rv, cv], [Rv, vyska - cv], [r0, vyska], [0, vyska]]]));
     return s(teleso.intersect(s(prof.revolve(seg))));
   }
 
@@ -1006,7 +1033,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   /** Sražení vstupu vnitřního závitu z obou stran (45° kužel do hloubky závitu): šroub chytí bez hledání. */
   function srazVstupy(w, s, m, z, vule, h, seg, rMax = Infinity) {
     const { Manifold } = w;
-    const rn = z.d / 2 + vule, rf = Math.min(rn + 0.25, rMax), rv = Math.max(0.1, rn - hloubkaZavitu(z)), hc = Math.min(rf - rv, h * 0.3);
+    const rn = z.d / 2 + vule, rf = Math.min(rn + 0.25, rMax) - 0.01 * pokus, rv = Math.max(0.1, rn - hloubkaZavitu(z)), hc = Math.min(rf - rv, h * 0.3);
+    zavisiNaPokusu = true;
     const dole = s(s(Manifold.cylinder(hc + 0.02, rf + 0.02, rf - hc, seg)).translate([0, 0, -0.02]));
     const nahore = s(s(Manifold.cylinder(hc + 0.02, rf - hc, rf + 0.02, seg)).translate([0, 0, h - hc]));
     return s(s(m.subtract(dole)).subtract(nahore));
@@ -1207,11 +1235,18 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   M.manifoldDilu = function (w, druh, p) {
     let m;
     sklady = [];
-    try { m = M.DILY[druh].manifold(w, p); }
+    try {
+      for (pokus = 0; pokus < POKUSU; pokus++) {
+        zavisiNaPokusu = false;
+        const x = M.DILY[druh].manifold(w, p), ok = !zavisiNaPokusu || svaritelny(x);
+        if (ok || !m) { if (m) m.delete(); m = x; } else x.delete();      // když nevyjde nic, zůstane první
+        if (ok) break;
+      }
+    }
     catch (e) {
       for (const vse of sklady) for (const x of vse) { try { x.delete(); } catch (z) { /* už smazané */ } }
       throw e;
-    } finally { sklady = null; }
+    } finally { sklady = null; pokus = 0; }
     if (m.status && m.status() !== 'NoError') { const st = m.status(); m.delete(); throw new Error('díl se nepodařilo spočítat (' + st + ')'); }
     if (m.isEmpty()) { m.delete(); throw new Error('díl je prázdný – zkontroluj rozměry'); }
     return m;

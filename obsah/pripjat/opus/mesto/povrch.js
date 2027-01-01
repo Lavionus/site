@@ -51,8 +51,12 @@ export function postavZem(data,{Q,tx,vodaV,skola=[-8.4,20.35,-12.4,12.4]}){
   // voda zátoky a jezera
   const Pv=[],Iv=[];for(const l of data.voda){const v=[];for(let i=0;i<l.length;i+=2)v.push(new T.Vector2(l[i]/10,l[i+1]/10));if(Math.abs(T.ShapeUtils.area(v))<1500)continue;const i0=Pv.length/3;for(const q of v)Pv.push(q.x,VODA,q.y);for(const [a,b,c] of T.ShapeUtils.triangulateShape(v,[]))Iv.push(i0+a,i0+c,i0+b)}
   const gv=new T.BufferGeometry();gv.setAttribute('position',new T.Float32BufferAttribute(Pv,3));gv.setAttribute('normal',new T.Float32BufferAttribute(Pv.map((_,i)=>i%3===1?1:0),3));gv.setIndex(Iv);
-  const mv=latka('voda',{kvalita:Q,dvoj:true,levny:true,telo:`vec2 p=vSvet.xz;float l=length(vSvet-cameraPosition);vec3 D=(vSvet-cameraPosition)/l;vec2 v=(S1(p*.045+uCas*.006).rg+S1(p*.11-uCas*.009).gr-1.)*.10+(S1(p*.6+uCas*.03).rg-.5)*.05*exp(-l*.02);gN=normalize(vec3(v.x,1.,v.y));
-    vec3 R=reflect(D,gN);R.y=abs(R.y);float F=.03+.97*pow(1.-max(0.,dot(-D,gN)),5.);vec3 ob=mix(vec3(.05,.055,.025)*okoli*1.5,obloha(R),smoothstep(.03,.10,R.y));gEm=ob*F;diffuseColor.rgb=vec3(.022,.030,.016);`});
+  const mv=latka('voda',{kvalita:Q,dvoj:true,levny:true,telo:`vec2 p=vSvet.xz;float l=length(vSvet-cameraPosition);vec3 D=(vSvet-cameraPosition)/l;float klid=smoothstep(.35,.62,S1(p*.006+uCas*.0015).g+.25*S1(p*.021-uCas*.002).r);   // klidná zrcadlová místa mezi zčeřenými
+    vec2 v=(S1(p*.045+uCas*.006).rg+S1(p*.11-uCas*.009).gr-1.)*.05+(S1(p*.6+uCas*.03).rg-.5+(S1(p*2.1-uCas*.05).gr-.5)*.6)*.075*mix(1.,.30,klid)*exp(-l*.012);v*=mix(.16,1.,smoothstep(.0,.30,-D.y));gN=normalize(vec3(v.x,1.,v.y));
+    vec3 R=reflect(D,gN);R.y=abs(R.y);float F=.03+.97*pow(1.-max(0.,dot(-D,gN)),5.);
+    // odraz protějšího břehu: pás lesa nestejně vysoký podle směru, nahoře roztřepený, zdálky zamlžený
+    float az=atan(R.x,R.z),vy=.020+.040*S1(vec2(az*.9,.31)).g+.022*S1(vec2(az*4.7,.62)).r;vec3 le=mix(vec3(.060,.062,.026),vec3(.125,.085,.030),S1(vec2(az*2.3,.17)).b)*okoli*1.9+obloha(vec3(R.x,.02,R.z))*.30;
+    vec3 ob=mix(le,obloha(R),smoothstep(vy-.014,vy+.016,R.y));gEm=ob*F;diffuseColor.rgb=vec3(.022,.030,.016);`});
   const v=new T.Mesh(gv,mv);v.name='zatoka';v.receiveShadow=true;v.frustumCulled=false;
   return {zem:m,voda:v}}
 
@@ -65,7 +69,7 @@ export function postavPloty(data,{Q,volnaSkola}){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('aP',new T.Float32BufferAttribute(U,3));g.setIndex(I);
   const m=new T.Mesh(g,latka('plot',{kvalita:Q,dvoj:true,vPars:'attribute vec3 aP;varying vec3 vP;',vTelo:'vP=aP;',pars:'varying vec3 vP;',telo:`vec4 n=S1(vSvet.xz*.21+vSvet.y*.2),m=S1(vec2(vSvet.x+vSvet.z,vSvet.y)*1.3);float w=fwidth(vP.x);vec3 b;
     if(vP.z>.5){vec2 q=abs(fract(vec2(vP.x/2.5*4.,vP.y/2.2*3.))-.5);float kos=max(q.x,q.y);b=vec3(.42,.41,.375)*(.6+.55*n.g)*(1.-.35*smoothstep(.40,.47,kos)*(1.-smoothstep(.02,.1,w)));b*=1.-.4*(1.-uRok)*smoothstep(.5,.8,S2(vec2(vSvet.x+vSvet.z,vSvet.y*.3)*.5).g);b=mix(b,vec3(.09,.11,.035),(1.-uRok)*smoothstep(.55,.7,n.r+.25*exp(-vP.y*2.)));}
-    else{float t=abs(fract(vP.x/.14)-.5)*.14,pl=1.-smoothstep(.010,.012+w*.5,t);pl=max(pl,step(abs(vP.y-.25),.025)+step(abs(vP.y-1.42),.025));pl=max(pl,step(min(vP.x,2.5-vP.x),.035));float kr=w>.05?.42:.5;if(w>.05){pl=hash(floor(gl_FragCoord.xy))*.75+.12;}if(pl<kr)discard;
+    else{float t=abs(fract(vP.x/.14)-.5)*.14,pl=1.-smoothstep(.010,.012+w*.5,t);pl=max(pl,step(abs(vP.y-.25),.025)+step(abs(vP.y-1.42),.025));pl=max(pl,step(min(vP.x,2.5-vP.x),.035));if(w>.018){float wy=fwidth(vP.y),ty=clamp((.011+w*.5-t)/w,0.,min(1.,.022/w)),h1=clamp((.025+wy*.5-min(abs(vP.y-.25),abs(vP.y-1.42)))/wy,0.,min(1.,.05/wy));ty=mix(ty,.16,smoothstep(.07,.14,w));pl=max(ty,h1);if(pl<.04+.9*ign(gl_FragCoord.xy+uSnimek*5.588))discard;}else if(pl<.5)discard;
       b=mix(vec3(.24,.12,.055)*(.6+.7*m.b),vec3(.20,.30,.23),mix(smoothstep(.40,.5,m.r*.6+n.r*.4),1.,uRok));}
     diffuseColor.rgb=b;`}));
   m.name='ploty';m.receiveShadow=true;return {sit:m,usecky}}

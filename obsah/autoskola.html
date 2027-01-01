@@ -9,26 +9,90 @@
 <script src="../theme.js"></script>
 <script src="../podpis.js" defer></script>
 <script src="../dialog.js" defer></script>
-<script src="autoskola/jadro.js"></script>
+<script>
+/* Pojistka proti prázdné stránce (1. 1. 2027: telefon měl novou stránku a starý jadro.js z cache). Když se hlavní skript
+   nerozběhne, zahodí se uložené soubory stránky a načte se jednou znovu; nepomůže-li to, ukáže se hláška s tlačítkem.
+   Schválně starou syntaxí – musí běžet i tam, kde zbytek stránky neběží. */
+(function () {
+  var chyba = '', KLIC = 'autoskola_oprava';
+  addEventListener('error', function (e) { if (!chyba && e.message) chyba = e.message; });
+  function nactiZnovu() {
+    var adresy = [location.pathname], hotovo = false;
+    Array.prototype.forEach.call(document.querySelectorAll('script[src*="autoskola/"]'), function (s) { adresy.push(s.src); });
+    function znovu() { if (!hotovo) { hotovo = true; location.reload(); } }
+    setTimeout(znovu, 8000);
+    if (!window.caches || !window.fetch || !window.Promise) { znovu(); return; }
+    // nejdřív stáhnout, teprve pak vyměnit: bez signálu se o uložené soubory nepřijde
+    Promise.all(adresy.map(function (a) {
+      return fetch(a + (a.indexOf('?') < 0 ? '?' : '&') + 'oprava=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); });
+    })).then(function () { return caches.keys(); }).then(function (klice) {
+      return Promise.all(klice.filter(function (k) { return k.indexOf('webapp-') === 0; }).map(function (k) {
+        return caches.open(k).then(function (c) { return c.keys().then(function (pozadavky) {
+          return Promise.all(pozadavky.filter(function (p) { return /\/obsah\/autoskola(\.html|\/[^\/]+\.js)/.test(p.url); }).map(function (p) { return c.delete(p); }));
+        }); });
+      }));
+    }).then(function () { return Promise.all(adresy.map(function (a) { return fetch(a, { cache: 'reload' }); })); }).then(znovu, znovu);
+  }
+  addEventListener('load', function () {
+    var uz = true;
+    try { uz = !!sessionStorage.getItem(KLIC); if (window.AUTOSKOLA_BEZI) sessionStorage.removeItem(KLIC); else sessionStorage.setItem(KLIC, '1'); } catch (e) {}
+    if (window.AUTOSKOLA_BEZI) return;
+    if (!uz) { nactiZnovu(); return; }
+    var d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button'), m = document.createElement('p');
+    d.id = 'asNejde'; d.setAttribute('role', 'alert'); d.style.cssText = 'padding:24px 16px;max-width:560px;margin:0 auto;line-height:1.5';
+    p.textContent = 'Stránku se nepodařilo spustit. Nejspíš se nestáhla celá nebo je v telefonu uložená její starší verze. Tvoje výsledky zůstávají uložené.';
+    b.textContent = '↻ Načíst znovu'; b.className = 'btn primary'; b.onclick = function () { b.disabled = true; b.textContent = 'Načítám…'; nactiZnovu(); };
+    m.textContent = 'Podrobnosti: ' + (chyba || 'hlavní skript se nespustil') + ' · ' + navigator.userAgent; m.style.cssText = 'color:var(--text-muted);font-size:.85em;overflow-wrap:anywhere';
+    d.appendChild(p); d.appendChild(b); d.appendChild(m);
+    var lista = document.querySelector('.lista'); lista.parentNode.insertBefore(d, lista.nextSibling);
+  });
+})();
+</script>
+<!-- ?v= zvednout při každé změně jadro.js (i v sw.js, sada AUTOSKOLA) – nová stránka se pak nikdy nepotká se starým jádrem -->
+<script src="autoskola/jadro.js?v=2"></script>
 <script src="autoskola/otazky.js"></script>
 <style>
 body{background:var(--bg-deep);margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;font-family:var(--font);color:var(--text)}
 [hidden]{display:none !important}
 *{box-sizing:border-box}
 button,input,select{font-family:inherit}
+a{color:var(--accent)}
 
-/* horní lišta (vzor Databanka promptů) */
-.lista .skup-hledat{flex:1 1 220px;flex-shrink:1;min-width:170px;background:none;border-color:transparent;padding:0}
+/* Výška těla je 100dvh (skutečně viditelná plocha): při 100vh by na mobilu konec obsahu zůstal
+   schovaný pod lištou prohlížeče a nešel by dorolovat. 100vh je jen záloha pro staré prohlížeče. */
+
+/* horní lišta (stejná jako Zbrojní průkaz) */
+.lista .skup-hledat{flex:1 1 150px;min-width:140px;background:none;border-color:transparent;padding:0}
 .pocet{color:var(--text-faint);font-size:.78rem;white-space:nowrap}
 .tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.84rem;white-space:nowrap;line-height:1.3}
-.tl:hover{background:var(--bg-hover);border-color:var(--border-strong)}
+@media (hover:hover){.tl:hover{background:var(--bg-hover);border-color:var(--border-strong)}}
 .tl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 .tl.ik{min-width:32px}
-@media (max-width:1100px){.lista .txt{display:none}}
-.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:260px;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto}
+@media (max-width:1400px){.lista .pocet{display:none}}
+@media (min-width:1081px) and (max-width:1180px){.lista .txt{display:none}}
+/* vyklápěcí nabídky jako u 3D generátorů (gen3d/gui.css); na telefonu se z téhož menu stane panel pod ☰ */
+.lista-menu{display:flex;align-items:center;gap:3px}
+.lista-menu .menu{display:flex}
+.lista-menu > .tl,.menu > .tl{background:none;border-color:transparent;padding:6px 10px;font-size:.88rem}
+.lista-menu .tl.hlavni{font-weight:600}
+.lista-menu > .tl[aria-pressed="true"],.menu > .tl.aktivni{background:var(--accent-soft);border-color:var(--accent)}
+@media (hover:hover){.lista-menu > .tl:hover,.menu > .tl:hover{background:var(--bg-hover);border-color:var(--border)}}
+.menu > .tl[aria-expanded="true"]:not(.aktivni){background:var(--bg-hover);border-color:var(--border-strong)}
+.sipka{color:var(--text-faint);font-size:.87em}
+.hamburger,.menu-hlava,.kde-jsem,#menuPozadi,.jen-tel{display:none}
+.pol{display:flex;align-items:center;gap:7px;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:5px;background:none;color:var(--text);font-size:.86rem;cursor:pointer}
+@media (hover:hover){.pol:hover:not(:disabled){background:var(--accent-soft)}}
+.pol:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pol:disabled{opacity:.45;cursor:default}
+.pol.hl{font-weight:700;color:color-mix(in srgb,var(--accent) 65%,var(--text))}
+.pol.zvolena::after{content:'✓';color:var(--accent);font-weight:700;margin-left:6px}
+.pol .pozn{margin-left:auto;padding-left:16px;font-size:.76rem;font-weight:400;color:var(--text-faint);white-space:nowrap}
+.pol .pozn ~ *{margin-left:0}
+
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:2px;min-width:285px;max-height:calc(100vh - 70px);max-height:calc(100dvh - 70px);overflow-y:auto}
 .nabidka .tl{display:flex;align-items:center;gap:6px;text-align:left;background:none;border-color:transparent;padding:6px 10px}
-.nabidka .tl:hover{background:var(--bg-hover)}
+@media (hover:hover){.nabidka .tl:hover{background:var(--bg-hover)}}
 .nabidka hr{border:0;border-top:1px solid var(--border);margin:4px 0}
 .nabidka .titulek{font-size:.72rem;color:var(--text-faint);padding:4px 10px;text-transform:uppercase;letter-spacing:.04em}
 .nabidka .tl.prep::before{content:'';display:inline-block;width:1em;color:var(--accent);font-weight:700}
@@ -37,9 +101,9 @@ button,input,select{font-family:inherit}
 .nabidka .tl.nebezpecne{color:var(--danger)}
 
 .btn{background:var(--bg-control);color:var(--text);border:1px solid var(--border-strong);padding:8px 14px;border-radius:7px;cursor:pointer;font-size:.9rem;white-space:nowrap}
-.btn:hover{background:var(--bg-hover)}
+@media (hover:hover){.btn:hover{background:var(--bg-hover)}}
 .btn.primary{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
-.btn.primary:hover{background:var(--accent-hover)}
+@media (hover:hover){.btn.primary:hover{background:var(--accent-hover)}}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.mini{padding:4px 9px;font-size:.8rem}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -47,44 +111,67 @@ button,input,select{font-family:inherit}
 .vstup:focus{outline:2px solid var(--accent);outline-offset:1px}
 
 .okno{flex:1;min-height:0;overflow:auto}
-.rozlozeni{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr)}
+.rozlozeni{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr)}
 aside{background:var(--bg-panel);border-right:1px solid var(--border);padding:12px;overflow:auto;min-height:0}
 aside h3{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin:14px 0 6px}
 aside h3:first-child{margin-top:0}
-.rozlozeni > main{overflow:auto;padding:14px 16px 40px;min-width:0}
+aside .napoveda-filtr{font-size:.8rem;color:var(--text-faint);padding:2px 8px}
+/* volné místo na konci je ::after, ne padding – jinak by přilepená lišta (sticky) visela nad spodní hranou */
+.rozlozeni > main{overflow:auto;padding:14px 16px 0;min-width:0}
+.rozlozeni > main::after,.zk-hlavni::after{content:'';display:block;height:24px}
 .filtr{display:flex;flex-direction:column;gap:3px;width:100%;background:none;border:0;color:var(--text-muted);padding:5px 8px;border-radius:5px;cursor:pointer;font-size:.84rem;text-align:left}
-.filtr:hover{background:var(--bg-hover);color:var(--text)}
+@media (hover:hover){.filtr:hover{background:var(--bg-hover);color:var(--text)}}
 .filtr.aktivni{background:var(--accent-soft);color:var(--text);font-weight:600}
 .filtr .radek{display:flex;justify-content:space-between;gap:6px;width:100%}
-.filtr .n{color:var(--text-faint);font-size:.75rem;font-weight:400}
+.filtr .n{color:var(--text-faint);font-size:.75rem;font-weight:400;white-space:nowrap}
 .prepinac{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--text-muted);padding:4px 8px;cursor:pointer}
-.bocni-prep{display:none}
+.bocni-prep,.bocni-hotovo{display:none}
+.ot-lista{max-width:880px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ot-lista .vstup{min-width:0}
+#otOblast{flex:1 1 220px}
+.segment{display:inline-flex;border:1px solid var(--border-strong);border-radius:8px;overflow:hidden}
+.segment button{background:var(--bg-control);color:var(--text);border:0;border-right:1px solid var(--border-strong);padding:7px 11px;font-size:.84rem;cursor:pointer;white-space:nowrap}
+.segment button:last-child{border-right:0}
+@media (hover:hover){.segment button:hover{background:var(--bg-hover)}}
+.segment button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff);font-weight:600}
+.segment button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.jdi{display:inline-flex;gap:4px;margin:0}
+.jdi input{width:76px}
+.listovani{max-width:880px;margin:0 auto;position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;background:var(--bg-deep)}
+.listovani .btn{flex:0 1 170px}
+.hvezda{margin-left:auto;background:none;border:0;color:var(--text-faint);font-size:1.25rem;line-height:1;padding:4px 6px;cursor:pointer;border-radius:6px}
+@media (hover:hover){.hvezda:hover{color:var(--warn);background:var(--bg-hover)}}
+.hvezda[aria-pressed="true"]{color:var(--warn)}
+.hvezda:focus-visible{outline:2px solid var(--accent)}
+body.velke .otazka-text{font-size:1.24rem}
+body.velke .odp,body.velke .citanka .veta{font-size:1.12rem}
 
-/* pruh pokroku: nové / chybné / učím se / umím */
 .pruh{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--bg-control);width:100%}
 .pruh i{display:block;height:100%}
 .pruh.velky{height:14px;border-radius:7px}
-.c-umim{background:var(--ok)} .c-ucim{background:var(--accent)} .c-chybna{background:var(--danger)} .c-nova{background:transparent}
+.c-umim{background:var(--ok)} .c-ucim{background:var(--accent)} .c-chybna{background:var(--danger)}
 .legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--text-muted);margin-top:6px}
 .legenda span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--b)}
 
 /* karta otázky */
-.karta{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:0 auto 14px;max-width:860px}
+.karta{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:0 auto 14px;max-width:880px}
 .karta .hlava{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.75rem;color:var(--text-faint);margin-bottom:8px}
 .stit{background:var(--bg-control);border-radius:8px;padding:1px 8px;color:var(--text-muted);font-weight:600}
 .stit.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:color-mix(in srgb,var(--ok) 55%,var(--text))}
 .stit.chyba{background:color-mix(in srgb,var(--danger) 20%,transparent);color:color-mix(in srgb,var(--danger) 55%,var(--text))}
 .stit.ucim{background:var(--accent-soft);color:color-mix(in srgb,var(--accent) 55%,var(--text))}
-.otazka-text{font-size:1.06rem;font-weight:600;line-height:1.45;margin:0 0 12px}
+.otazka-text{font-size:1.04rem;font-weight:600;line-height:1.45;margin:0 0 12px}
 .medium{margin:0 0 12px;text-align:center}
-.medium img,.medium video{max-width:100%;max-height:min(52vh,460px);border-radius:8px;background:#000;display:inline-block}
-.medium img{background:#fff}
-.video-tl{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(100%,480px);aspect-ratio:16/9;border-radius:8px;border:1px dashed var(--border-strong);background:var(--bg-control);color:var(--text);cursor:pointer;font-size:1rem}
-.video-tl:hover{background:var(--bg-hover)}
+.medium img,.medium video{max-width:100%;max-height:min(52vh,460px);border-radius:8px;background:#fff;display:inline-block}
+.medium video{background:#000}
+.video-tl{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(100%,480px);aspect-ratio:16/9;max-height:46vh;border-radius:8px;border:1px dashed var(--border-strong);background:var(--bg-control);color:var(--text);cursor:pointer;font-size:1rem}
+@media (hover:hover){.video-tl:hover{background:var(--bg-hover)}}
+.video-tl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .medium-chyba{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:14px;border:1px dashed var(--border-strong);border-radius:8px;color:var(--text-muted);font-size:.88rem;max-width:480px}
+.medium:has(.medium-chyba) .lupa-pozn{display:none !important}
 .odpovedi{display:flex;flex-direction:column;gap:8px}
-.odp{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg-elevated);border:2px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:.95rem;line-height:1.4;cursor:pointer}
-.odp:hover:not(:disabled){border-color:var(--accent)}
+.odp{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--bg-elevated);border:2px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:.94rem;line-height:1.45;cursor:pointer}
+@media (hover:hover){.odp:hover:not(:disabled){border-color:var(--accent)}}
 .odp:disabled{cursor:default}
 .odp .pis{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg-control);font-weight:700}
 .odp .txt-odp{flex:1;min-width:0}
@@ -95,20 +182,33 @@ aside h3:first-child{margin-top:0}
 .odp.spravna .pis{background:var(--ok);color:#fff}
 .odp.spatna{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--bg-elevated))}
 .odp.spatna .pis{background:var(--danger);color:#fff}
-.odp.zakryta .txt-odp{filter:none}
+/* výukové zvýraznění: rozdíly mezi odpověďmi a zápory v zadání */
+mark.dif{background:color-mix(in srgb,var(--warn) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.zapor{background:none;color:var(--danger);text-decoration:underline 2px;text-underline-offset:3px;font-weight:800}
+/* čítanka: otázka + správná odpověď jako jeden výrok */
+.citanka .otazka-text{margin-bottom:6px}
+.odp-veta img{max-width:min(100%,260px);max-height:180px;background:#fff;border-radius:6px;display:block}
+.citanka .veta{border-left:4px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent);padding:8px 12px;border-radius:0 8px 8px 0;line-height:1.5}
 .karta .akce{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .karta .akce .vpravo{margin-left:auto}
 .zpetna{margin-top:12px;padding:10px 12px;border-radius:8px;font-weight:600}
 .zpetna.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:color-mix(in srgb,var(--ok) 60%,var(--text))}
 .zpetna.chyba{background:color-mix(in srgb,var(--danger) 14%,transparent);color:color-mix(in srgb,var(--danger) 60%,var(--text))}
+/* patička karty (vyhodnocení + Další) zůstává u spodní hrany, i když je otázka delší než displej */
+.paticka{position:sticky;bottom:0;z-index:3;background:var(--bg-panel);border-top:1px solid var(--border);margin:14px -16px -14px;padding:10px 16px;border-radius:0 0 10px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paticka .zpetna{margin:0;padding:7px 12px;flex:1 1 180px}
+.paticka .akce{margin:0;flex:1 1 auto}
 .dalsi-nacist{display:block;margin:10px auto 30px}
-.info-pruh{max-width:860px;margin:0 auto 12px;color:var(--text-muted);font-size:.86rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.info-pruh{max-width:880px;margin:0 auto 12px;color:var(--text-muted);font-size:.86rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.info-pruh .kap{font-weight:600;color:var(--text)}
 
-/* úvodní panely (procvičování, zkouška) */
-.panel{max-width:860px;margin:18px auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
+/* panely */
+.panel{max-width:880px;margin:18px auto;background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
 .panel h2{margin:0 0 6px;font-size:1.25rem}
 .panel h3{margin:16px 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint)}
-.panel p{color:var(--text-muted);line-height:1.5;margin:6px 0}
+.panel p,.panel li{color:var(--text-muted);line-height:1.55;margin:6px 0}
+.panel ol,.panel ul{padding-left:22px;margin:6px 0}
+.panel b{color:var(--text)}
 .cipy{display:flex;flex-wrap:wrap;gap:6px}
 .cip{background:var(--bg-control);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:5px 12px;cursor:pointer;font-size:.85rem}
 .cip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
@@ -120,19 +220,20 @@ aside h3:first-child{margin-top:0}
 .volba[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .radek-akci{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .radek-akci .poznamka{color:var(--text-muted);font-size:.86rem}
-.pravidla-tab{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
-.pravidla-tab th,.pravidla-tab td{padding:5px 8px;border-bottom:1px solid var(--border);text-align:left}
-.pravidla-tab td.c,.pravidla-tab th.c{text-align:right;white-space:nowrap}
+.radek-akci .btn{white-space:normal;text-align:left;max-width:100%}
+.tab{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
+.tab th,.tab td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.tab td.c,.tab th.c{text-align:right;white-space:nowrap}
+.tab-obal{overflow-x:auto}
 
-/* průběh procvičování */
-.prubeh{max-width:860px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prubeh{max-width:880px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .prubeh .pruh{flex:1;min-width:120px;height:8px}
 .prubeh .skore{font-size:.86rem;color:var(--text-muted);white-space:nowrap}
 
 /* zkouška */
 .zk-lista{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--bg-panel);border-bottom:1px solid var(--border)}
 .cas{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.1rem;padding:3px 10px;border-radius:6px;background:var(--bg-control)}
-.cas.malo{background:color-mix(in srgb,var(--danger) 25%,var(--bg-control));color:var(--text)}
+.cas.malo{background:color-mix(in srgb,var(--danger) 25%,var(--bg-control))}
 .zk-lista .vpravo{margin-left:auto;display:flex;gap:8px}
 .zk-tela{display:grid;grid-template-columns:260px minmax(0,1fr);flex:1;min-height:0}
 .zk-nav{background:var(--bg-panel);border-right:1px solid var(--border);padding:10px;overflow:auto}
@@ -145,12 +246,75 @@ aside h3:first-child{margin-top:0}
 .zk-nav .cislo.oznac::after{content:'';position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
 .zk-nav .cislo.v-ok{background:color-mix(in srgb,var(--ok) 25%,var(--bg-control));border-color:var(--ok)}
 .zk-nav .cislo.v-chyba{background:color-mix(in srgb,var(--danger) 22%,var(--bg-control));border-color:var(--danger)}
-.zk-hlavni{overflow:auto;padding:14px 16px 40px;min-width:0}
+.zk-hlavni{overflow:auto;padding:14px 16px 0;min-width:0}
 .vysledek{text-align:center}
 .vysledek .velke{font-size:2.6rem;font-weight:800;margin:6px 0}
 .vysledek .verdikt{display:inline-block;padding:6px 16px;border-radius:20px;font-weight:700;font-size:1.05rem}
 .verdikt.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:color-mix(in srgb,var(--ok) 60%,var(--text))}
 .verdikt.chyba{background:color-mix(in srgb,var(--danger) 20%,transparent);color:color-mix(in srgb,var(--danger) 60%,var(--text))}
+
+/* úvodní obrazovka */
+.start{max-width:1100px;margin:0 auto}
+.start-hlava{margin:4px 0 14px}
+.start-hlava h2{margin:0 0 4px;font-size:1.45rem}
+.start-hlava p{margin:0;color:var(--text-muted);line-height:1.5}
+.start-karty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.start-karta{display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--kb) 9%,var(--bg-panel));border:1px solid color-mix(in srgb,var(--kb) 45%,var(--border));border-top:5px solid var(--kb);border-radius:12px;padding:16px 18px}
+.start-karta h3{margin:0;font-size:1.18rem;display:flex;align-items:center;gap:10px}
+.start-karta h3 .ik-velka{font-size:1.7rem;line-height:1}
+.start-karta p{margin:0;color:var(--text-muted);font-size:.9rem;line-height:1.45}
+.start-karta .stavek{font-size:.84rem;color:var(--text);min-height:1.3em}
+.start-karta .akce-start{display:flex;flex-direction:column;gap:7px;margin-top:auto}
+.start-karta .btn{white-space:normal;width:100%}
+.start-karta .btn.primary{padding:12px 14px;font-size:1rem}
+.start-karta .dvojice{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.start-karta .dvojice .btn{padding:8px 6px;font-size:.84rem}
+.start-dole{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.start-dole .dlazdice h3{margin:0 0 8px;font-size:.95rem}
+.start-dole .plna{grid-column:1 / -1}
+.tyden{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.tyden span{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--text-faint);background:var(--bg-control);border-radius:7px;padding:4px 0}
+.tyden span b{font-size:.84rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.tyden span.ucil{background:color-mix(in srgb,var(--ok) 20%,var(--bg-control))}
+.tyden span.ucil b{color:var(--text)}
+.tyden span.dnes{outline:2px solid var(--accent)}
+.datum-radek{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.86rem;color:var(--text-muted)}
+.datum-radek .btn{white-space:normal;text-align:left;max-width:100%}
+
+/* číslované testy */
+.sady{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;margin-top:8px}
+.sada{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;border-radius:9px;border:1px solid var(--border-strong);background:var(--bg-elevated);color:var(--text);cursor:pointer}
+.sada b{font-size:1.1rem}
+.sada small{font-size:.72rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+@media (hover:hover){.sada:hover{border-color:var(--accent)}}
+.sada:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sada.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg-elevated))}
+.sada.chyba{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 13%,var(--bg-elevated))}
+.sada.dalsi{outline:2px solid var(--accent);outline-offset:1px}
+.pokracuj{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:10px 0}
+.pokracuj span{flex:1 1 200px}
+.volba.start-testu b{font-size:1.02rem}
+.volba.start-testu .kolik{display:block;margin-top:6px;color:var(--text);font-size:.8rem;font-weight:600}
+.panel details summary{cursor:pointer;color:var(--accent);font-size:.9rem;margin-top:10px}
+#tisk{display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,select,input,summary,label{touch-action:manipulation}
+/* listování přejetím prstu: bez tohohle Chrome při tažení doprava odejde ze stránky (vlastní gesto Zpět) */
+#v-otazky main,#v-otazky aside,#procvicKarta,#zkHlavni{touch-action:pan-y pinch-zoom}
+.zk-nav{overscroll-behavior-x:contain}
+.okno,.rozlozeni > main,aside,.zk-hlavni,.modal{overscroll-behavior:contain}   /* rolování na konci nestáhne (neobnoví) celou stránku */
+
+/* zvětšení obrázku */
+.medium img{cursor:zoom-in}
+.lupa-pozn{display:none;font-size:.78rem;color:var(--text-faint);margin-top:4px}
+#lupa{position:fixed;inset:0;bottom:var(--podpis-vyska,0px);z-index:90;background:var(--bg-deep);display:none;flex-direction:column}
+#lupa.zobraz{display:flex}
+#lupa .lupa-lista{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border)}
+#lupa .lupa-lista .pocet{flex:1;white-space:normal}
+.samostatne #lupa .lupa-lista{padding-right:70px}
+#lupaPlocha{flex:1;min-height:0;overflow:auto;display:flex;overscroll-behavior:contain;cursor:zoom-in}
+#lupaPlocha > *{margin:auto;flex:none;width:100%;height:auto;max-width:none;background:#fff}
+#lupaPlocha.vic{cursor:zoom-out}
 
 /* přehled */
 .mrizka{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;max-width:1000px;margin:0 auto}
@@ -159,7 +323,8 @@ aside h3:first-child{margin-top:0}
 .dlazdice .pod{color:var(--text-muted);font-size:.84rem;margin-top:4px}
 .sirsi{max-width:1000px;margin:12px auto 0}
 .oblast-radek{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:.88rem}
-.oblast-radek .n{color:var(--text-faint);font-size:.8rem;white-space:nowrap}
+.oblast-radek .n{color:var(--text-faint);font-size:.8rem;white-space:nowrap;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+details.dlazdice summary{cursor:pointer;font-weight:700}
 .graf svg{width:100%;height:auto;max-height:240px;display:block}
 .chyby-seznam{list-style:none;padding:0;margin:0}
 .chyby-seznam li{padding:6px 0;border-bottom:1px solid var(--border);font-size:.88rem;display:flex;gap:10px;align-items:baseline}
@@ -175,81 +340,210 @@ aside h3:first-child{margin-top:0}
 .modal p,.modal li{color:var(--text-muted);line-height:1.5;font-size:.9rem}
 .modal kbd{border:1px solid var(--border);border-radius:4px;padding:0 5px;font-size:.8rem;background:var(--bg-control)}
 .modal .zavrit{position:absolute;top:10px;right:12px}
-a{color:var(--accent)}
 
-@media (max-width:760px){
-  .rozlozeni{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-  aside{border-right:0;border-bottom:1px solid var(--border);max-height:45vh}
-  aside .sbal{display:none}
-  aside.otevreny .sbal{display:block}
-  .bocni-prep{display:block;width:100%}
-  .zk-tela{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-  .zk-nav{border-right:0;border-bottom:1px solid var(--border);max-height:30vh;display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px}
+@media (max-width:1000px){
+  .start-karty,.start-dole{grid-template-columns:1fr}
+  .start-karta p,.start-hlava p{display:none}
+  .start-karta{padding:13px 15px}
+}
+/* menu jako panel pod ☰: telefon, tablet na výšku i úzké okno (nabídky by se v liště lámaly do tří řádků) */
+@media (max-width:1080px), (max-height:500px) and (pointer:coarse){
+  .hamburger{display:inline-block;font-size:1.25rem;line-height:1;min-width:44px;min-height:42px;background:var(--accent-soft);border-color:var(--accent)}
+  .jen-tel{display:inline-block}
+  .lista .kde-jsem{display:inline;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  .lista-menu .txt{margin-left:.35em}
+  .lista-menu{display:none;position:fixed;left:0;top:0;bottom:var(--podpis-vyska,0px);width:min(340px,88vw);z-index:71;flex-direction:column;align-items:stretch;gap:3px;overflow-y:auto;overscroll-behavior:contain;
+    background:var(--bg-panel);border-right:1px solid var(--border);box-shadow:var(--shadow);padding:0 10px 16px}
+  .menu-otevrene .lista-menu{display:flex}
+  .menu-otevrene #menuPozadi{display:block;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55)}
+  .menu-hlava{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:var(--bg-panel);padding:7px 0;font-weight:700;border-bottom:1px solid var(--border);margin-bottom:4px}
+  .lista-menu .menu{display:block}
+  .lista-menu > .tl,.menu > .tl{width:100%;text-align:left;min-height:48px;font-size:1rem;display:flex;align-items:center;border-radius:8px;flex:none}
+  .menu > .tl .sipka{margin-left:auto;font-size:1.05rem;transition:transform .15s}
+  .menu > .tl[aria-expanded="true"] .sipka{transform:rotate(180deg)}
+  .lista-menu .nabidka{position:static;min-width:0;max-height:none;border:0;border-left:3px solid var(--accent);border-radius:0;box-shadow:none;background:none;margin:2px 0 8px 14px;padding:0 0 0 6px}
+  .lista-menu .pol,.lista-menu .nabidka .tl{min-height:44px;font-size:.94rem;white-space:normal}
+  .lista-menu .pol .pozn{white-space:normal;text-align:right}
+}
+@media (min-width:761px) and (min-height:501px){.zk-lista .hamburger{display:none}}   /* nad testem zůstává celá lišta */
+@media (max-width:760px), (max-height:500px) and (pointer:coarse){
+  /* horní lišta jen s názvem, nastavením a nápovědou; režimy jsou v panelu pod ☰ */
+  .lista{flex-wrap:wrap;overflow-x:visible;padding:5px 10px}
+  .lista > .vpravo{display:none}
+  .lista .skup-hledat{order:2}
+  .lista .skup-hledat{display:none}
+  [data-okno="start"] .lista .skup-hledat,[data-okno="otazky"] .lista .skup-hledat{display:block;flex:1 0 100%}
+  .samostatne .lista{padding-right:10px}
+  .samostatne .zk-lista{padding-right:66px}   /* štítek stavu vpravo nahoře */
+  .vstup{font-size:16px}   /* menší písmo by v iOS po klepnutí přiblížilo stránku */
+  /* při běžícím testu lišta uvolní místo, ☰ je v liště testu (menu v ní zůstává, je připnuté k oknu) */
+  .bezi-test .lista{padding:0;border:0}
+  .bezi-test .lista > :not(.lista-menu){display:none}
+
+  .karta .kod{display:none}   /* ať se hvězdička vejde na první řádek */
+  .btn.mini{min-height:36px;padding:6px 11px}
+  .rozlozeni{grid-template-columns:minmax(0,1fr);position:relative}
+  aside{display:none}
+  aside.otevreny{display:block;position:absolute;inset:0;z-index:10;border-right:0;padding-bottom:0}
+  .filtr{padding:9px 8px;font-size:.92rem}
+  .bocni-prep{display:inline-block}
+  .bocni-hotovo{display:block;position:sticky;bottom:0;background:var(--bg-panel);padding:10px 0;margin-top:10px;border-top:1px solid var(--border)}
+  .bocni-hotovo .btn{width:100%}
+  #otOblast{flex:1 1 150px}
+  #otZobrazeni{flex:1 1 100%;order:1}
+  #otProchazeni{flex:1 1 150px;order:2}
+  .jdi{order:3}
+  .jdi input{width:68px}
+  #zkStart{width:100%;text-align:center}
+  .segment button{flex:1 1 auto;padding:9px 4px}
+
+  .zk-lista{padding:6px 10px;gap:8px;flex-wrap:nowrap}
+  .zk-lista .dl,.paticka .dl,.oblast-radek .dl{display:none}
+  .zk-tela{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .zk-nav{position:relative;border-right:0;border-bottom:1px solid var(--border);display:flex;gap:5px;padding:7px 10px;overflow-x:auto;scrollbar-width:none}
+  .zk-nav::-webkit-scrollbar{display:none}
   .zk-nav .ob,.zk-nav .cisla{display:contents}
   .zk-nav .ob-n{display:none}
-  .zk-nav .cislo{width:34px;height:30px}
+  .zk-nav .cislo{flex:none;width:36px;height:34px}
   .karta{padding:12px}
+  .paticka{margin:12px -12px -12px;padding:9px 12px}
   .panel{padding:14px;margin:10px auto}
-  .rozlozeni > main,.zk-hlavni{padding:10px 10px 40px}
+  .rozlozeni > main,.zk-hlavni{padding:10px 10px 0}
   .oblast-radek{grid-template-columns:1fr auto}
+  .hist-tab th:nth-child(4),.hist-tab td:nth-child(4){display:none}
+  .hist-tab th,.hist-tab td{padding:6px 4px}
   .oblast-radek .pruh{grid-column:1 / -1;order:3}
+}
+/* dotykové ovládání (telefon i tablet): plochy aspoň ~42 px, popisky aspoň 12 px */
+@media (pointer:coarse){
+  .tl,.btn,.btn.mini,.cip,.vstup,.segment button{min-height:42px}
+  .tl.ik{min-width:42px}
+  .btn.mini{padding:8px 13px;font-size:.86rem}
+  .cip{padding:8px 14px;border-radius:21px}
+  .vstup{font-size:16px}
+  .filtr{min-height:42px;justify-content:center}
+  .hvezda{min-width:42px;min-height:42px;font-size:1.5rem;margin-top:-8px;margin-bottom:-8px}
+  .zk-nav .cislo{width:42px;height:42px}
+  .prepinac{min-height:42px;font-size:.92rem}
+  .prepinac input{width:22px;height:22px;flex:none}
+  .panel details summary,details.dlazdice summary{padding:11px 0}
+  .modal a{padding:8px 0}
+  .btn:active,.tl:active,.cip:active,.sada:active,.odp:active:not(:disabled),.filtr:active,.volba:active,.segment button:active{filter:brightness(1.18)}
+  .volba small,.zk-nav .ob-n,.sada small,.tyden span,aside h3{font-size:.78rem}
+  .lupa-pozn{display:block}
+}
+/* telefon na šířku: výška je vzácná – jedna úzká lišta, čísla otázek testu vlevo */
+@media (max-height:500px) and (pointer:coarse){
+  .lista{flex-wrap:nowrap;padding:3px 10px}
+  [data-okno="start"] .lista .skup-hledat,[data-okno="otazky"] .lista .skup-hledat{flex:1 1 150px;order:0}
+  .zk-lista{padding:3px 10px}
+  .zk-tela{grid-template-columns:152px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .zk-nav{flex-wrap:wrap;align-content:flex-start;overflow:hidden auto;border-right:1px solid var(--border);border-bottom:0;padding:7px 8px}
+  .zk-nav .cislo{width:40px;height:40px}
+  .paticka,.listovani{padding-top:5px;padding-bottom:5px}
+  .start-karty{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .start-karta{padding:10px 12px}
+  .start-karta .dvojice{grid-template-columns:1fr}
+  .start-dole{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #otZobrazeni{flex:1 1 300px}
+  .medium img,.medium video{max-height:60vh}
+}
+@media print{
+  body{height:auto !important;overflow:visible;display:block;background:#fff}
+  .lista,aside,.ot-lista,.listovani,.dalsi-nacist{display:none !important}
+  .rozlozeni{display:block}
+  .okno,.rozlozeni > main{overflow:visible}
+  body.tiskne > *{display:none !important}
+  body.tiskne > #tisk{display:block !important;color:#000;font:10.5pt/1.35 Georgia,'Times New Roman',serif}
+  #tisk h1{font-size:15pt;margin:0 0 4px}
+  #tisk .t-udaje{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #000}
+  #tisk .t-ot{break-inside:avoid;margin:0 0 9px}
+  #tisk .t-ot p{margin:0 0 2px;font-weight:700}
+  #tisk .t-ot div{padding-left:16px;text-indent:-14px;margin-left:12px}
+  #tisk img{display:block;max-height:38mm;max-width:90mm;margin:3px 0 3px 12px}
+  #tisk .t-klic{break-before:page}
+  #tisk .t-klic ol{columns:3;padding-left:24px}
 }
 </style>
 </head>
 <body>
-<header class="lista" id="lista">
-  <div class="skup skup-projekt">
-    <h1>🚗 Autoškola</h1>
-    <span class="pocet" id="pocet"></span>
-  </div>
-  <div class="skup" role="group" aria-label="Režim"><span class="skup-nazev" aria-hidden="true">Režim</span><div class="skup-tl">
-    <button class="tl" data-rezim="vestnik" aria-pressed="true" title="Všechny otázky věstníku – procházení, hledání, kartičky (1)">📖<span class="txt"> Otázky</span></button>
-    <button class="tl" data-rezim="procvic" aria-pressed="false" title="Procvičování s okamžitou kontrolou (2)">🎯<span class="txt"> Procvičování</span></button>
-    <button class="tl" data-rezim="zkouska" aria-pressed="false" title="Zkouška nanečisto: 25 otázek, 30 minut (3)">📝<span class="txt"> Zkouška</span></button>
-    <button class="tl" data-rezim="prehled" aria-pressed="false" title="Pokrok, připravenost a historie testů (4)">📊<span class="txt"> Přehled</span></button>
-  </div></div>
-  <div class="skup" role="group" aria-label="Nástroje"><span class="skup-nazev" aria-hidden="true">Nástroje</span><div class="skup-tl">
-    <button class="tl" data-nabidka="nabNastaveni" title="Nastavení, záloha a smazání pokroku">⚙<span class="txt"> Nastavení</span> ▾</button>
-  </div></div>
-  <div class="skup skup-hledat">
-    <input type="search" id="hledat" class="vstup" placeholder="🔍 Hledat v otázkách…  (slova, kód RP…)" aria-label="Hledat v otázkách" title="Hledat (/)">
-  </div>
-  <span class="vpravo">
-    <button class="tl ik" data-prikaz="napoveda" title="Nápověda, pravidla zkoušky a zdroj otázek (F1)" aria-label="Nápověda">❓</button>
-  </span>
-</header>
-
-<div id="nabNastaveni" class="nabidka" hidden>
+<header class="lista zalomit" id="lista">
+  <button class="tl ik hamburger" data-prikaz="menu" aria-label="Menu" aria-expanded="false" aria-controls="hlavniMenu">☰</button>
+  <h1>🚗 Autoškola</h1>
+  <span class="pocet kde-jsem" id="kdeJsem"></span>
+  <span class="pocet" id="pocet"></span>
+  <!-- na počítači nabídky v liště, na telefonu panel otevřený tlačítkem ☰ (obsah nabídek plní NABIDKY ve skriptu) -->
+  <nav class="lista-menu" id="hlavniMenu" aria-label="Hlavní nabídka">
+    <div class="menu-hlava"><span>🚗 Autoškola</span><button class="tl ik" data-prikaz="menu" aria-label="Zavřít menu">✕</button></div>
+    <button class="tl" data-rezim="start" aria-pressed="false" title="Úvod: kde pokračovat, denní plán a termín zkoušky (1)">🏠 Start</button>
+    <div class="menu"><button class="tl hlavni" data-nabidka="nabOtazky" data-pro="otazky" aria-haspopup="true" aria-expanded="false">📖 Otázky<span class="sipka" aria-hidden="true"> ▾</span></button>
+      <div class="nabidka" id="nabOtazky" hidden></div></div>
+    <div class="menu"><button class="tl hlavni" data-nabidka="nabProcvic" data-pro="procvic" aria-haspopup="true" aria-expanded="false">🎯 Procvičování<span class="sipka" aria-hidden="true"> ▾</span></button>
+      <div class="nabidka" id="nabProcvic" hidden></div></div>
+    <div class="menu"><button class="tl hlavni" data-nabidka="nabTesty" data-pro="zkouska" aria-haspopup="true" aria-expanded="false">📝 Testy<span class="sipka" aria-hidden="true"> ▾</span></button>
+      <div class="nabidka" id="nabTesty" hidden></div></div>
+    <div class="menu"><button class="tl" data-nabidka="nabOblasti" aria-haspopup="true" aria-expanded="false">🚦 Oblasti<span class="sipka" aria-hidden="true"> ▾</span></button>
+      <div class="nabidka" id="nabOblasti" hidden></div></div>
+    <button class="tl" data-rezim="prehled" aria-pressed="false" title="Pokrok, připravenost a historie testů (5)">📊 Přehled</button>
+    <div class="menu"><button class="tl" data-nabidka="nabNastaveni" aria-haspopup="true" aria-expanded="false">⚙ <span class="txt">Nastavení</span><span class="sipka" aria-hidden="true"> ▾</span></button>
+      <div class="nabidka" id="nabNastaveni" hidden>
+  <div class="titulek">Výukové zvýraznění</div>
+  <button class="tl prep" data-nast="rozdily" aria-pressed="true">Zvýraznit rozdíly mezi odpověďmi</button>
+  <button class="tl prep" data-nast="zapory" aria-pressed="true">Zvýraznit zápory v otázce (nesmí, nemusí…)</button>
+  <button class="tl prep" data-nast="velke" aria-pressed="false">Větší písmo otázek</button>
+  <hr>
   <div class="titulek">Při procvičování</div>
   <button class="tl prep" data-nast="michat" aria-pressed="true">Míchat pořadí odpovědí</button>
   <button class="tl prep" data-nast="autoDalsi" aria-pressed="false">Po správné odpovědi hned další otázka</button>
-  <button class="tl prep" data-nast="autoVideo" aria-pressed="true">Spouštět videa automaticky</button>
+  <button class="tl prep" data-nast="autoVideo" aria-pressed="true">Spouštět videa automaticky (i v testu)</button>
   <hr>
   <div class="titulek">Pokrok</div>
   <button class="tl" data-prikaz="export">💾 Uložit zálohu pokroku…</button>
   <button class="tl" data-prikaz="import">📂 Načíst zálohu pokroku…</button>
   <button class="tl nebezpecne" data-prikaz="smazat">🗑 Smazat veškerý pokrok…</button>
-</div>
+</div></div>
+    <button class="tl jen-tel" data-prikaz="napoveda">❓ Nápověda</button>
+  </nav>
+  <div class="skup skup-hledat">
+    <input type="search" id="hledat" class="vstup" placeholder="🔍 Hledat v otázkách…  (slova nebo kód RP…)" aria-label="Hledat v otázkách" title="Hledat (/)">
+  </div>
+  <span class="vpravo">
+    <button class="tl ik" data-prikaz="napoveda" title="Nápověda a zdroj otázek (F1)" aria-label="Nápověda">❓</button>
+  </span>
+</header>
+<div id="menuPozadi" data-prikaz="menu"></div>
+
 <input type="file" id="souborImport" accept=".json,application/json" hidden>
 
-<!-- 📖 Otázky (věstník) -->
-<section id="v-vestnik" class="rozlozeni">
-  <aside id="bocni">
-    <button class="btn mini bocni-prep" id="bocniPrep" aria-expanded="false">☰ Filtry</button>
-    <div class="sbal">
-      <h3>Oblast</h3>
-      <div id="filtrOblasti"></div>
-      <h3>Můj stav</h3>
-      <div id="filtrDruh"></div>
-      <h3>Obsahuje</h3>
-      <div id="filtrMedium"></div>
-      <h3>Zobrazení</h3>
-      <label class="prepinac"><input type="checkbox" id="kartickyChk"> Kartičky – skrýt správnou odpověď</label>
-    </div>
+<!-- 🏠 Start -->
+<section id="v-start" class="okno" hidden>
+  <div style="padding:14px 16px 30px" id="startObsah"></div>
+</section>
+
+<!-- 📖 Otázky -->
+<section id="v-otazky" class="rozlozeni" hidden>
+  <aside id="bocni" aria-label="Filtry otázek">
+    <h3>Oblast</h3>
+    <div id="filtrOblasti"></div>
+    <h3>Můj stav</h3>
+    <div id="filtrDruh"></div>
+    <h3>Obsahuje</h3>
+    <div id="filtrMedium"></div>
+    <div class="bocni-hotovo"><button class="btn primary" id="bocniHotovo">Zobrazit otázky</button></div>
   </aside>
-  <main id="vestnikMain">
-    <div class="info-pruh" id="vestnikInfo"></div>
-    <div id="vestnikSeznam"></div>
+  <main id="otazkyMain">
+    <div class="ot-lista">
+      <button class="btn mini bocni-prep" id="bocniPrep" aria-expanded="false" aria-controls="bocni">☰ Filtry</button>
+      <select id="otOblast" class="vstup" aria-label="Oblast"></select>
+      <form class="jdi" id="jdiForm"><input type="number" id="jdiNa" class="vstup" min="1" max="1136" inputmode="numeric" placeholder="č." title="Přejít na otázku číslo 1–1136" aria-label="Přejít na otázku číslo" data-meze="ne"><button class="btn mini">Jít</button></form>
+      <div class="segment" role="group" aria-label="Zobrazení odpovědí" id="otZobrazeni"></div>
+      <div class="segment" role="group" aria-label="Způsob procházení" id="otProchazeni">
+        <button data-jedne="0" aria-pressed="true">☰ Seznam</button><button data-jedne="1" aria-pressed="false" title="Jedna otázka na obrazovku – šipky ← → nebo přejetí prstem">▭ Po jedné</button>
+      </div>
+    </div>
+    <div class="info-pruh" id="otazkyInfo"></div>
+    <button class="btn dalsi-nacist" id="nacistPredchozi" style="margin:0 auto 12px" hidden>⬆ Zobrazit předchozí</button>
+    <div id="otazkySeznam"></div>
     <button class="btn dalsi-nacist" id="nacistDalsi" hidden>Zobrazit další</button>
   </main>
 </section>
@@ -258,15 +552,18 @@ a{color:var(--accent)}
 <section id="v-procvic" class="okno" hidden>
   <div id="procvicUvod" class="panel">
     <h2>🎯 Procvičování</h2>
-    <p>Odpovídáš otázku po otázce a hned vidíš, jestli to bylo správně. Každá odpověď se počítá do tvého pokroku – chybné otázky se ti budou vracet častěji, zvládnuté jen občas.</p>
-    <h3>Oblasti</h3>
+    <p>Odpovídáš otázku po otázce a hned vidíš, jestli to bylo správně. Každá odpověď se počítá do pokroku – chybné otázky se vracejí častěji, zvládnuté jen občas.</p>
+    <div id="procvicRozdelane"></div>
+    <h3>Rychlý start</h3>
+    <div class="volby" id="procvicRychle"></div>
+    <h3>Vlastní výběr – oblasti</h3>
     <div class="cipy" id="procvicOblasti"></div>
     <h3>Jaké otázky</h3>
     <div class="volby" id="procvicRezim"></div>
     <h3>Kolik otázek</h3>
     <div class="cipy" id="procvicPocet"></div>
     <div class="radek-akci">
-      <button class="btn primary" id="procvicStart">▶ Začít procvičovat</button>
+      <button class="btn primary" id="procvicStart">▶ Začít vlastní výběr</button>
       <span class="poznamka" id="procvicDostupne"></span>
     </div>
   </div>
@@ -289,11 +586,12 @@ a{color:var(--accent)}
   <div id="zkouskaUvod" class="panel"></div>
   <div id="zkouskaBeh" hidden style="flex:1;min-height:0;display:flex;flex-direction:column">
     <div class="zk-lista">
+      <button class="tl ik hamburger" data-prikaz="menu" aria-label="Menu" aria-expanded="false" aria-controls="hlavniMenu">☰</button>
       <span class="cas" id="zkCas" title="Zbývající čas">30:00</span>
       <span class="pocet" id="zkStav"></span>
       <span class="vpravo">
-        <button class="btn mini" id="zkZrusit">Zrušit</button>
-        <button class="btn primary mini" id="zkVyhodnotit">✔ Ukončit a vyhodnotit</button>
+        <button class="btn mini" id="zkZrusit" title="Zrušit test" aria-label="Zrušit test">✕<span class="dl"> Zrušit</span></button>
+        <button class="btn primary mini" id="zkVyhodnotit">✔ Odevzdat<span class="dl"> a vyhodnotit</span></button>
       </span>
     </div>
     <div class="zk-tela">
@@ -308,27 +606,39 @@ a{color:var(--accent)}
   <div style="padding:16px 16px 40px" id="prehledObsah"></div>
 </section>
 
+<div id="tisk"></div>
+<div id="lupa" role="dialog" aria-modal="true" aria-label="Zvětšený obrázek">
+  <div class="lupa-lista"><span class="pocet">Klepnutím obrázek přiblížíš, prstem posouváš.</span><button class="btn" id="lupaZavrit">✕ Zavřít</button></div>
+  <div id="lupaPlocha"></div>
+</div>
+
 <div class="modal-bg" id="napovedaBg">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="napovedaNadpis">
     <button class="btn mini zavrit" data-zavrit>✕</button>
     <h2 id="napovedaNadpis">🚗 Autoškola – nápověda</h2>
-    <p>Příprava na teoretickou zkoušku z předpisů o provozu na pozemních komunikacích a zdravotnické přípravy (řidičský průkaz). Otázky jsou <b>úplné a oficiální</b> – převzaté z Elektronického věstníku Ministerstva dopravy ČR včetně obrázků a videí.</p>
+    <p>Příprava na teoretickou zkoušku z předpisů o provozu na pozemních komunikacích a zdravotnické přípravy (řidičský průkaz). Otázky jsou <b>úplné a oficiální</b> – všech <b>1136</b> otázek Elektronického věstníku Ministerstva dopravy ČR včetně obrázků a videí.</p>
     <h3>Režimy</h3>
     <ul>
-      <li><b>📖 Otázky</b> – všechny otázky věstníku se správnou odpovědí. Filtry podle oblasti a podle tvého stavu, hledání. Režim <i>Kartičky</i> správnou odpověď skryje – klepnutím na odpověď si ji vyzkoušíš.</li>
-      <li><b>🎯 Procvičování</b> – otázka po otázce s okamžitou kontrolou. <i>Chytré opakování</i> dává přednost otázkám, ve kterých chybuješ, a zvládnuté vrací jen po delší době (1 den, 3 dny, týden, 3 týdny).</li>
-      <li><b>📝 Zkouška nanečisto</b> – stejné složení jako u skutečné zkoušky. Na konci uvidíš body a rozbor chyb.</li>
-      <li><b>📊 Přehled</b> – kolik otázek umíš, odhad bodů a šance na úspěch, historie testů, nejčastější chyby.</li>
+      <li><b>🏠 Start</b> – kde pokračovat, kolik otázek dnes a kolik dní zbývá do zkoušky (zadej termín a stránka spočítá denní dávku).</li>
+      <li><b>📖 Otázky</b> – všechny otázky, v seznamu nebo po jedné. <i>S odpověďmi</i> ukáže všechny možnosti, <i>Čítanka</i> jen správnou odpověď (učení čtením), <i>Kartičky</i> odpověď skryjí, dokud neklepneš. Stránka si pamatuje, kde jsi skončil(a). Hvězdičkou ☆ si otázku uložíš na později.</li>
+      <li><b>🎯 Procvičování</b> – otázka po otázce s okamžitou kontrolou. <i>Chytré opakování</i> dává přednost otázkám, ve kterých chybuješ, a zvládnuté vrací jen po delší době. Rozdělané procvičování počká i po zavření stránky.</li>
+      <li><b>📝 Testy</b> – ostrá zkouška (25 otázek, 30 minut, hranice 43 z 50 bodů), krátký test, test z tvých slabin a <b>74 číslovaných testů</b>, které dohromady projdou všech 1136 otázek. Náhodný test jde i vytisknout s klíčem správných odpovědí.</li>
+      <li><b>🚦 Oblasti</b> – otázky jen z jedné oblasti, třeba dopravní značky nebo dopravní situace.</li>
+      <li><b>📊 Přehled</b> – kolik umíš, odhad bodů a šance na úspěch, historie testů, nejčastější chyby.</li>
     </ul>
     <h3>Pravidla zkoušky (skupina B)</h3>
     <div id="napovedaPravidla"></div>
+    <h3>Výukové zvýraznění</h3>
+    <p><mark class="dif">Žlutě</mark> jsou slova, ve kterých se odpovědi liší. <mark class="zapor">Červeně</mark> jsou zápory v zadání („nesmí“, „nemusí“), na kterých se snadno chybuje. Obojí jde vypnout v ⚙ Nastavení.</p>
     <h3>Stav otázky</h3>
-    <p><b>Nová</b> = ještě jsi na ni neodpovídal(a). <b>Chybná</b> = naposledy špatně. <b>Učím se</b> = jednou správně od poslední chyby. <b>Umím</b> = aspoň dvakrát po sobě správně.</p>
+    <p><b>Nová</b> = ještě jsi neodpovídal(a). <b>Chybná</b> = naposledy špatně. <b>Učím se</b> = jednou správně od poslední chyby. <b>Umím</b> = aspoň dvakrát po sobě správně.</p>
+    <h3>Na telefonu</h3>
+    <p>Všechny režimy a nastavení najdeš pod tlačítkem ☰ vlevo nahoře. Mezi otázkami „po jedné“ i v testu listuješ přejetím prstu do strany. Klepnutím na obrázek ho zvětšíš. Displej při testu a procvičování nezhasíná. Po prvním načtení fungují otázky i bez signálu, obrázky a videa ale signál potřebují – stahují se ze serveru Ministerstva dopravy. Když šetříš data, vypni v ⚙ Nastavení automatické spouštění videí.</p>
     <h3>Klávesy</h3>
-    <p><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> nebo <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> = odpověď · <kbd>Enter</kbd> / <kbd>→</kbd> = další · <kbd>←</kbd> = předchozí (zkouška) · <kbd>M</kbd> = označit otázku (zkouška) · <kbd>/</kbd> = hledat · <kbd>F1</kbd> = nápověda</p>
+    <p><kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> nebo <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> = odpověď · <kbd>Enter</kbd> / <kbd>→</kbd> = další · <kbd>←</kbd> = předchozí (test, otázky po jedné) · <kbd>M</kbd> = označit otázku v testu · <kbd>H</kbd> = uložit otázku ☆ · <kbd>/</kbd> = hledat · <kbd>1</kbd>–<kbd>5</kbd> mimo otázku = přepnout režim · <kbd>F1</kbd> = nápověda</p>
     <h3>Zdroj otázek</h3>
     <p id="napovedaZdroj"></p>
-    <p>Sada otázek je společná pro všechny skupiny řidičského oprávnění; v ostré zkoušce skupiny B se několik otázek určených jen pro jiné skupiny (motocykly, nákladní vozidla) neobjevuje. Obrázky a videa se načítají přímo ze serveru Ministerstva dopravy, proto je k nim potřeba připojení k internetu. Pokrok se ukládá jen v tomto prohlížeči.</p>
+    <p>Sada otázek je společná pro všechny skupiny řidičského oprávnění; v ostré zkoušce skupiny B se několik otázek určených jen pro jiné skupiny (motocykly, nákladní vozidla) neobjevuje. Obrázky a videa se načítají přímo ze serveru Ministerstva dopravy. Pokrok se ukládá jen v tomto prohlížeči.</p>
   </div>
 </div>
 
@@ -337,26 +647,75 @@ a{color:var(--accent)}
 const A = window.AUTOSKOLA;
 const DATA = window.AUTOSKOLA_DATA;
 const OTAZKY = DATA.otazky;
+OTAZKY.forEach((q, i) => { q.n = i + 1; });   // pořadové číslo ve věstníku pro lidi; ukládá se vždy id z eTestů
 const MAPA = Object.fromEntries(OTAZKY.map(q => [q.id, q]));
+const cislo = id => MAPA[id].n;
 // Obrázky a videa se načítají přímo ze serveru Ministerstva dopravy (nekopírují se – část je © Asociace autoškol ČR).
 const MEDIA = 'https://etesty.md.gov.cz/binary_content_storage/';
 const PISMENA = ['A', 'B', 'C', 'D'];
 const $ = id => document.getElementById(id);
 const dlg = () => (typeof Dialog !== 'undefined' ? Dialog : null) || { info: m => console.log(m), chyba: m => console.error(m), potvrd: async () => true };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KLIC = { stav: 'webapp_autoskola_stav', testy: 'webapp_autoskola_testy', nast: 'webapp_autoskola_nastaveni', zk: 'webapp_autoskola_zkouska' };
+const KLIC = { stav: 'webapp_autoskola_stav', testy: 'webapp_autoskola_testy', nast: 'webapp_autoskola_nastaveni', zk: 'webapp_autoskola_zkouska',
+  pr: 'webapp_autoskola_procvic', hvezdy: 'webapp_autoskola_hvezdy', denik: 'webapp_autoskola_denik' };
+const REZIMY = ['start', 'otazky', 'procvic', 'zkouska', 'prehled'];
 
 function nacti(k, vychozi) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? vychozi : v; } catch (e) { return vychozi; } }
 function uloz(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { dlg().chyba('Uložení selhalo (plné úložiště prohlížeče?)'); return false; } }
+function smazKlic(k) { try { localStorage.removeItem(k); } catch (e) { /* úložiště zakázané */ } }
+// Očista dat z úložiště a ze zálohy: poškozený nebo cizí soubor nesmí stránku shodit ani do ní vložit HTML.
+const cele = (x, od, po) => Math.min(po, Math.max(od, Math.round(+x) || 0));
+const jeObjekt = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function cistyStav(d) {
+  const v = {};
+  if (jeObjekt(d)) Object.entries(d).forEach(([c, x]) => { if (MAPA[c] && Array.isArray(x)) v[c] = [cele(x[0], 0, 5), cele(x[1], 0, 1e6), cele(x[2], 0, 1e6), +x[3] || 0, x[4] ? 1 : 0]; });
+  return v;
+}
+const cisla = p => Array.isArray(p) ? p.map(x => cele(x, 0, 1e6)) : [];
+const cisteTesty = d => (Array.isArray(d) ? d : []).filter(t => jeObjekt(t) && +t.ts > 0).map(t => ({
+  typ: A.TYPY_TESTU[t.typ] ? t.typ : 'ostra', sada: cele(t.sada, 0, 999), ts: +t.ts, body: cele(t.body, 0, 50), max: cele(t.max, 0, 50) || 50,
+  cas: cele(t.cas, 0, 1e7), ob: cisla(t.ob), chyby: cisla(t.chyby).filter(c => MAPA[c]) }));
+const cisteHvezdy = d => new Set(cisla(d).filter(c => MAPA[c]));
+function cistyDenik(d) {
+  const v = {};
+  if (jeObjekt(d)) Object.entries(d).forEach(([k, x]) => { if (/^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(x)) v[k] = [cele(x[0], 0, 1e6), cele(x[1], 0, 1e6)]; });
+  return v;
+}
 
-let stav = nacti(KLIC.stav, {});
-let testy = nacti(KLIC.testy, []);
-const nast = Object.assign({ michat: true, autoDalsi: false, autoVideo: true, karticky: false,
-  pObl: null, pRezim: 'chytre', pPocet: 20, rezim: 'vestnik' }, nacti(KLIC.nast, {}));
+let stav = cistyStav(nacti(KLIC.stav, {}));
+let testy = cisteTesty(nacti(KLIC.testy, []));
+let hvezdy = cisteHvezdy(nacti(KLIC.hvezdy, []));   // uložené otázky (☆)
+let denik = cistyDenik(nacti(KLIC.denik, {}));              // odpovědi po dnech – denní plán a série
+const nast = Object.assign({ michat: true, autoDalsi: false, autoVideo: true, rozdily: true, zapory: true, zobrazeni: 'vse',
+  pObl: null, pRezim: 'chytre', pPocet: 20, bezLimitu: false, rezim: 'start',
+  posledniC: OTAZKY[0].id, poJedne: false, datumZk: '', velke: false }, nacti(KLIC.nast, {}));
+if (nast.karticky) { nast.zobrazeni = 'karticky'; delete nast.karticky; }   // nastavení z první verze stránky
 const ulozNast = () => uloz(KLIC.nast, nast);
 const ulozStav = () => uloz(KLIC.stav, stav);
-
-function zaznamenej(id, ok) { A.zaznamenej(stav, id, ok, Date.now()); ulozStav(); }
+function zaznamenej(c, ok) { A.zaznamenej(stav, c, ok, Date.now()); ulozStav(); A.zapisDen(denik, Date.now(), ok); uloz(KLIC.denik, denik); }
+function htmlHvezdy(c) {
+  const je = hvezdy.has(c);
+  return `<button class="hvezda" data-hvezda="${c}" aria-pressed="${je}" aria-label="Uložit otázku č. ${cislo(c)}" title="Uložit otázku na později (najdeš ji ve filtru ⭐ Uložené a v Procvičování)">${je ? '★' : '☆'}</button>`;
+}
+function prepniHvezdu(c) {
+  if (hvezdy.has(c)) hvezdy.delete(c); else hvezdy.add(c);
+  uloz(KLIC.hvezdy, [...hvezdy]);
+  document.querySelectorAll(`[data-hvezda="${c}"]`).forEach(b => { b.setAttribute('aria-pressed', String(hvezdy.has(c))); b.textContent = hvezdy.has(c) ? '★' : '☆'; });
+  if (rezim === 'otazky') vykresliFiltry();
+}
+// <option>y oblastí (filtr Otázek)
+function moznostiOblasti(vybrana) {
+  return `<option value="-1">Všechny oblasti</option>` + A.OBLASTI.map((ob, i) => `<option value="${i}"${vybrana === i ? ' selected' : ''}>${ob.ikona} ${esc(ob.nazev)}</option>`).join('');
+}
+// přejetí prstem do strany (kraje displeje patří gestu Zpět; čistě vodorovné, aby nerušilo rolování; na videu ne – tam se posouvá čas)
+function prejeti(el, vlevo, vpravo) {
+  let x = 0, y = 0;
+  el.addEventListener('touchstart', e => { x = e.touches.length === 1 && !e.target.closest('.tab-obal') && !e.target.closest('video') ? e.touches[0].clientX : NaN; if (x < 24 || x > innerWidth - 24) x = NaN; y = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 45) (dx < 0 ? vlevo : vpravo)();
+  }, { passive: true });
+}
 
 const DRUHY = [
   { id: 'nova', nazev: 'Nové', barva: 'var(--border-strong)' },
@@ -364,186 +723,489 @@ const DRUHY = [
   { id: 'ucim', nazev: 'Učím se', barva: 'var(--accent)' },
   { id: 'umim', nazev: 'Umím', barva: 'var(--ok)' },
 ];
+const sklonuj = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 function pruhHtml(s, velky) {
   const c = s.celkem || 1;
   return `<div class="pruh${velky ? ' velky' : ''}" role="img" aria-label="Umím ${s.umim}, učím se ${s.ucim}, chybné ${s.chybna}, nové ${s.nova}">` +
     ['umim', 'ucim', 'chybna'].map(d => `<i class="c-${d}" style="width:${(s[d] / c * 100).toFixed(2)}%"></i>`).join('') + '</div>';
 }
-function stitekDruhu(id) {
-  const d = A.druh(stav[id]);
+function stitekDruhu(c) {
+  const d = A.druh(stav[c]);
   const cls = { nova: '', chybna: 'chyba', ucim: 'ucim', umim: 'ok' }[d];
   return `<span class="stit ${cls}">${DRUHY.find(x => x.id === d).nazev}</span>`;
 }
 
-// ---------- vykreslení otázky (sdílí všechny režimy) ----------
-// o: { poradi:[indexy odpovědí], vybrana:index|null, ukazSpravnou:bool, zakryt:bool, onVyber(index), auto:bool, body }
+// ---------- vykreslení otázky ----------
+function htmlTextu(q) {
+  if (!nast.zapory) return esc(q.t);
+  return A.zapory(q.t).map(u => u.z ? `<mark class="zapor">${esc(u.t)}</mark>` : esc(u.t)).join('');
+}
+function htmlOdpovedi(q) {
+  const texty = q.a.map(a => Array.isArray(a) ? a[0] : a);
+  if (nast.rozdily && texty.every(Boolean)) {
+    const useky = q._rozdily || (q._rozdily = A.rozdily(texty));
+    if (A.rozdilyUzitecne(useky)) return useky.map(us => us.map(u => u.dif ? `<mark class="dif">${esc(u.t)}</mark>` : esc(u.t)).join(''));
+  }
+  return texty.map(esc);
+}
+function htmlHlavy(q, o) {
+  const ob = A.OBLASTI[q.o];
+  return `<div class="hlava"><span class="stit" title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}</span>` +
+    `<span title="Pořadí ve věstníku">č. ${q.n}</span><span class="kod" title="Kód otázky ve věstníku">${esc(q.k)}</span>` +
+    (o.body ? `<span>${o.body} ${sklonuj(o.body, 'bod', 'body', 'bodů')}</span>` : '') +
+    (o.stitek !== false ? stitekDruhu(q.id) : '') + (o.hlavaNavic || '') + (o.hvezda === false ? '' : htmlHvezdy(q.id)) + `</div>`;
+}
+// auto: video se spustí samo (procvičování, test, otázky po jedné), jinak až klepnutím
 function htmlMedia(q, auto) {
   if (!q.m) return '';
-  if (q.v) {
-    if (auto) return `<div class="medium"><video src="${MEDIA + q.m}" autoplay muted playsinline controls preload="auto" data-zdroj="${esc(q.m)}"></video></div>`;
-    return `<div class="medium"><button class="video-tl" data-video="${esc(q.m)}">▶ Přehrát video</button></div>`;
-  }
-  return `<div class="medium"><img src="${MEDIA + q.m}" alt="Obrázek k otázce ${esc(q.k)}" loading="lazy" data-zdroj="${esc(q.m)}"></div>`;
+  if (q.v) return '<div class="medium">' + (auto ? `<video src="${MEDIA + q.m}" autoplay muted playsinline controls preload="auto" data-zdroj="${esc(q.m)}"></video>`
+    : `<button class="video-tl" data-video="${esc(q.m)}">▶ Přehrát video</button>`) + '</div>';
+  return `<div class="medium"><img src="${MEDIA + q.m}" alt="Obrázek k otázce č. ${q.n}" loading="lazy" data-zdroj="${esc(q.m)}"><div class="lupa-pozn">🔍 Klepnutím zvětšíš</div></div>`;
 }
-function htmlOdpoved(q, i, pos, o) {
-  const a = q.a[i];
-  const txt = Array.isArray(a) ? a[0] : a;
-  const img = Array.isArray(a) ? `<img src="${MEDIA + a[1]}" alt="Odpověď ${PISMENA[pos]}" loading="lazy" data-zdroj="${esc(a[1])}">` : '';
-  let cls = 'odp';
-  if (o.ukazSpravnou && i === q.s) cls += ' spravna';
-  else if (o.ukazSpravnou && o.vybrana === i) cls += ' spatna';
-  else if (!o.ukazSpravnou && o.vybrana === i) cls += ' vybrana';
-  return `<button class="${cls}" data-odp="${i}"${o.zamknout ? ' disabled' : ''}><span class="pis">${PISMENA[pos]}</span><span class="txt-odp">${img}${esc(txt)}</span></button>`;
-}
+const obrOdpovedi = (q, i, popis) => Array.isArray(q.a[i]) ? `<img src="${MEDIA + q.a[i][1]}" alt="${popis}" data-zdroj="${esc(q.a[i][1])}">` : '';
+// o: { poradi, vybrana, ukazSpravnou, zamknout, stitek, hlavaNavic, body, auto }
 function htmlOtazky(q, o) {
-  const ob = A.OBLASTI[q.o];
   const poradi = o.poradi || q.a.map((_, i) => i);
-  return `<div class="hlava"><span class="stit" title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}</span>` +
-    `<span title="Kód otázky ve věstníku">${esc(q.k)}</span>` +
-    (o.body ? `<span>${o.body} ${o.body === 1 ? 'bod' : o.body < 5 ? 'body' : 'bodů'}</span>` : '') +
-    (o.stitek !== false ? stitekDruhu(q.id) : '') + (o.hlavaNavic || '') + `</div>` +
-    `<p class="otazka-text">${esc(q.t)}</p>` + htmlMedia(q, o.auto) +
-    `<div class="odpovedi">${poradi.map((i, pos) => htmlOdpoved(q, i, pos, o)).join('')}</div>`;
+  const texty = htmlOdpovedi(q);
+  const odp = poradi.map((i, pos) => {
+    let cls = 'odp';
+    if (o.ukazSpravnou && i === q.s) cls += ' spravna';
+    else if (o.ukazSpravnou && o.vybrana === i) cls += ' spatna';
+    else if (!o.ukazSpravnou && o.vybrana === i) cls += ' vybrana';
+    return `<button class="${cls}" data-odp="${i}"${o.zamknout ? ' disabled' : ''}><span class="pis">${PISMENA[pos]}</span><span class="txt-odp">${obrOdpovedi(q, i, 'Odpověď ' + PISMENA[pos])}${texty[i]}</span></button>`;
+  }).join('');
+  return htmlHlavy(q, o) + `<p class="otazka-text">${htmlTextu(q)}</p>` + htmlMedia(q, o.auto) + `<div class="odpovedi">${odp}</div>`;
+}
+function htmlCitanky(q, auto) {
+  const a = q.a[q.s];
+  return htmlHlavy(q, {}) + `<p class="otazka-text">${htmlTextu(q)}</p>` + htmlMedia(q, auto) + `<div class="veta odp-veta">${obrOdpovedi(q, q.s, 'Správná odpověď')}${esc(Array.isArray(a) ? a[0] : a)}</div>`;
+}
+// Překreslení karty po odpovědi: obrázek i video téže otázky se přesune do nové karty – video nezačíná znovu,
+// obrázek neproblikne a nic se ze serveru MD nestahuje podruhé.
+function sMediem(obal, kresli) {
+  const v = obal().querySelector('.medium [data-zdroj]'), video = v && v.tagName === 'VIDEO', hralo = video && !v.paused && !v.ended;
+  kresli();
+  const nove = v && obal().querySelector('.medium [data-zdroj],.medium [data-video]');
+  if (!nove || (nove.dataset.zdroj || nove.dataset.video) !== v.dataset.zdroj) return;
+  if (nove.tagName === 'VIDEO') { nove.removeAttribute('src'); nove.load(); }
+  nove.replaceWith(v);
+  if (hralo) v.play().catch(() => {});
+}
+function zastavVidea(krome) { document.querySelectorAll('video').forEach(v => { if (!krome || !krome.contains(v)) v.pause(); }); }
+function vyrobMedium(zdroj, video) {
+  const el = document.createElement(video ? 'video' : 'img');
+  el.dataset.zdroj = zdroj;
+  if (video) { el.controls = true; el.autoplay = true; el.muted = true; el.playsInline = true; }
+  return el;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-video]');
-  if (!b) return;
-  const v = document.createElement('video');
-  v.src = MEDIA + b.dataset.video; v.controls = true; v.autoplay = true; v.muted = true; v.playsInline = true;
-  v.dataset.zdroj = b.dataset.video;
-  b.replaceWith(v);
+  const b = e.target.closest('[data-video]'), znovu = e.target.closest('[data-znovu]');
+  if (b) { const v = vyrobMedium(b.dataset.video, true); v.src = MEDIA + b.dataset.video; b.replaceWith(v); }
+  if (znovu) { const el = vyrobMedium(znovu.dataset.znovu, znovu.dataset.typ === 'VIDEO'); el.src = MEDIA + znovu.dataset.znovu + '?' + Date.now(); znovu.closest('.medium-chyba').replaceWith(el); }
 });
-// médium se nenačetlo (server MD nedostupný, offline) → místo prázdného rámečku vysvětlení s odkazem
+// médium se nenačetlo (server MD nedostupný, bez signálu) → místo prázdného rámečku vysvětlení s odkazem
 document.addEventListener('error', e => {
   const el = e.target;
-  if (!el || !el.dataset || !el.dataset.zdroj || !/^(IMG|VIDEO)$/.test(el.tagName)) return;
-  if (el.closest('.odp')) { const s = document.createElement('span'); s.className = 'medium-chyba'; s.textContent = '🖼 obrázek se nenačetl'; el.replaceWith(s); return; }
-  const div = document.createElement('div');
-  div.className = 'medium-chyba';
-  div.innerHTML = `${el.tagName === 'VIDEO' ? '🎬 Video' : '🖼 Obrázek'} se nepodařilo načíst ze serveru Ministerstva dopravy. ` +
-    `<a href="${MEDIA + el.dataset.zdroj}" target="_blank" rel="noopener">Otevřít přímo</a> · <button class="btn mini" data-znovu="${esc(el.dataset.zdroj)}" data-typ="${el.tagName}">Zkusit znovu</button>`;
-  el.replaceWith(div);
+  if (!el || !el.dataset || !el.dataset.zdroj || !/^(IMG|VIDEO)$/.test(el.tagName) || !el.getAttribute('src')) return;
+  const ch = document.createElement('span');
+  ch.className = 'medium-chyba';
+  if (el.closest('.odp,.odp-veta')) ch.textContent = '🖼 obrázek se nenačetl';
+  else ch.innerHTML = `<span>${el.tagName === 'VIDEO' ? '🎬 Video' : '🖼 Obrázek'} se nepodařilo načíst ze serveru Ministerstva dopravy${navigator.onLine === false ? ' – jsi bez signálu' : ''}.</span>` +
+    `<a href="${MEDIA + el.dataset.zdroj}" target="_blank" rel="noopener">Otevřít přímo</a> <button class="btn mini" data-znovu="${esc(el.dataset.zdroj)}" data-typ="${el.tagName}">Zkusit znovu</button>`;
+  el.replaceWith(ch);
 }, true);
+
+// ---------- telefon ----------
+const PANEL = matchMedia('(max-width:1080px), (max-height:500px) and (pointer:coarse)');   // menu pod ☰
+const TELEFON = matchMedia('(max-width:760px), (max-height:500px) and (pointer:coarse)');
+// Displej při testu a procvičování nezhasíná (30 minut čtení bez dotyku). Zámek se ztrácí při skrytí stránky, proto i visibilitychange.
+let zamekDispleje = null, zadaZamek = false;
+async function hlidejDisplej() {
+  const chci = document.visibilityState === 'visible' && ((rezim === 'zkouska' && !!zk && zk.bezi && !$('zkouskaBeh').hidden) || (rezim === 'procvic' && !!pr));
+  if (!('wakeLock' in navigator) || zadaZamek) return;
+  if (chci && !zamekDispleje) {
+    zadaZamek = true;
+    try { const z = zamekDispleje = await navigator.wakeLock.request('screen'); z.addEventListener('release', () => { if (zamekDispleje === z) zamekDispleje = null; }); }
+    catch (e) { /* úsporný režim nebo zákaz – test běží dál, jen bez zámku */ }
+    zadaZamek = false;
+    if (zamekDispleje) hlidejDisplej();   // mezitím mohl uživatel odejít
+  } else if (!chci && zamekDispleje) { const z = zamekDispleje; zamekDispleje = null; z.release(); }
+}
+document.addEventListener('visibilitychange', () => { hlidejDisplej(); if (document.visibilityState === 'visible') tikZk(); });
+// --- lupa: obrázek přes celý displej, klepnutí přepíná šířku displeje a 2,5násobek ---
+function otevriLupu(zdroj) {
+  const k = zdroj.cloneNode(true);
+  k.removeAttribute('loading'); k.removeAttribute('class'); k.removeAttribute('style');
+  // celý obrázek na displej; malé předlohy nejvýš 3×, ať nejsou rozmazané
+  const pomer = zdroj.naturalWidth / zdroj.naturalHeight || 1;
+  $('lupaPlocha').replaceChildren(k); $('lupaPlocha').classList.remove('vic');
+  $('lupa').classList.add('zobraz');
+  const p = $('lupaPlocha');
+  k.dataset.sirka = Math.min(p.clientWidth, p.clientHeight * pomer, zdroj.naturalWidth * 3 || Infinity);
+  k.style.width = k.dataset.sirka + 'px';
+  $('lupaZavrit').focus();
+}
+function zavriLupu() { $('lupa').classList.remove('zobraz'); $('lupaPlocha').replaceChildren(); }
+$('lupaZavrit').onclick = zavriLupu;
+$('lupaPlocha').onclick = e => {
+  const p = $('lupaPlocha'), k = p.firstElementChild;
+  if (!k) return;
+  const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return zavriLupu();   // klepnutí vedle obrázku
+  const vic = p.classList.toggle('vic');
+  k.style.width = k.dataset.sirka * (vic ? 2.5 : 1) + 'px';
+  if (vic) { const b = p.getBoundingClientRect(); p.scrollLeft = x * k.offsetWidth - (e.clientX - b.left); p.scrollTop = y * k.offsetHeight - (e.clientY - b.top); }
+};
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-znovu]');
-  if (!b) return;
-  const el = document.createElement(b.dataset.typ === 'VIDEO' ? 'video' : 'img');
-  el.dataset.zdroj = b.dataset.znovu;
-  if (el.tagName === 'VIDEO') { el.controls = true; el.autoplay = true; el.muted = true; el.playsInline = true; }
-  el.src = MEDIA + b.dataset.znovu + '?' + Date.now();
-  b.closest('.medium-chyba').replaceWith(el);
+  if (e.target.closest('a,button,#lupa')) return;
+  const o = e.target.closest('.medium img');
+  if (o) otevriLupu(o);
+});
+// --- tlačítko Zpět: zavře otevřené okno, jinak vrátí předchozí režim. V rozcestníku patří historie jemu. ---
+const SAMOSTATNE = window.self === window.top;
+function zavriVrstvu() {
+  if ($('lupa').classList.contains('zobraz')) zavriLupu();
+  else if (document.body.classList.contains('menu-otevrene')) zavriMenu();
+  else if (document.querySelector('.modal-bg.zobraz')) zavriModal();
+  else if ($('bocni').classList.contains('otevreny')) $('bocniHotovo').click();
+  else return false;
+  return true;
+}
+if (SAMOSTATNE) addEventListener('popstate', e => {
+  if (zavriVrstvu()) { history.pushState({ rezim }, ''); return; }
+  const r = e.state && e.state.rezim;
+  if (REZIMY.includes(r) && r !== rezim) prepniRezim(r, false, true);
 });
 
 // ---------- režimy ----------
-let rezim = 'vestnik';
-function prepniRezim(r) {
-  if (zk && zk.bezi && r !== 'zkouska') { /* běžící zkouška pokračuje na pozadí – čas běží */ }
+let rezim = 'start';
+// odZacatku: otázky se neotevřou na místě, kde uživatel naposled skončil
+function prepniRezim(r, odZacatku, zHistorie) {
+  if (SAMOSTATNE && !zHistorie && r !== rezim) history.pushState({ rezim: r }, '');
   rezim = r; nast.rezim = r; ulozNast();
+  document.body.dataset.okno = r;
   document.querySelectorAll('[data-rezim]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rezim === r)));
-  ['vestnik', 'procvic', 'zkouska', 'prehled'].forEach(x => { $('v-' + x).hidden = x !== r; });
-  document.querySelectorAll('video').forEach(v => { if (!v.closest('#v-' + r)) v.pause(); });
-  if (r === 'vestnik') vykresliVestnik();
+  document.querySelectorAll('[data-pro]').forEach(b => b.classList.toggle('aktivni', b.dataset.pro === r));
+  $('kdeJsem').textContent = { start: '', otazky: '· Otázky', procvic: '· Procvičování', zkouska: '· Testy', prehled: '· Přehled' }[r];
+  REZIMY.forEach(x => { $('v-' + x).hidden = x !== r; });
+  zastavVidea($('v-' + r));
+  $('bocni').classList.remove('otevreny'); $('bocniPrep').setAttribute('aria-expanded', 'false');
+  if (r === 'start') vykresliStart();
+  if (r === 'otazky') vykresliOtazky(odZacatku ? 0 : nast.posledniC);
   if (r === 'procvic' && !pr) vykresliProcvicUvod();
-  // úvod ukázat, pokud zrovna neběží test ani není otevřený výsledek (rozpracovaný test po obnovení stránky nabídne pokračování)
   if (r === 'zkouska' && !zkVysledek && $('zkouskaBeh').hidden) vykresliZkouskaUvod();
   if (r === 'prehled') vykresliPrehled();
+  oznacBeziciTest();
 }
-document.querySelectorAll('[data-rezim]').forEach(b => b.addEventListener('click', () => prepniRezim(b.dataset.rezim)));
+// na telefonu se při testu schová horní lišta, ať je víc místa na otázku
+function oznacBeziciTest() { document.body.classList.toggle('bezi-test', rezim === 'zkouska' && !$('zkouskaBeh').hidden); hlidejDisplej(); }
+document.querySelectorAll('[data-rezim]').forEach(b => b.addEventListener('click', () => { zavriMenu(); prepniRezim(b.dataset.rezim); }));
 
-// ---------- 📖 věstník ----------
-const ves = { obl: null, druh: null, medium: null, dotaz: '', zobrazeno: 0, vysledek: [], zkousene: {} };
+// ---------- 🏠 start ----------
+function rozdelaneProcvic() {
+  const p = pr || nacti(KLIC.pr, null);
+  return p && Array.isArray(p.ids) && p.ids.length && p.ids.every(c => MAPA[c]) && p.i < p.ids.length && Array.isArray(p.poradi) && p.poradi.length === MAPA[p.ids[p.i]].a.length ? p : null;
+}
+function pocetChyb() { return A.vyberProcvic(OTAZKY, stav, { rezim: 'chybne', pocet: 0 }).length; }
+const nazevDne = ts => ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][new Date(ts).getDay()];
+function vykresliStart() {
+  const ted = Date.now();
+  const so = A.souhrn(OTAZKY, stav), s = so.celkem, p = A.pripravenost(OTAZKY, stav);
+  const pl = A.plan(OTAZKY, stav, nast.datumZk, ted);
+  const dnes = (denik[A.den(ted)] || [0, 0])[0], serie = A.serieDni(denik, ted);
+  const rp = rozdelaneProcvic(), rt = zk && zk.bezi, chyb = pocetChyb();
+  const hotSad = new Set(testy.filter(t => t.sada).map(t => t.sada)).size;
+  const posl = testy[testy.length - 1];
+  const dal = nast.posledniC !== OTAZKY[0].id;
+  const tyden = [6, 5, 4, 3, 2, 1, 0].map(o => { const d = new Date(ted); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - o); const x = (denik[A.den(d.getTime())] || [0])[0];
+    return `<span class="${x ? 'ucil' : ''}${o ? '' : ' dnes'}" title="${d.getDate()}. ${d.getMonth() + 1}. – ${x} ${sklonuj(x, 'odpověď', 'odpovědi', 'odpovědí')}">${nazevDne(d.getTime())}<b>${x || '–'}</b></span>`; }).join('');
+  const termin = pl.dni === null ? 'Zadej termín a stránka spočítá, kolik otázek denně stačí.'
+    : pl.dni > 0 ? `Do zkoušky zbývá <b>${pl.dni} ${sklonuj(pl.dni, 'den', 'dny', 'dní')}</b>. ` + (pl.zbyva ? `Aby sis všechny otázky dvakrát po sobě správně zodpověděl(a), stačí <b>${pl.denne} denně</b>.` : 'Umíš všechny otázky – stačí opakovat.')
+    : pl.dni === 0 ? '<b>Zkouška je dnes – hodně štěstí!</b>' : 'Termín už proběhl. Zadej nový, nebo ho smaž.';
+  $('startObsah').innerHTML = `<div class="start">
+    <div class="start-hlava"><h2>Připrav se na zkoušku</h2><p>Všech ${OTAZKY.length} oficiálních otázek Ministerstva dopravy se správnými odpověďmi. Vyber si, jak chceš začít:</p></div>
+    <div class="start-karty">
+      <section class="start-karta" style="--kb:#2e7dd1"><h3><span class="ik-velka" aria-hidden="true">📖</span>Procházet otázky</h3>
+        <p>Čti si otázky se správnou odpovědí, v seznamu nebo po jedné. Nejlepší první krok.</p>
+        <div class="stavek">${OTAZKY.length} otázek · ${A.OBLASTI.length} oblastí${hvezdy.size ? ` · ⭐ uložené ${hvezdy.size}` : ''}</div>
+        <div class="akce-start"><button class="btn primary" data-start="otazky">${dal ? `▶ Pokračovat od č. ${cislo(nast.posledniC)}` : '📖 Otevřít otázky'}</button>
+        <div class="dvojice"><button class="btn" data-start="karticky">🃏 Kartičky</button><button class="btn" data-start="ot-citanka">📑 Čítanka</button></div></div></section>
+      <section class="start-karta" style="--kb:#c98a00"><h3><span class="ik-velka" aria-hidden="true">🎯</span>Procvičovat</h3>
+        <p>Odpovídáš a hned vidíš, jestli správně. Chyby se vracejí, dokud je neumíš.</p>
+        <div class="stavek">${rp ? `Rozdělané: ${esc(rp.nazev)} (${rp.i + 1} / ${rp.ids.length})` : chyb ? `K opravě: ${chyb} ${sklonuj(chyb, 'chyba', 'chyby', 'chyb')}` : 'Bez časového limitu'}</div>
+        <div class="akce-start">${rp ? '<button class="btn primary" data-start="pr-dal">▶ Pokračovat v procvičování</button>' : '<button class="btn primary" data-start="pr-rychle">▶ Rychlých 10 otázek</button>'}
+        <div class="dvojice"><button class="btn" data-start="pr-chyby"${chyb ? '' : ' disabled'}>❌ Moje chyby${chyb ? ` (${chyb})` : ''}</button><button class="btn" data-start="procvic">⚙ Vlastní výběr</button></div></div></section>
+      <section class="start-karta" style="--kb:#2e9d5b"><h3><span class="ik-velka" aria-hidden="true">📝</span>Testy nanečisto</h3>
+        <p>25 otázek a 30 minut jako u skutečné zkoušky, na konci body a rozbor chyb.</p>
+        <div class="stavek">${rt ? 'Máš rozpracovaný test' : posl ? `Naposledy ${posl.body} / ${posl.max || 50} bodů · číslované testy ${hotSad} / ${SADY.length}` : `Ostrá zkouška i ${SADY.length} číslovaných testů`}</div>
+        <div class="akce-start">${rt ? '<button class="btn primary" data-start="zk-dal">▶ Pokračovat v testu</button>' : '<button class="btn primary" data-start="zk-ostra">▶ Spustit ostrou zkoušku</button>'}
+        <div class="dvojice"><button class="btn" data-start="zk-kratky">⚡ Krátký test</button><button class="btn" data-start="zkouska">🔢 Všechny testy</button></div></div></section>
+    </div>
+    <div class="start-dole">
+      <div class="dlazdice"><h3>📊 Jak na tom jsem</h3>${pruhHtml(s, true)}
+        <div class="pod">Umíš <b>${s.umim}</b> z ${OTAZKY.length}, rozučených ${s.ucim}, chybných ${s.chybna}.</div>
+        <div class="pod">Odhad ve zkoušce: <b>${p.body.toFixed(0)}</b> z ${A.ZKOUSKA.max} bodů, šance na úspěch <b>${Math.round(p.sance * 100)}&nbsp;%</b></div>
+        <div class="radek-akci" style="margin-top:10px"><button class="btn mini" data-start="prehled">Podrobný přehled</button></div></div>
+      <div class="dlazdice"><h3>📅 Dnes ${dnes} / ${pl.denne}${serie > 1 ? ` · 🔥 ${serie} ${sklonuj(serie, 'den', 'dny', 'dní')} po sobě` : ''}</h3>
+        <div class="pruh velky" role="img" aria-label="Dnes ${dnes} z ${pl.denne} odpovědí"><i class="c-umim" style="width:${Math.min(100, dnes / pl.denne * 100).toFixed(1)}%"></i></div>
+        <div class="tyden" aria-label="Odpovědi za posledních 7 dní">${tyden}</div></div>
+      <div class="dlazdice"><h3>🗓 Termín zkoušky</h3>
+        <div class="datum-radek"><input type="date" class="vstup" id="datumZk" value="${esc(nast.datumZk)}" aria-label="Termín zkoušky">${nast.datumZk ? '<button class="btn mini" data-start="termin-smaz">Smazat</button>' : ''}</div>
+        <div class="pod">${termin}</div></div>
+      <div class="dlazdice plna"><h3>🚦 Jen jedna oblast</h3><div class="cipy">${A.OBLASTI.map((ob, i) => `<button class="cip" data-start="obl-${i}" title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}<span class="n">${so.poOblastech[i].celkem}</span></button>`).join('')}</div></div>
+    </div></div>`;
+  $('datumZk').onchange = e => { nast.datumZk = e.target.value; ulozNast(); vykresliStart(); };
+}
+$('startObsah').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.start) proved(b.dataset.start);
+});
+
+// Všechno, co jde spustit ze Startu i z nabídek lišty.
+function proved(a) {
+  const zobraz = z => { nast.zobrazeni = z; ot.zkousene = {}; ulozNast(); prepniRezim('otazky'); };
+  const filtr = f => { zrusFiltry(); Object.assign(ot, f); prepniRezim('otazky', true); };
+  const AKCE = {
+    otazky: () => { zrusFiltry(); prepniRezim('otazky'); },
+    karticky: () => { zrusFiltry(); nast.poJedne = true; zobraz('karticky'); },
+    'ot-vse': () => zobraz('vse'), 'ot-citanka': () => zobraz('citanka'), 'ot-karticky': () => zobraz('karticky'),
+    'ot-seznam': () => { nast.poJedne = false; ulozNast(); prepniRezim('otazky'); },
+    'ot-jedna': () => { nast.poJedne = true; ulozNast(); prepniRezim('otazky'); },
+    'ot-hvezdy': () => filtr({ druh: 'hvezda' }), 'ot-chybne': () => filtr({ druh: 'chybna' }), 'ot-nove': () => filtr({ druh: 'nova' }), 'ot-obr': () => filtr({ medium: 'obr' }), 'ot-vid': () => filtr({ medium: 'vid' }),
+    oblasti: () => filtr({}),
+    'pr-dal': pokracujProcvic,
+    'pr-rychle': () => rychleProcvic('rychle'), 'pr-chyby': () => rychleProcvic('chyby'), 'pr-hvezdy': () => rychleProcvic('hvezdy'), 'pr-nove': () => rychleProcvic('nove'),
+    procvic: () => { pr = null; prepniRezim('procvic'); },   // rozdělané zůstává uložené, úvod nabídne pokračování
+    'zk-dal': () => { prepniRezim('zkouska'); spustZkousku(); },
+    'zk-ostra': () => novyTest('ostra'), 'zk-kratky': () => novyTest('kratky'), 'zk-slabiny': () => novyTest('slabiny'),
+    'zk-dalsi': () => spustSadu(dalsiSada()),
+    zkouska: () => { if (zkVysledek) { zk = null; zkVysledek = null; ulozZk(); } prepniRezim('zkouska'); vykresliZkouskaUvod(); $('v-zkouska').scrollTop = 0; },
+    'zk-sady': () => { proved('zkouska'); $('sady').scrollIntoView({ block: 'start' }); },
+    'zk-tisk': () => tiskniTest(),
+    'termin-smaz': () => { nast.datumZk = ''; ulozNast(); vykresliStart(); },
+    prehled: () => prepniRezim('prehled'),
+  };
+  if (a.startsWith('obl-')) filtr({ obl: +a.slice(4) }); else if (AKCE[a]) AKCE[a]();
+}
+// Obsah nabídek se skládá při otevření – ukazuje aktuální počty a co je rozdělané.
+const pol = (akce, text, pozn, o) => `<button class="pol${o && o.hl ? ' hl' : ''}${o && o.zvolena ? ' zvolena' : ''}" data-akce="${akce}"${o && o.ne ? ' disabled' : ''}>${text}${pozn === undefined || pozn === '' ? '' : `<span class="pozn">${pozn}</span>`}</button>`;
+const titulek = t => `<div class="titulek">${t}</div>`;
+const NABIDKY = {
+  nabOtazky: () => {
+    const s = A.souhrn(OTAZKY, stav).celkem, zde = rezim === 'otazky', z = i => ({ zvolena: zde && nast.zobrazeni === i });
+    return (nast.posledniC !== OTAZKY[0].id ? pol('otazky', `▶ Pokračovat od č. ${cislo(nast.posledniC)}`, '', { hl: true }) : pol('otazky', '▶ Procházet otázky', `všech ${OTAZKY.length}`, { hl: true })) +
+      titulek('Odpovědi') +
+      pol('ot-vse', '📋 S odpověďmi', 'správná zeleně', z('vse')) + pol('ot-citanka', '📑 Čítanka', 'jen správná', z('citanka')) + pol('ot-karticky', '🃏 Kartičky', 'odpověď skrytá', z('karticky')) + titulek('Zobrazení') +
+      pol('ot-seznam', '☰ Seznam', '', { zvolena: zde && !nast.poJedne }) + pol('ot-jedna', '▭ Po jedné otázce', '', { zvolena: zde && nast.poJedne }) + titulek('Jen některé') +
+      pol('ot-hvezdy', '⭐ Uložené', hvezdy.size, { ne: !hvezdy.size }) + pol('ot-chybne', '❌ Chybné', s.chybna, { ne: !s.chybna }) + pol('ot-nove', '🆕 Ještě nezkoušené', s.nova, { ne: !s.nova }) + pol('ot-obr', '🖼 S obrázkem', OTAZKY.filter(q => q.m && !q.v).length) + pol('ot-vid', '🎬 S videem', OTAZKY.filter(q => q.v).length);
+  },
+  nabProcvic: () => {
+    const rp = rozdelaneProcvic();
+    return (rp ? pol('pr-dal', `▶ Pokračovat: ${esc(rp.nazev)}`, `${rp.i + 1} / ${rp.ids.length}`, { hl: true }) + '<hr>' : '') +
+      RYCHLE.map(r => { const k = r.pocet(); return pol('pr-' + r.id, r.nazev, r.id === 'rychle' ? 'chytrý výběr' : k, { ne: !k, hl: r.id === 'rychle' && !rp }); }).join('') + '<hr>' + pol('procvic', '⚙ Vlastní výběr…', 'oblast, druh, počet');
+  },
+  nabTesty: () => {
+    const d = dalsiSada(), cas = m => nast.bezLimitu ? 'bez limitu' : m + ' min';
+    return (zk && zk.bezi ? pol('zk-dal', `▶ Pokračovat: ${esc(nazevTestu(zk))}`, `${zk.ids.filter(c => zk.odp[c] != null).length} / ${zk.ids.length}`, { hl: true }) + '<hr>' : '') +
+      pol('zk-ostra', '▶ Ostrá zkouška', `25 otázek · ${cas(30)}`, { hl: !(zk && zk.bezi) }) + pol('zk-kratky', '⚡ Krátký test', `10 otázek · ${cas(12)}`) + pol('zk-slabiny', '🎯 Test z mých slabin', `25 otázek · ${cas(30)}`) + titulek('Číslované testy') +
+      (d ? pol('zk-dalsi', `▶ Další: Test č. ${d}`, '') : '') + pol('zk-sady', '🔢 Všechny číslované testy', `1–${SADY.length}`) + '<hr>' +
+      pol('zkouska', '⚙ Pravidla a časový limit', '') + pol('zk-tisk', '🖨 Vytisknout náhodný test', 's klíčem') + pol('prehled', '📊 Historie testů', testy.length || '');
+  },
+  nabOblasti: () => {
+    const s = A.souhrn(OTAZKY, stav), zde = i => ({ zvolena: rezim === 'otazky' && ot.obl === i });
+    return pol('oblasti', '📖 Všechny oblasti', `umíš ${s.celkem.umim} / ${s.celkem.celkem}`, zde(null)) + '<hr>' +
+      A.OBLASTI.map((ob, i) => pol('obl-' + i, `${ob.ikona} ${esc(ob.nazev)}`, `umíš ${s.poOblastech[i].umim} / ${s.poOblastech[i].celkem}`, zde(i))).join('');
+  },
+};
+
+// ---------- 📖 otázky ----------
+// zacatek–zobrazeno = vykreslený úsek výsledku, i = otázka při procházení po jedné
+const ot = { obl: null, druh: null, medium: null, dotaz: '', zacatek: 0, zobrazeno: 0, i: 0, vysledek: [], zkousene: {} };
 const PO_STRANCE = 30;
+const ZOBRAZENI = [
+  { id: 'vse', nazev: '📋 S odpověďmi', popis: 'Všechny odpovědi, správná je zelená' },
+  { id: 'citanka', nazev: '📑 Čítanka', popis: 'Jen otázka a správná odpověď – nejrychlejší učení čtením' },
+  { id: 'karticky', nazev: '🃏 Kartičky', popis: 'Správná odpověď je skrytá, dokud neklepneš' },
+];
 function filtrBtn(text, n, aktivni, data, pruh) {
   return `<button class="filtr${aktivni ? ' aktivni' : ''}" ${data}><span class="radek"><span>${text}</span><span class="n">${n}</span></span>${pruh || ''}</button>`;
 }
 function vykresliFiltry() {
-  const s = A.souhrn(OTAZKY, stav);
-  $('filtrOblasti').innerHTML = filtrBtn('Všechny oblasti', OTAZKY.length, ves.obl === null, 'data-fobl=""', pruhHtml(s.celkem)) +
-    A.OBLASTI.map((ob, i) => filtrBtn(ob.ikona + ' ' + esc(ob.nazev), s.poOblastech[i].celkem, ves.obl === i, `data-fobl="${i}" title="${esc(ob.plny)}"`, pruhHtml(s.poOblastech[i]))).join('');
-  const zdroj = ves.obl === null ? s.celkem : s.poOblastech[ves.obl];
-  $('filtrDruh').innerHTML = filtrBtn('Vše', zdroj.celkem, ves.druh === null, 'data-fdruh=""') +
-    DRUHY.map(d => filtrBtn(d.nazev, zdroj[d.id], ves.druh === d.id, `data-fdruh="${d.id}"`)).join('');
-  const nObr = OTAZKY.filter(q => q.m && !q.v).length, nVid = OTAZKY.filter(q => q.v).length;
-  $('filtrMedium').innerHTML = filtrBtn('Cokoli', OTAZKY.length, ves.medium === null, 'data-fmed=""') +
-    filtrBtn('🖼 Obrázek', nObr, ves.medium === 'obr', 'data-fmed="obr"') +
-    filtrBtn('🎬 Video', nVid, ves.medium === 'vid', 'data-fmed="vid"') +
-    filtrBtn('Jen text', OTAZKY.length - nObr - nVid, ves.medium === 'txt', 'data-fmed="txt"');
+  $('otZobrazeni').innerHTML = ZOBRAZENI.map(z => `<button data-fzob="${z.id}" aria-pressed="${nast.zobrazeni === z.id}" title="${z.popis}">${z.nazev}</button>`).join('');
+  $('otProchazeni').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.jedne === '1') === nast.poJedne)));
+  $('otOblast').innerHTML = moznostiOblasti(ot.obl);
+  const aktivnich = (ot.obl !== null) + !!ot.druh + !!ot.medium;
+  $('bocniPrep').textContent = '☰ Filtry' + (aktivnich ? ` (${aktivnich})` : '');
+  const so = A.souhrn(OTAZKY, stav);
+  $('filtrOblasti').innerHTML = filtrBtn('Všechny oblasti', OTAZKY.length, ot.obl === null, 'data-fobl=""', pruhHtml(so.celkem)) +
+    A.OBLASTI.map((ob, i) => filtrBtn(ob.ikona + ' ' + esc(ob.nazev), so.poOblastech[i].celkem, ot.obl === i, `data-fobl="${i}" title="${esc(ob.plny)}"`, pruhHtml(so.poOblastech[i]))).join('');
+  const zakl = filtrujZakladni();
+  const sd = A.souhrn(zakl, stav).celkem;
+  $('filtrDruh').innerHTML = filtrBtn('Vše', sd.celkem, ot.druh === null, 'data-fdruh=""') +
+    DRUHY.map(d => filtrBtn(d.nazev, sd[d.id], ot.druh === d.id, `data-fdruh="${d.id}"`)).join('') +
+    filtrBtn('⭐ Uložené', zakl.filter(q => hvezdy.has(q.id)).length, ot.druh === 'hvezda', 'data-fdruh="hvezda"');
+  $('filtrMedium').innerHTML = filtrBtn('Cokoli', zakl.length, ot.medium === null, 'data-fmed=""') +
+    filtrBtn('🖼 Obrázek', zakl.filter(q => q.m && !q.v).length, ot.medium === 'obr', 'data-fmed="obr"') +
+    filtrBtn('🎬 Video', zakl.filter(q => q.v).length, ot.medium === 'vid', 'data-fmed="vid"') +
+    filtrBtn('Jen text', zakl.filter(q => !q.m).length, ot.medium === 'txt', 'data-fmed="txt"');
 }
 $('bocni').addEventListener('click', e => {
   const b = e.target.closest('.filtr');
   if (!b) return;
-  if ('fobl' in b.dataset) ves.obl = b.dataset.fobl === '' ? null : +b.dataset.fobl;
-  if ('fdruh' in b.dataset) ves.druh = b.dataset.fdruh || null;
-  if ('fmed' in b.dataset) ves.medium = b.dataset.fmed || null;
-  vykresliVestnik();
+  if ('fobl' in b.dataset) ot.obl = b.dataset.fobl === '' ? null : +b.dataset.fobl;
+  if ('fdruh' in b.dataset) ot.druh = b.dataset.fdruh || null;
+  if ('fmed' in b.dataset) ot.medium = b.dataset.fmed || null;
+  vykresliOtazky();
 });
-$('bocniPrep').onclick = () => { const a = $('bocni').classList.toggle('otevreny'); $('bocniPrep').setAttribute('aria-expanded', String(a)); };
-$('kartickyChk').checked = !!nast.karticky;
-$('kartickyChk').onchange = e => { nast.karticky = e.target.checked; ves.zkousene = {}; ulozNast(); vykresliVestnik(); };
+$('bocniPrep').onclick = () => { const a = $('bocni').classList.toggle('otevreny'); $('bocniPrep').setAttribute('aria-expanded', String(a)); $('bocni').scrollTop = 0; };
+$('bocniHotovo').onclick = () => { $('bocni').classList.remove('otevreny'); $('bocniPrep').setAttribute('aria-expanded', 'false'); };
+const aktualniC = () => { const q = ot.vysledek[nast.poJedne ? ot.i : ot.zacatek]; return nast.poJedne ? q && q.id : (prvniViditelna() || (q && q.id)); };
+$('otZobrazeni').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = aktualniC(); nast.zobrazeni = b.dataset.fzob; ot.zkousene = {}; ulozNast(); vykresliOtazky(c);
+};
+$('otProchazeni').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = aktualniC(); nast.poJedne = b.dataset.jedne === '1'; ulozNast(); vykresliOtazky(c);
+};
+$('otOblast').onchange = e => { ot.obl = +e.target.value >= 0 ? +e.target.value : null; vykresliOtazky(); };
+$('jdiForm').onsubmit = e => {
+  e.preventDefault();
+  const q = OTAZKY[+$('jdiNa').value - 1], c = q && q.id;
+  if (!q) { dlg().info(`Zadej číslo otázky 1–${OTAZKY.length}`); return; }
+  $('jdiNa').value = ''; $('jdiNa').blur();
+  if (!ot.vysledek.some(q => q.id === c)) zrusFiltry();
+  vykresliOtazky(c);
+};
+function zrusFiltry() { ot.obl = null; ot.druh = null; ot.medium = null; ot.dotaz = ''; $('hledat').value = ''; }
 
-function filtrujVestnik() {
-  let v = A.hledej(OTAZKY, ves.dotaz);
-  if (ves.obl !== null) v = v.filter(q => q.o === ves.obl);
-  if (ves.druh) v = v.filter(q => A.druh(stav[q.id]) === ves.druh);
-  if (ves.medium === 'obr') v = v.filter(q => q.m && !q.v);
-  if (ves.medium === 'vid') v = v.filter(q => q.v);
-  if (ves.medium === 'txt') v = v.filter(q => !q.m);
+function filtrujZakladni() {
+  let v = A.hledej(OTAZKY, ot.dotaz);
+  if (ot.obl !== null) v = v.filter(q => q.o === ot.obl);
   return v;
 }
-function kartaVestniku(q) {
-  const zk = ves.zkousene[q.id];
-  const zakryt = nast.karticky && zk === undefined;
-  const o = { ukazSpravnou: !zakryt, vybrana: zk === undefined ? null : zk, zamknout: !zakryt, auto: false };
+function filtrujOtazky() {
+  let v = filtrujZakladni();
+  if (ot.druh === 'hvezda') v = v.filter(q => hvezdy.has(q.id));
+  else if (ot.druh) v = v.filter(q => A.druh(stav[q.id]) === ot.druh);
+  if (ot.medium === 'obr') v = v.filter(q => q.m && !q.v);
+  if (ot.medium === 'vid') v = v.filter(q => q.v);
+  if (ot.medium === 'txt') v = v.filter(q => !q.m);
+  return v;
+}
+function kartaOtazky(q) {
+  const auto = nast.poJedne && nast.autoVideo;   // v seznamu by se spustila všechna videa najednou
+  if (nast.zobrazeni === 'citanka') return `<article class="karta citanka" data-q="${q.id}">${htmlCitanky(q, auto)}</article>`;
+  const zk = ot.zkousene[q.id];
+  const zakryt = nast.zobrazeni === 'karticky' && zk === undefined;
+  const o = { ukazSpravnou: !zakryt, vybrana: zk === undefined ? null : zk, zamknout: !zakryt, auto };
   return `<article class="karta" data-q="${q.id}">${htmlOtazky(q, o)}` +
     (zakryt ? `<div class="akce"><button class="btn mini" data-ukaz="${q.id}">👁 Ukázat odpověď</button></div>` : '') + `</article>`;
 }
-function vykresliVestnik() {
+// naC: otázka, na které se má začít (pokračování tam, kde uživatel skončil); bez ní od začátku
+function vykresliOtazky(naC) {
   vykresliFiltry();
-  ves.vysledek = filtrujVestnik();
-  ves.zobrazeno = Math.min(PO_STRANCE, ves.vysledek.length);
-  const n = ves.vysledek.length;
-  $('vestnikInfo').innerHTML = `<span><b>${n}</b> ${n === 1 ? 'otázka' : n >= 2 && n <= 4 ? 'otázky' : 'otázek'}</span>` +
+  ot.vysledek = filtrujOtazky();
+  const n = ot.vysledek.length;
+  const idx = naC ? Math.max(0, ot.vysledek.findIndex(q => q.id === naC)) : 0;
+  ot.i = idx;
+  ot.zacatek = idx < PO_STRANCE ? 0 : idx;
+  ot.zobrazeno = Math.min(ot.zacatek + PO_STRANCE, n);
+  const kap = ot.obl !== null ? `<span class="kap">${esc(A.OBLASTI[ot.obl].nazev)}</span>` : '';
+  $('otazkyInfo').innerHTML = kap + `<span><b>${n}</b> ${sklonuj(n, 'otázka', 'otázky', 'otázek')}</span>` +
+    (idx > 0 ? `<button class="btn mini" id="odZacatku" title="Zobrazit od první otázky">⏮ Od začátku</button>` : '') +
     (n ? `<button class="btn mini" id="procvicVybrane" title="Procvičit právě vyfiltrované otázky">🎯 Procvičit tyto</button>` : '') +
-    (nast.karticky ? '<span>· kartičky: klepni na odpověď, o které si myslíš, že je správná</span>' : '');
-  $('vestnikSeznam').innerHTML = n ? ves.vysledek.slice(0, ves.zobrazeno).map(kartaVestniku).join('') : '<div class="prazdne">Žádná otázka neodpovídá filtru.</div>';
-  $('nacistDalsi').hidden = ves.zobrazeno >= n;
-  $('vestnikMain').scrollTop = 0;
-  const pb = $('procvicVybrane');
-  if (pb) pb.onclick = () => spustProcvic(ves.vysledek.map(q => q.id), 'Vybrané otázky');
+    (ot.obl > 0 ? `<button class="btn mini" data-vedle="-1" title="${esc(A.OBLASTI[ot.obl - 1].nazev)}">← Předchozí oblast</button>` : '') +
+    (ot.obl !== null && ot.obl + 1 < A.OBLASTI.length ? `<button class="btn mini" data-vedle="1" title="${esc(A.OBLASTI[ot.obl + 1].nazev)}">Další oblast →</button>` : '') +
+    (nast.zobrazeni === 'karticky' ? '<span>Klepni na odpověď, o které si myslíš, že je správná.</span>' : '') +
+    (nast.poJedne && matchMedia('(pointer:coarse)').matches ? '<span>Listovat jde i přejetím prstu do strany.</span>' : '');
+  $('bocniHotovo').textContent = `Zobrazit ${n} ${sklonuj(n, 'otázku', 'otázky', 'otázek')}`;
+  $('otazkyMain').scrollTop = 0;
+  if (nast.poJedne && n) vykresliJednu();
+  else {
+    $('otazkySeznam').innerHTML = n ? ot.vysledek.slice(ot.zacatek, ot.zobrazeno).map(kartaOtazky).join('')
+      : `<div class="prazdne">${ot.druh === 'hvezda' ? 'Zatím nemáš uložené žádné otázky. Ulož si je hvězdičkou ☆ v rohu karty.' : 'Žádná otázka neodpovídá filtru.'}<br><br><button class="btn" data-zrus>Zrušit filtry</button></div>`;
+    $('nacistPredchozi').hidden = ot.zacatek === 0;
+    $('nacistDalsi').hidden = ot.zobrazeno >= n;
+    if (idx > 0 && ot.zacatek === 0) posunNaKartu(naC);
+  }
+  if ($('odZacatku')) $('odZacatku').onclick = () => { nast.posledniC = OTAZKY[0].id; ulozNast(); vykresliOtazky(); };
+  if ($('procvicVybrane')) $('procvicVybrane').onclick = () => spustProcvic(A.vyberProcvic(ot.vysledek, stav, { rezim: 'chytre', pocet: 0 }), ot.obl !== null ? A.OBLASTI[ot.obl].nazev : 'Vybrané otázky');
+  $('otazkyInfo').querySelectorAll('[data-vedle]').forEach(b => b.onclick = () => { ot.obl += +b.dataset.vedle; vykresliOtazky(); });
 }
+function posunNaKartu(c) {
+  const k = $('otazkySeznam').querySelector(`[data-q="${c}"]`), m = $('otazkyMain');
+  if (k) m.scrollTop += k.getBoundingClientRect().top - m.getBoundingClientRect().top - 8;
+}
+// --- po jedné ---
+function vykresliJednu() {
+  const q = ot.vysledek[ot.i], n = ot.vysledek.length;
+  $('nacistDalsi').hidden = true; $('nacistPredchozi').hidden = true;
+  $('otazkySeznam').innerHTML = kartaOtazky(q) + `<div class="listovani"><button class="btn" data-list="-1"${ot.i ? '' : ' disabled'}>← Předchozí</button>` +
+    `<span class="pocet"><b>${ot.i + 1}</b> / ${n}</span><button class="btn primary" data-list="1"${ot.i + 1 < n ? '' : ' disabled'}>Další →</button></div>`;
+  zapamatujMisto(q.id);
+}
+function listuj(o) {
+  if (!nast.poJedne || !ot.vysledek[ot.i + o]) return;
+  ot.i += o; vykresliJednu();
+  const k = $('otazkySeznam').firstElementChild, m = $('otazkyMain');
+  // na telefonu vždy otázka nahoru, ovládání nad ní by zabralo půl displeje
+  if (TELEFON.matches || k.getBoundingClientRect().top < m.getBoundingClientRect().top) posunNaKartu(ot.vysledek[ot.i].id);
+}
+prejeti($('otazkySeznam').closest('main'), () => listuj(1), () => listuj(-1));
+// --- kde uživatel skončil (jen při procházení, ne ve výsledcích hledání a ve výběru chybných, uložených nebo s obrázkem) ---
+function zapamatujMisto(c) { if (c && !ot.dotaz && !ot.druh && !ot.medium && nast.posledniC !== c) { nast.posledniC = c; ulozNast(); } }
+function prvniViditelna() {
+  const hrana = $('otazkyMain').getBoundingClientRect().top + 40;
+  const k = [...$('otazkySeznam').children].find(x => x.dataset.q && x.getBoundingClientRect().bottom > hrana);
+  return k ? +k.dataset.q : 0;
+}
+let casMista = 0;
+$('otazkyMain').addEventListener('scroll', () => {
+  clearTimeout(casMista);
+  casMista = setTimeout(() => { if (rezim === 'otazky' && !nast.poJedne && $('otazkyMain').scrollTop > 0) zapamatujMisto(prvniViditelna()); }, 250);
+}, { passive: true });
 function nactiDalsi() {
-  const od = ves.zobrazeno;
-  ves.zobrazeno = Math.min(ves.vysledek.length, od + PO_STRANCE);
-  $('vestnikSeznam').insertAdjacentHTML('beforeend', ves.vysledek.slice(od, ves.zobrazeno).map(kartaVestniku).join(''));
-  $('nacistDalsi').hidden = ves.zobrazeno >= ves.vysledek.length;
+  const od = ot.zobrazeno;
+  ot.zobrazeno = Math.min(ot.vysledek.length, od + PO_STRANCE);
+  $('otazkySeznam').insertAdjacentHTML('beforeend', ot.vysledek.slice(od, ot.zobrazeno).map(kartaOtazky).join(''));
+  $('nacistDalsi').hidden = ot.zobrazeno >= ot.vysledek.length;
 }
 $('nacistDalsi').onclick = nactiDalsi;
+$('nacistPredchozi').onclick = () => {
+  const prvni = ot.vysledek[ot.zacatek].id, od = Math.max(0, ot.zacatek - PO_STRANCE);
+  $('otazkySeznam').insertAdjacentHTML('afterbegin', ot.vysledek.slice(od, ot.zacatek).map(kartaOtazky).join(''));
+  ot.zacatek = od;
+  $('nacistPredchozi').hidden = od === 0;
+  posunNaKartu(prvni);
+};
 if ('IntersectionObserver' in window) {
-  new IntersectionObserver(en => { if (en.some(x => x.isIntersecting) && !$('nacistDalsi').hidden && rezim === 'vestnik') nactiDalsi(); },
-    { root: $('vestnikMain'), rootMargin: '600px' }).observe($('nacistDalsi'));
+  new IntersectionObserver(en => { if (en.some(x => x.isIntersecting) && !$('nacistDalsi').hidden && rezim === 'otazky') nactiDalsi(); },
+    { root: $('otazkyMain'), rootMargin: '600px' }).observe($('nacistDalsi'));
 }
-$('vestnikSeznam').addEventListener('click', e => {
+$('otazkySeznam').addEventListener('click', e => {
+  const l = e.target.closest('[data-list]');
+  if (l) return listuj(+l.dataset.list);
+  if (e.target.closest('[data-zrus]')) { zrusFiltry(); return vykresliOtazky(); }
   const karta = e.target.closest('.karta');
   if (!karta) return;
-  const id = +karta.dataset.q, q = MAPA[id];
-  const u = e.target.closest('[data-ukaz]');
+  const c = +karta.dataset.q, q = MAPA[c];
   const odp = e.target.closest('[data-odp]');
-  if (u) ves.zkousene[id] = null;
-  else if (odp && !odp.disabled && nast.karticky && ves.zkousene[id] === undefined) {
+  if (e.target.closest('[data-ukaz]')) ot.zkousene[c] = null;
+  else if (odp && !odp.disabled && nast.zobrazeni === 'karticky' && ot.zkousene[c] === undefined) {
     const i = +odp.dataset.odp;
-    ves.zkousene[id] = i;
-    zaznamenej(id, i === q.s);
+    ot.zkousene[c] = i;
+    zaznamenej(c, i === q.s);
   } else return;
-  const video = karta.querySelector('video');
-  karta.outerHTML = kartaVestniku(q);
-  if (video) { const nove = document.querySelector(`.karta[data-q="${id}"] .medium`); if (nove) { nove.innerHTML = ''; nove.appendChild(video); } }
+  sMediem(() => $('otazkySeznam').querySelector(`[data-q="${c}"]`), () => { karta.outerHTML = kartaOtazky(q); });
 });
 let casHledani = 0;
 $('hledat').addEventListener('input', e => {
   clearTimeout(casHledani);
   casHledani = setTimeout(() => {
-    ves.dotaz = e.target.value;
-    if (rezim !== 'vestnik') prepniRezim('vestnik'); else vykresliVestnik();
+    ot.dotaz = e.target.value;
+    if (rezim !== 'otazky') prepniRezim('otazky', !!ot.dotaz); else vykresliOtazky(ot.dotaz ? 0 : nast.posledniC);
   }, 180);
 });
 
@@ -553,29 +1215,58 @@ const REZIMY_PROCVIC = [
   { id: 'nove', nazev: '🆕 Jen nové', popis: 'Otázky, na které jsi ještě neodpovídal(a).' },
   { id: 'chybne', nazev: '❌ Moje chyby', popis: 'Otázky, ve kterých jsi chyboval(a) a ještě je neumíš.' },
   { id: 'nahodne', nazev: '🎲 Náhodně', popis: 'Náhodný výběr bez ohledu na pokrok.' },
-  { id: 'poradi', nazev: '📚 Postupně', popis: 'Všechny otázky v pořadí věstníku.' },
+  { id: 'poradi', nazev: '📚 Postupně', popis: 'V pořadí věstníku, oblast po oblasti.' },
 ];
 const POCTY = [10, 20, 50, 100, 0];
-let pr = null;   // běžící procvičování
+let pr = null;
+const RYCHLE = [
+  { id: 'rychle', nazev: '⚡ Rychlých 10', pocet: () => 10, popis: () => 'Chytrý výběr z celého věstníku, zabere pár minut.' },
+  { id: 'chyby', nazev: '❌ Moje chyby', pocet: pocetChyb, popis: k => `${k} ${sklonuj(k, 'otázka', 'otázky', 'otázek')}, které ještě neumíš.`, prazdne: 'Zatím žádné chyby k opravě.' },
+  { id: 'hvezdy', nazev: '⭐ Uložené', pocet: () => hvezdy.size, popis: k => `${k} ${sklonuj(k, 'otázka označená', 'otázky označené', 'otázek označených')} hvězdičkou.`, prazdne: 'Ulož si otázku hvězdičkou ☆ na kartě.' },
+  { id: 'nove', nazev: '🆕 20 nových', pocet: () => OTAZKY.filter(q => !stav[q.id]).length, popis: k => `Ještě neviděných zbývá ${k}.`, prazdne: 'Všechny otázky už jsi zkusil(a).' },
+];
+function rychleProcvic(id) {
+  const ids = id === 'rychle' ? A.vyberProcvic(OTAZKY, stav, { rezim: 'chytre', pocet: 10 })
+    : id === 'chyby' ? A.vyberProcvic(OTAZKY, stav, { rezim: 'chybne', pocet: 0 })
+    : id === 'hvezdy' ? A.zamichej([...hvezdy].filter(c => MAPA[c]), Math.random)
+    : A.vyberProcvic(OTAZKY, stav, { rezim: 'nove', pocet: 20 });
+  spustProcvic(ids, { rychle: 'Rychlých 10', chyby: 'Moje chyby', hvezdy: 'Uložené otázky', nove: 'Nové otázky' }[id]);
+}
+function pokracujProcvic() {
+  pr = rozdelaneProcvic();
+  if (!pr) { prepniRezim('procvic'); return; }
+  prepniRezim('procvic');
+  $('procvicUvod').hidden = true; $('procvicVysledek').hidden = true; $('procvicBeh').hidden = false;
+  vykresliProcvicOtazku();
+}
 
 function vybraneOblasti() { return nast.pObl && nast.pObl.length ? nast.pObl : A.OBLASTI.map((_, i) => i); }
+function kandidatiProcvic() {
+  const obl = new Set(vybraneOblasti());
+  return OTAZKY.filter(q => obl.has(q.o));
+}
 function vykresliProcvicUvod() {
   $('procvicUvod').hidden = false; $('procvicBeh').hidden = true; $('procvicVysledek').hidden = true;
   const obl = new Set(vybraneOblasti());
-  const s = A.souhrn(OTAZKY, stav);
+  const so = A.souhrn(OTAZKY, stav);
   $('procvicOblasti').innerHTML = A.OBLASTI.map((ob, i) =>
-    `<button class="cip" data-pobl="${i}" aria-pressed="${obl.has(i)}" title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}<span class="n">${s.poOblastech[i].celkem}</span></button>`).join('') +
+    `<button class="cip" data-pobl="${i}" aria-pressed="${obl.has(i)}" title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}<span class="n">${so.poOblastech[i].celkem}</span></button>`).join('') +
     `<button class="cip" data-pobl="vse" aria-pressed="false">Všechny</button>`;
+  const rp = rozdelaneProcvic();
+  $('procvicRozdelane').innerHTML = rp ? `<div class="pokracuj"><span>Rozdělané procvičování: <b>${esc(rp.nazev)}</b>, otázka ${rp.i + 1} / ${rp.ids.length}</span><button class="btn primary" id="procvicPokracovat">▶ Pokračovat</button></div>` : '';
+  if (rp) $('procvicPokracovat').onclick = pokracujProcvic;
+  $('procvicRychle').innerHTML = RYCHLE.map(r => { const k = r.pocet(); return `<button class="volba" data-rychle="${r.id}"${k ? '' : ' disabled style="opacity:.5;cursor:default"'}><b>${r.nazev}</b><small>${k ? r.popis(k) : r.prazdne}</small></button>`; }).join('');
   $('procvicRezim').innerHTML = REZIMY_PROCVIC.map(r =>
     `<button class="volba" data-prez="${r.id}" aria-pressed="${nast.pRezim === r.id}"><b>${r.nazev}</b><small>${r.popis}</small></button>`).join('');
   $('procvicPocet').innerHTML = POCTY.map(p => `<button class="cip" data-ppoc="${p}" aria-pressed="${nast.pPocet === p}">${p || 'Všechny'}</button>`).join('');
-  const dostupne = A.vyberProcvic(OTAZKY, stav, { oblasti: [...obl], rezim: nast.pRezim, pocet: 0 }).length;
-  $('procvicDostupne').textContent = dostupne ? `K dispozici ${dostupne} otázek.` : 'V tomto výběru nejsou žádné otázky.';
+  const dostupne = A.vyberProcvic(kandidatiProcvic(), stav, { rezim: nast.pRezim, pocet: 0 }).length;
+  $('procvicDostupne').textContent = dostupne ? `K dispozici ${dostupne} ${sklonuj(dostupne, 'otázka', 'otázky', 'otázek')}.` : 'V tomto výběru nejsou žádné otázky.';
   $('procvicStart').disabled = !dostupne;
 }
 $('procvicUvod').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.rychle) return rychleProcvic(b.dataset.rychle);
   if (b.dataset.pobl === 'vse') nast.pObl = null;
   else if (b.dataset.pobl !== undefined) {
     const set = new Set(vybraneOblasti()), i = +b.dataset.pobl;
@@ -588,21 +1279,20 @@ $('procvicUvod').addEventListener('click', e => {
   ulozNast(); vykresliProcvicUvod();
 });
 $('procvicStart').onclick = () => {
-  const ids = A.vyberProcvic(OTAZKY, stav, { oblasti: vybraneOblasti(), rezim: nast.pRezim, pocet: nast.pPocet });
-  spustProcvic(ids, REZIMY_PROCVIC.find(r => r.id === nast.pRezim).nazev);
+  const ids = A.vyberProcvic(kandidatiProcvic(), stav, { rezim: nast.pRezim, pocet: nast.pPocet });
+  spustProcvic(ids, nast.pObl && nast.pObl.length === 1 ? A.OBLASTI[nast.pObl[0]].nazev : REZIMY_PROCVIC.find(r => r.id === nast.pRezim).nazev);
 };
-function poradiOdpovedi(q) {
-  const p = q.a.map((_, i) => i);
-  return nast.michat ? A.zamichej(p, Math.random) : p;
-}
+function poradiOdpovedi(id) { const p = MAPA[id].a.map((_, i) => i); return nast.michat ? A.zamichej(p, Math.random) : p; }
 function spustProcvic(ids, nazev) {
-  if (!ids.length) return;
-  pr = { ids, nazev, i: 0, ok: 0, chyby: [], odpoved: null, poradi: poradiOdpovedi(MAPA[ids[0]]) };
+  if (!ids.length) { dlg().info('V tomto výběru nejsou žádné otázky'); return; }
+  pr = { ids, nazev, i: 0, ok: 0, chyby: [], odpoved: null, poradi: poradiOdpovedi(ids[0]) };
   if (rezim !== 'procvic') prepniRezim('procvic');
   $('procvicUvod').hidden = true; $('procvicVysledek').hidden = true; $('procvicBeh').hidden = false;
   vykresliProcvicOtazku();
 }
 function vykresliProcvicOtazku() {
+  hlidejDisplej();
+  uloz(KLIC.pr, pr);   // rozdělané procvičování přežije i zavření stránky
   const q = MAPA[pr.ids[pr.i]];
   const odp = pr.odpoved;
   $('procvicPoradi').textContent = `Otázka ${pr.i + 1} / ${pr.ids.length}`;
@@ -611,14 +1301,10 @@ function vykresliProcvicOtazku() {
   let html = htmlOtazky(q, { poradi: pr.poradi, vybrana: odp, ukazSpravnou: odp !== null, zamknout: odp !== null, auto: nast.autoVideo, stitek: odp === null ? false : undefined });
   if (odp !== null) {
     const dobre = odp === q.s;
-    const pis = PISMENA[pr.poradi.indexOf(q.s)];
-    html += `<div class="zpetna ${dobre ? 'ok' : 'chyba'}">${dobre ? '✔ Správně!' : '✘ Špatně – správná odpověď je ' + pis + '.'}</div>` +
-      `<div class="akce"><span class="vpravo"><button class="btn primary" id="procvicDalsi">${pr.i + 1 < pr.ids.length ? 'Další otázka ➜' : 'Dokončit ✔'}</button></span></div>`;
+    html += `<div class="paticka"><div class="zpetna ${dobre ? 'ok' : 'chyba'}" role="status">${dobre ? '✔ Správně!' : '✘ Špatně – správná odpověď je ' + PISMENA[pr.poradi.indexOf(q.s)] + '.'}</div>` +
+      `<div class="akce"><span class="vpravo"><button class="btn primary" id="procvicDalsi">${pr.i + 1 < pr.ids.length ? 'Další otázka ➜' : 'Dokončit ✔'}</button></span></div></div>`;
   }
-  const karta = $('procvicKarta');
-  const stary = karta.querySelector('video');
-  karta.innerHTML = `<article class="karta">${html}</article>`;
-  if (stary && odp !== null) { const m = karta.querySelector('.medium'); if (m && m.querySelector('video')) { m.innerHTML = ''; m.appendChild(stary); } }
+  sMediem(() => $('procvicKarta'), () => { $('procvicKarta').innerHTML = `<article class="karta">${html}</article>`; });
   const d = $('procvicDalsi');
   if (d) d.focus({ preventScroll: true });
   if (odp === null) $('v-procvic').scrollTop = 0;
@@ -636,83 +1322,142 @@ function procvicOdpovez(i) {
   if (ok) pr.ok++; else pr.chyby.push(q.id);
   zaznamenej(q.id, ok);
   vykresliProcvicOtazku();
-  if (ok && nast.autoDalsi) setTimeout(() => { if (pr && pr.odpoved === i && MAPA[pr.ids[pr.i]] === q) procvicDalsi(); }, 900);
+  if (ok && nast.autoDalsi) setTimeout(() => { if (rezim === 'procvic' && pr && pr.odpoved === i && MAPA[pr.ids[pr.i]] === q) procvicDalsi(); }, 900);
 }
 function procvicDalsi() {
   if (!pr || pr.odpoved === null) return;
   if (pr.i + 1 >= pr.ids.length) return procvicKonec();
-  pr.i++; pr.odpoved = null; pr.poradi = poradiOdpovedi(MAPA[pr.ids[pr.i]]);
+  pr.i++; pr.odpoved = null; pr.poradi = poradiOdpovedi(pr.ids[pr.i]);
   vykresliProcvicOtazku();
 }
 function procvicKonec() {
   const hotovo = pr.i + (pr.odpoved !== null ? 1 : 0);
-  const p = pr; pr = null;
-  $('procvicBeh').hidden = true;
+  const p = pr; pr = null; smazKlic(KLIC.pr); hlidejDisplej();
+  $('procvicBeh').hidden = true; $('procvicKarta').replaceChildren();   // i s případným hrajícím videem
   const v = $('procvicVysledek'); v.hidden = false;
   const proc = hotovo ? Math.round(p.ok / hotovo * 100) : 0;
   v.innerHTML = `<div class="panel"><h2>Hotovo – ${esc(p.nazev)}</h2>
-    <p>Zodpovězeno <b>${hotovo}</b> otázek, správně <b>${p.ok}</b> (${proc} %), chyb <b>${p.chyby.length}</b>.</p>
+    <p>Zodpovězeno <b>${hotovo}</b> ${sklonuj(hotovo, 'otázka', 'otázky', 'otázek')}, správně <b>${p.ok}</b> (${proc} %), chyb <b>${p.chyby.length}</b>.</p>
     <div class="radek-akci">
       ${p.chyby.length ? '<button class="btn primary" id="prZnovuChyby">🔁 Procvičit tyto chyby znovu</button>' : ''}
       <button class="btn${p.chyby.length ? '' : ' primary'}" id="prNove">🎯 Nové procvičování</button>
       <button class="btn" id="prPrehled">📊 Přehled pokroku</button>
     </div></div>` +
     (p.chyby.length ? `<div class="info-pruh"><b>Otázky, ve kterých jsi chyboval(a):</b></div>` +
-      p.chyby.map(id => `<article class="karta">${htmlOtazky(MAPA[id], { ukazSpravnou: true, zamknout: true })}</article>`).join('') : '');
+      p.chyby.map(c => `<article class="karta">${htmlOtazky(MAPA[c], { ukazSpravnou: true, zamknout: true })}</article>`).join('') : '');
   if ($('prZnovuChyby')) $('prZnovuChyby').onclick = () => spustProcvic(A.zamichej(p.chyby, Math.random), 'Opakování chyb');
   $('prNove').onclick = () => vykresliProcvicUvod();
   $('prPrehled').onclick = () => prepniRezim('prehled');
   $('v-procvic').scrollTop = 0;
 }
-$('procvicKonec').onclick = async () => {
-  if (pr && pr.i > 0 || pr && pr.odpoved !== null) { procvicKonec(); return; }
-  pr = null; vykresliProcvicUvod();
+$('procvicKonec').onclick = () => {
+  if (pr && (pr.i > 0 || pr.odpoved !== null)) { procvicKonec(); return; }
+  pr = null; smazKlic(KLIC.pr); hlidejDisplej(); $('procvicKarta').replaceChildren(); vykresliProcvicUvod();
 };
 
 // ---------- 📝 zkouška ----------
-let zk = nacti(KLIC.zk, null);    // { ids, odp:{}, oznac:[], i, start, limit(min|0), bezi }
+let zk = nacti(KLIC.zk, null);   // { ids, odp:{}, oznac:[], i, start, limit, bezi, poradi:{}, typ, sada }
 let zkVysledek = null;
 let zkTimer = 0;
-const ulozZk = () => { if (zk) uloz(KLIC.zk, zk); else localStorage.removeItem(KLIC.zk); };
-
+const ulozZk = () => { if (zk) uloz(KLIC.zk, zk); else smazKlic(KLIC.zk); };
+const SADY = A.sadyTestu(OTAZKY);   // číslované testy – dohromady pokryjí celý věstník
+const prosel = t => t.body >= A.hraniceTestu(t.max || A.ZKOUSKA.max);
+const nazevTestu = t => t.sada ? `Test č. ${t.sada}` : (A.TYPY_TESTU[t.typ] || A.TYPY_TESTU.ostra).nazev;
 function pravidlaTabulka() {
-  return `<table class="pravidla-tab"><thead><tr><th>Oblast</th><th class="c">Otázek</th><th class="c">Bodů za otázku</th><th class="c">Celkem</th></tr></thead><tbody>` +
+  return `<table class="tab"><thead><tr><th>Oblast</th><th class="c">Otázek</th><th class="c">Bodů za otázku</th><th class="c">Celkem</th></tr></thead><tbody>` +
     A.OBLASTI.map(ob => `<tr><td>${ob.ikona} ${esc(ob.nazev)}</td><td class="c">${ob.pocet}</td><td class="c">${ob.body}</td><td class="c">${ob.pocet * ob.body}</td></tr>`).join('') +
     `<tr><td><b>Celkem</b></td><td class="c"><b>${A.ZKOUSKA.otazek}</b></td><td></td><td class="c"><b>${A.ZKOUSKA.max}</b></td></tr></tbody></table>
-    <p>Čas na test: <b>${A.ZKOUSKA.minut} minut</b>. K úspěchu je potřeba <b>nejméně ${A.ZKOUSKA.hranice} bodů</b> z ${A.ZKOUSKA.max} – můžeš tedy ztratit nejvýš 7 bodů (pozor: dvě chybné dopravní situace = 8 bodů = neúspěch).</p>`;
+    <p>Čas na test: <b>${A.ZKOUSKA.minut} minut</b>. K úspěchu je potřeba <b>nejméně ${A.ZKOUSKA.hranice} bodů</b> z ${A.ZKOUSKA.max} – můžeš tedy ztratit nejvýš ${A.ZKOUSKA.max - A.ZKOUSKA.hranice} bodů (pozor: dvě chybné dopravní situace = 8 bodů = neúspěch).</p>`;
 }
+
 function vykresliZkouskaUvod() {
   zkVysledek = null;
-  $('zkouskaBeh').hidden = true;
+  $('zkouskaBeh').hidden = true; oznacBeziciTest();
   const u = $('zkouskaUvod'); u.hidden = false;
   const rozpr = zk && zk.bezi;
-  const posl = testy.slice(-5);
-  u.innerHTML = `<h2>📝 Zkouška nanečisto</h2>
-    <p>Test má stejné složení jako ostrá teoretická zkouška v autoškole. Otázky můžeš přeskakovat, vracet se k nim a označit si je na později. Odpovědi se ukážou až po vyhodnocení.</p>
-    ${pravidlaTabulka()}
+  zastavVidea();
+  const Zk = A.ZKOUSKA, maxK = A.bodyTestu('kratky'), min = t => nast.bezLimitu ? 'bez limitu' : A.TYPY_TESTU[t].minut + ' minut';
+  const nej = nejlepsiSady();
+  const hotovo = Object.keys(nej).length, uspesne = Object.values(nej).filter(prosel).length;
+  const dalsi = dalsiSada();
+  u.innerHTML = `<h2>📝 Testy nanečisto</h2>
+    <p>Stejné složení jako u skutečné zkoušky. Otázky můžeš přeskakovat, vracet se k nim a označit si je; správné odpovědi uvidíš až po odevzdání.</p>
+    ${rozpr ? `<div class="pokracuj"><span>Rozpracovaný: <b>${esc(nazevTestu(zk))}</b>, zodpovězeno ${zk.ids.filter(c => zk.odp[c] != null).length} / ${zk.ids.length}</span>${zbyvaMs() > 0 ? '<button class="btn primary" id="zkPokracovat">▶ Pokračovat v testu</button>' : '<button class="btn primary" id="zkPokracovat">✔ Čas vypršel – vyhodnotit</button>'}</div>` : ''}
+    <h3>Spustit test</h3>
+    <div class="radek-akci" style="margin-top:0"><button class="btn primary" id="zkStart" style="font-size:1.05rem;padding:13px 20px">▶ Ostrá zkouška · ${Zk.otazek} otázek · ${min('ostra')}</button>
+      <span class="poznamka">Uspěješ s nejméně ${Zk.hranice} z ${Zk.max} bodů.</span></div>
+    <div class="volby" style="margin-top:12px">
+      <button class="volba start-testu" data-ztyp="kratky"><b>⚡ Krátký test</b><small>Ze všech oblastí trochu, když máš jen chvilku.</small><span class="kolik">10 otázek · ${min('kratky')} · hranice ${A.hraniceTestu(maxK)} z ${maxK} bodů</span></button>
+      <button class="volba start-testu" data-ztyp="slabiny"><b>🎯 Test z mých slabin</b><small>Složení zkoušky, ale přednostně tvoje chyby a otázky, které ještě neumíš.</small><span class="kolik">${Zk.otazek} otázek · ${min('slabiny')} · hranice ${Zk.hranice} bodů</span></button>
+    </div>
     <label class="prepinac" style="padding-left:0;margin-top:10px"><input type="checkbox" id="zkBezLimitu"${nast.bezLimitu ? ' checked' : ''}> Bez časového limitu (čas se jen měří)</label>
-    <div class="radek-akci">
-      ${rozpr ? '<button class="btn primary" id="zkPokracovat">▶ Pokračovat v rozpracovaném testu</button>' : ''}
-      <button class="btn${rozpr ? '' : ' primary'}" id="zkStart">${rozpr ? '↻ Začít nový test' : '▶ Spustit zkoušku'}</button>
-      ${posl.length ? `<span class="poznamka">Poslední výsledky: ${posl.map(t => `<b style="color:${t.body >= A.ZKOUSKA.hranice ? 'var(--ok)' : 'var(--danger)'}">${t.body}</b>`).join(' · ')}</span>` : ''}
-    </div>`;
-  $('zkBezLimitu').onchange = e => { nast.bezLimitu = e.target.checked; ulozNast(); };
-  $('zkStart').onclick = async () => {
-    if (rozpr && !(await dlg().potvrd('Rozpracovaný test se zahodí. Začít nový?', { ok: 'Začít nový' }))) return;
-    zk = { ids: A.vytvorTest(OTAZKY), odp: {}, oznac: [], i: 0, start: Date.now(), limit: nast.bezLimitu ? 0 : A.ZKOUSKA.minut, bezi: true, poradi: {} };
-    zk.ids.forEach(id => { zk.poradi[id] = poradiOdpovedi(MAPA[id]); });
-    ulozZk(); spustZkousku();
-  };
+    <h3 id="sady">Číslované testy 1–${SADY.length}</h3>
+    <p>Pevně dané testy. Když projdeš všech ${SADY.length}, potkáš <b>každou z ${OTAZKY.length} otázek</b>. Hotovo <b>${hotovo}</b>, úspěšně <b>${uspesne}</b>.</p>
+    ${dalsi ? `<button class="btn primary" data-sada="${dalsi}">▶ ${nej[dalsi] ? 'Zopakovat' : 'Další v pořadí'}: Test č. ${dalsi}</button>` : '<p><b>🏆 Všechny číslované testy máš úspěšně za sebou.</b></p>'}
+    <div class="sady">${SADY.map((_, i) => { const t = nej[i + 1]; const ok = t && prosel(t);
+      return `<button class="sada${t ? (ok ? ' ok' : ' chyba') : ''}${i + 1 === dalsi ? ' dalsi' : ''}" data-sada="${i + 1}" title="Test č. ${i + 1}${t ? ` – nejlépe ${t.body} z ${t.max} bodů, ${ok ? 'úspěšně' : 'neúspěšně'}` : ' – ještě nezkoušený'}"><b>${i + 1}</b><small>${t ? (ok ? '✔ ' : '✘ ') + t.body : '–'}</small></button>`; }).join('')}</div>
+    <h3>Na papír</h3>
+    <div class="datum-radek"><button class="btn" id="tiskTest">🖨 Vytisknout náhodný test s klíčem odpovědí</button><span>Jen z otázek bez videa – video se vytisknout nedá.</span></div>
+    <details><summary>Pravidla a bodování zkoušky (skupina B)</summary>${pravidlaTabulka()}</details>`;
+  $('zkBezLimitu').onchange = e => { nast.bezLimitu = e.target.checked; ulozNast(); prekresliUvod(); };
+  $('zkStart').onclick = () => novyTest('ostra');
+  u.querySelectorAll('[data-ztyp]').forEach(b => b.onclick = () => novyTest(b.dataset.ztyp));
+  u.querySelectorAll('[data-sada]').forEach(b => b.onclick = () => spustSadu(+b.dataset.sada));
+  $('tiskTest').onclick = tiskniTest;
   if (rozpr) $('zkPokracovat').onclick = spustZkousku;
+}
+function prekresliUvod() { const y = $('v-zkouska').scrollTop; vykresliZkouskaUvod(); $('v-zkouska').scrollTop = y; }
+// o: { sada: číslo testu, ids: konkrétní otázky (opakování stejného testu) }
+// číslovaný test, který je na řadě: první nezkoušený, pak první neúspěšný; 0 = vše hotovo
+function nejlepsiSady() {
+  const nej = {};
+  testy.filter(t => t.sada).forEach(t => { if (!nej[t.sada] || t.body > nej[t.sada].body) nej[t.sada] = t; });
+  return nej;
+}
+function dalsiSada() {
+  const nej = nejlepsiSady();
+  return SADY.findIndex((_, i) => !nej[i + 1]) + 1 || SADY.findIndex((_, i) => !prosel(nej[i + 1])) + 1;
+}
+async function spustSadu(c) {
+  // dlaždice se snadno trefí omylem – rozpracovaný test má vlastní dotaz
+  if (!(zk && zk.bezi) && !(await dlg().potvrd(`Spustit Test č. ${c}? ${A.ZKOUSKA.otazek} otázek, ${nast.bezLimitu ? 'bez časového limitu' : A.ZKOUSKA.minut + ' minut'}.`, { ok: 'Spustit' }))) return;
+  novyTest('sada', { sada: c });
+}
+async function novyTest(typ, o) {
+  o = o || {};
+  if (zk && zk.bezi && !(await dlg().potvrd('Rozpracovaný test se zahodí. Začít nový?', { ok: 'Začít nový' }))) return;
+  const ids = o.ids || (typ === 'sada' ? SADY[o.sada - 1].slice() : typ === 'ostra' ? A.vytvorTest(OTAZKY) : A.vytvorTestTypu(OTAZKY, typ, stav));
+  clearInterval(zkTimer);
+  zkVysledek = null;
+  zk = { ids, odp: {}, oznac: [], i: 0, start: Date.now(), limit: nast.bezLimitu ? 0 : A.TYPY_TESTU[typ].minut, bezi: true, poradi: {}, typ, sada: o.sada || 0 };
+  zk.ids.forEach(c => { zk.poradi[c] = poradiOdpovedi(c); });
+  ulozZk();
+  if (rezim !== 'zkouska') prepniRezim('zkouska');
+  spustZkousku();
+}
+async function tiskniTest() {
+  const ids = A.vytvorTest(OTAZKY.filter(q => !q.v)), txt = a => esc(Array.isArray(a) ? a[0] : a);
+  $('tisk').innerHTML = `<h1>Autoškola – zkušební test</h1>
+    <p class="t-udaje">25 otázek, 30 minut, vždy jedna správná odpověď. K úspěchu je potřeba 43 z 50 bodů. Otázky: věstník Ministerstva dopravy ${esc(DATA.verze)}.<br>Jméno: ______________________ &nbsp; Datum: ____________ &nbsp; Body: ______ / 50</p>` +
+    ids.map((c, i) => { const q = MAPA[c], b = A.OBLASTI[q.o].body; return `<div class="t-ot"><p>${i + 1}. ${esc(q.t)} (${b} ${sklonuj(b, 'bod', 'body', 'bodů')})</p>${q.m ? `<img src="${MEDIA + q.m}" alt="">` : ''}${q.a.map((a, j) => `<div>☐ ${PISMENA[j]}) ${txt(a)}${obrOdpovedi(q, j, '')}</div>`).join('')}</div>`; }).join('') +
+    `<div class="t-klic"><h1>Klíč správných odpovědí</h1><ol>${ids.map(c => `<li><b>${PISMENA[MAPA[c].s]}</b> (${esc(MAPA[c].k)})</li>`).join('')}</ol></div>`;
+  // obrázky jdou ze serveru MD: počkat na ně, ale ne déle než 10 s
+  const obr = [...$('tisk').querySelectorAll('img')];
+  if (obr.length) dlg().info('Připravuji obrázky k tisku…');
+  await Promise.race([Promise.all(obr.map(i => i.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 10000))]);
+  document.body.classList.add('tiskne');
+  addEventListener('afterprint', () => { document.body.classList.remove('tiskne'); $('tisk').innerHTML = ''; }, { once: true });
+  window.print();
 }
 function zbyvaMs() { return zk.limit ? zk.start + zk.limit * 60e3 - Date.now() : Infinity; }
 function fmtCas(ms) { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function spustZkousku() {
   if (zbyvaMs() <= 0) return vyhodnotZkousku(true);
   $('zkouskaUvod').hidden = true; $('zkouskaBeh').hidden = false;
-  $('zkVyhodnotit').hidden = false; $('zkZrusit').textContent = 'Zrušit';
+  $('zkVyhodnotit').hidden = false; $('zkZrusit').innerHTML = '✕<span class="dl"> Zrušit</span>'; $('zkZrusit').setAttribute('aria-label', 'Zrušit test');
   clearInterval(zkTimer);
   zkTimer = setInterval(tikZk, 500); tikZk();
+  oznacBeziciTest();
   vykresliZkNav(); vykresliZkOtazku();
 }
 function tikZk() {
@@ -726,88 +1471,99 @@ function tikZk() {
   } else { $('zkCas').textContent = fmtCas(Date.now() - zk.start); $('zkCas').title = 'Uplynulý čas'; }
 }
 function vykresliZkNav() {
-  let n = 0;
   const vys = zkVysledek;
   $('zkNav').innerHTML = A.OBLASTI.map((ob, oi) => {
-    const tl = zk.ids.map((id, i) => ({ id, i })).filter(x => MAPA[x.id].o === oi).map(x => {
-      n++;
+    const tl = zk.ids.map((c, i) => ({ c, i })).filter(x => MAPA[x.c].o === oi).map(x => {
       let cls = 'cislo';
-      if (vys) cls += zk.odp[x.id] === MAPA[x.id].s ? ' v-ok' : ' v-chyba';
-      else if (zk.odp[x.id] != null) cls += ' odp';
-      if (zk.oznac.includes(x.id)) cls += ' oznac';
+      if (vys) cls += zk.odp[x.c] === MAPA[x.c].s ? ' v-ok' : ' v-chyba';
+      else if (zk.odp[x.c] != null) cls += ' odp';
+      if (zk.oznac.includes(x.c)) cls += ' oznac';
       if (x.i === zk.i) cls += ' akt';
-      return `<button class="${cls}" data-zi="${x.i}" title="Otázka ${x.i + 1}">${x.i + 1}</button>`;
+      return `<button class="${cls}" data-zi="${x.i}" title="Otázka ${x.i + 1}" aria-label="Otázka ${x.i + 1}${/v-ok/.test(cls) ? ' – správně' : /v-chyba/.test(cls) ? ' – špatně' : / odp/.test(cls) ? ' – zodpovězená' : ''}${/oznac/.test(cls) ? ', označená' : ''}"${x.i === zk.i ? ' aria-current="true"' : ''}>${x.i + 1}</button>`;
     }).join('');
     return `<div class="ob"><div class="ob-n" title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}</div><div class="cisla">${tl}</div></div>`;
   }).join('');
-  const zod = zk.ids.filter(id => zk.odp[id] != null).length;
-  $('zkStav').textContent = vys ? `Výsledek: ${vys.body} / ${vys.max} bodů` : `Zodpovězeno ${zod} / ${zk.ids.length}` + (zk.oznac.length ? ` · označeno ${zk.oznac.length}` : '');
+  const zod = zk.ids.filter(c => zk.odp[c] != null).length;
+  $('zkStav').innerHTML = vys ? `<span class="dl">Výsledek: </span>${vys.body} / ${vys.max} bodů` : `<span class="dl">${esc(nazevTestu(zk))} · zodpovězeno </span>${zod} / ${zk.ids.length}` + (zk.oznac.length ? ` · ★ ${zk.oznac.length}` : '');
+  // na telefonu je řada čísel posuvná – aktuální otázka má být uprostřed
+  const akt = $('zkNav').querySelector('.akt');
+  if (akt && $('zkNav').scrollWidth > $('zkNav').clientWidth) $('zkNav').scrollLeft = akt.offsetLeft - $('zkNav').clientWidth / 2 + 18;
 }
 function vykresliZkOtazku() {
-  const id = zk.ids[zk.i], q = MAPA[id];
+  const c = zk.ids[zk.i], q = MAPA[c];
   const vys = !!zkVysledek;
-  const ozn = zk.oznac.includes(id);
-  const odp = zk.odp[id] == null ? null : zk.odp[id];
-  let html = htmlOtazky(q, { poradi: zk.poradi && zk.poradi[id], vybrana: odp, ukazSpravnou: vys, zamknout: vys, auto: true, body: A.OBLASTI[q.o].body, stitek: vys ? undefined : false,
+  const ozn = zk.oznac.includes(c);
+  const odp = zk.odp[c] == null ? null : zk.odp[c];
+  let html = htmlOtazky(q, { poradi: zk.poradi && zk.poradi[c], vybrana: odp, ukazSpravnou: vys, zamknout: vys, stitek: vys ? undefined : false, hvezda: vys, auto: nast.autoVideo && !vys, body: A.OBLASTI[q.o].body,
     hlavaNavic: `<span>Otázka ${zk.i + 1} / ${zk.ids.length}</span>` });
   if (vys) html += `<div class="zpetna ${odp === q.s ? 'ok' : 'chyba'}">${odp === q.s ? '✔ Správně' : odp === null ? '✘ Nezodpovězeno' : '✘ Špatně'}</div>`;
-  html += `<div class="akce"><button class="btn mini" id="zkPred"${zk.i === 0 ? ' disabled' : ''}>← Předchozí</button>` +
-    (vys ? '' : `<button class="btn mini" id="zkOznac" aria-pressed="${ozn}">${ozn ? '★ Označeno' : '☆ Označit otázku'}</button>`) +
-    `<span class="vpravo"><button class="btn${vys ? ' mini' : ' primary mini'}" id="zkDalsi"${zk.i === zk.ids.length - 1 ? ' disabled' : ''}>Další →</button></span></div>`;
-  $('zkHlavni').innerHTML = (vys ? htmlVysledku() : '') + `<article class="karta">${html}</article>`;
-  $('zkHlavni').scrollTop = vys ? $('zkHlavni').scrollTop : 0;
+  const posledni = zk.i === zk.ids.length - 1;
+  const dalChyba = vys ? zk.ids.findIndex((x, i) => i > zk.i && zk.odp[x] !== MAPA[x].s) : -1;
+  html += `<div class="paticka"><button class="btn mini" id="zkPred" aria-label="Předchozí otázka"${zk.i === 0 ? ' disabled' : ''}>←<span class="dl"> Předchozí</span></button>` +
+    (vys ? (dalChyba >= 0 ? `<button class="btn mini" data-zi="${dalChyba}">Další chyba ✘</button>` : '') : `<button class="btn mini" id="zkOznac" aria-pressed="${ozn}">${ozn ? '★ Označeno' : '☆ Označit'}</button>`) +
+    (posledni && !vys ? `<button class="btn primary mini" id="zkOdevzdat" style="margin-left:auto">✔ Odevzdat test</button>`
+      : `<button class="btn${vys ? '' : ' primary'} mini" id="zkDalsi" style="margin-left:auto"${posledni ? ' disabled' : ''}>Další →</button>`) + `</div>`;
+  sMediem(() => $('zkHlavni'), () => { $('zkHlavni').innerHTML = (vys ? htmlVysledku() : '') + `<article class="karta">${html}</article>`; });
+  if (!vys) $('zkHlavni').scrollTop = 0;
 }
-function zkJdi(i) { if (i < 0 || i >= zk.ids.length) return; zk.i = i; if (!zkVysledek) ulozZk(); vykresliZkNav(); vykresliZkOtazku(); }
+function zkJdi(i) { if (i < 0 || i >= zk.ids.length) return; zk.i = i; if (!zkVysledek) ulozZk(); vykresliZkNav(); vykresliZkOtazku();
+  // nad otázkou je panel s výsledkem – posunout na vybranou otázku
+  if (zkVysledek) { const h = $('zkHlavni'); h.scrollTop += h.querySelector('.karta').getBoundingClientRect().top - h.getBoundingClientRect().top - 8; }
+}
+prejeti($('zkHlavni'), () => zk && zkJdi(zk.i + 1), () => zk && zkJdi(zk.i - 1));
 $('zkNav').addEventListener('click', e => { const b = e.target.closest('[data-zi]'); if (b) zkJdi(+b.dataset.zi); });
 $('zkHlavni').addEventListener('click', e => {
   const t = e.target;
   if (t.closest('#zkPred')) return zkJdi(zk.i - 1);
   if (t.closest('#zkDalsi')) return zkJdi(zk.i + 1);
   if (t.closest('#zkOznac')) return zkOznac();
+  if (t.closest('#zkOdevzdat')) return $('zkVyhodnotit').click();
+  const skok = t.closest('[data-zi]');
+  if (skok) return zkJdi(+skok.dataset.zi);
+  if (t.closest('#zkZnovu')) return novyTest(zk.typ || 'ostra', { ids: zk.ids.slice(), sada: zk.sada });
   if (t.closest('#zkNovy')) { zk = null; ulozZk(); return vykresliZkouskaUvod(); }
-  if (t.closest('#zkProcvicChyby')) return spustProcvic(zkVysledek.chyby.slice(), 'Chyby ze zkoušky');
+  if (t.closest('#zkProcvicChyby')) return spustProcvic(zkVysledek.chyby.slice(), 'Chyby z testu');
   const b = t.closest('[data-odp]');
   if (b && !b.disabled) zkOdpovez(+b.dataset.odp);
 });
 function zkOdpovez(i) {
   if (!zk || zkVysledek) return;
-  const id = zk.ids[zk.i];
-  zk.odp[id] = i; ulozZk();
-  const video = $('zkHlavni').querySelector('video');
-  const t = video ? video.currentTime : 0;
+  zk.odp[zk.ids[zk.i]] = i; ulozZk();
   vykresliZkNav(); vykresliZkOtazku();
-  const nv = $('zkHlavni').querySelector('video');
-  if (nv && video) { try { nv.currentTime = t; } catch (e) {} }
 }
 function zkOznac() {
   if (!zk || zkVysledek) return;
-  const id = zk.ids[zk.i];
-  const k = zk.oznac.indexOf(id);
-  if (k >= 0) zk.oznac.splice(k, 1); else zk.oznac.push(id);
+  const c = zk.ids[zk.i];
+  const k = zk.oznac.indexOf(c);
+  if (k >= 0) zk.oznac.splice(k, 1); else zk.oznac.push(c);
   ulozZk(); vykresliZkNav();
   const b = $('zkOznac');
-  if (b) { const o = k < 0; b.setAttribute('aria-pressed', String(o)); b.textContent = o ? '★ Označeno' : '☆ Označit otázku'; }
+  if (b) { const o = k < 0; b.setAttribute('aria-pressed', String(o)); b.textContent = o ? '★ Označeno' : '☆ Označit'; }
 }
 $('zkVyhodnotit').onclick = async () => {
   if (!zk || zkVysledek) return;
-  const nez = zk.ids.filter(id => zk.odp[id] == null).length;
-  const text = nez ? `Nezodpovězeno je ${nez} ${nez === 1 ? 'otázka' : nez < 5 ? 'otázky' : 'otázek'}. Opravdu ukončit a vyhodnotit?` : 'Ukončit test a vyhodnotit?';
-  if (await dlg().potvrd(text, { ok: 'Vyhodnotit' })) vyhodnotZkousku(false);
+  const nez = zk.ids.filter(c => zk.odp[c] == null).length;
+  const text = nez ? `Nezodpovězeno je ${nez} ${sklonuj(nez, 'otázka', 'otázky', 'otázek')}. Opravdu odevzdat a vyhodnotit?` : 'Odevzdat test a vyhodnotit?';
+  const t = zk;
+  if (await dlg().potvrd(text, { ok: 'Vyhodnotit' }) && zk === t) vyhodnotZkousku(false);
 };
 $('zkZrusit').onclick = async () => {
   if (zkVysledek) { zk = null; ulozZk(); return vykresliZkouskaUvod(); }
-  if (!(await dlg().potvrd('Zrušit rozpracovaný test bez vyhodnocení?', { ok: 'Zrušit test', zrus: 'Pokračovat' }))) return;
+  const t = zk;
+  if (!(await dlg().potvrd('Zrušit rozpracovaný test bez vyhodnocení?', { ok: 'Zrušit test', zrus: 'Pokračovat' })) || zk !== t || zkVysledek) return;   // čas mohl mezitím vypršet
   clearInterval(zkTimer); zk = null; ulozZk(); vykresliZkouskaUvod();
 };
 function vyhodnotZkousku(vyprselo) {
   clearInterval(zkTimer);
+  if (!zk || !zk.bezi) return;   // už vyhodnocený
+  if (vyprselo) while (zavriVrstvu()) { /* lupa, menu, nápověda by výsledek zakryly */ }
   const ted = Date.now();
   const v = A.vyhodnotTest(MAPA, zk.ids, zk.odp);
   v.vyprselo = vyprselo;
   v.cas = Math.min(ted - zk.start, zk.limit ? zk.limit * 60e3 : Infinity);
-  zk.ids.forEach(id => { if (zk.odp[id] != null) A.zaznamenej(stav, id, zk.odp[id] === MAPA[id].s, ted); });
-  ulozStav();
-  testy.push({ ts: ted, body: v.body, max: v.max, cas: Math.round(v.cas / 1000), ob: v.poOblastech.map(p => p.body), chyby: v.chyby });
+  zk.ids.forEach(c => { if (zk.odp[c] != null) { const ok = zk.odp[c] === MAPA[c].s; A.zaznamenej(stav, c, ok, ted); A.zapisDen(denik, ted, ok); } });
+  ulozStav(); uloz(KLIC.denik, denik);
+  testy.push({ typ: zk.typ || 'ostra', sada: zk.sada || 0, ts: ted, body: v.body, max: v.max, cas: Math.round(v.cas / 1000), ob: v.poOblastech.map(p => p.body), chyby: v.chyby });
   if (testy.length > 200) testy = testy.slice(-200);
   uloz(KLIC.testy, testy);
   zk.bezi = false; zk.i = v.chyby.length ? zk.ids.indexOf(v.chyby[0]) : 0;
@@ -816,24 +1572,27 @@ function vyhodnotZkousku(vyprselo) {
   if (rezim !== 'zkouska') prepniRezim('zkouska');
   $('zkouskaUvod').hidden = true; $('zkouskaBeh').hidden = false;
   $('zkCas').textContent = fmtCas(v.cas); $('zkCas').classList.remove('malo'); $('zkCas').title = 'Čas testu';
-  $('zkVyhodnotit').hidden = true; $('zkZrusit').textContent = 'Zavřít výsledek';
+  $('zkVyhodnotit').hidden = true; $('zkZrusit').textContent = 'Zavřít výsledek'; $('zkZrusit').setAttribute('aria-label', 'Zavřít výsledek'); oznacBeziciTest();
   vykresliZkNav(); vykresliZkOtazku();
   $('zkHlavni').scrollTop = 0;
 }
 function htmlVysledku() {
   const v = zkVysledek;
   return `<div class="panel vysledek" style="margin-top:0">
+    <div class="pocet">${esc(nazevTestu(zk))}</div>
     <div class="velke">${v.body} / ${v.max}</div>
     <span class="verdikt ${v.uspech ? 'ok' : 'chyba'}">${v.uspech ? '✔ PROSPĚL(A)' : '✘ NEPROSPĚL(A)'}</span>
-    <p>${v.vyprselo ? 'Čas vypršel. ' : ''}Hranice úspěchu je ${A.ZKOUSKA.hranice} bodů · čas ${fmtCas(v.cas)} · chyb ${v.chyby.length}${v.nezodpovezene.length ? ` (z toho nezodpovězeno ${v.nezodpovezene.length})` : ''}</p>
-    <table class="pravidla-tab" style="text-align:left"><thead><tr><th>Oblast</th><th class="c">Správně</th><th class="c">Body</th></tr></thead><tbody>
-    ${v.poOblastech.map((p, i) => `<tr><td>${A.OBLASTI[i].ikona} ${esc(p.nazev)}</td><td class="c">${p.spravne} / ${p.celkem}</td><td class="c">${p.body} / ${p.max}</td></tr>`).join('')}
-    </tbody></table>
+    <p>K úspěchu je potřeba nejméně <b>${v.hranice}</b> z ${v.max} bodů.</p>
+    <p>${v.vyprselo ? 'Čas vypršel. ' : ''}Čas ${fmtCas(v.cas)} · chyb ${v.chyby.length}${v.nezodpovezene.length ? ` (z toho nezodpovězeno ${v.nezodpovezene.length})` : ''}</p>
+    <div class="tab-obal"><table class="tab"><thead><tr><th>Oblast</th><th class="c">Správně</th><th class="c">Body</th></tr></thead><tbody>
+    ${v.poOblastech.map((p, i) => p.celkem ? `<tr><td>${A.OBLASTI[i].ikona} ${esc(p.nazev)}</td><td class="c">${p.spravne} / ${p.celkem}</td><td class="c">${p.body} / ${p.max}</td></tr>` : '').join('')}
+    </tbody></table></div>
     <div class="radek-akci" style="justify-content:center">
       ${v.chyby.length ? '<button class="btn primary" id="zkProcvicChyby">🔁 Procvičit chyby</button>' : ''}
+      <button class="btn" id="zkZnovu">↻ Stejný test znovu</button>
       <button class="btn" id="zkNovy">📝 Nový test</button>
     </div>
-    <p style="font-size:.84rem">Klikni na číslo otázky vlevo – zelené máš správně, červené špatně.</p></div>`;
+    <p style="font-size:.84rem">Klikni na číslo otázky – zelené máš správně, červené špatně. Tlačítko „Další chyba“ tě provede jen chybami.</p></div>`;
 }
 
 // ---------- 📊 přehled ----------
@@ -841,46 +1600,51 @@ function vykresliPrehled() {
   const s = A.souhrn(OTAZKY, stav);
   const p = A.pripravenost(OTAZKY, stav);
   const zod = OTAZKY.length - s.celkem.nova;
-  const posl = testy.slice(-10);
+  const plne = testy.filter(t => (t.max || 50) === 50), posl = plne.slice(-10);   // krátké testy do průměru a grafu nepatří
   const prumer = posl.length ? posl.reduce((a, t) => a + t.body, 0) / posl.length : null;
-  const uspesnych = testy.filter(t => t.body >= A.ZKOUSKA.hranice).length;
-  const chyby = Object.entries(stav).filter(([id, x]) => x[2] > 0 && MAPA[id]).sort((a, b) => b[1][2] - a[1][2] || a[1][0] - b[1][0]).slice(0, 15);
-  const nejcastejsiIds = Object.entries(stav).filter(([id, x]) => x[2] > 0 && x[0] < A.UMIM_OD && MAPA[id]).map(([id]) => +id);
+  const uspesnych = testy.filter(prosel).length;
+  const chyby = Object.entries(stav).filter(([c, x]) => x[2] > 0 && MAPA[c]).sort((a, b) => b[1][2] - a[1][2] || a[1][0] - b[1][0]).slice(0, 15);
+  const neopravene = Object.entries(stav).filter(([c, x]) => x[2] > 0 && x[0] < A.UMIM_OD && MAPA[c]).map(([c]) => +c);
+  const barva = x => x >= 0.8 ? 'var(--ok)' : x >= 0.4 ? 'var(--warn)' : 'var(--danger)';
   let html = `<div class="mrizka">
     <div class="dlazdice"><div class="cislo-velke">${s.celkem.umim} <span style="font-size:1rem;color:var(--text-faint)">/ ${OTAZKY.length}</span></div><div class="pod">otázek umíš (2× po sobě správně)</div>${pruhHtml(s.celkem, true)}
       <div class="legenda">${DRUHY.slice().reverse().map(d => `<span style="--b:${d.barva}">${d.nazev} ${s.celkem[d.id]}</span>`).join('')}</div></div>
-    <div class="dlazdice"><div class="cislo-velke">${p.body.toFixed(1)} b</div><div class="pod">odhad bodů ve zkoušce podle tvého pokroku (potřeba ${A.ZKOUSKA.hranice})</div>
-      <div class="pod">Šance na úspěch: <b style="color:${p.sance >= 0.8 ? 'var(--ok)' : p.sance >= 0.4 ? 'var(--warn)' : 'var(--danger)'}">${Math.round(p.sance * 100)} %</b></div></div>
-    <div class="dlazdice"><div class="cislo-velke">${testy.length}</div><div class="pod">zkoušek nanečisto, z toho úspěšných ${uspesnych}</div>
-      <div class="pod">${prumer === null ? 'Zatím žádný test.' : `Průměr posledních ${posl.length}: <b>${prumer.toFixed(1)}</b> bodů`}</div></div>
+    <div class="dlazdice"><div class="cislo-velke">${p.body.toFixed(1).replace('.', ',')} <span style="font-size:1rem;color:var(--text-faint)">/ ${A.ZKOUSKA.max}</span></div><div class="pod">odhad bodů ve zkoušce podle tvého pokroku (potřeba ${A.ZKOUSKA.hranice})</div>
+      <div class="pod">Šance na úspěch: <b style="color:${barva(p.sance)}">${Math.round(p.sance * 100)} %</b></div></div>
+    <div class="dlazdice"><div class="cislo-velke">${testy.length}</div><div class="pod">testů nanečisto, z toho úspěšných ${uspesnych}</div>
+      <div class="pod">${prumer === null ? 'Zatím žádný celý test.' : `Průměr posledních ${posl.length}: <b>${prumer.toFixed(1).replace('.', ',')}</b> bodů`}</div></div>
     <div class="dlazdice"><div class="cislo-velke">${zod}</div><div class="pod">otázek už jsi zkusil(a), zbývá ${s.celkem.nova} nových</div></div>
   </div>
   <div class="dlazdice sirsi"><b>Pokrok po oblastech</b>
-    ${A.OBLASTI.map((ob, i) => { const x = s.poOblastech[i]; return `<div class="oblast-radek"><span title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}</span>${pruhHtml(x)}<span class="n">${x.umim} / ${x.celkem} · ${Math.round(x.umim / x.celkem * 100)} %</span></div>`; }).join('')}
+    ${A.OBLASTI.map((ob, i) => { const x = s.poOblastech[i]; return `<div class="oblast-radek"><span title="${esc(ob.plny)}">${ob.ikona} ${esc(ob.nazev)}</span>${pruhHtml(x)}<span class="n">${x.umim} / ${x.celkem} · ${Math.round(x.umim / x.celkem * 100)} %<button class="btn mini" data-pobl="${i}" aria-label="Procvičit: ${esc(ob.nazev)}">🎯<span class="dl"> Procvičit</span></button></span></div>`; }).join('')}
   </div>`;
-  if (testy.length) html += `<div class="dlazdice sirsi"><b>Historie zkoušek nanečisto</b><div class="graf">${grafTestu()}</div></div>`;
+  if (testy.length) html += `<div class="dlazdice sirsi"><b>Historie testů nanečisto</b>${plne.length ? `<div class="graf">${grafTestu(plne)}</div>` : ''}
+    <div class="tab-obal"><table class="tab hist-tab"><thead><tr><th>Datum</th><th>Test</th><th class="c">Body</th><th class="c">Čas</th><th></th></tr></thead><tbody>${testy.map((t, i) => ({ t, i })).slice(-12).reverse().map(({ t, i }) => { const d = new Date(t.ts);
+      return `<tr><td>${d.getDate()}. ${d.getMonth() + 1}. ${d.getFullYear()}</td><td>${esc(nazevTestu(t))}</td><td class="c" style="color:${prosel(t) ? 'var(--ok)' : 'var(--danger)'}"><b>${prosel(t) ? '✔' : '✘'} ${t.body} / ${t.max || 50}</b></td><td class="c">${fmtCas(t.cas * 1000)}</td><td class="c">${t.chyby && t.chyby.length ? `<button class="btn mini" data-tchyby="${i}" title="Procvičit chyby z tohoto testu">🔁 Chyby</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div></div>`;
   html += `<div class="dlazdice sirsi"><b>Nejčastější chyby</b>` +
-    (chyby.length ? `<ul class="chyby-seznam">${chyby.map(([id, x]) => `<li><span class="n">${x[2]}×</span><span class="t">${esc(MAPA[id].t)}</span>${stitekDruhu(+id)}</li>`).join('')}</ul>
-      <div class="radek-akci">${nejcastejsiIds.length ? `<button class="btn primary" id="prehledChyby">🔁 Procvičit neopravené chyby (${nejcastejsiIds.length})</button>` : '<span class="poznamka">Všechny chyby už máš opravené. 👍</span>'}</div>`
+    (chyby.length ? `<ul class="chyby-seznam">${chyby.map(([c, x]) => `<li><span class="n">${x[2]}×</span><span class="t">č. ${cislo(c)}: ${esc(MAPA[c].t)}</span>${stitekDruhu(+c)}</li>`).join('')}</ul>
+      <div class="radek-akci">${neopravene.length ? `<button class="btn primary" id="prehledChyby">🔁 Procvičit neopravené chyby (${neopravene.length})</button>` : '<span class="poznamka">Všechny chyby už máš opravené. 👍</span>'}</div>`
       : '<div class="prazdne">Zatím žádné chyby – nebo jsi ještě nezačal(a). Zkus 🎯 Procvičování.</div>') + `</div>`;
   $('prehledObsah').innerHTML = html;
-  if ($('prehledChyby')) $('prehledChyby').onclick = () => spustProcvic(A.zamichej(nejcastejsiIds, Math.random).slice(0, 50), 'Neopravené chyby');
+  if ($('prehledChyby')) $('prehledChyby').onclick = () => spustProcvic(A.zamichej(neopravene, Math.random).slice(0, 50), 'Neopravené chyby');
+  $('prehledObsah').querySelectorAll('[data-tchyby]').forEach(b => b.onclick = () => spustProcvic(testy[+b.dataset.tchyby].chyby.filter(c => MAPA[c]), 'Chyby z testu'));
+  $('prehledObsah').querySelectorAll('[data-pobl]').forEach(b => b.onclick = () => { const i = +b.dataset.pobl;
+    spustProcvic(A.vyberProcvic(OTAZKY.filter(q => q.o === i), stav, { rezim: 'chytre', pocet: 20 }), A.OBLASTI[i].nazev); });
 }
-function grafTestu() {
-  const t = testy.slice(-30);
-  const W = 900, H = 200, L = 30, R = 10, T = 12, B = 22;
+function grafTestu(plne) {
+  const t = plne.slice(-30);
+  const W = Math.max(280, Math.min(900, $('prehledObsah').clientWidth - 66)), H = 200, L = 30, R = 10, T = 12, B = 22;
   const x = i => L + (t.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (t.length - 1));
   const y = b => T + (1 - b / 50) * (H - T - B);
-  const body = t.map((z, i) => `${x(i).toFixed(1)},${y(z.body).toFixed(1)}`).join(' ');
   const datum = ts => { const d = new Date(ts); return d.getDate() + '. ' + (d.getMonth() + 1) + '.'; };
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Body v posledních zkouškách">
-    ${[0, 25, 50].map(b => `<line x1="${L}" x2="${W - R}" y1="${y(b)}" y2="${y(b)}" stroke="var(--border)"/><text x="${L - 6}" y="${y(b) + 4}" text-anchor="end" font-size="11" fill="var(--text-faint)">${b}</text>`).join('')}
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Body v posledních testech">
+    ${[0, 25, 50].map(b => `<line x1="${L}" x2="${W - R}" y1="${y(b)}" y2="${y(b)}" stroke="var(--border)"/><text x="${L - 6}" y="${y(b) + 4}" text-anchor="end" font-size="12" fill="var(--text-faint)">${b}</text>`).join('')}
     <line x1="${L}" x2="${W - R}" y1="${y(43)}" y2="${y(43)}" stroke="var(--ok)" stroke-dasharray="5 4"/>
-    <text x="${W - R}" y="${y(43) - 4}" text-anchor="end" font-size="11" fill="var(--ok)">hranice 43</text>
-    <polyline points="${body}" fill="none" stroke="var(--accent)" stroke-width="2"/>
-    ${t.map((z, i) => `<circle cx="${x(i)}" cy="${y(z.body)}" r="4" fill="${z.body >= 43 ? 'var(--ok)' : 'var(--danger)'}"><title>${datum(z.ts)}: ${z.body} b</title></circle>`).join('')}
-    <text x="${L}" y="${H - 5}" font-size="11" fill="var(--text-faint)">${datum(t[0].ts)}</text>
-    <text x="${W - R}" y="${H - 5}" text-anchor="end" font-size="11" fill="var(--text-faint)">${datum(t[t.length - 1].ts)}</text>
+    <text x="${L + 4}" y="${y(43) + 13}" font-size="12" fill="var(--ok)">hranice 43</text>
+    <polyline points="${t.map((z, i) => `${x(i).toFixed(1)},${y(z.body).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    ${t.map((z, i) => `<circle cx="${x(i)}" cy="${y(z.body)}" r="4" fill="${prosel(z) ? 'var(--ok)' : 'var(--danger)'}"><title>${datum(z.ts)}: ${z.body} / 50 bodů</title></circle>`).join('')}
+    <text x="${L}" y="${H - 5}" font-size="12" fill="var(--text-faint)">${datum(t[0].ts)}</text>
+    <text x="${W - R}" y="${H - 5}" text-anchor="end" font-size="12" fill="var(--text-faint)">${datum(t[t.length - 1].ts)}</text>
   </svg>`;
 }
 
@@ -889,26 +1653,71 @@ function zavriNabidky() {
   document.querySelectorAll('.nabidka:not([hidden])').forEach(n => { n.hidden = true; });
   document.querySelectorAll('[data-nabidka][aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
+let prejeto = -1e9;   // kdy se nabídka otevřela pouhým přejetím myši
 document.querySelectorAll('[data-nabidka]').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation();
   const n = $(b.dataset.nabidka), bylo = !n.hidden;
+  if (bylo && performance.now() - prejeto < 600) return;
   zavriNabidky();
   if (bylo) return;
+  if (NABIDKY[n.id]) n.innerHTML = NABIDKY[n.id]();
   n.hidden = false; b.setAttribute('aria-expanded', 'true');
   const r = b.getBoundingClientRect();
   n.style.top = (r.bottom + 4) + 'px';
   n.style.left = Math.max(6, Math.min(r.left, innerWidth - n.offsetWidth - 6)) + 'px';
 }));
+// s otevřenou nabídkou stačí přejet myší na vedlejší; šipky chodí po položkách (jako gen3d/gui.js)
+document.querySelectorAll('[data-nabidka]').forEach(b => {
+  const n = $(b.dataset.nabidka), polozky = () => [...n.querySelectorAll('button:not(:disabled)')];
+  b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !PANEL.matches && document.querySelector('.nabidka:not([hidden])') && n.hidden) { b.click(); prejeto = performance.now(); } });
+  b.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault(); e.stopPropagation();
+    if (n.hidden) b.click();
+    if (polozky()[0]) polozky()[0].focus();
+  });
+  n.addEventListener('keydown', e => {
+    const p = polozky(), i = p.indexOf(document.activeElement);
+    if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault(); e.stopPropagation();
+    p[(i + (e.key === 'ArrowDown' ? 1 : p.length - 1)) % p.length].focus();
+  });
+  n.addEventListener('click', e => { const a = e.target.closest('[data-akce]'); if (a) { zavriNabidky(); zavriMenu(); proved(a.dataset.akce); } });
+});
+// telefon: panel pod ☰, rozbalená je část, ve které uživatel právě je
+function otevriMenu() {
+  zavriNabidky();
+  document.body.classList.add('menu-otevrene');
+  document.querySelectorAll('.hamburger').forEach(h => h.setAttribute('aria-expanded', 'true'));
+  const zde = $('hlavniMenu').querySelector('.menu > .tl.aktivni');
+  if (zde) zde.click();
+  $('hlavniMenu').scrollTop = 0;
+  $('hlavniMenu').querySelector('.menu-hlava button').focus();
+}
+function zavriMenu() {
+  if (!document.body.classList.contains('menu-otevrene')) return;
+  document.body.classList.remove('menu-otevrene');
+  zavriNabidky();
+  document.querySelectorAll('.hamburger').forEach(h => h.setAttribute('aria-expanded', 'false'));
+}
+PANEL.addEventListener('change', () => { zavriMenu(); zavriNabidky(); });
 function obnovPrepinace() { document.querySelectorAll('[data-nast]').forEach(b => b.setAttribute('aria-pressed', String(!!nast[b.dataset.nast]))); }
 document.querySelectorAll('[data-nast]').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation();
   nast[b.dataset.nast] = !nast[b.dataset.nast]; ulozNast(); obnovPrepinace();
+  document.body.classList.toggle('velke', nast.velke);
+  // zvýraznění se projeví hned
+  if (rezim === 'otazky') vykresliOtazky(aktualniC());
+  else if (rezim === 'procvic' && pr) vykresliProcvicOtazku();
+  else if (rezim === 'zkouska' && zk && !$('zkouskaBeh').hidden) vykresliZkOtazku();
 }));
 obnovPrepinace();
+document.body.classList.toggle('velke', nast.velke);
 const PRIKAZY = {
+  menu: () => { if (document.body.classList.contains('menu-otevrene')) zavriMenu(); else otevriMenu(); },
   napoveda: () => otevriModal('napovedaBg'),
   export: () => {
-    const data = JSON.stringify({ format: 'webapp_autoskola', verze: 1, ulozeno: new Date().toISOString(), stav, testy }, null, 1);
+    const data = JSON.stringify({ format: 'webapp_autoskola', verze: 2, ulozeno: new Date().toISOString(), stav, testy, hvezdy: [...hvezdy], denik }, null, 1);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     a.download = 'autoskola-pokrok-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -917,8 +1726,9 @@ const PRIKAZY = {
   },
   import: () => $('souborImport').click(),
   smazat: async () => {
-    if (!(await dlg().potvrd('Smazat veškerý pokrok – stav všech otázek i historii zkoušek? Nelze vrátit.', { ok: 'Smazat' }))) return;
-    stav = {}; testy = []; ulozStav(); uloz(KLIC.testy, testy);
+    if (!(await dlg().potvrd('Smazat veškerý pokrok – stav všech otázek, historii testů i denní přehled? Uložené otázky ★ zůstanou. Nelze vrátit.', { ok: 'Smazat' }))) return;
+    stav = {}; testy = []; denik = {}; ulozStav(); uloz(KLIC.testy, testy); uloz(KLIC.denik, denik);
+    nast.posledniC = OTAZKY[0].id; ulozNast();
     dlg().info('Pokrok smazán'); prepniRezim(rezim);
   },
 };
@@ -927,70 +1737,88 @@ $('souborImport').onchange = async e => {
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.format !== 'webapp_autoskola' || typeof d.stav !== 'object') throw new Error('není to záloha Autoškoly');
+    if (!jeObjekt(d) || d.format !== 'webapp_autoskola' || !jeObjekt(d.stav)) throw new Error('není to záloha Autoškoly');
     if (!(await dlg().potvrd('Nahradit současný pokrok zálohou ze souboru?', { ok: 'Nahradit' }))) return;
-    stav = d.stav || {}; testy = Array.isArray(d.testy) ? d.testy : [];
-    ulozStav(); uloz(KLIC.testy, testy);
+    stav = cistyStav(d.stav); testy = cisteTesty(d.testy);
+    if (Array.isArray(d.hvezdy)) hvezdy = cisteHvezdy(d.hvezdy);   // starší záloha (verze 1) hvězdičky a deník nemá
+    if (jeObjekt(d.denik)) denik = cistyDenik(d.denik);
+    ulozStav(); uloz(KLIC.testy, testy); uloz(KLIC.hvezdy, [...hvezdy]); uloz(KLIC.denik, denik);
     dlg().info('Záloha načtena'); prepniRezim(rezim);
   } catch (err) { dlg().chyba('Soubor nejde načíst: ' + err.message); }
 };
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-prikaz]');
-  if (b) { e.stopPropagation(); zavriNabidky(); const p = PRIKAZY[b.dataset.prikaz]; if (p) p(); return; }
-  if (!e.target.closest('.nabidka')) zavriNabidky();
+// stejná stránka ve druhém okně nebo záložce: převzít její pokrok, jinak by ho další uložení tady přepsalo
+addEventListener('storage', e => {
+  if (e.key === KLIC.stav) stav = cistyStav(nacti(KLIC.stav, {}));
+  else if (e.key === KLIC.testy) testy = cisteTesty(nacti(KLIC.testy, []));
+  else if (e.key === KLIC.hvezdy) hvezdy = cisteHvezdy(nacti(KLIC.hvezdy, []));
+  else if (e.key === KLIC.denik) denik = cistyDenik(nacti(KLIC.denik, {}));
+  else return;
+  if (rezim === 'start') vykresliStart(); else if (rezim === 'prehled') vykresliPrehled();
 });
-addEventListener('resize', zavriNabidky);
-function otevriModal(id) { $(id).classList.add('zobraz'); const z = $(id).querySelector('[data-zavrit]'); if (z) z.focus(); }
-function zavriModal() { document.querySelectorAll('.modal-bg.zobraz').forEach(m => m.classList.remove('zobraz')); }
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-hvezda]');
+  if (h) { prepniHvezdu(+h.dataset.hvezda); return; }
+  const b = e.target.closest('[data-prikaz]');
+  if (b) { e.stopPropagation(); zavriNabidky(); if (b.dataset.prikaz !== 'menu') zavriMenu(); const p = PRIKAZY[b.dataset.prikaz]; if (p) p(); return; }
+  if (!e.target.closest('.nabidka') && !document.body.classList.contains('menu-otevrene')) zavriNabidky();
+});
+addEventListener('resize', () => { if (!document.body.classList.contains('menu-otevrene')) zavriNabidky(); });
+let fokusPred = null;
+function otevriModal(id) { fokusPred = document.activeElement; $(id).classList.add('zobraz'); const z = $(id).querySelector('[data-zavrit]'); if (z) z.focus(); }
+function zavriModal() { document.querySelectorAll('.modal-bg.zobraz').forEach(m => m.classList.remove('zobraz')); if (fokusPred && fokusPred.isConnected) fokusPred.focus({ preventScroll: true }); fokusPred = null; }
 document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-zavrit]')) zavriModal(); }));
 
-// ---------- klávesy ----------
+// ---------- klávesy (odpovědi a režimy podle fyzické klávesy – česká klávesnice dává v horní řadě ě š č) ----------
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   const vePoli = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-  if (e.key === 'Escape') { if (document.querySelector('.modal-bg.zobraz')) { zavriModal(); return; } zavriNabidky(); if (vePoli) e.target.blur(); return; }
+  if (e.key === 'Escape') { if ($('lupa').classList.contains('zobraz')) { zavriLupu(); return; } if (document.querySelector('.modal-bg.zobraz')) { zavriModal(); return; } if (document.body.classList.contains('menu-otevrene')) { zavriMenu(); document.querySelector('.hamburger').focus(); return; } const on = document.querySelector('.nabidka:not([hidden])'); zavriNabidky(); if (on) document.querySelector(`[data-nabidka="${on.id}"]`).focus(); if (vePoli) e.target.blur(); return; }
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('button,a,summary')) return;   // fokus na tlačítku: Enter ho stiskne, neodskočí na další otázku
   if (e.key === 'F1') { e.preventDefault(); otevriModal('napovedaBg'); return; }
-  if (vePoli || document.querySelector('.modal-bg.zobraz') || document.querySelector('dialog[open]')) return;
+  if (document.body.classList.contains('menu-otevrene') || document.querySelector('.nabidka:not([hidden])')) return;   // Enter a čísla patří nabídce
+  if (vePoli || $('lupa').classList.contains('zobraz') || document.querySelector('.modal-bg.zobraz') || document.querySelector('dialog[open]')) return;
   if (e.key === '/') { e.preventDefault(); $('hledat').focus(); return; }
-  // písmena/číslice podle fyzické klávesy (česká klávesnice dává v horní řadě ě š č)
-  const mapa = { KeyA: 0, KeyB: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 };
-  const pos = mapa[e.code];
+  if (e.code === 'KeyH') {
+    const c = rezim === 'procvic' && pr ? pr.ids[pr.i] : rezim === 'otazky' && nast.poJedne && ot.vysledek[ot.i] ? ot.vysledek[ot.i].id : 0;
+    if (c) { e.preventDefault(); prepniHvezdu(c); return; }
+  }
+  const pos = { KeyA: 0, KeyB: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
   if (rezim === 'procvic' && pr) {
-    if (pos !== undefined && pr.odpoved === null) { const i = pr.poradi[pos]; if (i !== undefined) { e.preventDefault(); procvicOdpovez(i); } return; }
+    if (pos !== undefined && pr.odpoved === null) { if (pr.poradi[pos] !== undefined) { e.preventDefault(); procvicOdpovez(pr.poradi[pos]); } return; }
     if ((e.key === 'Enter' || e.key === 'ArrowRight') && pr.odpoved !== null) { e.preventDefault(); procvicDalsi(); }
     return;
   }
   if (rezim === 'zkouska' && zk && !$('zkouskaBeh').hidden) {
-    const id = zk.ids[zk.i];
     if (pos !== undefined && !zkVysledek) {
-      const por = (zk.poradi && zk.poradi[id]) || MAPA[id].a.map((_, i) => i);
-      if (por[pos] !== undefined) { e.preventDefault(); zkOdpovez(por[pos]); }
-      return;
+      const por = (zk.poradi && zk.poradi[zk.ids[zk.i]]) || MAPA[zk.ids[zk.i]].a.map((_, i) => i);
+      if (por[pos] !== undefined) { e.preventDefault(); zkOdpovez(por[pos]); } return;
     }
     if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); zkJdi(zk.i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); zkJdi(zk.i - 1); }
     else if (e.code === 'KeyM') { e.preventDefault(); zkOznac(); }
     return;
   }
-  if (!e.shiftKey && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code) && pos === undefined) return;
-});
-document.addEventListener('keydown', e => {
-  // přepínání režimů Shift+1…4 by kolidovalo s odpověďmi; režimy jen mimo otázku
-  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-  if (rezim === 'vestnik' || rezim === 'prehled' || (rezim === 'procvic' && !pr) || (rezim === 'zkouska' && !(zk && !$('zkouskaBeh').hidden))) {
-    const r = { Digit1: 'vestnik', Digit2: 'procvic', Digit3: 'zkouska', Digit4: 'prehled' }[e.code];
-    if (r && !document.querySelector('.modal-bg.zobraz')) { e.preventDefault(); prepniRezim(r); }
+  if (rezim === 'otazky' && nast.poJedne && ot.vysledek.length) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); listuj(e.key === 'ArrowRight' ? 1 : -1); return; }
+    const odp = /^Key[ABC]$/.test(e.code) && $('otazkySeznam').querySelectorAll('[data-odp]')[pos];
+    if (odp && !odp.disabled) { e.preventDefault(); odp.click(); return; }
   }
-}, true);
+  const r = { Digit1: 'start', Digit2: 'otazky', Digit3: 'procvic', Digit4: 'zkouska', Digit5: 'prehled' }[e.code];
+  if (r) { e.preventDefault(); prepniRezim(r); }
+});
 
 // ---------- start ----------
 $('pocet').textContent = `${OTAZKY.length} otázek · věstník MD ${DATA.verze}`;
 $('napovedaPravidla').innerHTML = pravidlaTabulka();
 $('napovedaZdroj').innerHTML = `Otázky, obrázky a videa pocházejí z <a href="https://etesty.md.gov.cz/ro/Bulletin" target="_blank" rel="noopener">Elektronického věstníku Ministerstva dopravy ČR</a> (aktuální znění k ${esc(DATA.verze)}). Ministerstvo věstník průběžně aktualizuje – před zkouškou si ověř, že se nic nezměnilo. Oficiální cvičné testy najdeš na <a href="https://etesty.md.gov.cz/" target="_blank" rel="noopener">etesty.md.gov.cz</a>.`;
 if (window.self === window.top) document.body.classList.add('samostatne');
-if (zk && !zk.bezi) { zk = null; ulozZk(); }
-prepniRezim(['vestnik', 'procvic', 'zkouska', 'prehled'].includes(nast.rezim) ? nast.rezim : 'vestnik');
-if (zk && zk.bezi && rezim === 'zkouska') { /* úvod nabídne pokračování */ }
+if (zk && (!zk.bezi || !zk.ids.every(c => MAPA[c]))) { zk = null; ulozZk(); }
+if (!MAPA[nast.posledniC]) nast.posledniC = OTAZKY[0].id;
+// učení bez signálu: service worker si uloží stránku i otázky (obrázky a videa zůstávají na serveru MD)
+if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({ typ: 'dotahni', sada: 'autoskola' }); }).catch(() => {});
+if (SAMOSTATNE) history.replaceState({ rezim: zk ? 'zkouska' : 'start' }, '');
+prepniRezim(zk ? 'zkouska' : 'start', false, true);   // rozběhnutý test má přednost, jinak úvod
+window.AUTOSKOLA_BEZI = true;   // pojistka v <head> ví, že se stránka rozběhla
 </script>
 </body>
 </html>

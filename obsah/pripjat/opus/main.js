@@ -40,11 +40,11 @@ slunce.shadow.mapSize.set(min(K.stin,gl.getParameter(gl.MAX_TEXTURE_SIZE)),min(K
 const SC=slunce.shadow.camera, VENKU_R=[38,42,46,50][Q];let DALKA=60;
 function ramStinu(ven){DALKA=ven?210:60;const a=ven?VENKU_R:20,b=ven?VENKU_R:15,f=ven?420:120;Object.assign(SC,{left:-a,right:a,top:b,bottom:-b,near:1,far:f});SC.updateProjectionMatrix();slunce.shadow.bias=ven?-.00014:-.00025;slunce.shadow.normalBias=ven?.05:.018;slunce.shadow.radius=(f-1)*.0093*.9/(2*a)}
 ramStinu(false);
-const bat=new T.SpotLight(0xfff0d8,0,34,.42,.35,1.35);svet.add(bat,bat.target);bat.castShadow=true;bat.shadow.mapSize.set(1024,1024);bat.shadow.camera.near=.12;bat.shadow.bias=-.0009;bat.shadow.normalBias=.012;bat.shadow.radius=2.2;bat.shadow.autoUpdate=false;
+const bat=new T.SpotLight(0xfff0d8,0,38,.64,1,1.3);svet.add(bat,bat.target);bat.castShadow=true;bat.shadow.mapSize.set(1024,1024);bat.shadow.camera.near=.12;bat.shadow.bias=-.0009;bat.shadow.normalBias=.012;bat.shadow.radius=2.2;bat.shadow.autoUpdate=false;
 const odr=new T.PointLight(0xffe8cc,0,9,2);svet.add(odr);
-{ // stopa reflektoru: jasný střed, prstence a nečistoty na skle
+{ // stopa reflektoru: jasný střed, prstence, nečistoty na skle a slabé světlo do stran, ať je vidět i kolem
   const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),d=x.createImageData(256,256);
-  for(let i=0;i<65536;i++){const a=(i%256-127.5)/127.5,b=((i/256|0)-127.5)/127.5,p=hypot(a,b),u=Math.atan2(b,a);let v=.62*exp(-p*p*11)+.42*exp(-p*p*2.4)+.10*exp(-((p-.62)**2)*260)+.05*sin(p*46)*exp(-p*3)+.03*sin(u*7+p*5)*p;v*=p<.97?1:0;v*=1-.10*exp(-((a-.2)**2+(b+.1)**2)*70);d.data.set([255*min(1,v),248*min(1,v),232*min(1,v),255],i*4)}
+  for(let i=0;i<65536;i++){const a=(i%256-127.5)/127.5,b=((i/256|0)-127.5)/127.5,p0=hypot(a,b),p=p0*1.53,u=Math.atan2(b,a);let v=.60*exp(-p*p*10)+.34*exp(-p*p*2.2)+.06*exp(-((p-.62)**2)*260)+.05*sin(p*46)*exp(-p*3)+.02*sin(u*7+p*5)*p*exp(-p*p)+.10*(1-p0*p0);v*=p0<.97?1:0;v*=1-.10*exp(-((a-.2)**2+(b+.1)**2)*70);d.data.set([255*min(1,v),248*min(1,v),232*min(1,v),255],i*4)}
   x.putImageData(d,0,0);bat.map=new T.CanvasTexture(c);bat.map.colorSpace=T.NoColorSpace}
 
 // ---------- denní doba ----------
@@ -125,7 +125,7 @@ function pridej(m,{stin=true}={}){m.castShadow=stin;m.receiveShadow=true;svet.ad
 // tělesa rozdělit podle místností, ať jde vynechat, co není vidět
 const mistnostX=(x,z)=>x<8.16?0:x<12.12?1:z>0?2:3;
 function rozdel(P,I){const s=[[],[],[],[]];for(let i=0;i<I.length;i+=3){const a=I[i]*3;s[mistnostX(P[a],P[a+2])].push(I[i],I[i+1],I[i+2])}return s}
-function hloubkovy(map,kyv,list,ob=T.DoubleSide){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:map?.5:0,side:ob});if(kyv){m.defines={...(list?{LIST:1}:{})};m.onBeforeCompile=s=>{s.uniforms.uCas=spolecne.uCas;if(list)s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','if(diffuseColor.a<.2+.6*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;');s.vertexShader='uniform float uCas;\n'+s.vertexShader.replace('#include <project_vertex>',(list?'vec3 objectNormal=normal;':'')+KYV[kyv]+'\n#include <project_vertex>')};m.customProgramCacheKey=()=>'h'+kyv+list}return m}
+function hloubkovy(map,kyv,list,ob=T.DoubleSide){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:map?.5:0,side:ob});if(kyv){m.defines={...(list?{LIST:1}:{})};m.onBeforeCompile=s=>{s.uniforms.uCas=spolecne.uCas;if(list)s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','if(diffuseColor.a<.36+.26*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;');s.vertexShader='uniform float uCas;\n'+s.vertexShader.replace('#include <project_vertex>',(list?'vec3 objectNormal=normal;':'')+KYV[kyv]+'\n#include <project_vertex>')};m.customProgramCacheKey=()=>'h'+kyv+list}return m}
 
 let mapy=null;const svetVzorky=[];
 function matTelesa(jm,dal={}){ // barvy jsou uložené ×200
@@ -315,7 +315,7 @@ function krok(dt){
   {const volny=!stoji&&!skok.vzduch&&!skok.leze,h=volny&&skok.hrana(uhel),s=volny&&!h?skok.sraz(uhel):0,t=h&&!h.vysoko?h.y-poz.y>.52?'Vylézt nahoru':'Vyskočit nahoru':s>.9?'Seskočit dolů':'';$('#skok').classList.toggle('je',!!t);const tx=t||(jede?'Zazvonit':'Skočit');if(tx!==skokTxt)$('#skok span').textContent=skokTxt=tx}
   ptaci?.krok(dt,{x:poz.x,y:poz.y,z:poz.z,uhel,telo,rychlost:hypot(rych.x,rych.z),noc:den.v<-3,venku:venku&&!domy.D&&!strecha,rok:!!mesto.rok});
   hra.krok(dt,{drzi:kl.has('KeyE')||drziAkci||pad.akce,sviti,uroven:uroven(),rychlost:jede?min(3.1,ji.v*.45):hypot(rych.x,rych.z),telo,beh:jede?ji.v>6&&Math.random()<.35:!!be});if(trhU||trhS){const k=1-exp(-dt*7);cilS-=trhS*k*.55;trhS-=trhS*k;trhU=0}}
-let trhU=0,trhS=0,zables=0,zar=null,jasB=1;
+let trhU=0,trhS=0,zables=0,zar=null,jasB=1,venB=0,zdB=1;
 let popis='',drziAkci=false;
 // ---------- domy: dveře, okna a vchody ----------
 let dumCo=null,dumZa=0;
@@ -366,7 +366,7 @@ function zasah(p,d){let m=30;if(domy.D){const D=domy.D,q=domy.mistnostZ(p.x,p.z)
 function svetloBaterky(dt,cas){
   kam.updateMatrixWorld();const c=new T.Vector3(0,0,-1).applyQuaternion(kam.quaternion);smB.lerp(c,1-exp(-dt*13)).normalize();const R=new T.Vector3(1,0,0).applyQuaternion(kam.quaternion);
   bat.position.copy(kam.position).addScaledVector(R,.16);bat.position.y-=.17;bat.target.position.copy(kam.position).addScaledVector(smB,9);bat.target.updateMatrixWorld();bat.updateMatrixWorld();
-  const na=hra.svetlo(),bl=sviti?na*(1-(na<.9?.35:.05)*(sin(cas*31)*sin(cas*7.3)>(na<.9?.8:.93))):0;jasB+=((hra.oslni?.()??1)-jasB)*(1-exp(-dt*9));bat.intensity=bl*20*jasB;const t=zasah(kam.position,smB);pr.copy(kam.position).addScaledVector(smB,max(.3,t-.9));odr.position.lerp(pr,1-exp(-dt*12));odr.intensity=bl*1.5/(1+t*t*.012);if(zables>.01){zables*=exp(-dt*22);odr.position.copy(kam.position).addScaledVector(smB,.8);odr.intensity+=zables*7}
+  const na=hra.svetlo(),bl=sviti?na*(1-(na<.9?.35:.05)*(sin(cas*31)*sin(cas*7.3)>(na<.9?.8:.93))):0;jasB+=((hra.oslni?.()??1)-jasB)*(1-exp(-dt*9));venB+=((venku&&!domy.D?1:0)-venB)*(1-exp(-dt*3));const t=zasah(kam.position,smB);zdB+=(min(1,.34+t*.13)-zdB)*(1-exp(-dt*6));bat.intensity=bl*(20-10*venB)*(zdB+(1-zdB)*venB)*jasB;/* venku stačí slabší kužel a oči si víc zvyknou na tmu; zblízka na zeď se světlo ubere, ať nepřepálí */pr.copy(kam.position).addScaledVector(smB,max(.3,t-.9));odr.position.lerp(pr,1-exp(-dt*12));odr.intensity=bl*(1.5+1.9*(1-venB))/(1+t*t*.012);if(zables>.01){zables*=exp(-dt*22);odr.position.copy(kam.position).addScaledVector(smB,.8);odr.intensity+=zables*7}
   // odražené světlo baterky zastoupí i oheň poblízku; bez baterky je v noci v domě vidět aspoň na dosah ruky
   odr.color.setHex(zar?.barva?zar.barva:zar?.lampa?0xffdfbe:zar?0xff8a3a:!sviti&&domy.D&&den.noc>.2?0x9db4dc:0xffe8cc);if(zar?.lampa){odr.position.set(zar.x,zar.y,zar.z);odr.decay=1.35;odr.intensity=zar.j*(.92+.05*sin(cas*7.3)+.03*sin(cas*17.1))+bl*.5}else if(zar){odr.position.set(zar.x,zar.y+.9,zar.z);odr.decay=1.6;odr.intensity=zar.j*(1.4+.2*sin(cas*19)+.16*sin(cas*31.7))}else if(!sviti&&domy.D&&zables<.02&&den.noc>.2){odr.position.copy(kam.position);odr.position.y+=.25;odr.decay=.7;odr.intensity=.02*den.noc}else odr.decay=2;bat.shadow.needsUpdate=sviti;
   const fd=bat.target.position.clone().sub(bat.position).normalize(),j=bat.color.clone().multiplyScalar(bat.intensity);for(const u of [post.svetlo,prachB.material.uniforms,voda.material.uniforms]){u.fd.value.copy(fd);u.fj.value.copy(j)}post.svetlo.fp.value.copy(bat.position)}
@@ -500,7 +500,7 @@ function kresli(dt,cas){
   zrcadlo();spolecne.uSnimek.value=(spolecne.uSnimek.value+1)%64;post.posun(kam);r.setRenderTarget(post.cil);r.clear();r.render(svet,kam);if(celyDum)domy.vse(false);
   const s=slunce.shadow,u=post.svetlo,pu=prachB.material.uniforms;for(const q of [u,pu]){q.stin.value=s.map?.texture;q.ms.value.copy(s.matrix);q.sl.value.copy(den.smer);q.sj.value.copy(slunce.color).multiplyScalar(slunce.intensity)}
   {const D=domy.D;if(D){u.dm.value.set(D.ox,D.oz,D.c,D.s);u.dr.value.set(...D.rozsah)}else u.dr.value.set(1,0,1,0)}{const w=spolecne.uMrak.value,sm=den.smer,y=max(.12,sm.y);w.set(cas*3.6+410,cas*2.1+130,sm.x/y,sm.z/y);u.uMrak.value.copy(w);const pl=mesto.porost.padani.material.uniforms;pl.stin.value=s.map?.texture;pl.px.value=sh;pl.ms.value.copy(s.matrix);pl.sj.value.copy(slunce.color).multiplyScalar(slunce.intensity)}u.sum1.value=spolecne.sum1.value;u.amb.value.setRGB(...den.n);{const h=1+.75*poc.mlha;post.opar.mlha.value.copy(obl.hor.value).multiplyScalar(.36*h).add(obl.zen.value.clone().multiplyScalar(.20*h));const k=post.konec;k.des.value.set(poc.dest,cas%600);k.bl.value=spolecne.uBloky.value;if(hra.preziti)k.ev.value=1-.46*(den.mesic?poc.krev:0);k.desB.value.copy(obl.hor.value).multiplyScalar(.55).add(obl.zen.value.clone().multiplyScalar(.45))}post.opar.sl.value.copy(den.smer);post.opar.sj.value.copy(obl.sj.value);
-  post.konec.mn.value+=((sviti?-4.2:-6.2)-post.konec.mn.value)*(1-exp(-dt*3));post.konec.mx.value=2.2;post.konec.ev.value+=((mesto.rok?1.5:domy.D?1.42:venku?1.22:1.12)-post.konec.ev.value)*(1-exp(-dt*4));post.proved(kam,cas%1000,dt);post.uvolni(kam);
+  post.konec.mn.value+=((sviti?-4.2-.95*venB:-6.2)-post.konec.mn.value)*(1-exp(-dt*3));post.konec.mx.value=2.2;post.konec.ev.value+=((mesto.rok?1.5:domy.D?1.42:venku?1.22:1.12)-post.konec.ev.value)*(1-exp(-dt*4));post.proved(kam,cas%1000,dt);post.uvolni(kam);
 }
 const casy=[];let snimku=0,pred=performance.now(),cas0=0,odKdy=0,kapkaZa=2,bezi=true;
 function hlidej(dt){ // automatická kvalita: nejdřív rozlišení, pak stupeň

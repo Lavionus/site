@@ -389,7 +389,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         return s + zapamatuj(M.klicGeometrie(u) + '|' + u.rozmer.join(',') + '|' + kv + '|' + ted, () => M.odhadTrojKvality(u, kv, ted));
       }, 0);
     }
-    const tisice = n => n >= 1e6 ? M.mm(n / 1e6, 1) + ' mil.' : n >= 1000 ? M.mm(n / 1000, n < 10000 ? 1 : 0) + ' tis.' : String(Math.round(n));
+    const tisice = n => n >= 1e6 ? M.mm(n / 1e6, 1) + ' mil.' : n >= 1000 ? M.mm(n / 1000, n < 10000 ? 1 : 0) + ' tisíc' : String(Math.round(n));
 
     /** Přepíše hodnoty polí a stav tlačítek podle dokumentu. */
     function obnov(i_aktivni = false) {

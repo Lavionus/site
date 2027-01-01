@@ -78,7 +78,7 @@
       if (i % 2) { jmena.push(cast); return '(.+?)'; }
       return cast.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }).join('');
-    return { re: new RegExp('^' + zdroj + '$'), jmena, hodnota };
+    return { re: new RegExp('^' + zdroj + '$'), jmena, hodnota, beze: hodnota === klic };
   }
 
   function pridej(kod, data) {
@@ -91,6 +91,8 @@
       // vzor jen tam, kde je kolem parametrů i něco jiného než mezery ("{n}" samo by sedělo na všechno)
       if (k.search(PARAM) >= 0 && /\S/.test(k.replace(PARAM, ''))) v.push(vzor(k, hodnota));
     }
+    // vzor přeložený sám na sebe („{d} mm“) až nakonec, jinak spolkne i „{a} × {b} mm, mřížka {k} mm“
+    v.sort((a, b) => a.beze - b.beze);
   }
 
   // "1 234,5" i "1234.5" → 1234.5; prázdné nebo nesmysl → NaN

@@ -113,6 +113,38 @@
     });
     return ids;
   }
+  // Druhy testů: pocty = počet otázek po oblastech, cas v minutách. Ostrá zkouška má složení podle OBLASTI.
+  const PLNE = OBLASTI.map(ob => ob.pocet);
+  const TYPY_TESTU = {
+    ostra: { nazev: 'Ostrá zkouška', pocty: PLNE, minut: ZKOUSKA.minut },
+    kratky: { nazev: 'Krátký test', pocty: [3, 2, 1, 1, 1, 1, 1], minut: 12 },
+    slabiny: { nazev: 'Test z mých slabin', pocty: PLNE, minut: ZKOUSKA.minut },
+    sada: { nazev: 'Číslovaný test', pocty: PLNE, minut: ZKOUSKA.minut },
+  };
+  // Krátký a „slabinový“ test. U slabin mají přednost chybné, pak nové a rozučené, zvládnuté jen na doplnění.
+  function vytvorTestTypu(otazky, typ, stav, r) {
+    r = r || Math.random;
+    const vaha = { chybna: 0, ucim: 1, nova: 1, umim: 2 };
+    const ids = [];
+    OBLASTI.forEach((ob, i) => {
+      let v = zamichej(otazky.filter(q => q.o === i), r);
+      if (typ === 'slabiny') v = v.sort((a, b) => vaha[druh(stav[a.id])] - vaha[druh(stav[b.id])]);
+      v.slice(0, TYPY_TESTU[typ].pocty[i]).forEach(q => ids.push(q.id));
+    });
+    return ids;
+  }
+  const bodyTestu = typ => TYPY_TESTU[typ].pocty.reduce((a, n, i) => a + n * OBLASTI[i].body, 0);
+  // Číslované testy: pevné rozdělení celého věstníku do testů se složením skutečné zkoušky.
+  // Kdo projde všechny, viděl každou otázku aspoň jednou. Stejná data → vždy stejné testy.
+  function sadyTestu(otazky) {
+    const r = rng(2026);
+    const po = OBLASTI.map((_, i) => zamichej(otazky.filter(q => q.o === i), r).map(q => q.id));
+    const n = Math.max(...po.map((v, i) => Math.ceil(v.length / PLNE[i])));
+    return Array.from({ length: n }, (_, t) => [].concat(...po.map((v, i) =>
+      Array.from({ length: PLNE[i] }, (_x, j) => v[(t * PLNE[i] + j) % v.length]))));
+  }
+  // hranice úspěchu přepočtená na bodové maximum testu (50 → 43)
+  function hraniceTestu(max) { return Math.ceil(ZKOUSKA.hranice * max / ZKOUSKA.max); }
   // odpovedi: { id: index původní odpovědi | null }
   function vyhodnotTest(mapa, ids, odpovedi) {
     const po = OBLASTI.map(ob => ({ body: 0, max: 0, spravne: 0, celkem: 0, nazev: ob.nazev }));
@@ -127,7 +159,8 @@
       if (odp == null) { nezodpovezene.push(id); chyby.push(id); return; }
       if (odp === q.s) { body += b; p.body += b; p.spravne++; } else chyby.push(id);
     });
-    return { body, max, uspech: body >= ZKOUSKA.hranice, poOblastech: po, chyby, nezodpovezene };
+    const hranice = hraniceTestu(max);
+    return { body, max, hranice, uspech: body >= hranice, poOblastech: po, chyby, nezodpovezene };
   }
 
   // ---------- připravenost ----------
@@ -161,6 +194,34 @@
     return { body: ocekavane, sance: uspechu / behu };
   }
 
+  // ---------- denní deník a plán ke zkoušce ----------
+  // denik: { 'RRRR-MM-DD': [odpovědí, správně] } – místní datum
+  function den(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function posunDen(ts, o) { const d = new Date(ts); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d.getTime(); }
+  function zapisDen(denik, ts, ok) {
+    const k = den(ts), z = denik[k] || (denik[k] = [0, 0]);
+    z[0]++; if (ok) z[1]++;
+    return z;
+  }
+  // kolik dní po sobě se uživatel učil (dnešek se počítá, ale jeho vynechání řadu ještě neruší)
+  function serieDni(denik, ts) {
+    let n = 0, o = denik[den(ts)] ? 0 : -1;
+    while (denik[den(posunDen(ts, o))]) { n++; o--; }
+    return n;
+  }
+  // datum: 'RRRR-MM-DD' | ''. Každá otázka potřebuje UMIM_OD správných odpovědí po sobě.
+  function plan(otazky, stav, datum, ts) {
+    const zbyva = otazky.reduce((a, q) => a + Math.max(0, UMIM_OD - (stav[q.id] ? stav[q.id][0] : 0)), 0);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || '');
+    if (!m) return { dni: null, zbyva, denne: 30 };
+    const cil = new Date(+m[1], +m[2] - 1, +m[3], 12).getTime();
+    const dni = Math.round((cil - posunDen(ts, 0)) / 864e5);
+    return { dni, zbyva, denne: dni > 0 ? Math.max(10, Math.ceil(zbyva / dni)) : 30 };
+  }
+
   // souhrn pro přehled: počty podle druhu (celkem i po oblastech)
   function souhrn(otazky, stav) {
     const nula = () => ({ nova: 0, chybna: 0, ucim: 0, umim: 0, celkem: 0 });
@@ -190,8 +251,54 @@
     });
   }
 
+  // ---------- výukové pomůcky ----------
+  // Rozdíly mezi odpověďmi: slovo se zvýrazní, když se nevyskytuje ve všech ostatních odpovědích.
+  // Vrací pro každou odpověď pole úseků [{t, dif}] (mezery a interpunkce zůstávají v úsecích).
+  function rozdily(odpovedi) {
+    const slova = t => t.split(/(\s+)/);
+    const klic = w => normalizuj(w).replace(/[^\p{L}\p{N}]/gu, '');
+    const mnoziny = odpovedi.map(a => new Set(slova(a).map(klic).filter(Boolean)));
+    return odpovedi.map((a, i) => {
+      const useky = [];
+      slova(a).forEach(w => {
+        const k = klic(w);
+        const dif = !!k && mnoziny.some((m, j) => j !== i && !m.has(k));
+        const posl = useky[useky.length - 1];
+        if (posl && (posl.dif === dif || !k)) posl.t += w; else useky.push({ t: w, dif });
+      });
+      return useky;
+    });
+  }
+  // Má zvýraznění smysl? Jen když odpovědi sdílejí podstatnou část textu (průměrně ≤ 80 % odlišných znaků);
+  // u úplně odlišných krátkých odpovědí by byla zvýrazněná celá odpověď a jen by rušila.
+  function rozdilyUzitecne(useky) {
+    const podily = useky.map(us => {
+      let dif = 0, vse = 0;
+      us.forEach(u => { const n = u.t.replace(/\s+/g, '').length; vse += n; if (u.dif) dif += n; });
+      return vse ? dif / vse : 0;
+    });
+    return podily.reduce((a, b) => a + b, 0) / (podily.length || 1) <= 0.8;
+  }
+  // Zápory v zadání, na kterých se v testu často chybuje („Řidič nesmí:“, „Řidič nemusí:“).
+  // bez „lookbehind“: Safari ho umí až od 16.4 a na starším by spadl celý soubor – hranici před slovem proto chytá první skupina
+  const ZAPOR = /(^|[^\p{L}])(není pravd\p{L}*|nepravdiv\p{L}*|nesprávn\p{L}*|není|nejsou|nepatří|nesmí|nesmíte|nesmějí|nemusí|nemusíte|nelze|nemůže|nemohou|neplatí|nedovoluje|neumožňuje|neupravuje|nepovažuje|neposkytnete|nevyplývá)(?![\p{L}])/giu;
+  function zapory(text) {
+    const useky = [];
+    let posl = 0;
+    text.replace(ZAPOR, (cele, pred, m, kde) => {
+      const i = kde + pred.length;
+      if (i > posl) useky.push({ t: text.slice(posl, i), z: false });
+      useky.push({ t: m, z: true });
+      posl = i + m.length;
+      return cele;
+    });
+    if (posl < text.length) useky.push({ t: text.slice(posl), z: false });
+    return useky;
+  }
+
   const API = { OBLASTI, ZKOUSKA, INTERVAL_H, UMIM_OD, rng, zamichej, zaznamenej, druh, splatna,
-    vyberProcvic, vytvorTest, vyhodnotTest, pSpravne, pripravenost, souhrn, normalizuj, hledej };
+    vyberProcvic, vytvorTest, TYPY_TESTU, vytvorTestTypu, bodyTestu, sadyTestu, hraniceTestu, vyhodnotTest,
+    den, zapisDen, serieDni, plan, rozdily, rozdilyUzitecne, zapory, pSpravne, pripravenost, souhrn, normalizuj, hledej };
   g.AUTOSKOLA = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

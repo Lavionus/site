@@ -5,7 +5,7 @@
 /* Při větší aktualizaci webu zvyš číslo verze — stará cache se u návštěvníků
    smaže a vše se stáhne čerstvé (jinak SWR ukáže novou verzi až na druhé načtení). */
 const PREFIX = 'webapp-';
-const CACHE = PREFIX + 'v1298';
+const CACHE = PREFIX + 'v1302';
 const JADRO = [
   './',
   './index.html',
@@ -505,6 +505,12 @@ const ZBROJAK = [
   ...[608, 609, ...Array.from({ length: 69 }, (_, i) => 649 + i)].map(c => `./obsah/zbrojak/obr/${c}.webp`),
   ...['s03', 's05', 's08', 's15', 'stavba', 'z01', 'z02', 'z03', 'z04', 'z05', 'z06', 'z08', 'z09', 'z10', 'z11', 'z12'].map(x => `./obsah/zbrojak/ucebnice/${x}.webp`),
 ];
+/* Autoškola: otázky i bez signálu (obrázky a videa jsou na serveru Ministerstva dopravy, ty se neukládají). */
+const AUTOSKOLA = [
+  './obsah/autoskola.html',
+  './obsah/autoskola/jadro.js?v=2',   // stejné číslo jako v autoskola.html
+  './obsah/autoskola/otazky.js',
+];
 function dotahniSadu(nazev, seznam) {
   if (dotahuje.has(nazev)) return dotahuje.get(nazev);
   const p = caches.open(CACHE).then(async cache => {
@@ -567,6 +573,7 @@ self.addEventListener('message', e => {
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'sochar') e.waitUntil(dotahniSadu('sochar', SOCHAR));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'potraviny') e.waitUntil(dotahniSadu('potraviny', POTRAVINY));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'zbrojak') e.waitUntil(dotahniSadu('zbrojak', ZBROJAK));
+  if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'autoskola') e.waitUntil(dotahniSadu('autoskola', AUTOSKOLA));
   if (e.data && e.data.typ === 'dotahni' && e.data.sada === 'zhasne') e.waitUntil(dotahniSadu('zhasne', ZHASNE));
 });
 
@@ -598,6 +605,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/obsah/sochar.html')) e.waitUntil(dotahniSadu('sochar', SOCHAR));
   if (url.pathname.endsWith('/obsah/potraviny.html')) e.waitUntil(dotahniSadu('potraviny', POTRAVINY));
   if (url.pathname.endsWith('/obsah/zbrojak.html')) e.waitUntil(dotahniSadu('zbrojak', ZBROJAK));
+  if (url.pathname.endsWith('/obsah/autoskola.html')) e.waitUntil(dotahniSadu('autoskola', AUTOSKOLA));
   if (url.pathname.endsWith('/obsah/zhasne.html')) e.waitUntil(dotahniSadu('zhasne', ZHASNE));
 
   // společné doplňky Deníku jídla: nejdřív ze sítě (po nahrání je uvidí všichni hned, bez zvyšování verze cache)

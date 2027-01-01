@@ -95,7 +95,13 @@ float stinDal(){vec3 e=(maDal*vec4(vSvet,1.)).xyz;if(uDal<.5||e.x<=0.||e.x>=1.||
 uniform vec4 uMrak;
 float mraky(){vec2 q=(vSvet.xz-uMrak.zw*vSvet.y+uMrak.xy)*.0011;return mix(1.,.26,smoothstep(.50,.62,texture2D(sum1,q).g*.8+texture2D(sum1,q*3.7+.3).g*.2));}
 #endif
+#ifdef STIN_V
+varying float vStin;   // tráva: stín spočítaný ve vrcholech (mesto/porost.js), hladký a levný
+#endif
 float stinSlunce(sampler2D m,vec2 rozmer,float bias,float polomer,vec4 c){
+  #ifdef STIN_V
+  if(polomer<1.)return gStin=vStin;
+  #endif
   #ifdef MESTO
   if(polomer<1.){vec2 e=abs(c.xy/c.w-.5);float w=smoothstep(.5,.46,max(e.x,e.y)),d=w<1.?stinDal():1.;if(w<=0.)return gStin=d;
     #ifdef LEVNY
@@ -280,7 +286,7 @@ export function uprav(mat, {druh, teleso, venku, kyv, propust=0, uni={}}, kvalit
         .replace('#include <roughnessmap_fragment>','float roughnessFactor=gHrub;')
         .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
     } else if(uni.telo) f = f.replace('#include <map_fragment>', uni.telo).replace('#include <color_fragment>','').replace('#include <roughnessmap_fragment>','float roughnessFactor=gHrub;');
-    if(mat.defines.LIST!==undefined) f=f.replace('#include <alphatest_fragment>',`{vec2 q=fwidth(vMapUv)*vec2(2048.,1536.);if(diffuseColor.a<.48+(ign(gl_FragCoord.xy+uSnimek*5.588)-.5)*clamp(max(q.x,q.y)*.55,.2,.80))discard;}`);   // listí zblízka ostře, zdálky podle pokrytí (viz PRAH v mesto/porost.js)
+    if(mat.defines.LIST!==undefined) f=f.replace('#include <alphatest_fragment>',`{vec2 q=fwidth(vMapUv)*vec2(2048.,1536.);if(diffuseColor.a<.48+(ign(gl_FragCoord.xy+uSnimek*5.588)-.5)*clamp(max(q.x,q.y)*.42-.06,.12,.78))discard;}`);   // listí zblízka ostře, zdálky podle pokrytí (viz prah v mesto/porost.js)
     const smer = kyv==='latka'?'normal=-normal;':(kyv||uni.jm==='les')?'normal=normalize(vNormal);':'';
     if(smer) f = f.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n'+smer);
     const zdroj = druh ? 'texture2D(svetloL,vL).rgb' : teleso ? 'max(vSv,vec3(0.))' : venku ? venku : 'vec3(0.)';

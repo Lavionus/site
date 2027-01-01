@@ -11,9 +11,9 @@ export function vytvorPost(r, K){
   const mat=(f,uni,o={})=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:HL+f,uniforms:uni,depthTest:false,depthWrite:false,toneMapped:false,...o});
   const rt=(w,h,o={})=>new T.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type:T.HalfFloatType,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});
   const U=k=>Object.fromEntries(Object.entries(k).map(([a,b])=>[a,{value:b}]));
-  let hlavni,sloz,slozP,hist=[],vol,vol2,ao,ao2,mip=[],lum,oko=[rt(1,1),rt(1,1)],W=0,H=0,MW=0,MH=0,faze=0;const J=new T.Vector2,JP=new T.Vector2,vpMin=new T.Matrix4,vp=new T.Matrix4,ipk=new T.Matrix4,ipkI=new T.Matrix4;
+  let hlavni,sloz,slozP,hist=[],vol,vol2,ao,ao2,mip=[],lum,oko=[rt(1,1),rt(1,1)],W=0,H=0,MW=0,MH=0,faze=0;const slP=new T.Vector3,J=new T.Vector2,JP=new T.Vector2,vpMin=new T.Matrix4,vp=new T.Matrix4,ipk=new T.Matrix4,ipkI=new T.Matrix4;
   const mVol=mat(NAH+`#include <packing>
-    uniform sampler2D hloubka,stin,sum1;uniform mat4 inv,ms;uniform vec3 oko,sl,sj,fp,fd,fj,amb;uniform float cas,snimek;uniform vec4 dm,dr,uMrak;
+    uniform sampler2D hloubka,stin,sum1;uniform mat4 inv,ms;uniform vec3 oko,sl,sj,fp,fd,fj,amb;uniform float cas,snimek;uniform vec4 dm,dr,uMrak;uniform vec3 sp;uniform float pom;
     void main(){float z=texture2D(hloubka,u).r;vec4 p=inv*vec4(u*2.-1.,z*2.-1.,1.);p.xyz/=p.w;vec3 d=p.xyz-oko;float L=length(d);d/=L;float M=min(L,34.),j=ign(gl_FragCoord.xy+snimek*5.588),k=M/float(KROKU);
       float c=dot(d,sl),fa=.055+.62*pow(max(0.,c*.5+.5),7.);vec3 s=vec3(0.);vec2 mq=(oko.xz+d.xz*M*.5-uMrak.zw*oko.y+uMrak.xy)*.0011;float mr=mix(1.,.26,smoothstep(.50,.62,textureLod(sum1,mq,0.).g*.8+textureLod(sum1,mq*3.7+.3,0.).g*.2));
       for(int i=0;i<KROKU;i++){float t=(float(i)+j)*k;vec3 q=oko+d*t;
@@ -24,7 +24,11 @@ export function vytvorPost(r, K){
         s+=sj*mr*v*fa*n*mix(.17,1.,max(uvn,dum*.13));
         vec3 w=q-fp;float l=length(w);w/=l;float a=dot(w,fd);s+=fj*smoothstep(.905,.985,a)*(.2+n)*.0028/(.35+l*l);
         s+=amb*uvn*.05*n;}
-      gl_FragColor=vec4(s*k*.0066,min(L,200.));}`,U({hloubka:null,stin:null,sum1:null,inv:new T.Matrix4,ms:new T.Matrix4,oko:new T.Vector3,sl:new T.Vector3,sj:new T.Color,fp:new T.Vector3,fd:new T.Vector3,fj:new T.Color,amb:new T.Color,cas:0,snimek:0,dm:new T.Vector4(0,0,1,0),dr:new T.Vector4(1,0,1,0),uMrak:new T.Vector4}),{defines:{KROKU:K.kroku}});
+      s*=k*.0066;
+      if(sp.z>0.){vec2 g=(sp.xy-u)*vec2(pom,1.);float l=length(g),f=exp(-l*l*5.5)+.35*exp(-l*1.9);if(f>.02){   // paprsky: kolik oblohy je vidět cestou ke slunci
+        vec2 q=(sp.xy-u)*min(1.,.62/max(l,1e-3))/10.;float o=0.;for(int i=0;i<10;i++){vec2 e=u+q*(float(i)+j);if(all(greaterThan(e,vec2(0.)))&&all(lessThan(e,vec2(1.))))o+=step(.9999999,textureLod(hloubka,e,0.).r)*(1.-float(i)*.05);else o+=.5;}
+        s+=sj*mr*sp.z*f*o*.0052;}}
+      gl_FragColor=vec4(s,min(L,200.));}`,U({hloubka:null,stin:null,sum1:null,inv:new T.Matrix4,ms:new T.Matrix4,oko:new T.Vector3,sl:new T.Vector3,sj:new T.Color,fp:new T.Vector3,fd:new T.Vector3,fj:new T.Color,amb:new T.Color,cas:0,snimek:0,sp:new T.Vector3,pom:1,dm:new T.Vector4(0,0,1,0),dr:new T.Vector4(1,0,1,0),uMrak:new T.Vector4}),{defines:{KROKU:K.kroku}});
   const mRoz=mat(`uniform sampler2D t;uniform vec2 s;void main(){vec4 c=texture2D(t,u);vec3 a=c.rgb;float w=1.;
       for(int i=-4;i<=4;i++){if(i==0)continue;vec4 e=texture2D(t,u+s*float(i));float g=exp(-float(i*i)*.09)*exp(-abs(e.a-c.a)*2.5/(1.+c.a*.12));a+=e.rgb*g;w+=g;}gl_FragColor=vec4(a/w,c.a);}`,U({t:null,s:new T.Vector2}));
   // kouty: kolik okolí bodu leží před jeho plochou (poloměr v metrech roste se vzdáleností)
@@ -144,7 +148,7 @@ export function vytvorPost(r, K){
     uvolni(kam){kam.projectionMatrix.copy(ipk);kam.projectionMatrixInverse.copy(ipk).invert()},
     proved(kam,cas,dt,cil=null){
       n=(n+1)%64;const inv=mVol.uniforms.inv.value.multiplyMatrices(kam.matrixWorld,kam.projectionMatrixInverse);
-      Object.assign(mVol.uniforms.hloubka,{value:hlavni.depthTexture});mVol.uniforms.oko.value.copy(kam.position);mVol.uniforms.cas.value=cas;mVol.uniforms.snimek.value=n;kresli(mVol,vol);
+      Object.assign(mVol.uniforms.hloubka,{value:hlavni.depthTexture});mVol.uniforms.oko.value.copy(kam.position);{const sm=mVol.uniforms.sl.value,p=slP.copy(sm).multiplyScalar(4000).add(kam.position).applyMatrix4(kam.matrixWorldInverse),vp=p.z<0;if(vp)p.applyMatrix4(kam.projectionMatrix);const X=p.x*.5+.5,Y=p.y*.5+.5,kr=Math.max(0,1-Math.max(0,Math.abs(X-.5)-.5,Math.abs(Y-.5)-.5)/.45);mVol.uniforms.sp.value.set(X,Y,vp&&sm.y>-.02?kr:0);mVol.uniforms.pom.value=W/H}mVol.uniforms.cas.value=cas;mVol.uniforms.snimek.value=n;kresli(mVol,vol);
       mRoz.uniforms.t.value=vol.texture;mRoz.uniforms.s.value.set(1/vol.width,0);kresli(mRoz,vol2);mRoz.uniforms.t.value=vol2.texture;mRoz.uniforms.s.value.set(0,1/vol.height);kresli(mRoz,vol);
       const l=mSloz.uniforms;
       if(K.ao){const a=mAo.uniforms,b=mAoR.uniforms;a.hloubka.value=hlavni.depthTexture;a.snimek.value=n;a.ip.value.copy(kam.projectionMatrixInverse);a.px.value.set(1/ao.width,1/ao.height);a.mer.value.set(kam.projectionMatrix.elements[0]*.5,kam.projectionMatrix.elements[5]*.5);kresli(mAo,ao);
