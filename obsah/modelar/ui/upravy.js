@@ -590,5 +590,13 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     };
     $('obalZrusit').onclick = () => { obal = null; oknoObal.close(); };
     oknoObal.addEventListener('cancel', () => { obal = null; });
+
+    // těleso, se kterým okno pracuje, mezitím zmizelo (Zpět, otevření jiného projektu): okno zavřít, jinak by další změna pole spadla
+    M.na('dokument', () => {
+      const pryc = o => o && o.id && !M.najdiUzel(M.app.dok, o.id);
+      if (pryc(rez)) zavriRez(false);
+      if (pryc(zv)) { zv = null; oknoZv.close(); }
+      if (pryc(obal)) { obal = null; if (oknoObal.open) oknoObal.close(); }
+    });
   };
 })(MDL);

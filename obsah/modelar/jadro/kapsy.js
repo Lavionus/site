@@ -101,7 +101,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   const VLASTNI = p => !!vyr(p).vlastni, STOJI = p => !lezi(p), LEZE = p => vyr(p).tvar === 'kruh' && (vyr(p).delka > 0 || !!vyr(p).vlastni), PLNA = p => (vyr(p).h > 0 || VLASTNI(p)) && STOJI(p);
   M.DILY.kapsa = {
     nazev: 'Kapsa na díl', ikona: '🧲', barva: '#8f99a6', role: 'dira', sada: 'dalsi',
-    tip: 'Rozměry jsou jmenovité, kusy se liší – přeměř ten svůj. Na plochu ji posadí Úpravy → Kapsa na díl, otvor na konektor.',
+    tip: 'Rozměry jsou jmenovité, kusy se liší – přeměř ten svůj. Na plochu ji posadí Úpravy → Otvory a spoje → Kapsa na díl, otvor na konektor.',
     param: { vyrobek: 'magnet6x2', prumer: 10, delka: 20, sirka: 10, zaobleni: 0, hloubka: 0, poloha: 'stojato', delkaDilu: 0, ulozeni: 'volne', vule: 0.15, zakryti: 0, pruchod: 0, srazeni: 0.3, srouby: true, segmentu: 64 },
     parametry: [{ klic: 'vyrobek', popis: 'Výrobek', volby: Object.entries(V).map(([k, w]) => [k, w.nazev]) },
       mm('prumer', 'Průměr / klíč', 0.5, 500, 0.1, p => VLASTNI(p) && vyr(p).tvar !== 'obdelnik'),

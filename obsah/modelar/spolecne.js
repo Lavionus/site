@@ -53,6 +53,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
   };
   /** Ukončí úlohu klic. */
   M.hotovoCekani = function (klic) { if (ulohy.delete(klic)) prekresliCekani(); };
+  /** Base64 → Uint8Array (WASM přibalený ve skriptu, když stránka běží z file://). */
+  M.zBase64 = function (b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  M.rozbalGzip = async gz => new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+
   /** Počká, až prohlížeč vykreslí (ukazatel čekání se ukáže dřív, než začne těžký výpočet v hlavním vlákně). */
   // karta na pozadí rAF nevolá – tam stačí jen předat řízení (jinak by import / start čekal, než se karta ukáže)
   M.dejVykreslit = () => new Promise(ok => typeof requestAnimationFrame === 'function' && !(typeof document !== 'undefined' && document.hidden)

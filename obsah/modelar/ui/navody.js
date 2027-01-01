@@ -197,7 +197,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       kroky: [
         { nadpis: 'Připrav první kus', text: 'Polož jeden kus (třeba díru pro šroub) k okraji desky a nastav mu výšku a hloubku. Ostatní kopie ho převezmou.',
           obr: () => obr(3, 175, 70).kvadr(-30, -20, 0, 60, 40, 5).valec(-25, -15, -2, 2.5, 10, { styl: 'dira' }).stitek([-25, -15, 9], 'první kus', { dx: -88, dy: -6 }).svg('Deska a první díra') },
-        { nadpis: 'Vyber kus a otevři pole', text: 'Vyber ho a dej Úpravy → Pole → Podél křivky. Zvol „Okraj rovné plochy tělesa“ a klikni na „Vybrat okraj na tělese…“.',
+        { nadpis: 'Vyber kus a otevři pole', text: 'Vyber ho a dej Úpravy → Pole, dělení, otáčení → Pole → Podél křivky. Zvol „Okraj rovné plochy tělesa“ a klikni na „Vybrat okraj na tělese…“.',
           obr: () => obr(3, 175, 70).kvadr(-30, -20, 0, 60, 40, 5).valec(-25, -15, -2, 2.5, 10, { styl: 'dira', trida: 'vybrane' })
             .ramec([12, 12, 180, 196]).okno(198, 70, 150, '▦ Pole', [['○ Řada  ○ Kruh', null], ['● Podél křivky', null], ['Okraj plochy', null]], { tlacitko: '👆 Vybrat okraj' }).svg('Okno Pole, podél křivky') },
         { nadpis: 'Klikni na plochu u okraje', text: 'Klikni na horní plochu kousek od okraje. Vezme se obrys, kterému jsi nejblíž – i obrys otvoru uprostřed. Ve scéně se ukáže oranžově.',
@@ -219,7 +219,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       kroky: [
         { nadpis: 'Nakresli křivku ve skice', text: 'Tvary → ✏️ Skica, nástroj Čára a oblouky (L). V panelu zaškrtni „Ponechat jako skicu“ – jinak by se z ní stalo těleso.',
           obr: () => obr(3.4, 180, 112).deska(-32, -26, 32, 26).cara(esko(), { styl: 'skica silna' }).kvadr(-31, -9, 0, 4, 4, 6).svg('Nakreslená křivka a kostka') },
-        { nadpis: 'Pole → Podél křivky → Obrys skici', text: 'Vyber kostku a otevři Úpravy → Pole. Zvol Podél křivky a „Obrys skici“. Originál se přesune na začátek křivky.',
+        { nadpis: 'Pole → Podél křivky → Obrys skici', text: 'Vyber kostku a otevři Úpravy → Pole, dělení, otáčení → Pole. Zvol Podél křivky a „Obrys skici“. Originál se přesune na začátek křivky.',
           obr: () => { const o = obr(3.4, 180, 112).deska(-32, -26, 32, 26).cara(esko(), { styl: 'zvyr' }); const b = esko(6); b.forEach(([x, y], i) => o.kvadr(x - 2, y - 2, 0, 4, 4, 6, { trida: 'objevit', zpozdeni: i * 0.3 })); return o.svg('Kopie po křivce'); } },
         { nadpis: 'Natáčet podle tečny', text: '„Natáčet kopie“ otočí každý kus podle směru křivky (zuby, příčky plotu). Bez něj zůstanou všechny kusy rovně.',
           obr: () => {
@@ -243,7 +243,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       id: 'hrany', ikona: '◜', nazev: 'Zaoblení a sražení hran', prikaz: 'zaoblitHrany',
       uvod: 'Ostré hrany řezají do ruky a lámou se. Zaoblení (rádius) nebo sražení (fazeta) se počítá přesně.',
       kroky: [
-        { nadpis: 'Vyber těleso a nástroj', text: 'Vyber těleso a dej Úpravy → Zaoblit hrany (nebo Srazit hrany). Nastav velikost v mm.',
+        { nadpis: 'Vyber těleso a nástroj', text: 'Vyber těleso a dej Úpravy → Hrany a stěny → Zaoblit hrany (nebo Srazit hrany). Nastav velikost v mm.',
           obr: () => obr(3.4, 175, 95).deska(-30, -25, 30, 25).kvadr(-20, -15, 0, 40, 30, 14).ramec([12, 12, 190, 196]).okno(206, 80, 142, '◜ Zaoblit hrany', [['Poloměr', '3 mm', true]]).svg('Těleso a okno zaoblení') },
         { nadpis: 'Klikej na hrany', text: 'Klikni na hranu – hned se zaoblí. Další klik přidá další, klik znovu ji vrátí. Svislé / Horní / Dolní přidají celou skupinu hran.',
           obr: () => obr(3.4, 175, 95).deska(-30, -25, 30, 25).kvadr(-20, -15, 0, 40, 30, 14).cara([[20, -15, 14], [20, 15, 14]], { styl: 'zvyr silna' }).kurzor([20, 2, 14]).svg('Klik na hranu') },
@@ -285,7 +285,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       kroky: [
         { nadpis: 'Plné těleso', text: 'Připrav vnější tvar krabičky – kvádr, klidně se zaoblenými svislými hranami.',
           obr: () => obr(3.2, 175, 95).deska(-30, -25, 30, 25).kvadr(-22, -16, 0, 44, 32, 18).svg('Plný kvádr') },
-        { nadpis: 'Úpravy → Skořepina, klik na plochu', text: 'Nastav stěnu (2 mm) a klikni na značku horní plochy – ta bude otevřená. Bez kliknutí vznikne uzavřená dutina.',
+        { nadpis: 'Úpravy → Hrany a stěny → Skořepina, klik na plochu', text: 'Nastav stěnu (2 mm) a klikni na značku horní plochy – ta bude otevřená. Bez kliknutí vznikne uzavřená dutina.',
           obr: () => obr(3.2, 175, 95).deska(-30, -25, 30, 25).kvadr(-22, -16, 0, 44, 32, 18).raw('').kvadr(-22, -16, 18, 44, 32, 0.01, { styl: 'zvyr' }).kurzor([0, 0, 18]).ramec([12, 12, 196, 196]).okno(214, 80, 134, '📦 Skořepina', [['Stěna', '2 mm', true]]).svg('Klik na horní plochu') },
         { nadpis: 'Krabička je hotová', text: 'Vznikla krabička se stěnou 2 mm. Víko: Tvary → Další → Krabička s víkem, nebo stejný kvádr nižší a skořepina s otevřenou spodní plochou.',
           obr: () => obr(3.2, 175, 95).deska(-30, -25, 30, 25).kvadr(-22, -16, 0, 44, 32, 18).kapsa(-20, -14, 20, 14, 18, 16).stitek([22, -16, 18], 'stěna 2 mm', { dx: 6, dy: -4 }).svg('Krabička') },
@@ -312,7 +312,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       id: 'kapsa', ikona: '🔲', nazev: 'Kapsa a tvar přímo na stěně', prikaz: 'kapsaNaPlose',
       uvod: 'Výřez, drážka nebo nápis dovnitř stěny – nakreslíš ho rovnou na ploše tělesa.',
       kroky: [
-        { nadpis: 'Úpravy → Kapsa ze skici, klik na stěnu', text: 'Klikni na rovnou stěnu tělesa. Otevře se skica přímo na ní – obrys stěny je vidět čárkovaně.',
+        { nadpis: 'Úpravy → Otvory a spoje → Kapsa ze skici, klik na stěnu', text: 'Klikni na rovnou stěnu tělesa. Otevře se skica přímo na ní – obrys stěny je vidět čárkovaně.',
           obr: () => obr(3.2, 175, 95).deska(-30, -25, 30, 25).kvadr(-22, -16, 0, 44, 32, 14).kvadr(-22, -16, 14, 44, 32, 0.01, { styl: 'zvyr' }).kurzor([5, 2, 14]).svg('Klik na stěnu') },
         { nadpis: 'Nakresli tvar', text: 'Nakresli obrys kapsy (obdélník, kruh, cokoli) a nastav hloubku. Může jít i skrz – vznikne otvor.',
           obr: () => obr(3.2, 175, 95).deska(-30, -25, 30, 25).kvadr(-22, -16, 0, 44, 32, 14).cara(obdelnik(-14, -9, 14, 9, 14), { styl: 'skica silna', uzavrena: true }).ramec([12, 12, 196, 196]).okno(214, 80, 134, 'Kapsa', [['Hloubka', '6 mm', true]]).svg('Obrys kapsy na stěně') },
@@ -327,7 +327,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         { nadpis: 'Dvě skici: profil a dráha', text: 'Nakresli malou skicu průřezu (kroužek) a druhou skicu dráhy (čára s oblouky). U obou „Ponechat jako skicu“.',
           obr: () => obr(3.2, 180, 110).deska(-32, -26, 32, 26).cara(esko(), { styl: 'skica silna' }).cara(Array.from({ length: 25 }, (_, i) => [-26 + 4 * Math.cos(i / 24 * 2 * PI), 18 + 4 * Math.sin(i / 24 * 2 * PI), 0.2]), { styl: 'skica silna' })
             .stitek([-26, 18, 0], 'profil', { dx: -54, dy: 8 }).stitek([28, -4, 0], 'dráha', { dx: 6 }).svg('Profil a dráha') },
-        { nadpis: 'Vyber obě, Úpravy → Tažení', text: 'Vyber profil i dráhu a dej Úpravy → Tažení profilu po dráze. Která skica je profil, pozná Modelář sám (menší).',
+        { nadpis: 'Vyber obě, Úpravy → Přidat materiál → Tažení', text: 'Vyber profil i dráhu a dej Úpravy → Přidat materiál → Tažení profilu po dráze. Která skica je profil, pozná Modelář sám (menší).',
           obr: () => obr(3.2, 180, 110).deska(-32, -26, 32, 26).cara(esko(), { styl: 'zvyr silna' }).raw('').cara(Array.from({ length: 25 }, (_, i) => [-26 + 4 * Math.cos(i / 24 * 2 * PI), 18 + 4 * Math.sin(i / 24 * 2 * PI), 0.2]), { styl: 'zvyr silna' }).svg('Vybrané skici') },
         { nadpis: 'Trubka po křivce', text: 'Vznikne těleso po celé dráze. S „Ponechat jako skicu“ jde v inspektoru měnit zkroucení, zúžení i šroubovice (pružina).',
           obr: () => { const o = obr(3.2, 180, 110).deska(-32, -26, 32, 26); const b = esko(60).map(p => [p[0], p[1], 3]); return o.cara(b, { styl: 'trubka' }).cara(b, { styl: 'trubka-lesk' }).svg('Trubka po dráze'); } },
@@ -349,7 +349,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       id: 'vyztuha', ikona: '📐', nazev: 'Výztuha do koutu', prikaz: 'vyztuha',
       uvod: 'Trojúhelníkové žebro zpevní úhelník nebo držák, aby se v koutě neulomil.',
       kroky: [
-        { nadpis: 'Klikni na obě stěny', text: 'Úpravy → Výztuha mezi stěny, klikni na první a pak na druhou stěnu koutu.',
+        { nadpis: 'Klikni na obě stěny', text: 'Úpravy → Přidat materiál → Výztuha mezi stěny, klikni na první a pak na druhou stěnu koutu.',
           obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, 8, 0, 48, 4, 28).kvadr(-24, -16, 0, 48, 24, 4).kvadr(-24, -16, 4, 48, 24, 0.01, { styl: 'zvyr' }).kurzor([4, -6, 4]).svg('Stěny koutu') },
         { nadpis: 'Nastav žebra', text: 'V panelu uprav ramena, tloušťku a počet. Žebra se rozmístí rovnoměrně a s tělesem se rovnou sloučí.',
           obr: () => { const o = obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, 8, 0, 48, 4, 28).kvadr(-24, -16, 0, 48, 24, 4); for (const x of [-14, 0, 14]) o.cara([[x, 8, 4], [x, 8, 20], [x, -8, 4]], { styl: 'zvyr silna', uzavrena: true }); return o.svg('Tři žebra v koutě'); } },
@@ -359,7 +359,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       id: 'kapsaDil', ikona: '🧲', nazev: 'Kapsa na díl a otvor na konektor', prikaz: 'kapsaDil',
       uvod: 'Místo měření a kreslení vybereš výrobek: magnet, ložisko, matici, baterii, USB-C, vypínač.',
       kroky: [
-        { nadpis: 'Vyber výrobek', text: 'Úpravy → Kapsa na díl nebo Otvor na kabel, konektor. Rozměry jsou předvyplněné, vůle se vezme z kalibrace. Svůj kus si přeměř – výrobci se liší.',
+        { nadpis: 'Vyber výrobek', text: 'Úpravy → Otvory a spoje → Kapsa na díl nebo Otvor na kabel, konektor. Rozměry jsou předvyplněné, vůle se vezme z kalibrace. Svůj kus si přeměř – výrobci se liší.',
           obr: () => obr(3, 120, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).okno(214, 40, 134, 'Kapsa na díl', [['Výrobek', '608', true], ['Vůle', '0,15'], ['Uložení', 'natěsno']]).svg('Výběr výrobku') },
         { nadpis: 'Klikni na plochu', text: 'Náhled ukáže kapsu na místě. X a Y jsou vzdálenosti od středu plochy; další klik ji přesune.',
           obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).valec(0, 0, 12, 9, 0.01, { styl: 'zvyr' }).kurzor([0, 0, 12]).svg('Místo kapsy') },
@@ -373,7 +373,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       kroky: [
         { nadpis: 'Přilož díly k sobě', text: 'Díly musí ležet na sobě tak, jak budou sešroubované. Pomůže Magnet (G).',
           obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 10, { styl: 'modry' }).kvadr(-24, -16, 10, 48, 32, 7).svg('Dva díly na sobě') },
-        { nadpis: 'Klikni, kde má být hlava', text: 'Úpravy → Sešroubovat dva díly. Vyber šroub, hlavu a co je ve druhém dílu. „Čtyři do rohů“ rozmístí šrouby souměrně.',
+        { nadpis: 'Klikni, kde má být hlava', text: 'Úpravy → Otvory a spoje → Sešroubovat dva díly. Vyber šroub, hlavu a co je ve druhém dílu. „Čtyři do rohů“ rozmístí šrouby souměrně.',
           obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 10, { styl: 'modry' }).kvadr(-24, -16, 10, 48, 32, 7).valec(-14, -8, 17, 4, 0.01, { styl: 'zvyr' }).valec(14, 8, 17, 4, 0.01, { styl: 'zvyr' }).kurzor([14, 8, 17]).svg('Místa šroubů') },
         { nadpis: 'Kup správný šroub', text: 'Panel řekne délku šroubu z běžné řady a upozorní, když je některý díl tenký.',
           obr: () => obr(3, 120, 125).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 10, { styl: 'modry' }).kvadr(-24, -16, 10, 48, 32, 7).otvor(-14, -8, 17, 4).otvor(14, 8, 17, 4).okno(214, 40, 134, 'Sešroubovat', [['Šroub', 'M3 × 16'], ['Matice', 'v kapse']]).svg('Hotové díry') },
@@ -383,7 +383,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       id: 'popisek', ikona: '🔖', nazev: 'Popisek na dílu', prikaz: 'popisek',
       uvod: 'Název, rozměr nebo hodnota vyrytá do spodku. Když se díl změní, text se přepočítá sám.',
       kroky: [
-        { nadpis: 'Vyber díl', text: 'Úpravy → Popisek na dílu. S vybraným dílem se text rovnou umístí doprostřed spodku; jinam ho dáš kliknutím.',
+        { nadpis: 'Vyber díl', text: 'Úpravy → Text a povrch → Popisek na dílu. S vybraným dílem se text rovnou umístí doprostřed spodku; jinam ho dáš kliknutím.',
           obr: () => obr(3, 175, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12, { trida: 'vybrane' }).svg('Vybraný díl') },
         { nadpis: 'Napiš text', text: 'Tlačítka vloží název, rozměr, variantu nebo proměnnou. Znak | začne nový řádek.',
           obr: () => obr(3, 120, 115).deska(-32, -26, 32, 26).kvadr(-24, -16, 0, 48, 32, 12).okno(214, 40, 134, 'Popisek', [['Text', '{nazev} {D}', true], ['Písmo', '6 mm'], ['Hloubka', '0,6']]).svg('Text popisku') },
@@ -397,7 +397,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       kroky: [
         { nadpis: 'Natoč předmět', text: 'Postav předmět tak, jak má v držáku stát. Zeď bude vzadu.',
           obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-12, -4, 0, 24, 9, 36).svg('Předmět') },
-        { nadpis: 'Nastav držák', text: 'Úpravy → Držák na předmět. Zvol zeď nebo stůl, vůli a jak hluboko má předmět sedět.',
+        { nadpis: 'Nastav držák', text: 'Úpravy → Přidat materiál → Držák na předmět. Zvol zeď nebo stůl, vůli a jak hluboko má předmět sedět.',
           obr: () => obr(3, 120, 125).deska(-32, -26, 32, 26).kvadr(-12, -4, 0, 24, 9, 36).kvadr(-16, -8, 0, 32, 17, 14, { styl: 'zvyr' }).okno(214, 40, 134, 'Držák', [['Kam', 'na zeď'], ['Vůle', '0,4'], ['Zapuštění', '14']]).svg('Náhled držáku') },
         { nadpis: 'Vytiskni', text: 'Držák se položí vedle předmětu. Nejdřív zkus jen Zkušební výřez, jestli předmět pasuje.',
           obr: () => obr(3, 175, 125).deska(-32, -26, 32, 26).kvadr(-16, 9, 0, 32, 4, 30).kvadr(-16, -8, 0, 32, 17, 14).svg('Hotový držák') },
@@ -506,7 +506,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       id: 'text', ikona: '🔤', nazev: 'Text na zakřivenou plochu', prikaz: 'textObvod',
       uvod: 'Jmenovka na hrnek, popisek na kulatou krabičku – text se nalepí jako samolepka, i na zaoblení.',
       kroky: [
-        { nadpis: 'Úpravy → Text na plochu', text: 'Napiš text, vyber písmo a výšku. Zvol vystouplý (přidá se) nebo vyrytý (odečte se).',
+        { nadpis: 'Úpravy → Text a povrch → Text na plochu', text: 'Napiš text, vyber písmo a výšku. Zvol vystouplý (přidá se) nebo vyrytý (odečte se).',
           obr: () => obr(2.6, 180, 130).valec(0, 0, 0, 22, 30).ramec([12, 12, 200, 196]).okno(218, 70, 130, '🔤 Text', [['Text', 'MODELÁŘ'], ['Výška', '6 mm']]).svg('Válec a okno textu') },
         { nadpis: 'Umístit kliknutím', text: 'Klikni na těleso tam, kde má být střed textu. Čte se z pohledu, ze kterého klikáš.',
           obr: () => obr(2.6, 180, 130).valec(0, 0, 0, 22, 30).kurzor([16, 16, 16]).svg('Klik na válec') },

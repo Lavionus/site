@@ -152,29 +152,64 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     return zkus(a, b) || zkus(b, a) || (M.bodVSiti(a, c) && M.bodVSiti(b, c));
   };
 
+  /** Strom obálek trojúhelníků: naUsecce(o, d, delka) → {troj, pocet} trojúhelníků, jejichž obálku protíná úsečka z bodu o směrem d.
+      Mřížka tu nestačí: jemný závit má v jedné buňce desetitisíce ploch a výpočet by trval minuty. */
+  M.stromTroj = function (sit) {
+    const p = sit.poz, t = sit.idx, nt = t.length / 3, LIST = 4;
+    const lo = new Float32Array(nt * 3), hi = new Float32Array(nt * 3), por = new Uint32Array(nt);
+    for (let f = 0; f < nt; f++) {
+      por[f] = f;
+      for (let k = 0; k < 3; k++) { const a = p[t[f * 3] * 3 + k], b = p[t[f * 3 + 1] * 3 + k], c = p[t[f * 3 + 2] * 3 + k]; lo[f * 3 + k] = Math.min(a, b, c); hi[f * 3 + k] = Math.max(a, b, c); }
+    }
+    // uzel: obálka (6 čísel), první trojúhelník a počet u listu, jinak levý potomek (pravý je hned za ním)
+    const ob = new Float32Array(Math.max(1, nt * 2) * 6), prvni = new Uint32Array(Math.max(1, nt * 2)), pocet = new Uint32Array(Math.max(1, nt * 2));
+    let uzlu = 1;
+    const prace = [[0, 0, nt]];
+    while (prace.length) {
+      const [u, a, b] = prace.pop(), c0 = [Infinity, Infinity, Infinity], c1 = [-Infinity, -Infinity, -Infinity], o0 = c0.slice(), o1 = c1.slice();
+      for (let i = a; i < b; i++) for (let k = 0; k < 3; k++) {
+        const l = lo[por[i] * 3 + k], h = hi[por[i] * 3 + k], c = l + h;
+        if (l < o0[k]) o0[k] = l; if (h > o1[k]) o1[k] = h; if (c < c0[k]) c0[k] = c; if (c > c1[k]) c1[k] = c;
+      }
+      for (let k = 0; k < 3; k++) { ob[u * 6 + k] = o0[k]; ob[u * 6 + 3 + k] = o1[k]; }
+      const r = c1.map((x, k) => x - c0[k]), osa = r[0] >= r[1] && r[0] >= r[2] ? 0 : r[1] >= r[2] ? 1 : 2;
+      if (b - a <= LIST) { prvni[u] = a; pocet[u] = b - a; continue; }
+      // rozdělit v půli rozsahu středů; když všechny padnou na jednu stranu, v půli počtu
+      let i = a, j = b - 1; const mez = (c0[osa] + c1[osa]) / 2;
+      while (i <= j) { if (lo[por[i] * 3 + osa] + hi[por[i] * 3 + osa] < mez) i++; else { const x = por[i]; por[i] = por[j]; por[j] = x; j--; } }
+      if (i === a || i === b) i = (a + b) >> 1;
+      prvni[u] = uzlu; uzlu += 2;
+      prace.push([prvni[u], a, i], [prvni[u] + 1, i, b]);
+    }
+    const vysl = { troj: [], pocet: 0 }, zas = new Uint32Array(4096), EPS = 1e-5;
+    return function (o, d, delka) {
+      vysl.pocet = 0;
+      let n = 0; zas[n++] = 0;
+      while (n) {
+        const u = zas[--n]; let t0 = 0, t1 = delka, mimo = false;
+        for (let k = 0; k < 3; k++) {
+          const a = ob[u * 6 + k] - EPS - o[k], b = ob[u * 6 + 3 + k] + EPS - o[k];
+          if (Math.abs(d[k]) < 1e-12) { if (a > 0 || b < 0) { mimo = true; break; } continue; }
+          const x = a / d[k], y = b / d[k]; t0 = Math.max(t0, Math.min(x, y)); t1 = Math.min(t1, Math.max(x, y));
+          if (t0 > t1) { mimo = true; break; }
+        }
+        if (mimo) continue;
+        if (pocet[u]) for (let i = 0; i < pocet[u]; i++) vysl.troj[vysl.pocet++] = por[prvni[u] + i];
+        else { zas[n++] = prvni[u]; zas[n++] = prvni[u] + 1; }
+      }
+      return vysl;
+    };
+  };
+
   /** Tenké stěny sítě (ve světě): z těžiště každého trojúhelníku paprsek dovnitř (proti normále) – když narazí
-      na protější stěnu blíž než minimum, je tam stěna tenčí, než tiskárna spolehlivě vytiskne. Hledá se jen v okolí
-      (mřížka buněk), takže to jde i u velkých sítí. Vrací {tenke: Uint8Array po trojúhelnících, plocha (mm²),
+      na protější stěnu blíž než minimum, je tam stěna tenčí, než tiskárna spolehlivě vytiskne. Protější
+      plochy hledá strom obálek (M.stromTroj), takže to jde i u velkých sítí. Vrací {tenke: Uint8Array po trojúhelnících, plocha (mm²),
       celkem (mm²), nejtensi (mm)}. */
   M.tenkeSteny = function (sit, minimum = 0.8) {
     const p = sit.poz, t = sit.idx, nt = t.length / 3;
     const tenke = new Uint8Array(nt);
     if (!nt) return { tenke, plocha: 0, celkem: 0, nejtensi: Infinity };
-    // mřížka: buňka ~ minimum (aspoň 1/60 obálky), trojúhelník do všech buněk své obálky
-    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[i + k]); mx[k] = Math.max(mx[k], p[i + k]); }
-    const vel = Math.max(minimum, Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 60);
-    const bunka = x => [0, 1, 2].map(k => Math.floor((x[k] - mn[k]) / vel));
-    const mriz = new Map(), klic = (a, b, c) => a + ',' + b + ',' + c;
-    for (let f = 0; f < nt; f++) {
-      const a = t[f * 3] * 3, b = t[f * 3 + 1] * 3, c = t[f * 3 + 2] * 3;
-      const lo = bunka([Math.min(p[a], p[b], p[c]), Math.min(p[a + 1], p[b + 1], p[c + 1]), Math.min(p[a + 2], p[b + 2], p[c + 2])]);
-      const hi = bunka([Math.max(p[a], p[b], p[c]), Math.max(p[a + 1], p[b + 1], p[c + 1]), Math.max(p[a + 2], p[b + 2], p[c + 2])]);
-      if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > 4096) continue;   // obří trojúhelník (rovná stěna) – stačí jeho vzorky jinde
-      for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) {
-        const kk = klic(i, j, k); let l = mriz.get(kk); if (!l) mriz.set(kk, l = []); l.push(f);
-      }
-    }
+    const naUsecce = M.stromTroj(sit);
     let plocha = 0, celkem = 0, nejtensi = Infinity;
     for (let f = 0; f < nt; f++) {
       const a = t[f * 3] * 3, b = t[f * 3 + 1] * 3, c = t[f * 3 + 2] * 3;
@@ -186,17 +221,10 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       // start kousek NAD plochou: stěna s nulovou tloušťkou (protější trojúhelník přesně v téže rovině – slupka po
       // booleanu se zarovnanou dírou) se pak trefí na vzdálenost 1e-4 a vyjde tloušťka 0
       const o = [0, 1, 2].map(k => (p[a + k] + p[b + k] + p[c + k]) / 3 - d[k] * 1e-4);
-      // buňky podél krátkého úseku o → o + d·minimum
-      const kand = new Set();
-      const kroku = Math.max(1, Math.ceil(minimum / vel * 2));
-      for (let s2 = 0; s2 <= kroku; s2++) {
-        const q = o.map((x, k) => x + d[k] * minimum * s2 / kroku), bq = bunka(q);
-        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
-          const l2 = mriz.get(klic(bq[0] + i, bq[1] + j, bq[2] + k)); if (l2) for (const g of l2) kand.add(g);
-        }
-      }
+      const kand = naUsecce(o, d, minimum + 2e-4);
       let nej = Infinity;
-      for (const g of kand) {
+      for (let q = 0; q < kand.pocet; q++) {
+        const g = kand.troj[q];
         if (g === f) continue;
         const ga = t[g * 3] * 3, gb = t[g * 3 + 1] * 3, gc = t[g * 3 + 2] * 3;
         const f1 = [p[gb] - p[ga], p[gb + 1] - p[ga + 1], p[gb + 2] - p[ga + 2]], f2 = [p[gc] - p[ga], p[gc + 1] - p[ga + 1], p[gc + 2] - p[ga + 2]];
@@ -384,25 +412,35 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     const bx = (x1 - x0) / nb || 1, by = (y1 - y0) / nb || 1;
     const mriz = new Map();
     const bunka = (i, j) => i * 1024 + j;
+    // plochy mířící nahoru (podpěra stojí jen na nich), od nejvyššího vrcholu: v buňce se pak hledá od ploch těsně pod bodem
+    // a končí, jakmile nic vyššího být nemůže (dlouhý závit má v buňce stovky ploch nad sebou)
+    const kdeS = [], kdeF = [], vrch = [], vyska = [];
     vsechny.forEach((s, si) => {
       const p = s.poz, t = s.idx;
       for (let f = 0; f < t.length; f += 3) {
         const a = t[f] * 3, b = t[f + 1] * 3, c = t[f + 2] * 3;
-        // podpěra stojí jen na ploše, která míří nahoru
         if ((p[b] - p[a]) * (p[c + 1] - p[a + 1]) - (p[b + 1] - p[a + 1]) * (p[c] - p[a]) <= 1e-12) continue;
-        const i0 = Math.max(0, Math.floor((Math.min(p[a], p[b], p[c]) - x0) / bx)), i1 = Math.min(nb - 1, Math.floor((Math.max(p[a], p[b], p[c]) - x0) / bx));
-        const j0 = Math.max(0, Math.floor((Math.min(p[a + 1], p[b + 1], p[c + 1]) - y0) / by)), j1 = Math.min(nb - 1, Math.floor((Math.max(p[a + 1], p[b + 1], p[c + 1]) - y0) / by));
-        for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = bunka(i, j); let l = mriz.get(k); if (!l) mriz.set(k, l = []); l.push(si, f); }
+        const h = Math.max(p[a + 2], p[b + 2], p[c + 2]);
+        kdeS.push(si); kdeF.push(f); vrch.push(h); vyska.push(h - Math.min(p[a + 2], p[b + 2], p[c + 2]));
       }
     });
+    for (const n of Uint32Array.from(vrch, (x, i) => i).sort((a, b) => vrch[b] - vrch[a])) {
+      const s = vsechny[kdeS[n]], p = s.poz, f = kdeF[n], a = s.idx[f] * 3, b = s.idx[f + 1] * 3, c = s.idx[f + 2] * 3;
+      const i0 = Math.max(0, Math.floor((Math.min(p[a], p[b], p[c]) - x0) / bx)), i1 = Math.min(nb - 1, Math.floor((Math.max(p[a], p[b], p[c]) - x0) / bx));
+      const j0 = Math.max(0, Math.floor((Math.min(p[a + 1], p[b + 1], p[c + 1]) - y0) / by)), j1 = Math.min(nb - 1, Math.floor((Math.max(p[a + 1], p[b + 1], p[c + 1]) - y0) / by));
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = bunka(i, j); let l = mriz.get(k); if (!l) mriz.set(k, l = { s: [], h: 0 }); l.s.push(n); l.h = Math.max(l.h, vyska[n]); }
+    }
     /** Nejvyšší z pod bodem (x, y, z) na ploše mířící nahoru (vlastní trojúhelník vynechat), jinak 0 (deska). */
     function zPod(x, y, z, vlastniS, vlastniF) {
       const i = M.omez(Math.floor((x - x0) / bx), 0, nb - 1), j = M.omez(Math.floor((y - y0) / by), 0, nb - 1);
       const l = mriz.get(bunka(i, j));
       let nej = 0;
       if (!l) return nej;
-      for (let q = 0; q < l.length; q += 2) {
-        const si = l[q], f = l[q + 1];
+      const v = l.s, strop = z + 1e-4 + l.h;
+      let q = 0, konec = v.length;
+      while (q < konec) { const m = (q + konec) >> 1; if (vrch[v[m]] > strop) q = m + 1; else konec = m; }
+      for (; q < v.length && vrch[v[q]] > nej - 1e-6; q++) {
+        const si = kdeS[v[q]], f = kdeF[v[q]];
         if (si === vlastniS && f === vlastniF) continue;
         const s = vsechny[si], p = s.poz, a = s.idx[f] * 3, b = s.idx[f + 1] * 3, c = s.idx[f + 2] * 3;
         const d = (p[b + 1] - p[c + 1]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 1] - p[c + 1]);

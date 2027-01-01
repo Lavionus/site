@@ -7,6 +7,19 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 (function (M) {
   'use strict';
 
+  /** Worker ze složky modelar. Z disku (file://) ho prohlížeč přímo nespustí, ale Blob, který si skripty načte sám přes
+      importScripts, ano (Chromium i Firefox). Relativní cesty v něm vedou od modelar/, WASM se bere z base64. */
+  let blobove = {};
+  M.novyWorker = function (soubor) {
+    if (location.protocol !== 'file:') return new Worker('modelar/' + soubor);            // vůči stránce obsah/modelar.html
+    const zaklad = new URL('modelar/' + soubor, location.href).href;
+    if (!blobove[soubor]) blobove[soubor] = URL.createObjectURL(new Blob([`self.MDL_ZAKLAD = ${JSON.stringify(zaklad)};
+const nactiSkripty = self.importScripts.bind(self);
+self.importScripts = (...s) => nactiSkripty(...s.map(x => new URL(x, self.MDL_ZAKLAD).href));
+self.importScripts(self.MDL_ZAKLAD);`], { type: 'text/javascript' }));
+    return new Worker(blobove[soubor]);
+  };
+
   M.vytvorVypocty = function () {
     let worker = null, dalsiId = 0, zaloha = null, pozadavku = 0;
     const cekajici = new Map();      // id → {resolve, reject, uzel}
@@ -66,7 +79,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       });
     }
 
-    /** Výpočet v hlavním vlákně (bez workeru). Na file:// prohlížeč nedovolí
+    /** Výpočet v hlavním vlákně (když worker nejde spustit). Na file:// prohlížeč nedovolí
         stáhnout .wasm, proto se vezme z base64 v manifold.wasm.js. */
     async function vHlavnimVlakne(uzel, typ = 'skupina', volby = null) {
       if (!zaloha) zaloha = (async () => {
@@ -76,12 +89,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         let nacteni;
         if (location.protocol === 'file:') {
           await nactiSkript('lib/manifold/manifold.wasm.js');
-          const b64 = globalThis.MANIFOLD_WASM_B64;
-          const bin = new Uint8Array(b64.length * 3 / 4 - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0));
-          const s = atob(b64);
-          for (let i = 0; i < bin.length; i++) bin[i] = s.charCodeAt(i);
+          nacteni = { wasmBinary: M.zBase64(globalThis.MANIFOLD_WASM_B64) };
           delete globalThis.MANIFOLD_WASM_B64;
-          nacteni = { wasmBinary: bin };
         } else nacteni = { locateFile: f => new URL('lib/manifold/' + f, location.href).href };
         const w = await globalThis.ManifoldModule(nacteni);
         w.setup();
@@ -120,7 +129,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     function zalozWorker() {
       try {
-        worker = new Worker('modelar/worker.js');            // vůči stránce obsah/modelar.html
+        worker = M.novyWorker('worker.js');
         worker.onmessage = e => {
           const c = cekajici.get(e.data.id);
           if (!c) return;
@@ -193,8 +202,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     }
 
     // ------------------------------------------------------------ přesné jádro (OpenCascade)
-    // Načte se až při první potřebě (22 MB). Vlastní worker; z file:// v hlavním vlákně
-    // s WASM rozbaleným z gzip+base64.
+    // Načte se až při první potřebě (22 MB). Vlastní worker; z file:// s WASM rozbaleným z gzip+base64.
     let occtWorker = null, occtZaloha = null, occtStav = 'nenacteno';
     const occtCekajici = new Map();
     let occtFronta = [], occtBezi = null;      // fronta přesného jádra (jako u manifoldu)
@@ -228,11 +236,9 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const volby = { print: () => {}, printErr: () => {} };
         if (location.protocol === 'file:') {
           await nactiSkript('lib/occt/occt-wasm.wasm.gz.js');
-          const s = atob(globalThis.OCCT_WASM_GZ_B64);
+          const gz = M.zBase64(globalThis.OCCT_WASM_GZ_B64);
           delete globalThis.OCCT_WASM_GZ_B64;
-          const gz = new Uint8Array(s.length);
-          for (let i = 0; i < s.length; i++) gz[i] = s.charCodeAt(i);
-          volby.wasmBinary = new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+          volby.wasmBinary = await M.rozbalGzip(gz);
         } else volby.locateFile = f => new URL('lib/occt/' + f, location.href).href;
         return M.vytvorOcct(await globalThis.OcctWasmModule(volby));
       })();
@@ -265,9 +271,8 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     function spustOcctWorker() {
       if (occtWorker !== null) return;
       occtWorker = false;
-      if (location.protocol === 'file:') return;      // worker z file:// prohlížeč nespustí
       try {
-        occtWorker = new Worker('modelar/worker_occt.js');
+        occtWorker = M.novyWorker('worker_occt.js');
         occtWorker.onmessage = e => {
           const c = occtCekajici.get(e.data.id);
           if (!c) return;
@@ -439,11 +444,11 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
       let w = null, odmitni = null;
       const slib = new Promise((resolve, reject) => {
         odmitni = reject;
-        // vedlejší worker nejde spustit (stránka z disku): spočítat v hlavním vlákně
+        // vedlejší worker nejde spustit: spočítat v hlavním vlákně
         const zde = () => { if (w) { w.terminate(); w = null; } setTimeout(() => Promise.resolve().then(zaloha).then(resolve, reject), 0); };
         if (!worker) { zde(); return; }
         try {
-          w = new Worker('modelar/worker.js');
+          w = M.novyWorker('worker.js');
           w.onmessage = e => {
             const d = e.data;
             if (d.start) { zde(); return; }                // manifold se ve vedlejším workeru nenačetl

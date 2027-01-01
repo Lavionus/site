@@ -7,15 +7,19 @@
    modelů, které worker ještě nemá (pamatuje si je v MDL.zdroje). typ 'vykres'
    {site, volby} vrátí {vykres} (jadro/vykres.js). Mezipaměť výsledků je v jadro/booleany.js.
    Manifold je v klasické podobě (lib/manifold/manifold.klasicky.js), takže
-   ho načte importScripts i v prohlížečích bez import() ve workeru. */
+   ho načte importScripts i v prohlížečích bez import() ve workeru.
+   Z file:// ho stránka spouští přes Blob (M.novyWorker ve vypocty.js) a .wasm se bere z base64. */
 /* global importScripts, MDL */
 importScripts('../lib/three.0.160.0.min.js', 'spolecne.js', 'jadro/sit.js', 'jadro/tvary.js',
   'jadro/model.js', 'jadro/skica.js', 'jadro/vazby.js', 'jadro/tazeni.js', 'jadro/dily.js', 'jadro/spoje.js', 'jadro/kapsy.js', 'jadro/drzak.js', 'jadro/naSiti.js', 'jadro/tvar.js', 'jadro/booleany.js', 'jadro/vykres.js', 'jadro/zjednoduseni.js', '../lib/manifold/manifold.klasicky.js');
 
 let B = null, chybaStartu = null;
 const pripraveno = (async () => {
-  self.MANIFOLD_URL = new URL('../lib/manifold/manifold.klasicky.js', self.location.href).href;
-  const w = await self.ManifoldModule({ locateFile: f => new URL('../lib/manifold/' + f, self.location.href).href });
+  const zde = self.MDL_ZAKLAD || self.location.href;             // otevřeno z disku: worker je Blob, adresu dostal od stránky
+  self.MANIFOLD_URL = new URL('../lib/manifold/manifold.klasicky.js', zde).href;
+  let nacteni = { locateFile: f => new URL('../lib/manifold/' + f, zde).href };
+  if (self.MDL_ZAKLAD) { importScripts('../lib/manifold/manifold.wasm.js'); nacteni = { wasmBinary: MDL.zBase64(self.MANIFOLD_WASM_B64) }; delete self.MANIFOLD_WASM_B64; }
+  const w = await self.ManifoldModule(nacteni);
   w.setup();
   B = MDL.vytvorBooleany(w, 64);
 })().catch(e => { chybaStartu = String(e && e.message || e); });

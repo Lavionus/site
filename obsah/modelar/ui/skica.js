@@ -423,7 +423,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         h += `<label class="ip"><span class="osa">Dráha</span><select data-pole="param.draha"><option value="krivka"${p.draha === 'krivka' ? ' selected' : ''}>Křivka${p.drahaBody ? '' : ' (zatím žádná)'}</option><option value="sroubovice"${p.draha === 'sroubovice' ? ' selected' : ''}>Šroubovice</option></select></label>`;
         if (p.draha === 'sroubovice') h += pole('Poloměr', p.polomerS, 'param.polomerS') + pole('Stoupání', p.stoupaniS, 'param.stoupaniS', 'mm', 0.5) + pole('Otáček', p.otacekS, 'param.otacekS', '', 0.5)
           + `<label class="zaskrt"><input type="checkbox" data-pole="param.levotoc" ${p.levotoc ? 'checked' : ''}> Levotočivá</label>`;
-        else h += `<div class="pozn">${p.drahaBody ? `Dráha má ${p.drahaBody.length} bodů.` : 'Dráhu dá Úpravy → Tažení profilu po dráze (vyber profil a skicu dráhy).'} Profil kreslíš kolem počátku: x = do strany, y = nahoru.</div>`;
+        else h += `<div class="pozn">${p.drahaBody ? `Dráha má ${p.drahaBody.length} bodů.` : 'Dráhu dá Úpravy → Přidat materiál → Tažení profilu po dráze (vyber profil a skicu dráhy).'} Profil kreslíš kolem počátku: x = do strany, y = nahoru.</div>`;
         h += pole('Profil na konci', p.horni, 'param.horni', '%', 5) + pole('Zkroucení', p.zkrouceni, 'param.zkrouceni', '°', 15);
       }
       else h += pole('Výška', p.vyska, 'param.vyska') + pole('Horní plocha', p.horni, 'param.horni', '%', 5) + pole('Zkroucení', p.zkrouceni, 'param.zkrouceni', '°', 15)
@@ -841,7 +841,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
 
     M.otevriSkicar = function (id = null, naPlose = null) {
       const u = id ? M.najdiUzel(M.app.dok, id) : null;
-      // skica na ploše tělesa (Úpravy → Skica na ploše): obrys plochy jako vodítko, Hotovo ji umístí a spojí
+      // skica na ploše tělesa (Úpravy → Přidat materiál → Skica na ploše): obrys plochy jako vodítko, Hotovo ji umístí a spojí
       st.naPlose = naPlose ? { id: naPlose.id, nazev: naPlose.nazev, plocha: naPlose.plocha, operace: naPlose.operace || 'pridat', skrz: false, spojit: true } : null;
       st.reference = naPlose ? naPlose.plocha.oblast : null;
       st.ent = []; st.vazbaVyber = null; st.reseni = null;

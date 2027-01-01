@@ -1,4 +1,4 @@
-/* Modelář 3D – panel Odlehčit díl (Úpravy → Odlehčit díl); výpočet jadro/tvar.js.
+/* Modelář 3D – panel Odlehčit díl (Úpravy → Odlehčení → Odlehčit díl); výpočet jadro/tvar.js.
    Panel ukáže nalezené otvory (zeleně) a plochy, které mají zůstat (oranžově, klikají se do tělesa bez odlehčení).
    Výsledek se počítá na pozadí a ve scéně nahradí těleso náhledem, původní tvar zůstane čárkovaně. Použít = jeden krok
    historie. Čtyři hotové úrovně (UROVNE) nastaví tuhost, jezdec ji doladí; „Porovnat úrovně“ je spočítá souběžně ve vedlejších

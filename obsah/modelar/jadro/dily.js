@@ -749,17 +749,20 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         const clankyA = [], clankyB = [], volnoA = [], volnoB = [];
         for (let k = 0; k < n; k++) {
           const x0 = k * (delkaClanku + c);
-          (k % 2 ? clankyB : clankyA).push(valec(R, x0, delkaClanku));
-          (k % 2 ? volnoB : volnoA).push(valec(R + c, x0 - c, delkaClanku + 2 * c));
+          // článek o půl vůle delší na obě strany; přesnou délku mu dá až výřez pro kloub druhého křídla
+          (k % 2 ? clankyB : clankyA).push(valec(R, x0 - c / 2, delkaClanku + c));
+          (k % 2 ? volnoB : volnoA).push(valec(R + c, k ? x0 - c : -2, delkaClanku + (k ? 2 * c : c + 2) + (k === n - 1 ? 2 : 0)));
         }
-        // křídlo A vlevo (−y), B vpravo (+y), mezi nimi mezera = vůle; každé se vyhne
-        // kloubům toho druhého o vůli (jinak by se tělesa dotýkala a nešla od sebe)
-        const kridloA = s(s(s(Manifold.cube([p.delka, p.sirka + R - c / 2, p.tloustka])).translate([0, -p.sirka - R, 0])).subtract(s(Manifold.union(volnoB))));
-        const kridloB = s(s(s(Manifold.cube([p.delka, p.sirka + R - c / 2, p.tloustka])).translate([0, c / 2, 0])).subtract(s(Manifold.union(volnoA))));
-        const cep = valec(rCep, 0, p.delka);
-        const A = s(Manifold.union([kridloA, cep, ...clankyA]));
-        const otvor = valec(rCep + c, -1, p.delka + 2);
-        const B = s(s(Manifold.union([kridloB, ...clankyB])).subtract(otvor));
+        // křídlo A vlevo (−y), B vpravo (+y), mezi nimi mezera = vůle; každé se i s články vyhne kloubům toho druhého o vůli
+        // (jinak by se tělesa dotýkala a nešla od sebe). Každou rovinu dělá jediný řez: kdyby konec článku a výřez v křídle
+        // vznikly zvlášť, zaokrouhlení je rozejde a mezi nimi zbude fólie nulové tloušťky.
+        const kridlo = y => s(s(Manifold.cube([p.delka + 2, p.sirka + R - c / 2, p.tloustka])).translate([-1, y, 0]));
+        const kus = (y, clanky, volno) => s(s(Manifold.union([kridlo(y), ...clanky])).subtract(s(Manifold.union(volno))));
+        const cep = valec(rCep, -1, p.delka + 2);
+        const konce = s(s(Manifold.cube([p.delka, 4 * (p.sirka + D), 4 * D])).translate([0, -2 * (p.sirka + D), -D]));
+        const A = s(s(kus(-p.sirka - R, clankyA, volnoB).add(cep)).intersect(konce));
+        const otvor = valec(rCep + c, -2, p.delka + 4);
+        const B = s(s(kus(c / 2, clankyB, volnoA).subtract(otvor)).intersect(konce));
         return s.konec(s(Manifold.compose([A, B])));
       },
     },
@@ -1240,7 +1243,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
         zavisiNaPokusu = false;
         const x = M.DILY[druh].manifold(w, p), ok = !zavisiNaPokusu || svaritelny(x);
         if (ok || !m) { if (m) m.delete(); m = x; } else x.delete();      // když nevyjde nic, zůstane první
-        if (ok) break;
+        if (ok || m.numTri() * (pokus + 2) > 2 * MAX_TROJ_DILU) break;    // obří závit podruhé nepočítat, trval by desítky sekund
       }
     }
     catch (e) {

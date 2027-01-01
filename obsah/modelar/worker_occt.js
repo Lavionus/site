@@ -10,8 +10,11 @@ importScripts('../lib/three.0.160.0.min.js', '../lib/clipper.min.js', 'spolecne.
 
 let O = null, chybaStartu = null;
 const pripraveno = (async () => {
-  self.OCCT_URL = new URL('../lib/occt/occt.klasicky.js', self.location.href).href;
-  const m = await self.OcctWasmModule({ locateFile: f => new URL('../lib/occt/' + f, self.location.href).href, print: () => {}, printErr: () => {} });
+  const zde = self.MDL_ZAKLAD || self.location.href, volby = { print: () => {}, printErr: () => {} };      // z disku: viz worker.js
+  self.OCCT_URL = new URL('../lib/occt/occt.klasicky.js', zde).href;
+  if (self.MDL_ZAKLAD) { importScripts('../lib/occt/occt-wasm.wasm.gz.js'); volby.wasmBinary = await MDL.rozbalGzip(MDL.zBase64(self.OCCT_WASM_GZ_B64)); delete self.OCCT_WASM_GZ_B64; }
+  else volby.locateFile = f => new URL('../lib/occt/' + f, zde).href;
+  const m = await self.OcctWasmModule(volby);
   O = MDL.vytvorOcct(m);
 })().catch(e => { chybaStartu = String(e && e.message || e); });
 

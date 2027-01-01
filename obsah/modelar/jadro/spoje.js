@@ -128,7 +128,7 @@ var MDL = globalThis.MDL = globalThis.MDL || {};
     },
     vyztuha: {
       nazev: 'Výztuha (žebro)', ikona: '📐', barva: '#5b8fb0', role: 'teleso', sada: 'dalsi',
-      tip: 'Do koutu dvou stěn ji postaví Úpravy → Výztuha mezi stěny (klikni na obě stěny).',
+      tip: 'Do koutu dvou stěn ji postaví Úpravy → Přidat materiál → Výztuha mezi stěny (klikni na obě stěny).',
       // kout v počátku: první stěna je rovina z = 0 (rameno podél X), druhá stoupá pod úhlem; řada žeber podél Y
       param: { a: 15, b: 15, uhel: 90, tloustka: 3, profil: 'rovny', pocet: 1, roztec: 20, presah: 0.5 },
       parametry: [mm('a', 'Rameno 1', 1, 1000, 1), mm('b', 'Rameno 2', 1, 1000, 1),
