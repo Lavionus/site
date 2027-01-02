@@ -1336,10 +1336,13 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/forecast.html",
         "nazev": "🌧️ Předpověď",
-        "popis": "Počasí, radar srážek, bouřkový CAPE, UV i geomagnetika pro místo",
+        "popis": "Předpověď pro místo, radar srážek, mapa větru, UV i geomagnetika",
         "stav": "beta",
         "tagy": [
           "počasí",
+          "vítr",
+          "mapa větru",
+          "nárazy větru",
           "déšť",
           "teplota",
           "meteo"
@@ -1390,15 +1393,29 @@ const KATALOG_SEKCE = [
       },
       {
         "soubor": "obsah/historicalWeather.html",
-        "nazev": "📉 Historie počasí",
-        "popis": "Historická data počasí pro den, měsíc i rok a změny po dekádách",
+        "nazev": "📉 Statistika počasí",
+        "popis": "Den, měsíc i rok proti normálu, trendy a rekordy ze stanic ČHMÚ",
         "stav": "beta",
         "tagy": [
           "počasí",
           "archiv",
           "srážky",
-          "teploty"
+          "teploty",
+          "historie počasí",
+          "klima",
+          "normál",
+          "sucho",
+          "rekordy",
+          "čhmú"
         ]
+      },
+      {
+        "soubor": "obsah/pranostiky.html",
+        "nazev": "🌾 Pranostiky",
+        "popis": "Pranostiky na každý den a jejich ověření na 220 letech měření",
+        "stav": "vyvoj",
+        "jen_cs": true,
+        "tagy": ["pranostika", "lidová moudrost", "rčení", "přísloví", "svátky", "svatí", "Medard", "ledoví muži", "Hromnice", "kalendář", "počasí", "úroda", "tradice", "ČHMÚ", "Klementinum", "kvíz"]
       },
       {
         "soubor": "obsah/dew_point.html",
@@ -4855,13 +4872,9 @@ const KATALOG_SEKCE = [
       {
         "soubor": "obsah/memory_game.html",
         "nazev": "🃏 Pexeso",
-        "popis": "Otáčej karty a hledej dvojice na co nejméně tahů",
+        "popis": "Vlaky, hrady i vlastní fotky, proti počítači a k vytištění",
         "stav": "beta",
-        "tagy": [
-          "pexeso",
-          "paměť",
-          "karty"
-        ]
+        "tagy": ["pexeso", "paměť", "karty", "dvojice", "vlaky", "hrady", "zvířata", "dinosauři", "pohádky", "fantasy", "sci-fi", "děti", "hra k tisku", "vlastní fotky", "slovíčka", "násobilka", "vlajky", "dopravní značky", "hodiny", "zlomky", "noty", "morseovka", "souhvězdí", "mláďata", "vánoce", "halloween", "řemesla", "proti počítači", "více hráčů"]
       },
       {
         "soubor": "obsah/postreh_karty.html",

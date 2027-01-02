@@ -751,4 +751,5 @@ I18N.seznam('en', [
   'hraci_strojek/melodie': ['hraci_strojek', 'ohnostroj', 'snezitko'],
   'papirove_zalozky/siluety_data': ['mechanicke_hracky', 'papirove_zalozky'],
   'drevene_prevody/vykres': ['drevene_prevody', 'hodinovy_stroj', 'reproboxy'],
+  'forecast-ikony': ['forecast', 'forecast2'],
 });

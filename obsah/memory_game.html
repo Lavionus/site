@@ -1,100 +1,348 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-i18n-platno="ne">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🃏 Pexeso</title>
 <link rel="stylesheet" href="../common.css">
+<link rel="stylesheet" href="../lista.css">
 <script src="../theme.js"></script>
 <script src="../podpis.js" defer></script>
-<script src="../rekord.js" defer></script>
+<script src="../dialog.js"></script>
+<script src="../rekord.js"></script>
+<style id="stylStrana">@page{size:210mm 297mm;margin:0}</style>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;user-select:none}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center}
-h1{font-size:1.6rem;margin-bottom:14px;font-weight:600}
-.top{display:flex;gap:12px;align-items:center;margin-bottom:18px;flex-wrap:wrap;justify-content:center}
-.btn{background:var(--accent);color: var(--on-accent, #fff);border:none;padding:9px 16px;border-radius:6px;cursor:pointer;font-weight:600}
-.btn:hover{background:var(--accent)}
-select{background:var(--border);border:1px solid var(--border-strong);border-radius:4px;color:var(--text);padding:9px}
-.info{background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:8px 16px;text-align:center}
-.info .l{font-size:.68rem;color:var(--text-faint);text-transform:uppercase}.info .v{font-size:1.2rem;font-weight:700;color:var(--accent)}
-.board{display:grid;gap:10px;perspective:800px}
-.card{aspect-ratio:1;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .4s}
-.card.flipped,.card.matched{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,6vw,2.4rem);backface-visibility:hidden}
-.back{background:linear-gradient(135deg,#3a6fd8,var(--accent));color:#fff}
-.front{background:var(--bg-elevated);border:1px solid var(--border);transform:rotateY(180deg)}
-.card.matched .front{background:#1e3a26;border-color:#27ae60}
-.msg{margin-top:18px;font-size:1.3rem;font-weight:700;color:#27ae60;min-height:30px;text-align:center}
-.hint{color:var(--text-faint);font-size:.85rem;margin-top:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:var(--font,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif);background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;font-size:15px}
 
-/* světlý režim: dorovnání kontrastu textu */
-:root[data-theme="light"] .face.back { color: var(--text); }
+/* horní lišta (základ v lista.css) */
+.tl{background:var(--bg-control);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:6px;cursor:pointer;font-size:.86rem;white-space:nowrap;font-family:inherit;line-height:1.3}
+.tl:hover:not(:disabled){background:var(--bg-hover);border-color:var(--border-strong)}
+.tl:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tl[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.tl.hlavni-tl{background:var(--accent);color:var(--on-accent,#fff);border-color:var(--accent);font-weight:600}
+.tl.hlavni-tl:hover:not(:disabled){background:var(--accent-hover)}
+.tl:disabled{opacity:.45;cursor:default}
+.tl.nebezpecne{color:var(--danger)}
+.velke{padding:8px 14px;font-size:.92rem}
+@media (max-width:900px){.lista .txt{display:none}}
+@media (max-width:520px){#popisHry{display:none}}
+.nabidka{position:fixed;z-index:60;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 12px));max-height:calc(100dvh - 80px);overflow-y:auto}
+
+/* pole */
+.pole{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pole>span{font-size:.78rem;color:var(--text-muted)}
+.radek{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.napoveda{font-size:.8rem;color:var(--text-muted);line-height:1.45}
+.hlaska{font-size:.84rem;line-height:1.45;padding:7px 10px;border-radius:6px;border-left:3px solid var(--accent);background:var(--bg)}
+.hlaska.chyba{border-left-color:var(--danger)}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--bg-input,var(--bg));border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:7px 9px;font-size:.9rem;font-family:inherit;min-width:0}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.zaskrt{display:flex;align-items:center;gap:7px;font-size:.88rem;cursor:pointer;line-height:1.3}
+.zaskrt input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.ruby{display:flex;flex-wrap:wrap;gap:6px}
+.ruby button{width:46px;height:46px;border-radius:8px;border:2px solid var(--border);padding:0;cursor:pointer;background:#fff center/cover;overflow:hidden}
+.ruby button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ruby button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{flex:1;min-height:0;position:relative}
+main>section{position:absolute;inset:0}
+
+/* ---------- hra ---------- */
+#rezHra{display:flex;flex-direction:column;padding:10px 12px 8px;gap:8px}
+.stav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;min-height:34px}
+.stav>.udaj{color:var(--text-muted);font-size:.9rem}
+.stav>.udaj b{color:var(--text);font-size:1.15rem;margin-left:4px}
+.hrac{display:flex;align-items:center;gap:7px;padding:4px 12px;border:2px solid var(--border);border-radius:999px;background:var(--bg-elevated);font-size:.92rem;max-width:210px}
+.hrac .jm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrac b{font-size:1.1rem}
+.hrac i{width:11px;height:11px;border-radius:50%;flex-shrink:0;background:var(--hb)}
+.hrac.natahu{border-color:var(--hb);box-shadow:0 0 0 2px color-mix(in srgb,var(--hb) 40%,transparent)}
+#plocha{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#stul{display:grid;justify-content:center;align-content:center}
+.karta{position:relative;border:0;background:none;padding:0;cursor:pointer;perspective:900px;border-radius:9%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.karta .vnitrek{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.3,.7,.3,1)}
+.karta.lic .vnitrek{transform:rotateY(180deg)}
+.karta .strana{position:absolute;inset:0;border-radius:9%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.karta .zada{background:center/cover}
+.karta .celo{transform:rotateY(180deg);background:#fff;padding:4%}
+.karta .celo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:6%}
+.karta .celo .txt-lic{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#16181c;font-weight:700;text-align:center;line-height:1.16;white-space:nowrap}
+.karta:hover:not(.lic) .vnitrek{transform:translateY(-3px)}
+.karta:focus-visible{outline:3px solid var(--accent);outline-offset:3px;z-index:2}
+.karta.nalezena{cursor:default}
+.karta.nalezena .celo{box-shadow:0 0 0 3px var(--hb,#1e8449)}
+.karta.nova .vnitrek{animation:skok .5s ease-out}
+#stul:not(.dohrano) .karta.nalezena:not(.nova) .celo img,#stul:not(.dohrano) .karta.nalezena:not(.nova) .txt-lic{opacity:.5;transition:opacity .5s .3s}
+.karta.vedle .vnitrek{animation:trese .32s}
+@keyframes skok{0%,100%{transform:rotateY(180deg) scale(1)}45%{transform:rotateY(180deg) scale(1.1)}}
+@keyframes trese{0%,100%{transform:rotateY(180deg)}30%{transform:rotateY(180deg) translateX(4%)}65%{transform:rotateY(180deg) translateX(-4%)}}
+.zprava{min-height:1.6em;text-align:center;font-size:.98rem;line-height:1.5}
+.zprava b{font-weight:700}
+.konfety{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.konfeta{position:absolute;width:9px;height:14px;pointer-events:none;z-index:5;border-radius:2px}
+@media (prefers-reduced-motion:reduce){
+  .karta .vnitrek{transition:none}.karta.nova .vnitrek,.karta.vedle .vnitrek{animation:none}
+}
+
+/* ---------- sady ---------- */
+#rezSady{overflow-y:auto;padding:14px 16px 60px}
+.pas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.pas h2{font-size:1.15rem;font-weight:600;margin-right:6px}
+.pas .napoveda{flex:1 1 240px}
+.sady{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.sada{position:relative;border:2px solid var(--border);border-radius:12px;background:var(--bg-elevated);overflow:hidden;display:flex;flex-direction:column}
+.sada.zvolena{border-color:var(--accent)}
+.sada .obal{border:0;background:none;padding:0;cursor:pointer;color:var(--text);font-family:inherit;text-align:left;display:block;width:100%}
+.sada .obal:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:10px}
+.sada .ctver{display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1;gap:2px;background:var(--border)}
+.sada .ctver img{width:100%;height:100%;object-fit:cover;display:block}
+.sada .ctver span{display:flex;align-items:center;justify-content:center;background:#fff;color:#16181c;font-weight:700;font-size:1.05rem;text-align:center;overflow:hidden;padding:4px;overflow-wrap:anywhere}
+.sada .nazev{display:block;padding:8px 10px 2px;font-weight:600;font-size:.95rem;line-height:1.3}
+.sada .paticka{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px 9px;font-size:.8rem;color:var(--text-muted);margin-top:auto}
+.sady h3{grid-column:1/-1;margin:10px 0 -2px;font-size:1rem;font-weight:600;color:var(--text)}
+.sady h3:first-child{margin-top:0}
+.sada.nova{border-style:dashed;min-height:150px}
+.sada.nova .obal{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 12px;text-align:center;color:var(--text-muted);font-size:.86rem;line-height:1.4}
+.sada.nova .obal b{font-size:1rem;color:var(--text)}
+.obrazky{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.obr{border:2px solid var(--border);border-radius:10px;background:var(--bg-elevated);overflow:hidden;position:relative}
+.obr.vyrazen .nahl{opacity:.3;filter:grayscale(1)}
+.obr .nahl{display:block;width:100%;aspect-ratio:1;border:0;padding:0;cursor:zoom-in;background:#fff;color:#16181c;font-family:inherit;font-weight:700}
+.obr .nahl:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.obr .nahl img{width:100%;height:100%;object-fit:cover;display:block}
+.obr .nahl.dva{display:flex;gap:2px;aspect-ratio:2;background:var(--border)}
+.obr .nahl.dva img{flex:1 1 0;min-width:0}
+.obrazky:has(.dva){grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr))}
+.obr .nahl small{display:block;font-weight:400;color:#444;margin-top:4px}
+.obr .dole{display:flex;gap:6px;align-items:center;padding:6px 8px;font-size:.84rem;line-height:1.25;min-height:38px}
+.obr .dole label{display:flex;gap:6px;align-items:center;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.obr .dole input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.obr .dole input[type=text]{padding:5px 7px;font-size:.84rem}
+.obr .rohy{position:absolute;top:4px;right:4px;display:flex;gap:4px}
+.obr .rohy button{width:28px;height:28px;border-radius:50%;border:1px solid var(--border-strong);background:var(--bg-panel);color:var(--text);font-size:.85rem;line-height:1;cursor:pointer}
+.obr .rohy button:focus-visible{outline:2px solid var(--accent)}
+.zona{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 10px;border:2px dashed var(--border-strong);border-radius:10px;color:var(--text-muted);font-size:.88rem;text-align:center;cursor:pointer;margin-bottom:12px}
+.zona:hover,.zona.nad{border-color:var(--accent);background:var(--accent-soft)}
+.zona:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.zona input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.textove{margin-top:16px;max-width:560px;display:flex;flex-direction:column;gap:6px}
+
+/* ---------- tisk ---------- */
+#rezTisk{display:grid;grid-template-columns:minmax(280px,350px) 1fr}
+.panel{overflow-y:auto;border-right:1px solid var(--border);padding:12px 12px 60px;display:flex;flex-direction:column;gap:10px}
+.sekce{border:1px solid var(--border);border-radius:8px;background:var(--bg-elevated);flex-shrink:0}
+.sekce>summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:.92rem;user-select:none}
+.sekce>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
+.sekce .telo{padding:2px 12px 12px;display:flex;flex-direction:column;gap:9px}
+.listy-obal{overflow-y:auto;padding:12px 16px 60px;min-width:0}
+.listy{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.list-obal{display:flex;flex-direction:column;gap:4px;width:min(100%,400px);font-size:.78rem;color:var(--text-muted)}
+.list{display:block;width:100%;height:auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.listy.pracuje{opacity:.5}
+@media (max-width:820px){
+  #rezTisk{display:block;overflow-y:auto}
+  .panel{border-right:0;border-bottom:1px solid var(--border);overflow:visible;padding-bottom:12px}
+  .listy-obal{overflow:visible}
+  #rezHra{padding:6px 6px 4px;gap:5px}
+  .stav{gap:5px 12px;min-height:28px}
+  .hrac{padding:3px 9px;max-width:150px;font-size:.84rem}
+  .sady{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+  #rezSady{padding:10px 10px 50px}
+}
+
+/* ---------- okna ---------- */
+dialog.okno{margin:auto;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);border:1px solid var(--border);border-radius:12px;background:var(--bg-panel);color:var(--text);padding:18px;box-shadow:var(--shadow)}
+dialog.okno::backdrop{background:rgba(0,0,0,.55)}
+.okno h2{font-size:1.2rem;margin-bottom:10px}
+.okno h3{font-size:.96rem;margin:12px 0 4px}
+.okno p,.okno li{font-size:.9rem;line-height:1.5;color:var(--text-muted)}
+.okno ul{padding-left:18px}
+.okno .akce{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+.okno table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.okno th,.okno td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+.okno th{font-weight:600;color:var(--text-muted);font-size:.8rem}
+.hvezdy{font-size:2.1rem;letter-spacing:.15em;text-align:center;line-height:1.2;color:var(--warn)}
+.hvezdy .pr{opacity:.25;filter:grayscale(1)}
+#dlgKonec h2,#dlgKonec p{text-align:center}
+#dlgKonec .cisla{display:flex;justify-content:center;gap:10px 26px;flex-wrap:wrap;margin:12px 0;font-size:.86rem;color:var(--text-muted)}
+#dlgKonec .cisla b{display:block;font-size:1.5rem;color:var(--text);font-variant-numeric:tabular-nums;text-align:center}
+#dlgKonec .akce{justify-content:center}
+#dlgKonec .rek{margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#dlgObr img{width:100%;max-height:calc(100dvh - 190px);object-fit:contain;display:block;border-radius:8px;background:#fff}
+#obrTelo.dva{display:flex;gap:10px}
+#obrTelo.dva img{flex:1 1 0;min-width:0;width:auto}
+#dlgObr .akce{justify-content:space-between;align-items:center}
+#vyrezPlatno{display:block;margin:0 auto 10px;width:min(100%,340px);aspect-ratio:1;border-radius:8px;cursor:grab;touch-action:none;background:#fff}
+#vyrezPlatno:focus-visible{outline:3px solid var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+
+@media print{
+  html,body{background:#fff!important;height:auto!important;display:block!important;overflow:visible!important;margin:0!important;padding:0!important}
+  body>*:not(main){display:none!important}
+  main{display:block!important;position:static!important}
+  main>section{display:none!important;position:static!important}
+  main>#rezTisk{display:block!important;overflow:visible!important}
+  #rezTisk>*:not(.listy-obal){display:none!important}
+  .listy-obal{display:block!important;overflow:visible!important;padding:0!important}
+  .listy-obal>*:not(#listy){display:none!important}
+  #listy{display:block!important;opacity:1!important}
+  .list-obal{display:block!important;width:auto!important;break-after:page;break-inside:avoid;overflow:hidden}
+  .list-obal:last-child{break-after:auto}
+  .list-obal>span{display:none!important}
+  .list{box-shadow:none!important}
+}
 </style>
 </head>
 <body>
-<h1>🃏 Pexeso (Memory)</h1>
-<div class="top">
-  <div class="info"><div class="l">Tahy</div><div class="v" id="moves">0</div></div>
-  <div class="info"><div class="l">Páry</div><div class="v" id="pairs">0</div></div>
-  <div class="info"><div class="l">Čas</div><div class="v" id="time">0 s</div></div>
-  <select id="level">
-    <option value="4">Snadné (4×4)</option>
-    <option value="6">Střední (6×6)</option>
-    <option value="8">Těžké (8×8)</option>
-  </select>
-  <button class="btn" id="newBtn">🔄 Nová hra</button>
-  <span id="rekordBox"></span>
+<header class="lista" id="lista">
+  <div class="skup skup-projekt"><h1>🃏 Pexeso</h1></div>
+  <div class="skup" role="group" aria-label="Režim"><span class="skup-nazev" aria-hidden="true">Režim</span><div class="skup-tl">
+    <button class="tl" data-rezim="hra" aria-pressed="true" title="Hrát na obrazovce">🎮<span class="txt"> Hra</span></button>
+    <button class="tl" data-rezim="sady" aria-pressed="false" title="Vybrat sadu obrázků nebo si udělat vlastní">🖼<span class="txt"> Sady</span></button>
+    <button class="tl" data-rezim="tisk" aria-pressed="false" title="Archy s kartičkami k vystřižení">🖨<span class="txt"> Tisk</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Hra"><span class="skup-nazev" aria-hidden="true">Hra</span><div class="skup-tl">
+    <button class="tl hlavni-tl" data-prikaz="nova" title="Zamíchat a rozdat (N)">🔄<span class="txt"> Nová hra</span></button>
+    <button class="tl" data-nabidka="nabHra" aria-haspopup="true" aria-expanded="false" title="Počet karet, hráči, soupeř, druh dvojic">⚙️ <span id="popisHry"></span> ▾</button>
+    <button class="tl" data-prikaz="ukaz" title="Na dvě vteřiny odkryje všechny karty; hra se pak nepočítá do rekordů">💡<span class="txt"> Napovědět</span></button>
+  </div></div>
+  <div class="skup" role="group" aria-label="Karty"><span class="skup-nazev" aria-hidden="true">Karty</span><div class="skup-tl">
+    <button class="tl" data-nabidka="nabVzhled" aria-haspopup="true" aria-expanded="false" title="Rub karet, rychlost otáčení, názvy">🎨<span class="txt"> Vzhled</span> ▾</button>
+  </div></div>
+  <span class="vpravo">
+    <button class="tl" data-prikaz="vysledky" title="Nejlepší časy a bilance s počítačem" aria-label="Výsledky">🏆</button>
+    <button class="tl" data-prikaz="zvuk" id="tlZvuk" title="Zvuky" aria-label="Zvuky" aria-pressed="true">🔊</button>
+    <button class="tl" data-prikaz="cela" title="Celá obrazovka (F)" aria-label="Celá obrazovka">⛶</button>
+    <button class="tl" data-prikaz="napoveda" title="Jak se hraje a co stránka umí" aria-label="Nápověda">❓</button>
+  </span>
+</header>
+
+<div id="nabHra" class="nabidka" hidden>
+  <div class="radek">
+    <label class="pole"><span>Počet karet</span><select data-s="karet" data-cislo id="volKaret"></select></label>
+    <label class="pole"><span>Kdo hraje</span><select data-s="hraci">
+      <option value="1">Jeden hráč</option><option value="2">2 hráči</option><option value="3">3 hráči</option><option value="4">4 hráči</option>
+      <option value="lehky">Proti počítači – lehký</option><option value="stredni">Proti počítači – střední</option><option value="tezky">Proti počítači – těžký</option></select></label>
+  </div>
+  <label class="pole"><span>Co tvoří dvojici</span><select data-s="typ" id="volTyp">
+    <option value="obrazek">Dva obrázky</option><option value="nazev">Obrázek a jeho název</option>
+    <option value="cizi">Obrázek a anglický název</option><option value="slova">Český a anglický název</option></select></label>
+  <label class="pole"><span>Ukázat karty na začátku</span><select data-s="nahled" data-cislo>
+    <option value="0">Neukazovat</option><option value="3">3 vteřiny</option><option value="6">6 vteřin</option><option value="12">12 vteřin</option></select></label>
+  <div id="jmenaObal" class="pole"><span>Jména hráčů</span><div class="radek" id="jmena"></div></div>
+  <button class="tl hlavni-tl velke" data-prikaz="nova">🔄 Nová hra</button>
+  <div class="napoveda">Změna se projeví v nové hře. Obrázky se vybírají v režimu Sady.</div>
 </div>
-<div class="board" id="board"></div>
-<div class="msg" id="msg"></div>
-<p class="hint">Otáčej karty a hledej shodné dvojice. Najdi všechny páry na co nejméně tahů!</p>
-<script>
-const $=id=>document.getElementById(id);
-const EMOJI=['🍎','🍌','🍇','🍓','🍑','🍒','🥝','🍍','🥥','🌽','🥕','🍅','🥔','🧅','🌶️','🍆','🥦','🍄','🌰','🥜','🌻','🌷','🌹','🌵','🐄','🐖','🐑','🐔','🐓','🐝','🦋','🐞'];
-let cols,cards,flipped,matched,moves,canFlip,timer,seconds,started;
-let rek=null;const rekordy={};
-function nastavRekord(){
-  if(typeof Rekord==='undefined')return;
-  if(!rekordy[cols])rekordy[cols]=Rekord.sleduj('webapp_hra_memory_'+cols,
-    {vyssiLepsi:false,popisek:`Nejlepší čas (${cols}×${cols})`,format:v=>v+' s'});
-  rek=rekordy[cols];rek.prvek($('rekordBox'));
-}
-function init(){
-  cols=+$('level').value;const total=cols*cols;const need=total/2;
-  const pool=[...EMOJI].sort(()=>Math.random()-0.5).slice(0,need);
-  cards=[...pool,...pool].sort(()=>Math.random()-0.5);
-  flipped=[];matched=0;moves=0;canFlip=true;seconds=0;started=false;
-  nastavRekord();
-  clearInterval(timer);$('time').textContent='0 s';$('moves').textContent=0;$('pairs').textContent='0/'+need;$('msg').textContent='';
-  const b=$('board');b.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
-  b.style.width='min('+(cols*70)+'px,92vw)';
-  b.innerHTML=cards.map((e,i)=>`<div class="card" data-i="${i}"><div class="face back">❓</div><div class="face front">${e}</div></div>`).join('');
-  b.querySelectorAll('.card').forEach(c=>c.onclick=()=>flip(c));
-}
-function flip(card){
-  if(!canFlip||card.classList.contains('flipped')||card.classList.contains('matched'))return;
-  if(!started){started=true;timer=setInterval(()=>{seconds++;$('time').textContent=seconds+' s';},1000);}
-  card.classList.add('flipped');flipped.push(card);
-  if(flipped.length===2){
-    moves++;$('moves').textContent=moves;canFlip=false;
-    const[a,b]=flipped;
-    if(cards[+a.dataset.i]===cards[+b.dataset.i]){
-      setTimeout(()=>{a.classList.add('matched');b.classList.add('matched');flipped=[];canFlip=true;matched++;
-        $('pairs').textContent=matched+'/'+(cols*cols/2);
-        if(matched===cols*cols/2){
-          clearInterval(timer);
-          let zprava=`🎉 Hotovo! ${moves} tahů za ${seconds} s`;
-          if(rek&&rek.zapis(seconds))zprava=`🏆 Nový rekord: ${seconds} s (${moves} tahů)!`;
-          $('msg').textContent=zprava;
-        }},450);
-    }else{
-      setTimeout(()=>{a.classList.remove('flipped');b.classList.remove('flipped');flipped=[];canFlip=true;},800);
-    }
-  }
-}
-$('newBtn').onclick=init;$('level').onchange=init;
-window.addEventListener('DOMContentLoaded',init);
-</script>
+<div id="nabVzhled" class="nabidka" hidden>
+  <div class="pole"><span>Rub karet</span><div class="ruby" id="ruby"></div></div>
+  <label class="pole"><span>Barva rubu</span><select data-s="rubBarva" id="volBarva">
+    <option value="">Podle sady</option><option value="#a32a2a">Červená</option><option value="#b06a12">Oranžová</option><option value="#2f6a4f">Zelená</option>
+    <option value="#234a86">Modrá</option><option value="#6a2f78">Fialová</option><option value="#3d4450">Šedá</option></select></label>
+  <label class="pole"><span>Nesprávná dvojice zůstane odkrytá</span><select data-s="navrat" data-cislo>
+    <option value="600">Krátce (0,6 s)</option><option value="1100">Normálně (1,1 s)</option><option value="2000">Déle (2 s)</option><option value="0">Dokud neotočím další kartu</option></select></label>
+  <label class="zaskrt"><input type="checkbox" data-s="nazvy"> Po nalezení dvojice ukázat název</label>
+</div>
+
+<main>
+  <section id="rezHra" aria-label="Hra">
+    <div class="stav" id="stav"></div>
+    <div id="plocha"><div id="stul" role="group" aria-label="Karty na stole"></div></div>
+    <div class="zprava" id="zprava" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="rezSady" aria-label="Sady obrázků" hidden>
+    <div id="sadyPrehled">
+      <div class="pas"><h2>Sady obrázků</h2><span class="napoveda">Klepnutím na sadu otevřete její obrázky. Zaškrtněte jich víc a hra i tisk z nich namíchají směs.</span>
+        <button class="tl hlavni-tl velke" data-prikaz="nova" id="sadyHrat">🎮 Hrát</button><button class="tl velke" data-rezim="tisk">🖨 Vytisknout</button></div>
+      <div class="sady" id="sady"></div>
+    </div>
+    <div id="sadaDetail" hidden></div>
+  </section>
+
+  <section id="rezTisk" aria-label="Tisk kartiček" hidden>
+    <div class="panel" aria-label="Nastavení tisku">
+      <details class="sekce" open><summary>🖼 Co tisknout</summary><div class="telo">
+        <div class="hlaska" id="tiskSady"></div>
+        <button class="tl" data-rezim="sady">Vybrat jiné sady nebo obrázky</button>
+        <div class="radek">
+          <label class="pole"><span>Počet dvojic</span><input type="number" id="tiskDvojic" data-t="dvojic" data-cislo min="2" max="96" step="1" inputmode="numeric"></label>
+          <label class="pole"><span>Pořadí na archu</span><select data-t="poradi"><option value="vedle">Dvojice vedle sebe</option><option value="michat">Zamíchat</option></select></label>
+        </div>
+        <label class="pole"><span>Co tvoří dvojici</span><select data-t="typ" id="tiskTyp">
+          <option value="obrazek">Dva obrázky</option><option value="nazev">Obrázek a jeho název</option>
+          <option value="cizi">Obrázek a anglický název</option><option value="slova">Český a anglický název</option></select></label>
+        <label class="pole"><span>Popisek pod obrázkem</span><select data-t="popisek">
+          <option value="ne">Bez popisku</option><option value="cs">Česky</option><option value="en">Anglicky</option><option value="oba">Česky i anglicky</option></select></label>
+      </div></details>
+      <details class="sekce" open><summary>📐 Velikost a papír</summary><div class="telo">
+        <div class="pole"><span>Rychlá volba</span><div style="display:flex;flex-wrap:wrap;gap:5px">
+          <button class="tl" data-predvolba="list" title="Největší karty, se kterými se celé pexeso vejde na jeden list">Vše na 1 list</button>
+          <button class="tl" data-predvolba="dva" title="Největší karty, se kterými se celé pexeso vejde na dva listy">Na 2 listy</button>
+          <button class="tl" data-predvolba="45">Klasické 45 mm</button>
+          <button class="tl" data-predvolba="60">Velké 60 mm</button></div></div>
+        <div class="radek">
+          <label class="pole"><span>Strana karty (mm)</span><input type="number" data-t="karta" data-cislo min="20" max="120" step="0.5" inputmode="decimal"></label>
+          <label class="pole"><span>Mezera (mm)</span><input type="number" data-t="mezera" data-cislo min="0" max="20" step="0.5" inputmode="decimal"></label>
+          <label class="pole"><span>Papír</span><select data-t="papir"><option>A4</option><option>A3</option><option>A5</option><option>Letter</option></select></label>
+          <label class="pole"><span>Orientace</span><select data-t="naSirku" data-ano><option value="">Na výšku</option><option value="1">Na šířku</option></select></label>
+          <label class="pole"><span>Okraj papíru (mm)</span><input type="number" data-t="okraj" data-cislo min="0" max="30" step="0.5" inputmode="decimal"></label>
+          <label class="pole"><span>Čáry pro stříhání</span><select data-t="rez"><option value="cary">Mřížka</option><option value="rohy">Zaoblené karty</option><option value="znacky">Jen značky v okraji</option><option value="ne">Žádné</option></select></label>
+        </div>
+      </div></details>
+      <details class="sekce" open><summary>🂠 Rub a záhlaví</summary><div class="telo">
+        <label class="zaskrt"><input type="checkbox" data-t="rub"> Vytisknout i rub (oboustranný tisk)</label>
+        <label class="pole" id="polHrana"><span>Tiskárna otáčí papír</span><select data-t="hrana"><option value="dlouha">Podél dlouhé strany</option><option value="kratka">Podél krátké strany</option></select></label>
+        <div class="napoveda">Vzor a barva rubu se volí nahoře v nabídce Vzhled.</div>
+        <label class="zaskrt"><input type="checkbox" data-t="zahlavi"> Záhlaví s názvem na každém listu</label>
+        <label class="pole" id="polNadpis"><span>Text záhlaví (prázdné = název sady)</span><input type="text" data-t="nadpis" maxlength="60" autocomplete="off"></label>
+      </div></details>
+    </div>
+    <div class="listy-obal">
+      <div class="pas"><button class="tl hlavni-tl velke" data-prikaz="tisk">🖨 Tisknout</button><button class="tl velke" data-prikaz="pdf">📄 Stáhnout PDF</button>
+        <button class="tl velke" data-prikaz="jine">🎲 Jiný výběr</button></div>
+      <div class="hlaska" id="tiskInfo" style="margin-bottom:12px"></div>
+      <div class="listy" id="listy"></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="okno" id="dlgKonec" aria-labelledby="konecNadpis">
+  <h2 id="konecNadpis"></h2><div class="hvezdy" id="konecHvezdy" aria-hidden="true"></div>
+  <div class="cisla" id="konecCisla"></div><p id="konecText"></p>
+  <div class="rek"><span id="rekordBox"></span><span id="rekordTahy"></span></div>
+  <div class="akce"><button class="tl velke" data-prikaz="jinaSada">🖼 Jiná sada</button><button class="tl velke" data-zavri>Prohlédnout stůl</button><button class="tl hlavni-tl velke" data-prikaz="nova" id="konecZnovu">🔄 Hrát znovu</button></div>
+</dialog>
+
+<dialog class="okno" id="dlgVysledky" aria-labelledby="vysNadpis"><h2 id="vysNadpis">🏆 Výsledky</h2>
+  <div id="vysledky"></div>
+  <div class="akce"><button class="tl nebezpecne" data-prikaz="smazVysledky">Vymazat výsledky</button><button class="tl" data-zavri>Zavřít</button></div></dialog>
+
+<dialog class="okno" id="dlgObr" aria-labelledby="obrNazev"><h2 id="obrNazev" data-i18n="ne"></h2><div id="obrTelo"></div>
+  <div class="akce"><span><button class="tl velke" data-prikaz="obrPred" aria-label="Předchozí obrázek">◀</button> <button class="tl velke" data-prikaz="obrDalsi" aria-label="Další obrázek">▶</button></span><button class="tl velke" data-zavri>Zavřít</button></div></dialog>
+
+<dialog class="okno" id="dlgVyrez" aria-labelledby="vyrezNadpis"><h2 id="vyrezNadpis">✂️ Výřez fotky</h2>
+  <canvas id="vyrezPlatno" width="512" height="512" tabindex="0" role="img" aria-label="Výřez fotky, posouvá se tažením nebo šipkami"></canvas>
+  <label class="pole"><span>Přiblížení</span><input type="range" id="vyrezZoom" min="1" max="5" step="0.01"></label>
+  <p class="napoveda">Fotku posunete tažením nebo šipkami.</p>
+  <div class="akce"><button class="tl velke" data-zavri>Zrušit</button><button class="tl hlavni-tl velke" data-prikaz="vyrezOk">Použít výřez</button></div></dialog>
+
+<dialog class="okno" id="dlgNapoveda" aria-labelledby="napNadpis"><h2 id="napNadpis">❓ Jak na pexeso</h2>
+  <p>Otočte dvě karty. Když k sobě patří, zůstanou odkryté a hrajete dál. Když ne, zakryjí se a na řadě je další hráč. Vyhrává, kdo najde nejvíc dvojic; v jednom hráči jde o čas a počet tahů.</p>
+  <h3>Hvězdičky</h3><p>Porovnávají počet tahů s průměrem hráče, který si pamatuje úplně všechno. Tři hvězdičky jsou nejvýš o 30 % víc tahů.</p>
+  <h3>Sady</h3><p>Malované sady mají po 32 obrázcích. Ve skupině Dva různé obrázky tvoří dvojici věci, které k sobě patří, třeba mládě a rodič. Sady na učení jsou kreslené přesně; u hodin hledáte k ručičkám číslice, u not název a u souhvězdí tytéž hvězdy bez čar. V sadě můžete jednotlivé obrázky vyřadit. Vlastní sadu složíte z fotek nebo ze dvojic slov; zůstává jen v tomto prohlížeči, do jiného zařízení ji přenesete souborem.</p>
+  <h3>Tisk</h3><p>Archy se dají vytisknout i s rubem. Tiskněte ve skutečné velikosti (100 %), nejlépe na tužší papír 200 g/m² a víc. Na tenčím papíru karty prosvítají, pak pomůže podlepení kartonem.</p>
+  <h3>Klávesy</h3><ul><li>Šipky – pohyb po kartách, mezerník nebo Enter – otočit</li><li>N – nová hra, F – celá obrazovka, Ctrl+P – tisk kartiček</li></ul>
+  <p>Malované obrázky vytvořil model umělé inteligence. Jsou ilustrační, v detailech strojů, zvířat a rostlin se mohou lišit od skutečnosti.</p>
+  <p>Vlajky: flag-icons (licence MIT). Dopravní značky: Wikimedia Commons (volné dílo). Hvězdy: Yale Bright Star Catalogue, čáry souhvězdí: d3-celestial (BSD). Notové klíče: Noto Music (OFL).</p>
+  <div class="akce"><button class="tl hlavni-tl velke" data-zavri>Rozumím</button></div></dialog>
+
+<script src="memory_game/jadro.js"></script>
+<script src="memory_game/sady.js"></script>
+<script src="memory_game/ui.js"></script>
+<script src="memory_game/tisk.js"></script>
 </body>
 </html>

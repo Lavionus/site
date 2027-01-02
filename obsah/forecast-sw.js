@@ -11,7 +11,7 @@
  *
  * Při vydání nové verze zvyšte VERSION – stará cache se při aktivaci smaže.
  */
-const VERSION = 'v43';
+const VERSION = 'v46';
 const PREFIX = 'forecast-cache-';
 const CACHE_NAME = PREFIX + VERSION;
 
@@ -19,7 +19,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll([
-        './forecast.html', './forecast.webmanifest', './forecast-orp.json', './forecast-icon-192.png', './forecast-icon-512.png', './forecast-ikony.js',
+        './forecast.html', './forecast.webmanifest', './forecast-orp.json', './forecast-icon-192.png', './forecast-icon-512.png', './forecast-ikony.js', './forecast-vitr.js',
         '../common.css', '../theme.js', '../podpis.js',
         '../i18n.js', '../i18n/jazyky.js', '../i18n/en/_seznam.js', '../i18n/en/_spolecne.js', '../i18n/en/forecast.js',
         './lib/chart.min.js', './lib/hammer.min.js', './lib/chartjs-plugin-zoom.min.js',

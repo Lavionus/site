@@ -143,6 +143,7 @@ const KATALOG_IKONY = {
   "obsah/pocasi_eu.html": "pages/page-pocasi_eu",
   "obsah/weather_globe.html": "pages/page-weather_globe",
   "obsah/historicalWeather.html": "pages/page-historicalWeather",
+  "obsah/pranostiky.html": "pages/page-pranostiky",
   "obsah/dew_point.html": "pages/page-dew_point",
   "obsah/meteo_units.html": "pages/page-meteo_units",
   "obsah/meteogram.html": "pages/page-meteogram",
